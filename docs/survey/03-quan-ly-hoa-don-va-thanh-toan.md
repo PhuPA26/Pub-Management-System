@@ -1,0 +1,119 @@
+# 03. Quản lý hóa đơn và thanh toán
+
+> Hiện trạng mô phỏng tại Quán nhậu Sông Quê (tên giả định) theo kịch bản ở [README §1](README.md#1-thông-tin-khảo-sát). Mục 1–8 mô tả cách quán đang làm trong kịch bản, trừ nội dung có nhãn *(đề xuất)*. Cột **Loại** ở mục 7 theo quy ước ở [NV01](01-quan-ly-ban-va-goi-mon.md). Mục 9 là yêu cầu cho hệ thống mới. Phụ trách: TV2.
+
+## 1. Mục đích nghiệp vụ
+
+Lập hóa đơn cho từng lượt khách từ các món đã gọi, tính đúng tiền gồm giảm giá và phụ thu, nhận thanh toán theo nhiều phương thức, xử lý hoàn tiền khi có sai sót và chốt tiền theo ca. Hóa đơn đã thanh toán là căn cứ của doanh thu (NV04), trừ kho (NV02) và giải phóng bàn (NV01).
+
+## 2. Đối tượng tham gia
+
+| Đối tượng | Công việc |
+| --- | --- |
+| Khách hàng | Yêu cầu thanh toán, kiểm tra hóa đơn tạm, trả tiền, yêu cầu tách hóa đơn hoặc hoàn tiền. |
+| Phục vụ | Báo thu ngân khi khách gọi thanh toán, mang hóa đơn tạm ra bàn, nhận tiền mặt mang về quầy nếu khách không ra quầy. |
+| Thu ngân | Lập hóa đơn, áp giảm giá và phụ thu, nhận tiền, in hóa đơn, đối chiếu chuyển khoản, chốt ca. |
+| Quản lý ca | Duyệt giảm giá ngoài chương trình, hoàn tiền, nhận bàn giao tiền cuối ca. |
+| Chủ quán | Ban hành chương trình giảm giá, mức phụ thu. Xem chênh lệch chốt ca. |
+
+## 3. Quy trình nghiệp vụ hiện tại
+
+| Bước | Ai, ở đâu và khi nào | Công việc và cách thực hiện | Kết quả |
+| --- | --- | --- | --- |
+| 1. Yêu cầu thanh toán | Phục vụ báo thu ngân khi khách gọi "tính tiền" | Phục vụ đếm lại vỏ chai, đồ uống chưa mở, báo số thực dùng. | Thu ngân biết bàn cần tính. |
+| 2. Tổng hợp món | Thu ngân tại quầy | Lấy các liên 3 trong kẹp bàn, nhập từng món vào máy tính tiền, trừ món đã gạch và số chai trả lại. | Hóa đơn tạm. |
+| 3. Giảm giá, phụ thu | Thu ngân | Áp chương trình đang chạy. Giảm cho khách quen theo lời quản lý ca. Cộng phụ thu phòng riêng tầng 2 hoặc ngày lễ. Tính tay rồi nhập số tiền giảm. | Tổng phải trả. |
+| 4. Khách kiểm tra | Phục vụ mang hóa đơn tạm ra bàn | Khách xem, nếu thắc mắc thì phục vụ về quầy để thu ngân sửa và in lại. | Khách đồng ý. |
+| 5. Thanh toán | Thu ngân tại quầy hoặc phục vụ tại bàn | Tiền mặt: đếm, trả tiền thừa. Chuyển khoản: khách quét mã QR của quán, thu ngân xem thông báo trên điện thoại chủ quán hoặc điện thoại quầy. Thẻ: quẹt máy POS. Có thể trả một phần tiền mặt, phần còn lại chuyển khoản. | Hóa đơn in, khách ra về. |
+| 6. Hoàn tiền | Thu ngân, quản lý ca, khi tính thừa và khách quay lại hoặc phát hiện ngay | Trả lại tiền mặt, ghi chú vào sổ. Không có phiếu riêng. | Khách nhận lại tiền. |
+| 7. Chốt ca | Thu ngân và quản lý ca, cuối ca A (16:00) và cuối ca B (sau 24:00) | Đếm tiền mặt trong két, trừ tiền đầu ca, so với tổng tiền mặt trên máy tính tiền. Cộng chuyển khoản theo thông báo ngân hàng. Ghi sổ bàn giao, quản lý ca ký nhận. | Sổ bàn giao ca, tiền nộp chủ quán. |
+
+```mermaid
+flowchart LR
+    A["Khách gọi tính tiền"] --> B["Phục vụ đếm vỏ, báo thu ngân"]
+    B --> C["Thu ngân gom liên 3, nhập máy"]
+    C --> D["Áp giảm giá, phụ thu"]
+    D --> E["In hóa đơn tạm"]
+    E --> F{"Khách đồng ý?"}
+    F -- "Không" --> C
+    F -- "Có" --> G["Thanh toán: tiền mặt / CK / thẻ"]
+    G --> H["In hóa đơn, khách về"]
+    H --> I["Phục vụ dọn bàn"]
+    G --> J["Cuối ca: chốt tiền, bàn giao"]
+```
+
+**Câu hỏi xác minh khi phỏng vấn chủ quán và thu ngân**
+
+- Quán đang có chương trình giảm giá nào? Điều kiện áp dụng (giờ vàng, hóa đơn tối thiểu, nhóm món)? Có cộng dồn nhiều chương trình không?
+- Quản lý ca được giảm tối đa bao nhiêu phần trăm hoặc bao nhiêu tiền? Trên mức đó ai duyệt?
+- Mức phụ thu phòng riêng và ngày lễ là bao nhiêu, tính trên tổng hay chỉ món ăn?
+- Có làm tròn tiền không? Làm tròn lên hay xuống, đến hàng nghìn hay chục nghìn?
+- Khách có thường xin tách hóa đơn hoặc xuất hóa đơn công ty không?
+- Chuyển khoản vào tài khoản của ai, thu ngân đối chiếu bằng cách nào?
+
+## 4. Dữ liệu đầu vào
+
+| Nhóm dữ liệu | Trường cần khảo sát | Nguồn |
+| --- | --- | --- |
+| Order của bàn | Các dòng món, số lượng, giá tại thời điểm gọi, trạng thái (đã phục vụ, đã hủy, trả lại) | NV01, chỉ đọc |
+| Khu vực bàn | Bàn thuộc phòng riêng hay không (để tính phụ thu) | Danh mục bàn |
+| Chương trình giảm giá | Tên, điều kiện (hóa đơn tối thiểu, nhóm món, khung giờ), mức giảm (% hoặc số tiền), thời gian hiệu lực | Chủ quán |
+| Phụ thu | Loại (phòng riêng, ngày lễ), cách tính, ngày áp dụng | Chủ quán |
+| Giảm giá ngoài chương trình | Mức giảm, lý do, người duyệt | Thu ngân đề nghị, quản lý ca duyệt |
+| Thanh toán | Phương thức, số tiền, mã giao dịch (CK, thẻ), tiền khách đưa | Khách, thu ngân |
+| Tiền đầu ca | Số tiền mặt lẻ để trả tiền thừa | Quản lý ca giao |
+
+## 5. Dữ liệu đầu ra
+
+| Đầu ra | Nội dung chính | Nơi sử dụng |
+| --- | --- | --- |
+| Hóa đơn tạm | Bàn, các món, tạm tính, giảm giá, phụ thu, tổng | Khách kiểm tra |
+| Hóa đơn thanh toán | Số hóa đơn, ngày kinh doanh, bàn, các món, giảm giá, phụ thu, tổng, phương thức và số tiền, thu ngân, giờ | Khách, lưu tại quán; doanh thu (NV04); trừ kho (NV02) |
+| Phiếu hoàn tiền | Hóa đơn gốc, số tiền, lý do, người duyệt | Quản lý, báo cáo thất thoát (NV04) |
+| Phiếu chốt ca | Tổng theo phương thức, tiền mặt hệ thống, tiền mặt thực đếm, chênh lệch, lý do | Quản lý ca, chủ quán |
+| Nhật ký giảm giá | Hóa đơn, chương trình hoặc lý do, số tiền giảm, người duyệt | Báo cáo kiểm soát (NV04) |
+
+## 6. Biểu mẫu và hồ sơ sử dụng
+
+Phụ lục mô phỏng: [Mẫu 03 · Hóa đơn thanh toán và phiếu chốt ca](forms/mau-03-hoa-don-chot-ca.md).
+
+| Mã tham chiếu | Biểu mẫu hoặc hồ sơ | Nội dung cần đối chiếu |
+| --- | --- | --- |
+| HD-01 | Hóa đơn in từ máy tính tiền | Thông tin in, cách thể hiện giảm giá và phụ thu. |
+| HD-02 | Thông báo chương trình giảm giá | Điều kiện, mức giảm, thời gian. |
+| HD-03 | Sổ ghi hoàn tiền (nếu có) | Lý do, người quyết định. |
+| HD-04 | Sổ bàn giao ca | Tiền đầu ca, tiền mặt, chuyển khoản, thẻ, chênh lệch, chữ ký. |
+
+## 7. Quy tắc nghiệp vụ
+
+| Mã | Loại | Quy tắc | Trường hợp cần thử |
+| --- | --- | --- | --- |
+| QT-HD-01 | Hiện trạng có bổ sung | Mỗi order có một hóa đơn (hoặc nhiều nếu tách). Hóa đơn lập từ order đang mở, gồm mọi dòng chưa hủy với số lượng sau khi trừ đồ uống trả lại. Thu ngân không thêm hoặc bớt món trên hóa đơn; muốn đổi phải sửa order ở NV01 và lập lại hóa đơn tạm. | Phục vụ báo thêm 2 chai bia sau khi đã in hóa đơn tạm. |
+| QT-HD-02 | Hiện trạng có bổ sung | Chương trình giảm giá đang hiệu lực được tự áp khi đủ điều kiện. Mỗi hóa đơn áp tối đa một chương trình (chọn mức có lợi nhất cho khách). Giảm giá ngoài chương trình cần quản lý ca duyệt, tối đa 20% tổng tạm tính; trên mức đó chủ quán duyệt. Tổng sau giảm không âm. | Hóa đơn B05 món ăn 640.000, chương trình giảm 5% món ăn với hóa đơn từ 1.000.000. |
+| QT-HD-03 | Hiện trạng | Phụ thu phòng riêng 10% trên tổng tạm tính khi bàn thuộc khu P. Phụ thu ngày lễ theo danh sách ngày do chủ quán cấu hình. Giảm giá tính trước, phụ thu tính trên số sau giảm. | Phòng P02 ngày 02/09 có cả hai phụ thu. |
+| QT-HD-04 | Hiện trạng | Một hóa đơn được trả bằng một hoặc nhiều phương thức. Tổng các khoản thanh toán bằng tổng phải trả. Tiền mặt ghi số khách đưa và tiền thừa. Chuyển khoản và thẻ ghi mã giao dịch. | B05 trả 500.000 tiền mặt, 518.000 chuyển khoản. |
+| QT-HD-05 | Hiện trạng có bổ sung | Hóa đơn đã thanh toán không được sửa hoặc xóa. Sai sót xử lý bằng phiếu hoàn tiền tham chiếu hóa đơn gốc, có lý do và quản lý ca duyệt. Hoàn tiền chỉ trong ngày kinh doanh của hóa đơn, quá hạn thì chủ quán duyệt. | Phát hiện tính thừa 1 đĩa nem sau khi khách đã trả. |
+| QT-HD-06 | Đề xuất | Khi hóa đơn thanh toán đủ, trong cùng một giao dịch: hóa đơn chuyển `Đã thanh toán`, order đóng, kho bị trừ theo định mức (QT-KH-03), bàn chuyển `Chờ dọn` (QT-BG-07). Lỗi ở bất kỳ bước nào thì hoàn tác toàn bộ. Hoàn tiền món chưa phục vụ thì hoàn nhập kho. | Thanh toán B05 khi kho bia đang được kiểm kê. |
+| QT-HD-07 | Hiện trạng có bổ sung | Chốt ca: tiền mặt hệ thống = tiền đầu ca + tiền mặt thu − tiền mặt hoàn. Chênh lệch với số đếm thực tế phải ghi lý do. Chênh lệch trên 50.000 đồng báo chủ quán. Sau khi chốt, hóa đơn của ca không hoàn tiền được bằng tiền mặt của ca đó. | Ca B 14/11 thiếu 20.000 đồng. |
+| QT-HD-08 | Hiện trạng | Tổng phải trả làm tròn đến 1.000 đồng theo quy tắc làm tròn thông thường. | Giảm 5% của 645.000 = 32.250 → 32.000. |
+
+## 8. Hạn chế của quy trình hiện tại
+
+- Thu ngân nhập lại món từ giấy, dễ sót phiếu thêm hoặc tính món đã hủy.
+- Giảm giá tính tay, không lưu ai cho phép, chủ quán không thống kê được tổng giảm.
+- Hoàn tiền chỉ ghi chú, không gắn hóa đơn gốc.
+- Đối chiếu chuyển khoản dựa vào thông báo trên điện thoại, dễ nhầm khi nhiều bàn chuyển cùng lúc.
+- Chốt ca cộng tay, chênh lệch không rõ nguyên nhân.
+
+## 9. Yêu cầu đối với hệ thống mới
+
+| Mã | Yêu cầu đề xuất |
+| --- | --- |
+| YC-HD-01 | Lập hóa đơn tạm từ order của bàn một chạm, in khổ 80 mm. Tự hủy hóa đơn tạm khi order thay đổi. |
+| YC-HD-02 | Tự áp chương trình giảm giá và phụ thu theo QT-HD-02, QT-HD-03. Giảm giá ngoài chương trình gửi duyệt và chờ quản lý ca xác nhận trên hệ thống. |
+| YC-HD-03 | Thanh toán nhiều phương thức, tính tiền thừa. Tạo mã QR chuyển khoản có nội dung là số hóa đơn để đối chiếu. |
+| YC-HD-04 | Tách hóa đơn theo món hoặc theo số lượng, gộp hóa đơn khi gộp bàn. |
+| YC-HD-05 | Thanh toán là một giao dịch trọn vẹn theo QT-HD-06. Không thanh toán trùng một order. |
+| YC-HD-06 | Phiếu hoàn tiền có duyệt theo QT-HD-05. |
+| YC-HD-07 | Chốt ca theo QT-HD-07: tổng hợp tự động theo phương thức, thu ngân nhập số đếm, ghi chênh lệch, quản lý ca xác nhận. |
+| YC-HD-08 | Hệ thống con Thu ngân không sửa được order, giá bán, chương trình giảm giá. |

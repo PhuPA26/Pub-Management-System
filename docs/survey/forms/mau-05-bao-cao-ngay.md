@@ -1,0 +1,71 @@
+# Mẫu 05 · Báo cáo kinh doanh ngày
+
+> Biểu mẫu minh họa do nhóm xây dựng. Số liệu mô phỏng, khớp với các mẫu 01–04 của cùng ngày kinh doanh.
+
+**Mã mẫu:** BC-01 · **Ngày kinh doanh:** 14/11/2026 (thứ Bảy, 06:00 ngày 14/11 đến 05:59 ngày 15/11)  
+**Chốt bởi:** Đỗ Minh Tuấn (quản lý ca), 00:55 ngày 15/11 · **Trạng thái:** Đã chốt (QT-BC-04)
+
+## 1. Doanh thu (QT-BC-01)
+
+| Chỉ tiêu | Ca A | Ca B | Cả ngày |
+| --- | ---: | ---: | ---: |
+| Số hóa đơn | 14 | 48 | 62 |
+| Lượt khách | 41 | 177 | 218 |
+| Tạm tính (đồng) | 7.760.000 | 41.300.000 | 49.060.000 |
+| Giảm giá (đồng) | −110.000 | −1.130.000 | −1.240.000 |
+| Phụ thu phòng riêng (đồng) | 0 | 980.000 | 980.000 |
+| Hoàn tiền (đồng) | 0 | −150.000 | −150.000 |
+| **Doanh thu thuần (đồng)** | **7.650.000** | **41.000.000** | **48.650.000** |
+
+| Phương thức | Số tiền (đồng) |
+| --- | ---: |
+| Tiền mặt (đã trừ hoàn 150.000) | 19.200.000 |
+| Chuyển khoản | 26.950.000 |
+| Thẻ | 2.500.000 |
+| **Cộng** | **48.650.000** |
+
+## 2. Món bán chạy (QT-BC-02)
+
+Tính trên dòng hóa đơn đã thanh toán, không tính món hủy và đồ uống trả lại.
+
+**Món ăn**
+
+| Hạng | Món | SL | Doanh thu (đồng) |
+| ---: | --- | ---: | ---: |
+| 1 | Nem chua rán | 38 đĩa | 2.470.000 |
+| 2 | Ngô chiên bơ | 31 đĩa | 1.550.000 |
+| 3 | Lẩu thái hải sản | 22 nồi | 6.160.000 |
+| 4 | Gà rang muối (nửa con) | 19 đĩa | 3.420.000 |
+| 5 | Mực nướng sa tế | 7 đĩa | 1.050.000 (hết hàng lúc 20:40, 1 đĩa đã hoàn tiền ở mục 4) |
+
+Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
+
+**Đồ uống**
+
+| Hạng | Món | SL | Doanh thu (đồng) |
+| ---: | --- | ---: | ---: |
+| 1 | Bia hơi | 240 cốc | 3.600.000 |
+| 2 | Bia Hà Nội chai | 186 chai | 3.348.000 |
+| 3 | Coca-Cola lon | 41 lon | 820.000 |
+
+## 3. Tồn kho (QT-BC-03, trích)
+
+| Nguyên liệu | Tồn cuối sổ sách | Điều chỉnh đã duyệt | Tồn cuối | Giá trị tồn (đồng) | Cảnh báo |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Bia Hà Nội chai | 174 chai | −2 | 172 chai | 2.102.184 | |
+| Coca-Cola lon | 67 lon | 0 | 67 lon | 614.167 | |
+| Mực ống tươi | 0 kg | 0 | 0 kg | 0 | Dưới mức tối thiểu 1 kg |
+| Tôm sú | 1,4 kg | Chờ duyệt −0,6 | 1,4 kg | 532.000 | Có chênh lệch chờ chủ quán duyệt, chưa trừ vào tồn |
+
+## 4. Kiểm soát thất thoát
+
+| Khoản | Số lần | Giá trị (đồng) | Chi tiết |
+| --- | ---: | ---: | --- |
+| Hủy món sau chế biến | 6 | 410.000 (theo giá bán) | Gồm 1 ngô chiên bơ bàn B05, đều do quản lý ca Đỗ Minh Tuấn duyệt |
+| Giảm giá theo chương trình | 19 hóa đơn | 820.000 | KM-11 |
+| Giảm giá ngoài chương trình | 3 hóa đơn | 420.000 | Quản lý ca duyệt, lý do: khách quen 2, khiếu nại món chậm 1 |
+| Hoàn tiền | 1 | 150.000 | HT-20261114-01, bàn S07 |
+| Chênh lệch chốt ca | 1 | −20.000 | Ca B |
+| Chênh lệch kiểm kê | 2 | −252.444 (giá vốn) | Bia −2 chai đã duyệt, tôm sú −0,6 kg chờ duyệt |
+
+**Ghi chú của quản lý ca:** món mực nướng hết hàng lúc 20:40, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái.
