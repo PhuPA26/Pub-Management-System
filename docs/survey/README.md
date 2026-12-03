@@ -43,7 +43,7 @@ Các biểu mẫu dùng chung một ca minh họa: bàn B05, tối ngày 14/11/2
 | Mẫu | Nghiệp vụ đối chiếu | Nội dung minh họa |
 | --- | --- | --- |
 | [01. Phiếu order và màn hình bếp](forms/mau-01-phieu-order.md) | 01, 02, 03 | Thu ngân phụ trách bàn xếp bàn từ số bàn trống, gọi món trên app có kiểm tra tồn, món bị chặn do hết tồn, hạn ra món trên màn hình bếp. |
-| [02. Phiếu nhập kho và biên bản kiểm kê](forms/mau-02-nhap-kho-kiem-ke.md) | 02, 04 | Nhập bia, kiểm kê cuối ngày và một chênh lệch phải duyệt. |
+| [02. Phiếu nhập kho và biên bản kiểm kê](forms/mau-02-nhap-kho-kiem-ke.md) | 02, 04 | Nhập hàng tươi và hàng có hạn sử dụng theo lô, kiểm kê cuối ngày, chênh lệch phải duyệt, hàng cận hạn, hủy hết hạn và hủy hàng tươi cuối ngày. |
 | [03. Hóa đơn thanh toán và phiếu chốt ca](forms/mau-03-hoa-don-chot-ca.md) | 03, 01 | Hóa đơn bàn B05 có giảm giá, thanh toán bằng hai phương thức, kèm chốt ca thu ngân. |
 | [04. Lịch phân ca và bảng chấm công](forms/mau-04-phan-ca-cham-cong.md) | 04 | Phân ca tuần, đổi ca và chấm công trễ. |
 | [05. Báo cáo kinh doanh ngày](forms/mau-05-bao-cao-ngay.md) | 04, 02, 03 | Doanh thu, món bán chạy, tồn kho và các khoản kiểm soát thất thoát. |
@@ -136,7 +136,8 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 | Có | Không có |
 | --- | --- |
 | Danh mục nguyên liệu, nhà cung cấp, đơn vị tính (NV02). | Bán hàng, hóa đơn. |
-| Lập phiếu nhập kho, phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp. | Sửa định mức món (chỉ đề xuất). |
+| Lập phiếu nhập kho (hàng có hạn sử dụng nhập theo lô), phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp. | Sửa định mức món (chỉ đề xuất). |
+| Theo dõi hàng cận hạn và hết hạn, lập phiếu hủy hết hạn và phiếu hủy hàng tươi cuối ngày. | |
 | Kiểm kê, ghi chênh lệch và trình duyệt. | Duyệt chênh lệch kiểm kê. |
 | Xem tồn kho, cảnh báo dưới mức tối thiểu. | |
 
@@ -224,7 +225,7 @@ flowchart TD
 | F1.1 Quản lý bàn | F1.1.1 Xem sơ đồ, trạng thái và số bàn trống. F1.1.2 Đặt bàn, hủy đặt bàn và danh sách chờ. F1.1.3 Đăng ký và xếp bàn tại thu ngân. F1.1.4 Chuyển, gộp, tách bàn. | Thu ngân, Phục vụ (xem) |
 | F1.2 Gọi món | F1.2.1 Gọi món. F1.2.2 Thêm món, trả lại đồ uống chưa mở. F1.2.3 Hủy món và duyệt hủy. F1.2.4 Theo dõi chế biến tại bếp và bar. | Phục vụ, Bếp và bar, Quản lý duyệt |
 | F1.3 Thực đơn | F1.3.1 Quản lý nhóm món và món. F1.3.2 Ban hành giá bán theo hiệu lực. F1.3.3 Quản lý định mức nguyên liệu. F1.3.4 Tạm ngưng và mở bán món. | Quản lý, Bếp và bar, Kho |
-| F1.4 Kho | F1.4.1 Quản lý nguyên liệu và nhà cung cấp. F1.4.2 Nhập kho. F1.4.3 Xuất kho (tự động theo bán, xuất hủy, trả NCC). F1.4.4 Kiểm kê và xử lý chênh lệch. | Kho, Quản lý duyệt |
+| F1.4 Kho | F1.4.1 Quản lý nguyên liệu và nhà cung cấp. F1.4.2 Nhập kho. F1.4.3 Xuất kho (tự động theo bán, xuất hủy, trả NCC). F1.4.4 Kiểm kê và xử lý chênh lệch. F1.4.5 Quản lý hạn sử dụng theo lô và hủy hàng (hết hạn, hàng tươi cuối ngày). | Kho, Quản lý duyệt |
 | F1.5 Hóa đơn và thanh toán | F1.5.1 Lập và in hóa đơn tạm. F1.5.2 Áp giảm giá, phụ thu. F1.5.3 Thanh toán nhiều phương thức, tách hóa đơn. F1.5.4 Hoàn tiền và điều chỉnh. F1.5.5 Chốt ca thu ngân. | Thu ngân, Quản lý duyệt |
 | F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Phân ca và đổi ca. F1.6.3 Chấm công. F1.6.4 Tổng hợp công tháng. | Quản lý, mọi nhân viên (chấm công) |
 | F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Thống kê món bán chạy. F1.7.3 Báo cáo tồn kho. F1.7.4 Báo cáo kiểm soát thất thoát (hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê). | Quản lý |

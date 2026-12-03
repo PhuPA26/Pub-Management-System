@@ -53,16 +53,18 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | Nguyên liệu | Tồn cuối sổ sách | Điều chỉnh đã duyệt | Tồn cuối | Giá trị tồn (đồng) | Cảnh báo |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Bia Hà Nội chai | 174 chai | −2 | 172 chai | 2.102.184 | |
-| Coca-Cola lon | 67 lon | 0 | 67 lon | 614.167 | |
+| Coca-Cola lon | 67 lon | 0 | 67 lon | 614.167 | 19 lon lô COC-261020 cận hạn 05/12/2026, bán trước |
 | Mực ống tươi | 0 kg | 0 | 0 kg | 0 | Dưới mức tối thiểu 1 kg |
-| Tôm sú | 1,4 kg | Chờ duyệt −0,6 | 1,4 kg | 532.000 | Có chênh lệch chờ chủ quán duyệt, chưa trừ vào tồn |
+| Tôm sú đông lạnh | 1,4 kg | Chờ duyệt −0,6 | 1,4 kg | 532.000 | Có chênh lệch chờ chủ quán duyệt, chưa trừ vào tồn |
+| Đậu phộng rang túi 500 g | 6 túi | 0 | 6 túi | 210.000 | Đã hủy 2 túi hết hạn |
+| Thịt ba chỉ (hàng tươi) | 0 kg | 0 | 0 kg | 0 | Hủy cuối ngày 0,4 kg |
 
 ## 4. Thời gian ra món (QT-BC-05)
 
 | Nơi làm | Số món | Thời gian trung bình | Trễ hạn | Tỷ lệ trễ | Trễ nhiều nhất |
 | --- | ---: | --- | ---: | ---: | --- |
 | Bếp | 214 | 11 phút 40 giây | 17 | 7,9% | Gà rang muối, 19:30–20:30 (6 lần) |
-| Bếp nướng | 63 | 13 phút 05 giây | 5 | 7,9% | Mực nướng sa tế |
+| Bếp nướng | 86 | 13 phút 05 giây | 5 | 7,9% | Mực nướng sa tế |
 | Bar | 512 | 2 phút 10 giây | 4 | 0,8% | |
 
 | Món bị chặn do hết tồn | Số lần gọi bị chặn | Từ lúc |
@@ -73,6 +75,8 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 
 | Khoản | Số lần | Giá trị (đồng) | Chi tiết |
 | --- | ---: | ---: | --- |
+| Hủy hàng hết hạn | 1 phiếu | 70.000 (giá vốn) | HH-20261114-01, 2 túi đậu phộng rang |
+| Hủy hàng tươi cuối ngày | 1 phiếu | 56.000 (giá vốn) | HC-20261114-01, 0,4 kg thịt ba chỉ |
 | Hủy món sau chế biến | 6 | 410.000 (theo giá bán) | Gồm 1 ngô chiên bơ bàn B05, đều do quản lý ca Đỗ Minh Tuấn duyệt |
 | Giảm giá theo chương trình | 19 hóa đơn | 820.000 | KM-11 |
 | Giảm giá ngoài chương trình | 3 hóa đơn | 420.000 | Quản lý ca duyệt, lý do: khách quen 2, khiếu nại món chậm 1 |
@@ -80,4 +84,4 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | Chênh lệch chốt ca | 1 | −20.000 | Ca B |
 | Chênh lệch kiểm kê | 2 | −252.444 (giá vốn) | Bia −2 chai đã duyệt, tôm sú −0,6 kg chờ duyệt |
 
-**Ghi chú của quản lý ca:** mực nướng hết tồn lúc 20:31, có 9 lần khách gọi bị chặn, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Gà rang muối trễ nhiều trong giờ cao điểm, đề nghị bếp trưởng xếp thêm 1 phụ bếp ca B cuối tuần. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái.
+**Ghi chú của quản lý ca:** mực nướng hết tồn lúc 20:31, có 9 lần khách gọi bị chặn, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Gà rang muối trễ nhiều trong giờ cao điểm, đề nghị bếp trưởng xếp thêm 1 phụ bếp ca B cuối tuần. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái. Thịt ba chỉ thừa 0,4 kg, đề nghị giảm lượng nhập thứ Bảy xuống 4,7 kg.

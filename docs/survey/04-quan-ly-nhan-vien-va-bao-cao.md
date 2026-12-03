@@ -100,9 +100,9 @@ flowchart LR
 | Tổng hợp công tháng | Tổng giờ, số ca, số lần muộn | Chủ quán tính lương |
 | Báo cáo doanh thu | Theo ngày kinh doanh, ca, khu vực, phương thức thanh toán: số hóa đơn, lượt khách, doanh thu trước giảm, giảm giá, phụ thu, hoàn tiền, doanh thu thuần | Chủ quán |
 | Thống kê món bán chạy | Top món theo số lượng và doanh thu, theo nhóm, theo kỳ | Chủ quán, bếp trưởng |
-| Báo cáo tồn kho | Tồn đầu, nhập, xuất bán, xuất hủy, điều chỉnh kiểm kê, tồn cuối, giá trị tồn, cảnh báo dưới mức tối thiểu | Chủ quán, thủ kho |
+| Báo cáo tồn kho | Tồn đầu, nhập, xuất bán, xuất hủy, điều chỉnh kiểm kê, tồn cuối, giá trị tồn, cảnh báo dưới mức tối thiểu, danh sách lô cận hạn và hết hạn | Chủ quán, thủ kho |
 | Báo cáo thời gian ra món | Theo món, bếp hoặc bar, khung giờ: số món, thời gian trung bình, số món trễ hạn, món bị chặn do hết tồn | Chủ quán, bếp trưởng, quản lý ca |
-| Báo cáo kiểm soát thất thoát | Hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền, chênh lệch kiểm kê, chênh lệch chốt ca, theo người thực hiện và người duyệt | Chủ quán |
+| Báo cáo kiểm soát thất thoát | Hủy hàng hết hạn, hủy hàng tươi cuối ngày, hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền, chênh lệch kiểm kê, chênh lệch chốt ca, theo người thực hiện và người duyệt | Chủ quán |
 
 ## 6. Biểu mẫu và hồ sơ sử dụng
 

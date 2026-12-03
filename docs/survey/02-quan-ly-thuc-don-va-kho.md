@@ -6,6 +6,13 @@
 
 Quản lý danh mục món ăn, đồ uống và giá bán để phục vụ gọi món và tính tiền. Quản lý nguyên liệu, nhập kho, xuất kho và kiểm kê để chủ quán biết lượng hàng tồn, giá vốn và phát hiện thất thoát. Thực đơn nối với kho qua **định mức**: mỗi món bán ra làm giảm tồn của các nguyên liệu tương ứng.
 
+Kho chia hàng thành hai loại để quản lý khác nhau:
+
+| Loại hàng | Ví dụ | Cách quản lý |
+| --- | --- | --- |
+| **Hàng tươi trong ngày** | Thịt, hải sản tươi, rau, đậu phụ, bún | Nhập buổi sáng và dùng hết trong ngày. Phần còn lại cuối ngày phải bỏ đi, nên **không cần theo dõi hạn sử dụng**. Chỉ ghi lại lượng hủy cuối ngày để điều chỉnh lượng nhập. |
+| **Hàng có hạn sử dụng** | Bia, nước ngọt, rượu, đồ đông lạnh, đồ khô, gia vị và đồ ăn vặt đóng gói | Để qua nhiều ngày nên **quản lý hạn sử dụng theo lô**: biết lô nào sắp hết hạn để bán trước, lô nào đã hết hạn để khóa và hủy. |
+
 ## 2. Đối tượng tham gia
 
 | Đối tượng | Công việc |
@@ -35,6 +42,7 @@ Thực đơn hiện có khoảng 80 món ăn chia các nhóm: Mồi nhậu, Đ�
 | M015 | Ngô chiên bơ | Mồi nhậu | Đĩa | 50.000 | Bếp | 8 phút |
 | M021 | Gà rang muối (nửa con) | Mồi nhậu | Đĩa | 180.000 | Bếp | 20 phút |
 | M034 | Mực nướng sa tế | Đồ nướng | Đĩa | 150.000 | Bếp nướng | 15 phút |
+| M036 | Ba chỉ nướng | Đồ nướng | Đĩa | 120.000 | Bếp nướng | 15 phút |
 | M041 | Lẩu thái hải sản | Lẩu | Nồi | 280.000 | Bếp | 12 phút |
 | D001 | Bia Hà Nội chai 450 ml | Bia chai | Chai | 18.000 | Bar | 3 phút |
 | D010 | Bia hơi | Bia hơi | Cốc 0,5 l | 15.000 | Bar | 3 phút |
@@ -81,6 +89,14 @@ flowchart LR
     KK -->|lệch| CQ["Chủ quán xem xét"]
 ```
 
+### 3.5. Hạn sử dụng
+
+| Loại hàng | Cách làm hiện tại | Vấn đề |
+| --- | --- | --- |
+| Hàng tươi trong ngày | Thủ kho nhập theo ước lượng. Cuối ngày bếp trưởng bỏ phần còn thừa, không ghi lại. | Không biết mỗi ngày bỏ đi bao nhiêu nên khó giảm lượng nhập. |
+| Bia, nước ngọt, rượu | Pha chế xếp két mới vào trong, két cũ ra ngoài theo thói quen. Không ghi hạn sử dụng. | Có lúc két cũ bị dồn xuống dưới, phát hiện bia hết hạn khi khách phàn nàn. |
+| Đồ đông lạnh, đồ khô, đồ đóng gói | Để trong tủ đông, kệ kho, thỉnh thoảng thủ kho xem nhãn. | Hàng hết hạn chỉ được phát hiện khi kiểm kê toàn bộ cuối tuần, có khi đã dùng cho món. |
+
 **Câu hỏi xác minh khi phỏng vấn chủ quán, bếp trưởng, thủ kho**
 
 - Giá bán có thay đổi theo khung giờ hay ngày lễ không? Có món theo thời giá (hải sản tính theo cân) không?
@@ -88,6 +104,8 @@ flowchart LR
 - Quán tính giá vốn theo giá nhập lần gần nhất hay bình quân?
 - Nguyên liệu nào cần kiểm kê hằng ngày? Mức chênh lệch nào thì chủ quán cần biết?
 - Bia hơi nhập theo bom bao nhiêu lít, có tính hao hụt do bọt không?
+- Những nguyên liệu nào chắc chắn dùng hết trong ngày, những nguyên liệu nào để qua ngày? Đồ đông lạnh để được bao lâu?
+- Trước hạn bao nhiêu ngày thì quán muốn được nhắc? Hàng cận hạn có được giảm giá để bán nhanh không? Nhà cung cấp có nhận đổi hàng cận hạn không?
 
 ## 4. Dữ liệu đầu vào
 
@@ -95,7 +113,8 @@ flowchart LR
 | --- | --- | --- |
 | Nhóm món, món | Mã, tên, nhóm, đơn vị bán, nơi chế biến, thời gian chế biến chuẩn, hình ảnh, trạng thái | Chủ quán, bếp trưởng |
 | Giá bán | Món, giá, ngày hiệu lực | Chủ quán |
-| Nguyên liệu | Mã, tên, đơn vị tính kho (kg, chai, lít, két), quy đổi (1 két = 24 chai), mức tồn tối thiểu, có kiểm kê hằng ngày không | Thủ kho |
+| Nguyên liệu | Mã, tên, đơn vị tính kho (kg, chai, lít, két), quy đổi (1 két = 24 chai), mức tồn tối thiểu, có kiểm kê hằng ngày không, **loại hàng** (tươi trong ngày hoặc có hạn sử dụng), số ngày cảnh báo cận hạn | Thủ kho |
+| Lô hàng | Nguyên liệu, phiếu nhập, số lượng, hạn sử dụng (bắt buộc với hàng có hạn sử dụng), ngày sản xuất nếu có | Thủ kho, theo nhãn hàng khi nhận |
 | Định mức | Món, nguyên liệu, lượng dùng cho một đơn vị món | Bếp trưởng đề xuất, chủ quán duyệt |
 | Nhà cung cấp | Tên, số điện thoại, mặt hàng cung cấp | Thủ kho |
 | Phiếu nhập | Ngày, nhà cung cấp, dòng nguyên liệu, số lượng, đơn giá, số phiếu giao | Thủ kho |
@@ -110,6 +129,8 @@ flowchart LR
 | Tồn khả dụng | Theo nguyên liệu: tồn sổ sách, lượng đang giữ cho order chưa thanh toán, tồn khả dụng | Kiểm tra khi gọi món (NV01), thủ kho |
 | Thẻ kho | Theo nguyên liệu: tồn đầu, nhập, xuất bán, xuất hủy, tồn cuối, giá vốn | Thủ kho, chủ quán |
 | Cảnh báo tồn thấp | Nguyên liệu dưới mức tối thiểu | Thủ kho đặt hàng |
+| Danh sách hàng cận hạn và hết hạn | Theo lô: nguyên liệu, số lượng, hạn sử dụng, số ngày còn lại | Thủ kho, quản lý ca, pha chế ưu tiên bán trước |
+| Phiếu hủy | Hủy hàng tươi cuối ngày, hủy hàng hết hạn: nguyên liệu, lô, số lượng, giá trị, người xác nhận | Báo cáo thất thoát (NV04) |
 | Biên bản kiểm kê | Số sổ sách, số thực tế, chênh lệch, lý do, người duyệt | Chủ quán, báo cáo tồn kho (NV04) |
 | Giá vốn món | Tổng chi phí nguyên liệu theo định mức | Chủ quán định giá, báo cáo lợi nhuận gộp |
 
@@ -125,6 +146,7 @@ Phụ lục mô phỏng: [Mẫu 02 · Phiếu nhập kho và biên bản kiểm 
 | KH-02 | Excel kho | Cột nhập, xuất, tồn. |
 | KH-03 | Phiếu lĩnh nguyên liệu của bếp | Ngày, nguyên liệu, số lượng. |
 | KH-04 | Bảng đếm kiểm kê | Số đếm, người đếm, chênh lệch. |
+| KH-05 | Nhãn hàng, hóa đơn nhà cung cấp có ghi hạn sử dụng | Cách ghi hạn sử dụng, cách đọc ngày trên vỏ chai và thùng. |
 
 ## 7. Quy tắc nghiệp vụ
 
@@ -138,7 +160,12 @@ Phụ lục mô phỏng: [Mẫu 02 · Phiếu nhập kho và biên bản kiểm 
 | QT-KH-03 | Đề xuất | Khi hóa đơn thanh toán (NV03), hệ thống tự xuất bán theo định mức của các món. Món hủy sau chế biến xuất theo định mức với lý do hao hụt. Đồ uống trả lại chưa mở không xuất. Tồn sổ sách của đồ đóng chai không được âm. | Bàn B05 thanh toán 21 chai bia, 1 ngô chiên bơ hủy sau chế biến. |
 | QT-KH-04 | Hiện trạng có bổ sung | Kiểm kê hằng ngày với đồ uống và nguyên liệu giá trị cao (hải sản, thịt bò), toàn bộ vào chủ nhật. Chênh lệch được ghi thành phiếu điều chỉnh tồn có lý do, không sửa đè số cũ. Chênh lệch trong ngưỡng do quản lý ca duyệt. Chênh lệch vượt 2% tồn sổ sách hoặc trên 200.000 đồng giá vốn của một nguyên liệu cần chủ quán duyệt; khi chưa duyệt, tồn sổ sách giữ nguyên. | Bia Hà Nội sổ sách 174 chai, thực tế 172 chai. |
 | QT-KH-05 | Hiện trạng | Nguyên liệu dưới mức tối thiểu được báo để thủ kho đặt hàng. | Mực khả dụng về 0 kg lúc 20:31. |
-| QT-KH-06 | Đề xuất | Tồn khả dụng = tồn sổ sách − lượng đang giữ. Khi phục vụ gửi món (NV01), hệ thống giữ số lượng × định mức của từng nguyên liệu. Lượng giữ được trả lại khi hủy món chưa chế biến hoặc trả lại đồ uống chưa mở; chuyển thành xuất bán khi hóa đơn thanh toán (QT-KH-03); chuyển thành xuất hao hụt khi hủy sau chế biến. Số phần còn có thể bán của một món = giá trị nhỏ nhất của (tồn khả dụng ÷ định mức) trên các nguyên liệu có định mức, làm tròn xuống. | Mực sổ sách 2,1 kg, đang giữ 1,8 kg cho 6 đĩa chưa thanh toán: còn bán được 1 đĩa. |
+| QT-KH-06 | Đề xuất | Tồn khả dụng = tồn sổ sách − lượng đang giữ. Khi phục vụ gửi món (NV01), hệ thống giữ số lượng × định mức của từng nguyên liệu. Lượng giữ được trả lại khi hủy món chưa chế biến hoặc trả lại đồ uống chưa mở; chuyển thành xuất bán khi hóa đơn thanh toán (QT-KH-03); chuyển thành xuất hao hụt khi hủy sau chế biến. Số phần còn có thể bán của một món = giá trị nhỏ nhất của (tồn khả dụng ÷ định mức) trên các nguyên liệu có định mức, làm tròn xuống. Lô đã hết hạn không tính vào tồn khả dụng (QT-KH-10). |
+| QT-KH-07 | Đề xuất | Mỗi nguyên liệu thuộc một trong hai loại: `Tươi trong ngày` hoặc `Có hạn sử dụng`. Hàng tươi không quản lý theo lô và hạn sử dụng. Hàng có hạn sử dụng bắt buộc nhập theo lô kèm hạn sử dụng; phiếu nhập thiếu hạn sử dụng không lưu được. | Nhập 5 két bia không ghi hạn sử dụng: bị chặn. |
+| QT-KH-08 | Đề xuất | Hàng có hạn sử dụng xuất theo nguyên tắc **hết hạn trước, xuất trước**: khi xuất bán, xuất hủy hay trả nhà cung cấp, hệ thống trừ lô có hạn sử dụng gần nhất trước. Kiểm kê đếm theo lô. | Bia có lô hạn 20/03/2027 và lô hạn 05/10/2027, bán 186 chai. |
+| QT-KH-09 | Đề xuất | Lô được đánh dấu `Cận hạn` khi số ngày còn lại ≤ ngưỡng cảnh báo của nguyên liệu (mặc định: bia, nước ngọt, rượu 30 ngày; đồ khô và đóng gói 15 ngày; đồ đông lạnh 7 ngày). Danh sách cận hạn hiện cho thủ kho, quản lý ca và pha chế hằng ngày để ưu tiên dùng trước hoặc đề xuất chủ quán giảm giá. | Coca-Cola lô hạn 05/12/2026, ngày 14/11/2026 còn 21 ngày. |
+| QT-KH-10 | Đề xuất | Từ ngày hết hạn, lô tự chuyển `Hết hạn`: không được xuất bán, không tính vào tồn khả dụng, món dùng nguyên liệu đó có thể tự `Tạm ngưng` (QT-TD-03). Thủ kho lập phiếu hủy hết hạn, quản lý ca xác nhận, giá trị hủy vào báo cáo thất thoát. | Đậu phộng rang 2 túi hạn 13/11/2026. |
+| QT-KH-11 | Đề xuất | Hàng tươi trong ngày còn lại sau khi đóng bếp được kiểm kê và lập **phiếu hủy cuối ngày** để tồn hàng tươi về 0. Quản lý ca ca B xác nhận. Tồn đầu ngày của hàng tươi luôn bằng 0. Lượng hủy cuối ngày được thống kê để thủ kho điều chỉnh lượng nhập. | Thịt ba chỉ còn 0,4 kg lúc 23:45. | Mực sổ sách 2,1 kg, đang giữ 1,8 kg cho 6 đĩa chưa thanh toán: còn bán được 1 đĩa. |
 
 ## 8. Hạn chế của quy trình hiện tại
 
@@ -146,6 +173,8 @@ Phụ lục mô phỏng: [Mẫu 02 · Phiếu nhập kho và biên bản kiểm 
 - Excel kho cập nhật cuối ngày nên không biết tồn thực trong ca, bếp chỉ biết hết hàng khi đã nhận món.
 - Xuất cho bếp theo phiếu lĩnh, không theo món bán, nên không phân biệt được dùng thật, hao hụt hay thất thoát.
 - Chênh lệch kiểm kê được sửa đè trên Excel, mất dấu vết.
+- Không theo dõi hạn sử dụng của bia, nước ngọt, đồ đông lạnh và đồ khô; hàng hết hạn chỉ phát hiện khi kiểm kê cuối tuần hoặc khi khách phàn nàn.
+- Hàng tươi bỏ đi cuối ngày không được ghi lại nên không biết nhập thừa bao nhiêu.
 
 ## 9. Yêu cầu đối với hệ thống mới
 
@@ -153,6 +182,9 @@ Phụ lục mô phỏng: [Mẫu 02 · Phiếu nhập kho và biên bản kiểm 
 | --- | --- |
 | YC-TD-01 | Quản lý nhóm món, món, giá bán theo hiệu lực, định mức nguyên liệu. Thay đổi thực đơn hiện ngay trên màn hình gọi món. |
 | YC-TD-02 | Tạm ngưng và mở bán món một chạm từ màn hình bếp hoặc bar, tự tạm ngưng món khi hết tồn khả dụng. |
+| YC-KH-07 | Phân loại nguyên liệu tươi trong ngày và có hạn sử dụng. Nhập hàng có hạn sử dụng theo lô, xuất theo lô hết hạn trước (QT-KH-07, QT-KH-08). |
+| YC-KH-08 | Danh sách cận hạn và hết hạn cập nhật hằng ngày, tự khóa lô hết hạn, lập phiếu hủy hết hạn có xác nhận (QT-KH-09, QT-KH-10). |
+| YC-KH-09 | Phiếu hủy hàng tươi cuối ngày, thống kê lượng hủy theo nguyên liệu và theo ngày (QT-KH-11). |
 | YC-KH-06 | Tính tồn khả dụng và số phần còn có thể bán theo QT-KH-06, cung cấp cho app gọi món kiểm tra trước khi nhận món. |
 | YC-KH-01 | Quản lý nguyên liệu, đơn vị quy đổi, nhà cung cấp, mức tồn tối thiểu. |
 | YC-KH-02 | Lập phiếu nhập nhiều dòng, tính giá vốn bình quân. Lập phiếu xuất hủy, trả nhà cung cấp, điều chỉnh. |
