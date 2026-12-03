@@ -29,18 +29,20 @@ Quản lý danh mục món ăn, đồ uống và giá bán để phục vụ g�
 
 Thực đơn hiện có khoảng 80 món ăn chia các nhóm: Mồi nhậu, Đồ nướng, Lẩu, Hải sản, Rau và cơm. Khoảng 30 đồ uống chia các nhóm: Bia chai, Bia lon, Bia hơi, Rượu, Nước ngọt và khác (đá, khăn lạnh). Ví dụ:
 
-| Mã | Món | Nhóm | Đơn vị bán | Giá bán (đồng) | Nơi làm |
-| --- | --- | --- | --- | ---: | --- |
-| M012 | Nem chua rán | Mồi nhậu | Đĩa | 65.000 | Bếp |
-| M015 | Ngô chiên bơ | Mồi nhậu | Đĩa | 50.000 | Bếp |
-| M021 | Gà rang muối (nửa con) | Mồi nhậu | Đĩa | 180.000 | Bếp |
-| M034 | Mực nướng sa tế | Đồ nướng | Đĩa | 150.000 | Bếp nướng |
-| M041 | Lẩu thái hải sản | Lẩu | Nồi | 280.000 | Bếp |
-| D001 | Bia Hà Nội chai 450 ml | Bia chai | Chai | 18.000 | Bar |
-| D010 | Bia hơi | Bia hơi | Cốc 0,5 l | 15.000 | Bar |
-| D020 | Coca-Cola lon | Nước ngọt | Lon | 20.000 | Bar |
-| D030 | Đá viên | Khác | Xô | 10.000 | Bar |
-| D031 | Khăn lạnh | Khác | Cái | 3.000 | Bar |
+| Mã | Món | Nhóm | Đơn vị bán | Giá bán (đồng) | Nơi làm | Thời gian chuẩn *(đề xuất)* |
+| --- | --- | --- | --- | ---: | --- | ---: |
+| M012 | Nem chua rán | Mồi nhậu | Đĩa | 65.000 | Bếp | 10 phút |
+| M015 | Ngô chiên bơ | Mồi nhậu | Đĩa | 50.000 | Bếp | 8 phút |
+| M021 | Gà rang muối (nửa con) | Mồi nhậu | Đĩa | 180.000 | Bếp | 20 phút |
+| M034 | Mực nướng sa tế | Đồ nướng | Đĩa | 150.000 | Bếp nướng | 15 phút |
+| M041 | Lẩu thái hải sản | Lẩu | Nồi | 280.000 | Bếp | 12 phút |
+| D001 | Bia Hà Nội chai 450 ml | Bia chai | Chai | 18.000 | Bar | 3 phút |
+| D010 | Bia hơi | Bia hơi | Cốc 0,5 l | 15.000 | Bar | 3 phút |
+| D020 | Coca-Cola lon | Nước ngọt | Lon | 20.000 | Bar | 3 phút |
+| D030 | Đá viên | Khác | Xô | 10.000 | Bar | 3 phút |
+| D031 | Khăn lạnh | Khác | Cái | 3.000 | Bar | 3 phút |
+
+Thời gian chuẩn do bếp trưởng đề xuất, chủ quán duyệt, dùng để tính hạn ra món trên màn hình bếp (QT-BG-09).
 
 ### 3.2. Nhập kho
 
@@ -91,7 +93,7 @@ flowchart LR
 
 | Nhóm dữ liệu | Trường cần khảo sát | Nguồn |
 | --- | --- | --- |
-| Nhóm món, món | Mã, tên, nhóm, đơn vị bán, nơi chế biến, hình ảnh, trạng thái | Chủ quán, bếp trưởng |
+| Nhóm món, món | Mã, tên, nhóm, đơn vị bán, nơi chế biến, thời gian chế biến chuẩn, hình ảnh, trạng thái | Chủ quán, bếp trưởng |
 | Giá bán | Món, giá, ngày hiệu lực | Chủ quán |
 | Nguyên liệu | Mã, tên, đơn vị tính kho (kg, chai, lít, két), quy đổi (1 két = 24 chai), mức tồn tối thiểu, có kiểm kê hằng ngày không | Thủ kho |
 | Định mức | Món, nguyên liệu, lượng dùng cho một đơn vị món | Bếp trưởng đề xuất, chủ quán duyệt |
@@ -104,7 +106,8 @@ flowchart LR
 
 | Đầu ra | Nội dung chính | Nơi sử dụng |
 | --- | --- | --- |
-| Thực đơn đang bán | Món, giá hiện hành, trạng thái | Phục vụ (NV01), thu ngân (NV03), in thực đơn |
+| Thực đơn đang bán | Món, giá hiện hành, thời gian chuẩn, trạng thái, số phần còn có thể bán | App gọi món (NV01), màn hình bếp, thu ngân (NV03), in thực đơn |
+| Tồn khả dụng | Theo nguyên liệu: tồn sổ sách, lượng đang giữ cho order chưa thanh toán, tồn khả dụng | Kiểm tra khi gọi món (NV01), thủ kho |
 | Thẻ kho | Theo nguyên liệu: tồn đầu, nhập, xuất bán, xuất hủy, tồn cuối, giá vốn | Thủ kho, chủ quán |
 | Cảnh báo tồn thấp | Nguyên liệu dưới mức tối thiểu | Thủ kho đặt hàng |
 | Biên bản kiểm kê | Số sổ sách, số thực tế, chênh lệch, lý do, người duyệt | Chủ quán, báo cáo tồn kho (NV04) |
@@ -129,12 +132,13 @@ Phụ lục mô phỏng: [Mẫu 02 · Phiếu nhập kho và biên bản kiểm 
 | --- | --- | --- | --- |
 | QT-TD-01 | Hiện trạng có bổ sung | Giá bán có ngày hiệu lực. Đổi giá là ban hành giá mới, không sửa giá cũ. Dòng order lưu giá tại thời điểm gọi; hóa đơn dùng giá đó. | Tăng giá gà rang muối từ 180.000 lên 190.000 lúc 17:00 khi bàn B05 đã gọi lúc 16:50. |
 | QT-TD-02 | Đề xuất | Mỗi món có định mức. Đồ uống đóng chai, lon định mức 1:1. Món chế biến có định mức các nguyên liệu chính; rau ăn kèm và gia vị không định mức, theo dõi bằng kiểm kê. | Mực nướng sa tế: 300 g mực, 20 g sa tế. |
-| QT-TD-03 | Hiện trạng có bổ sung | Món `Tạm ngưng` không gọi được (QT-BG-03). Món đóng chai tự tạm ngưng khi tồn sổ sách bằng 0. Món ngừng kinh doanh không xóa, chỉ ẩn khỏi thực đơn. | Tồn bia Hà Nội về 0 giữa ca. |
+| QT-TD-03 | Hiện trạng có bổ sung | Món `Tạm ngưng` không gọi được (QT-BG-03). Món tự tạm ngưng khi số phần còn có thể bán tính từ tồn khả dụng về 0, và tự mở bán lại khi có phiếu nhập hoặc khi tồn giữ được trả lại. Món ngừng kinh doanh không xóa, chỉ ẩn khỏi thực đơn. | Tồn bia Hà Nội về 0 giữa ca. |
 | QT-KH-01 | Hiện trạng có bổ sung | Mỗi lần nhập có một phiếu nhập, ghi nhà cung cấp và đơn giá. Giá vốn tính theo bình quân gia quyền sau mỗi lần nhập. Phiếu đã ghi không xóa, sai thì lập phiếu điều chỉnh. | Nhập 5 két bia giá 300.000/két khi tồn 10 két giá 290.000/két. |
 | QT-KH-02 | Hiện trạng | Hàng tươi không đạt chất lượng được trả ngay khi nhận và không nhập kho. Hàng lỗi phát hiện sau khi nhập phải lập phiếu trả nhà cung cấp. | Nhận 5 kg mực, 0,5 kg ươn. |
 | QT-KH-03 | Đề xuất | Khi hóa đơn thanh toán (NV03), hệ thống tự xuất bán theo định mức của các món. Món hủy sau chế biến xuất theo định mức với lý do hao hụt. Đồ uống trả lại chưa mở không xuất. Tồn sổ sách của đồ đóng chai không được âm. | Bàn B05 thanh toán 21 chai bia, 1 ngô chiên bơ hủy sau chế biến. |
 | QT-KH-04 | Hiện trạng có bổ sung | Kiểm kê hằng ngày với đồ uống và nguyên liệu giá trị cao (hải sản, thịt bò), toàn bộ vào chủ nhật. Chênh lệch được ghi thành phiếu điều chỉnh tồn có lý do, không sửa đè số cũ. Chênh lệch trong ngưỡng do quản lý ca duyệt. Chênh lệch vượt 2% tồn sổ sách hoặc trên 200.000 đồng giá vốn của một nguyên liệu cần chủ quán duyệt; khi chưa duyệt, tồn sổ sách giữ nguyên. | Bia Hà Nội sổ sách 174 chai, thực tế 172 chai. |
-| QT-KH-05 | Hiện trạng | Nguyên liệu dưới mức tối thiểu được báo để thủ kho đặt hàng. | Mực còn 0 kg lúc 20:40. |
+| QT-KH-05 | Hiện trạng | Nguyên liệu dưới mức tối thiểu được báo để thủ kho đặt hàng. | Mực khả dụng về 0 kg lúc 20:31. |
+| QT-KH-06 | Đề xuất | Tồn khả dụng = tồn sổ sách − lượng đang giữ. Khi phục vụ gửi món (NV01), hệ thống giữ số lượng × định mức của từng nguyên liệu. Lượng giữ được trả lại khi hủy món chưa chế biến hoặc trả lại đồ uống chưa mở; chuyển thành xuất bán khi hóa đơn thanh toán (QT-KH-03); chuyển thành xuất hao hụt khi hủy sau chế biến. Số phần còn có thể bán của một món = giá trị nhỏ nhất của (tồn khả dụng ÷ định mức) trên các nguyên liệu có định mức, làm tròn xuống. | Mực sổ sách 2,1 kg, đang giữ 1,8 kg cho 6 đĩa chưa thanh toán: còn bán được 1 đĩa. |
 
 ## 8. Hạn chế của quy trình hiện tại
 
@@ -148,7 +152,8 @@ Phụ lục mô phỏng: [Mẫu 02 · Phiếu nhập kho và biên bản kiểm 
 | Mã | Yêu cầu đề xuất |
 | --- | --- |
 | YC-TD-01 | Quản lý nhóm món, món, giá bán theo hiệu lực, định mức nguyên liệu. Thay đổi thực đơn hiện ngay trên màn hình gọi món. |
-| YC-TD-02 | Tạm ngưng và mở bán món một chạm từ màn hình bếp hoặc bar, tự tạm ngưng đồ đóng chai khi hết tồn. |
+| YC-TD-02 | Tạm ngưng và mở bán món một chạm từ màn hình bếp hoặc bar, tự tạm ngưng món khi hết tồn khả dụng. |
+| YC-KH-06 | Tính tồn khả dụng và số phần còn có thể bán theo QT-KH-06, cung cấp cho app gọi món kiểm tra trước khi nhận món. |
 | YC-KH-01 | Quản lý nguyên liệu, đơn vị quy đổi, nhà cung cấp, mức tồn tối thiểu. |
 | YC-KH-02 | Lập phiếu nhập nhiều dòng, tính giá vốn bình quân. Lập phiếu xuất hủy, trả nhà cung cấp, điều chỉnh. |
 | YC-KH-03 | Tự xuất bán theo định mức khi hóa đơn thanh toán và xuất hao hụt khi hủy món sau chế biến (QT-KH-03). |

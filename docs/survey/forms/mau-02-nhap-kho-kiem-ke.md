@@ -42,7 +42,7 @@
 
 Ghi chú:
 
-- **Xuất bán** do hệ thống tự trừ theo định mức khi hóa đơn thanh toán (QT-KH-03). Mực: 7 đĩa × 0,3 kg = 2,1 kg, nên món M034 tự chuyển `Tạm ngưng` lúc 20:40 (xem [mẫu 01](mau-01-phieu-order.md)).
+- **Xuất bán** do hệ thống tự trừ theo định mức khi hóa đơn thanh toán (QT-KH-03). Mực: 7 đĩa × 0,3 kg = 2,1 kg. Đĩa thứ 7 được giữ tồn lúc 20:31 nên tồn khả dụng về 0 và món M034 tự chuyển `Tạm ngưng`. Lần gọi mực của bàn B05 lúc 20:38 bị chặn ngay trên app (xem [mẫu 01](mau-01-phieu-order.md)).
 - Tôm sú: 22 nồi lẩu thái × 0,1 kg = 2,2 kg. Ngô ngọt: 31 đĩa ngô chiên bơ × 0,1 kg = 3,1 kg.
 - **Xuất hủy ngô ngọt 0,1 kg** là hao hụt của dòng ngô chiên bơ hủy sau chế biến tại bàn B05 (định mức 100 g/đĩa).
 - Bia Hà Nội bán 186 chai đã trừ 3 chai bàn B05 trả lại.

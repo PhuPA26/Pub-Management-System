@@ -36,7 +36,7 @@ Tính trên dòng hóa đơn đã thanh toán, không tính món hủy và đồ
 | 2 | Ngô chiên bơ | 31 đĩa | 1.550.000 |
 | 3 | Lẩu thái hải sản | 22 nồi | 6.160.000 |
 | 4 | Gà rang muối (nửa con) | 19 đĩa | 3.420.000 |
-| 5 | Mực nướng sa tế | 7 đĩa | 1.050.000 (hết hàng lúc 20:40, 1 đĩa đã hoàn tiền ở mục 4) |
+| 5 | Mực nướng sa tế | 7 đĩa | 1.050.000 (hết tồn lúc 20:31, 1 đĩa đã hoàn tiền ở mục 5) |
 
 Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 
@@ -57,7 +57,19 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | Mực ống tươi | 0 kg | 0 | 0 kg | 0 | Dưới mức tối thiểu 1 kg |
 | Tôm sú | 1,4 kg | Chờ duyệt −0,6 | 1,4 kg | 532.000 | Có chênh lệch chờ chủ quán duyệt, chưa trừ vào tồn |
 
-## 4. Kiểm soát thất thoát
+## 4. Thời gian ra món (QT-BC-05)
+
+| Nơi làm | Số món | Thời gian trung bình | Trễ hạn | Tỷ lệ trễ | Trễ nhiều nhất |
+| --- | ---: | --- | ---: | ---: | --- |
+| Bếp | 214 | 11 phút 40 giây | 17 | 7,9% | Gà rang muối, 19:30–20:30 (6 lần) |
+| Bếp nướng | 63 | 13 phút 05 giây | 5 | 7,9% | Mực nướng sa tế |
+| Bar | 512 | 2 phút 10 giây | 4 | 0,8% | |
+
+| Món bị chặn do hết tồn | Số lần gọi bị chặn | Từ lúc |
+| --- | ---: | --- |
+| Mực nướng sa tế | 9 | 20:31 |
+
+## 5. Kiểm soát thất thoát
 
 | Khoản | Số lần | Giá trị (đồng) | Chi tiết |
 | --- | ---: | ---: | --- |
@@ -68,4 +80,4 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | Chênh lệch chốt ca | 1 | −20.000 | Ca B |
 | Chênh lệch kiểm kê | 2 | −252.444 (giá vốn) | Bia −2 chai đã duyệt, tôm sú −0,6 kg chờ duyệt |
 
-**Ghi chú của quản lý ca:** món mực nướng hết hàng lúc 20:40, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái.
+**Ghi chú của quản lý ca:** mực nướng hết tồn lúc 20:31, có 9 lần khách gọi bị chặn, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Gà rang muối trễ nhiều trong giờ cao điểm, đề nghị bếp trưởng xếp thêm 1 phụ bếp ca B cuối tuần. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái.

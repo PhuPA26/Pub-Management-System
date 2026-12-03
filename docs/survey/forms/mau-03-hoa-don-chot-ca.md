@@ -29,7 +29,7 @@
 | Chuyển khoản | 518.000 | Mã giao dịch giả lập FT26318-0047, nội dung "HD20261114-0047" |
 | **Cộng** | **1.018.000** | Khớp tổng thanh toán (QT-HD-04) |
 
-**Không tính trên hóa đơn:** 1 ngô chiên bơ hủy sau chế biến (quản lý ca Đỗ Minh Tuấn duyệt), 1 mực nướng sa tế hủy do hết món, 3 chai bia trả lại chưa mở. Chi tiết tại [mẫu 01](mau-01-phieu-order.md).
+**Không tính trên hóa đơn:** 1 ngô chiên bơ hủy sau chế biến (quản lý ca Đỗ Minh Tuấn duyệt) và 3 chai bia trả lại chưa mở. Món mực nướng sa tế bị chặn ngay khi gọi vì hết tồn nên không có trong order. Chi tiết tại [mẫu 01](mau-01-phieu-order.md).
 
 **Giao dịch khi thanh toán (QT-HD-06):** hóa đơn `Đã thanh toán` → order OD-20261114-031 đóng → kho trừ theo định mức → bàn B05 chuyển `Chờ dọn` → 21:56 phục vụ xác nhận dọn xong, bàn về `Trống`.
 
