@@ -4,7 +4,7 @@
 
 **Mã mẫu:** BG-02  
 **Bàn:** B05 (tầng 1, 6 chỗ) · **Số khách:** 4 · **Ngày kinh doanh:** 14/11/2026 (thứ Bảy)  
-**Thu ngân xếp bàn:** Lê Thị Hoa (ca B) · **Phục vụ:** Trần Văn Nam (ca B, khu tầng 1)
+**Thu ngân phụ trách bàn:** Đặng Thu Hằng (ca B) · **Thu ngân thanh toán:** Lê Thị Hoa (ca B) · **Phục vụ:** Trần Văn Nam (ca B, khu tầng 1)
 
 ## 1. Phiếu order giấy (hiện trạng)
 
@@ -27,7 +27,7 @@ Phiếu ba liên, phục vụ ghi tay. Liên 1 đưa bếp hoặc bar, liên 2 p
 | Giờ | Thao tác | Dữ liệu trên hệ thống |
 | --- | --- | --- |
 | 18:40 | Khách đến quầy, thu ngân nhập 4 khách, khu vực "trong nhà" | Còn 9/30 bàn trống. 5 bàn trong nhà đủ 4 chỗ trở lên: B02, B05, B09, B12, B14. B09 có đặt trước lúc 19:15 nên bị cảnh báo (QT-BG-02). |
-| 18:40 | Thu ngân chọn B05 | B05: `Trống` → `Đang phục vụ`. Mở order OD-20261114-031. Còn 8/30 bàn trống. |
+| 18:40 | Thu ngân phụ trách bàn chọn B05 | B05: `Trống` → `Đang phục vụ`. Mở order OD-20261114-031. Còn 8/30 bàn trống. |
 | 18:41 | Hệ thống báo phục vụ | App của Trần Văn Nam: "Bàn B05, 4 khách". |
 | 18:42 | Phục vụ dẫn khách vào bàn | |
 

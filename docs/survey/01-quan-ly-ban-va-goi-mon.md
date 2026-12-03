@@ -8,7 +8,7 @@ Quản lý chỗ ngồi của khách từ khi khách đến hoặc đặt trư�
 
 Trong hệ thống mới, nghiệp vụ được thiết kế lại theo ba ý chính:
 
-1. **Thu ngân là đầu mối đăng ký bàn.** Khách đăng ký tại quầy thu ngân (hoặc đặt trước qua điện thoại). Thu ngân xếp bàn trực tiếp trên hệ thống từ danh sách bàn còn trống.
+1. **Đăng ký bàn tại quầy thu ngân, mỗi loại bàn có một người xếp.** Khách đăng ký tại quầy (hoặc đặt trước qua điện thoại). Bàn thường (tầng 1 và sân) do **thu ngân phụ trách bàn** xếp trực tiếp trên hệ thống từ danh sách bàn còn trống. Phòng VIP (phòng riêng tầng 2) do **quản lý ca** xếp. Trong ca B có hai thu ngân: một người chỉ lo đặt và xếp bàn, một người chỉ lo thanh toán, nên không có chuyện hai thu ngân cùng chọn một bàn.
 2. **Phục vụ gọi món trên app.** Phục vụ nhập món trực tiếp trên app (điện thoại hoặc máy tính bảng). Hệ thống kiểm tra tồn kho có đủ cho số lượng gọi không trước khi nhận món.
 3. **Món đã gọi lên thẳng màn hình bếp và bar.** Mỗi món có hạn ra món, bếp theo dõi thời gian để khách không phải chờ quá lâu.
 
@@ -17,10 +17,11 @@ Trong hệ thống mới, nghiệp vụ được thiết kế lại theo ba ý c
 | Đối tượng | Công việc trong hệ thống mới |
 | --- | --- |
 | Khách hàng | Đăng ký bàn tại quầy thu ngân hoặc đặt trước, gọi món qua phục vụ, yêu cầu đổi chỗ. |
-| Thu ngân | Nhận đăng ký và đặt bàn, xem số bàn trống, xếp bàn cho khách trên hệ thống, chuyển, gộp và tách bàn theo yêu cầu. |
+| Thu ngân phụ trách bàn | Nhận đăng ký và đặt bàn thường, xem số bàn trống, xếp bàn cho khách trên hệ thống, chuyển, gộp và tách bàn theo yêu cầu. Ca A vắng khách nên một thu ngân kiêm cả việc thanh toán. |
+| Thu ngân thanh toán | Chỉ lập hóa đơn và thu tiền (NV03). Không xếp bàn. Khi khách hỏi bàn thì chuyển sang thu ngân phụ trách bàn. |
 | Phục vụ | Dẫn khách tới bàn đã xếp, gọi món và thêm món trên app, nhận thông báo món xong để bưng ra, đề nghị hủy món, báo khách gọi thanh toán, dọn bàn. |
 | Bếp và quầy bar | Nhận món trên màn hình bếp hoặc bar, cập nhật trạng thái, ra món trong hạn, báo hết món. |
-| Quản lý ca | Theo dõi bàn và món quá hạn, điều phối bếp giờ cao điểm, duyệt hủy món đã chế biến, xử lý khiếu nại. |
+| Quản lý ca | Nhận đặt và xếp phòng VIP (P01–P04), theo dõi bàn và món quá hạn, điều phối bếp giờ cao điểm, duyệt hủy món đã chế biến, xử lý khiếu nại. |
 
 ## 3. Quy trình nghiệp vụ hiện tại
 
@@ -72,13 +73,23 @@ flowchart LR
 
 | Bước | Ai | Công việc trên hệ thống | Kết quả |
 | --- | --- | --- | --- |
-| 1. Tiếp nhận | Thu ngân tại quầy (khách đến trực tiếp) hoặc qua điện thoại (đặt trước) | Nhập số khách, khu vực mong muốn. Đặt trước thì nhập thêm tên, số điện thoại, giờ đến. | Yêu cầu đăng ký bàn. |
+| 1. Tiếp nhận | Thu ngân phụ trách bàn tại quầy (khách đến trực tiếp) hoặc qua điện thoại (đặt trước) | Nhập số khách, khu vực mong muốn. Đặt trước thì nhập thêm tên, số điện thoại, giờ đến. Nếu khách muốn **phòng VIP**, thu ngân chuyển yêu cầu cho quản lý ca trên hệ thống (xem bước 3b). | Yêu cầu đăng ký bàn. |
 | 2. Xem bàn trống | Hệ thống | Hiện sơ đồ bàn theo khu vực và **số lượng bàn còn trống**, lọc những bàn đủ chỗ cho số khách. Bàn đã có đặt trước trong 60 phút tới được đánh dấu để tránh xếp nhầm. | Danh sách bàn phù hợp. |
-| 3. Xếp bàn | Thu ngân | Chọn bàn (hoặc ghép hai bàn liền kề khi đông khách). Hệ thống đổi trạng thái bàn ngay, các máy khác không chọn được bàn này nữa. | Bàn `Đang phục vụ` (khách vào luôn) hoặc `Đã đặt` (đặt trước). |
+| 3a. Xếp bàn thường | Thu ngân phụ trách bàn | Chọn bàn trong khu tầng 1 hoặc sân (hoặc ghép hai bàn liền kề khi đông khách). Hệ thống đổi trạng thái bàn ngay. | Bàn `Đang phục vụ` (khách vào luôn) hoặc `Đã đặt` (đặt trước). |
+| 3b. Xếp phòng VIP | Quản lý ca | Xem các phòng P01–P04 còn trống, xếp phòng, báo khách mức phụ thu phòng riêng (NV03). | Phòng `Đang phục vụ` hoặc `Đã đặt`. |
 | 4. Báo phục vụ | Hệ thống | Gửi thông báo lên app của phục vụ phụ trách khu vực: bàn, số khách. Phục vụ dẫn khách tới bàn. | Khách ngồi đúng bàn đã xếp. |
 | 5. Hết chỗ | Thu ngân | Nếu không còn bàn phù hợp, ghi khách vào danh sách chờ, hệ thống báo khi có bàn chuyển `Trống`. | Danh sách chờ. |
 
-Chuyển, gộp và tách bàn cũng do thu ngân làm trên hệ thống khi phục vụ báo yêu cầu của khách, để sơ đồ bàn luôn đúng.
+Chuyển, gộp và tách bàn cũng do người xếp loại bàn đó làm trên hệ thống khi phục vụ báo yêu cầu của khách: thu ngân phụ trách bàn với bàn thường, quản lý ca khi có phòng VIP. Như vậy sơ đồ bàn luôn đúng và mỗi bàn chỉ có một người được quyền xếp.
+
+**Vì sao không xảy ra hai người cùng chọn một bàn.** Quyền xếp bàn được chia theo người và theo loại bàn, không chia theo máy:
+
+| Ca | Bàn thường (B, S) | Phòng VIP (P) | Thanh toán |
+| --- | --- | --- | --- |
+| Ca A 10:00–16:00 | Thu ngân ca A | Quản lý ca | Thu ngân ca A (kiêm, vì chỉ có một người) |
+| Ca B 16:00–24:00 | Thu ngân phụ trách bàn | Quản lý ca | Thu ngân thanh toán |
+
+Mỗi bàn chỉ có đúng một người được xếp trong ca, nên hai người không thể chọn cùng một bàn. Hệ thống vẫn kiểm tra trạng thái bàn ngay lúc lưu như một lớp chặn cuối, ví dụ khi quản lý ca phải tạm đứng quầy thay.
 
 ### 4.2. Gọi món trên app và kiểm tra tồn kho
 
@@ -118,7 +129,7 @@ flowchart LR
 
 | Hạn chế | Cách hệ thống mới giải quyết |
 | --- | --- |
-| H1. Xếp bàn không có đầu mối, không biết số bàn trống | Thu ngân là đầu mối duy nhất xếp bàn, nhìn số bàn trống theo thời gian thực. Một bàn chỉ được xếp một lần (QT-BG-01). Bàn sắp có khách đặt được cảnh báo (QT-BG-02). |
+| H1. Xếp bàn không có đầu mối, không biết số bàn trống | Mỗi loại bàn có đúng một người xếp trong ca (thu ngân phụ trách bàn với bàn thường, quản lý ca với phòng VIP), nhìn số bàn trống theo thời gian thực, nên không xếp trùng (QT-BG-01). Bàn sắp có khách đặt được cảnh báo (QT-BG-02). |
 | H2. Phiếu giấy thất lạc, nhận món đã hết nguyên liệu | Order điện tử gắn với bàn, không thất lạc, không sai bàn. Tồn kho được kiểm tra **trước khi** nhận món, món không đủ nguyên liệu bị chặn ngay tại bàn (QT-BG-03). |
 | H3. Bếp không theo dõi thời gian, khách chờ lâu | Món lên thẳng màn hình bếp với hạn ra món, cảnh báo vàng và đỏ, quản lý ca thấy món trễ để điều phối (QT-BG-09). |
 
@@ -161,21 +172,21 @@ Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/
 
 | Mã | Loại | Quy tắc | Trường hợp cần thử |
 | --- | --- | --- | --- |
-| QT-BG-01 | Đề xuất | Chỉ thu ngân (hoặc quản lý ca) xếp bàn. Bàn chỉ xếp được khi ở trạng thái `Trống`, hoặc `Đã đặt` cho đúng khách đã đặt. Mỗi bàn có tối đa một order đang mở. Hai máy cùng chọn một bàn thì chỉ máy đầu tiên thành công. | Hai thu ngân cùng chọn bàn B05 trong một giây. |
+| QT-BG-01 | Đề xuất | Bàn thường (tầng 1, sân) chỉ do thu ngân được giao vai **phụ trách bàn** trong ca xếp. Phòng VIP (P01–P04) chỉ do quản lý ca xếp. Mỗi ca có đúng một người phụ trách bàn; ca B tách riêng thu ngân phụ trách bàn và thu ngân thanh toán, thu ngân thanh toán không có quyền xếp bàn. Bàn chỉ xếp được khi ở trạng thái `Trống`, hoặc `Đã đặt` cho đúng khách đã đặt. Mỗi bàn có tối đa một order đang mở. | Thu ngân thanh toán ca B thử xếp bàn B05: bị từ chối. Thu ngân phụ trách bàn thử xếp phòng P02: bị từ chối, yêu cầu được chuyển cho quản lý ca. |
 | QT-BG-02 | Hiện trạng có bổ sung | Đặt bàn giữ đến giờ hẹn + 15 phút, quá hạn thì chuyển `Không đến` và bàn về `Trống`. Không nhận hai đặt bàn cho cùng một bàn trong khung 2 giờ. Khi xếp khách vãng lai vào bàn có đặt trước trong 60 phút tới, hệ thống cảnh báo thu ngân. | Xếp khách vãng lai vào B05 lúc 18:20 khi B05 đã đặt lúc 19:00. |
 | QT-BG-03 | Đề xuất | Chỉ gọi được món `Đang bán`. Khi gửi món, mỗi nguyên liệu phải có tồn khả dụng ≥ số lượng × định mức (QT-KH-06). Đủ thì giữ tồn, không đủ thì chặn dòng và báo số phần còn lại. Khi số phần còn lại về 0, món tự chuyển `Tạm ngưng`. | Mực còn 0,3 kg khả dụng, bàn B05 gọi 2 mực nướng sa tế (định mức 0,3 kg). |
 | QT-BG-04 | Hiện trạng có bổ sung | Hủy món: dòng `Chờ làm` thì phục vụ tự hủy, ghi lý do, tồn đang giữ được trả lại. Dòng `Đang làm` hoặc `Đã xong` thì phục vụ đề nghị, quản lý ca duyệt, không tính tiền, nguyên liệu ghi hao hụt theo định mức (NV02). | Khách hủy ngô chiên bơ khi bếp đã làm xong. |
-| QT-BG-05 | Hiện trạng có bổ sung | Thu ngân chuyển, gộp, tách bàn trên hệ thống. Chuyển bàn: bàn đích phải `Trống`, toàn bộ dòng order chuyển sang và giữ giờ gọi gốc, bàn nguồn về `Chờ dọn`. Gộp: hai order thành một, bàn bị gộp về `Chờ dọn`. Màn hình bếp tự đổi số bàn của các món chưa ra. Nếu bàn đã in hóa đơn tạm thì hóa đơn tạm bị hủy (NV03). | Chuyển S03 vào B07 khi bếp đang làm gà rang muối của S03. |
+| QT-BG-05 | Hiện trạng có bổ sung | Người có quyền xếp loại bàn đó (QT-BG-01) chuyển, gộp, tách bàn trên hệ thống. Chuyển giữa bàn thường và phòng VIP cần quản lý ca. Chuyển bàn: bàn đích phải `Trống`, toàn bộ dòng order chuyển sang và giữ giờ gọi gốc, bàn nguồn về `Chờ dọn`. Gộp: hai order thành một, bàn bị gộp về `Chờ dọn`. Màn hình bếp tự đổi số bàn của các món chưa ra. Nếu bàn đã in hóa đơn tạm thì hóa đơn tạm bị hủy (NV03). | Chuyển S03 vào B07 khi bếp đang làm gà rang muối của S03. |
 | QT-BG-06 | Hiện trạng | Đồ uống đóng chai chưa mở được trả lại trước khi thanh toán. Số lượng dòng giảm, không cần duyệt, không ghi hao hụt, tồn giữ được trả lại. | Bàn B05 gọi 24 chai, trả 3 chai. |
 | QT-BG-07 | Đề xuất | Bàn chuyển `Chờ thanh toán` khi phục vụ yêu cầu thanh toán, `Chờ dọn` chỉ khi hóa đơn đã thanh toán đủ (NV03), `Trống` khi phục vụ xác nhận dọn xong. Khi bàn `Chờ thanh toán`, gọi thêm món sẽ hủy hóa đơn tạm. | Khách gọi thêm bia sau khi đã in hóa đơn tạm. |
-| QT-BG-08 | Đề xuất | Chỉ nhân viên có ca đang hiệu lực và đã chấm công vào mới xếp bàn, gọi món, hủy món (QT-NV-04). Phục vụ chỉ gọi món cho bàn thuộc khu vực mình trong ca, trừ khi quản lý ca điều chuyển. | Phục vụ khu sân gọi món cho bàn B05 trong nhà. |
+| QT-BG-08 | Đề xuất | Chỉ nhân viên có ca đang hiệu lực và đã chấm công vào mới xếp bàn, gọi món, hủy món (QT-NV-04). Vai trò phụ trách bàn hoặc thanh toán của thu ngân được gán theo lịch ca (NV04). Phục vụ chỉ gọi món cho bàn thuộc khu vực mình trong ca, trừ khi quản lý ca điều chuyển. | Phục vụ khu sân gọi món cho bàn B05 trong nhà. |
 | QT-BG-09 | Đề xuất | Hạn ra món = giờ gọi + thời gian chế biến chuẩn của món. Màn hình bếp và bar xếp theo giờ gọi. Dòng chuyển vàng khi đã dùng 80% thời gian chuẩn, đỏ khi quá hạn. Dòng đỏ báo lên màn hình quản lý ca. Món ra trễ được ghi nhận cho báo cáo (QT-BC-05). | Gà rang muối chuẩn 20 phút, gọi 18:45, 19:01 chưa xong. |
 
 ## 9. Yêu cầu đối với hệ thống mới
 
 | Mã | Yêu cầu đề xuất |
 | --- | --- |
-| YC-BG-01 | Màn hình xếp bàn cho thu ngân: sơ đồ theo khu vực, màu theo trạng thái, đếm số bàn trống theo số chỗ, lọc bàn phù hợp số khách, xếp bàn một chạm (QT-BG-01). |
+| YC-BG-01 | Màn hình xếp bàn cho thu ngân phụ trách bàn và quản lý ca: sơ đồ theo khu vực, màu theo trạng thái, đếm số bàn trống theo số chỗ, lọc bàn phù hợp số khách, xếp bàn một chạm. Mỗi người chỉ thao tác được loại bàn của mình; yêu cầu phòng VIP được chuyển cho quản lý ca (QT-BG-01). |
 | YC-BG-02 | Quản lý đặt bàn và danh sách chờ, cảnh báo trùng, tự nhả bàn quá hạn (QT-BG-02). |
 | YC-BG-03 | App gọi món cho phục vụ trên điện thoại hoặc máy tính bảng: chọn món theo nhóm, tìm kiếm, ghi chú, hiện số phần còn có thể bán, gửi nhiều món trong một lần xác nhận. |
 | YC-BG-04 | Kiểm tra và giữ tồn kho khi gửi món theo QT-BG-03. Các dòng được nhận và giữ tồn trong một giao dịch. |

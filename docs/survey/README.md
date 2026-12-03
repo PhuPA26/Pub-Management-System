@@ -4,7 +4,7 @@
 
 ## Đặt vấn đề và ý nghĩa của hệ thống
 
-**Đặt vấn đề.** Trong kịch bản, Quán nhậu Sông Quê (tên giả định) có 30 bàn, khoảng 150 chỗ ngồi và 22 nhân viên chia hai ca. Trung bình mỗi ngày quán phục vụ 55–70 lượt bàn. Thông tin hiện được ghi ở nhiều nơi: phiếu order giấy ba liên cho phục vụ, bếp và thu ngân, bảng trắng cho sơ đồ bàn, Excel cho kho, sổ giấy cho chấm công, Zalo và điện thoại cho đặt bàn. Cách làm này gây ra các vấn đề sau:
+**Đặt vấn đề.** Trong kịch bản, Quán nhậu Sông Quê (tên giả định) có 30 bàn, khoảng 150 chỗ ngồi và 23 nhân viên chia hai ca. Trung bình mỗi ngày quán phục vụ 55–70 lượt bàn. Thông tin hiện được ghi ở nhiều nơi: phiếu order giấy ba liên cho phục vụ, bếp và thu ngân, bảng trắng cho sơ đồ bàn, Excel cho kho, sổ giấy cho chấm công, Zalo và điện thoại cho đặt bàn. Cách làm này gây ra các vấn đề sau:
 
 - Phiếu order bị thất lạc hoặc ghi sai số bàn, nên bếp làm nhầm bàn, món lên chậm, thu ngân tính thiếu món.
 - Khi chuyển hoặc gộp bàn, phiếu không đi theo bàn mới, nên hóa đơn thiếu món hoặc bị tính hai lần.
@@ -31,7 +31,7 @@ Nhóm chưa khảo sát trực tiếp tại một quán cụ thể, nên phần 
 | --- | --- |
 | Cơ sở mô phỏng | Quán nhậu Sông Quê (tên giả định), một cơ sở tại Hà Nội, hộ kinh doanh do chủ quán trực tiếp điều hành. |
 | Quy mô | 30 bàn, khoảng 150 chỗ ngồi: tầng 1 có 16 bàn, sân trước 10 bàn, tầng 2 có 4 phòng riêng. Mở cửa 10:00–24:00, bếp nhận món đến 23:30. Chi tiết tại [00. Tổng quan quán nhậu](00-tong-quan-quan-nhau.md). |
-| Nhân sự | 22 người: 1 chủ quán, 2 quản lý ca, 2 thu ngân, 8 phục vụ, 1 bếp trưởng, 3 phụ bếp, 2 pha chế quầy bar, 1 thủ kho kiêm mua hàng và 2 bảo vệ kiêm giữ xe. |
+| Nhân sự | 23 người: 1 chủ quán, 2 quản lý ca, 3 thu ngân (ca A 1 người, ca B 2 người: một phụ trách bàn, một phụ trách thanh toán), 8 phục vụ, 1 bếp trưởng, 3 phụ bếp, 2 pha chế quầy bar, 1 thủ kho kiêm mua hàng và 2 bảo vệ kiêm giữ xe. |
 | Người thực hiện | TV1, TV2 |
 | Công cụ trong kịch bản | Phiếu order giấy ba liên, bảng trắng sơ đồ bàn, máy tính tiền in hóa đơn đơn giản, Excel cho kho, sổ chấm công giấy, Zalo và điện thoại để đặt bàn. |
 | Phương pháp xây dựng hồ sơ | Mô tả quy trình theo vị trí công việc, dựng biểu mẫu mô phỏng và kiểm tra chéo số liệu giữa các nghiệp vụ theo mã bàn, mã order, mã hóa đơn, ngày kinh doanh và ca. |
@@ -42,7 +42,7 @@ Các biểu mẫu dùng chung một ca minh họa: bàn B05, tối ngày 14/11/2
 
 | Mẫu | Nghiệp vụ đối chiếu | Nội dung minh họa |
 | --- | --- | --- |
-| [01. Phiếu order và màn hình bếp](forms/mau-01-phieu-order.md) | 01, 02, 03 | Thu ngân xếp bàn từ số bàn trống, gọi món trên app có kiểm tra tồn, món bị chặn do hết tồn, hạn ra món trên màn hình bếp. |
+| [01. Phiếu order và màn hình bếp](forms/mau-01-phieu-order.md) | 01, 02, 03 | Thu ngân phụ trách bàn xếp bàn từ số bàn trống, gọi món trên app có kiểm tra tồn, món bị chặn do hết tồn, hạn ra món trên màn hình bếp. |
 | [02. Phiếu nhập kho và biên bản kiểm kê](forms/mau-02-nhap-kho-kiem-ke.md) | 02, 04 | Nhập bia, kiểm kê cuối ngày và một chênh lệch phải duyệt. |
 | [03. Hóa đơn thanh toán và phiếu chốt ca](forms/mau-03-hoa-don-chot-ca.md) | 03, 01 | Hóa đơn bàn B05 có giảm giá, thanh toán bằng hai phương thức, kèm chốt ca thu ngân. |
 | [04. Lịch phân ca và bảng chấm công](forms/mau-04-phan-ca-cham-cong.md) | 04 | Phân ca tuần, đổi ca và chấm công trễ. |
@@ -98,6 +98,7 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 | Danh mục dùng chung: khu vực, bàn, ca làm việc, phương thức thanh toán, cấu hình giờ mở cửa, giờ đóng bếp, ngưỡng duyệt. | Thu tiền tại quầy (trừ khi được cấp thêm vai trò Thu ngân trong ca). |
 | Ban hành thực đơn, giá bán, chương trình giảm giá và phụ thu (chủ quán). | Lập phiếu nhập, xuất kho. |
 | Duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền, chênh lệch kiểm kê, đổi ca. | |
+| Quản lý ca nhận đặt và xếp phòng VIP (P01–P04), chuyển khách vào hoặc ra phòng VIP (NV01). | |
 | Phân ca, sửa chấm công có lý do, nhận bàn giao chốt ca. | |
 | Xem báo cáo doanh thu, món bán chạy, tồn kho, công và kiểm soát thất thoát. | |
 
@@ -126,7 +127,8 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 | Lập hóa đơn từ order, áp chương trình giảm giá và phụ thu theo cấu hình (NV03). | Thêm hoặc hủy món trong order. |
 | Đề nghị giảm giá ngoài chương trình và hoàn tiền để quản lý duyệt. | Duyệt giảm giá, hoàn tiền. |
 | Nhận thanh toán tiền mặt, chuyển khoản, thẻ hoặc ví điện tử, tách hóa đơn. | Kho, phân ca. |
-| Đăng ký bàn cho khách đến trực tiếp và đặt trước qua điện thoại/Zalo. Xếp bàn từ số bàn còn trống, chuyển, gộp, tách bàn (NV01). | |
+| Vai **phụ trách bàn**: đăng ký bàn cho khách đến trực tiếp và đặt trước qua điện thoại/Zalo, xếp bàn thường (tầng 1, sân) từ số bàn còn trống, chuyển, gộp, tách bàn (NV01). Yêu cầu phòng VIP chuyển cho quản lý ca. | Xếp phòng VIP. |
+| Vai **thanh toán**: lập hóa đơn và thu tiền (NV03). Ca A một thu ngân giữ cả hai vai; ca B hai thu ngân, mỗi người một vai. | Thu ngân thanh toán không xếp bàn. |
 | Chốt ca thu ngân. | |
 
 ### 5.5. Hệ thống con Kho
@@ -168,7 +170,7 @@ Khách hàng và nhà cung cấp **không dùng hệ thống**. Thông tin của
 
 | Dữ liệu | Tạo và sửa | Duyệt hoặc xác nhận | Nghiệp vụ dùng |
 | --- | --- | --- | --- |
-| Đăng ký, đặt bàn và xếp bàn | Thu ngân, quản lý ca (NV01) | — | 01 |
+| Đăng ký, đặt bàn và xếp bàn | Thu ngân phụ trách bàn (bàn thường), quản lý ca (phòng VIP) (NV01) | — | 01 |
 | Order và dòng order | Phục vụ (NV01) | Quản lý ca duyệt hủy món sau chế biến | 02 (trừ kho), 03 (hóa đơn), 04 (món bán chạy, hủy món) |
 | Trạng thái chế biến, báo hết món | Bếp, quầy bar (NV01, NV02) | — | 01 |
 | Phiếu nhập, xuất, kiểm kê | Thủ kho (NV02) | Chủ quán duyệt chênh lệch vượt ngưỡng | 04 (báo cáo tồn kho) |
@@ -185,7 +187,7 @@ Ký hiệu: **T** tạo và sửa, **D** duyệt, **X** chỉ xem hoặc nhận 
 | Nghiệp vụ | Quản lý | Phục vụ | Bếp và bar | Thu ngân | Kho |
 | --- | --- | --- | --- | --- | --- |
 | 00 Danh mục, tài khoản | T | — | — | — | T (nguyên liệu, NCC) |
-| 01 Bàn và gọi món | X (món trễ hạn), D (hủy món sau chế biến) | T (gọi món, thêm món) | X (phiếu chế biến), T (trạng thái chế biến) | T (đăng ký, xếp, chuyển bàn), X (order) | — |
+| 01 Bàn và gọi món | T (xếp phòng VIP), X (món trễ hạn), D (hủy món sau chế biến) | T (gọi món, thêm món) | X (phiếu chế biến), T (trạng thái chế biến) | T (vai phụ trách bàn: đăng ký, xếp, chuyển bàn thường), X (order) | — |
 | 02 Thực đơn và kho | T (thực đơn, giá), D (định mức, chênh lệch) | X (thực đơn đang bán) | T (báo hết món), X (định mức) | X (giá) | T |
 | 03 Hóa đơn và thanh toán | D (giảm giá ngoài chương trình, hoàn tiền), T (chương trình giảm giá, phụ thu) | T (yêu cầu thanh toán, in tạm) | — | T | — |
 | 04 Nhân viên và báo cáo | T (phân ca, sửa công), X (mọi báo cáo) | X (ca, công của mình) | X (ca, công của mình) | X (ca, công của mình; báo cáo ca) | X (ca, công của mình; báo cáo tồn) |
@@ -236,9 +238,9 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | Mã | Use case | Thành viên | Tác nhân | Giao dịch phức hợp | Liên phân hệ |
 | --- | --- | --- | --- | --- | --- |
 | UC-01 | Đăng nhập và phân quyền | Chung | Mọi nhân viên | — | — |
-| UC-02 | Đăng ký và xếp bàn | TV1 | Thu ngân | Có: kiểm tra bàn trống, đổi trạng thái bàn, mở order, báo phục vụ | Kiểm tra ca làm việc của thu ngân (NV04, TV2) |
+| UC-02 | Đăng ký và xếp bàn | TV1 | Thu ngân phụ trách bàn, Quản lý ca (phòng VIP) | Có: kiểm tra bàn trống, đổi trạng thái bàn, mở order, báo phục vụ | Kiểm tra ca làm việc của thu ngân (NV04, TV2) |
 | UC-13 | Gọi món trên app | TV1 | Phục vụ, Bếp và bar | Có: kiểm tra và giữ tồn nhiều dòng, sinh phiếu bếp và bar có hạn ra món | Kiểm tra ca của phục vụ (NV04, TV2). Thời gian ra món cho báo cáo (NV04, TV2) |
-| UC-03 | Chuyển, gộp, tách bàn | TV1 | Thu ngân | Có: chuyển dòng order và đổi trạng thái hai bàn trong một lần | Hủy hóa đơn tạm đã in (NV03, TV2) |
+| UC-03 | Chuyển, gộp, tách bàn | TV1 | Thu ngân phụ trách bàn, Quản lý ca (phòng VIP) | Có: chuyển dòng order và đổi trạng thái hai bàn trong một lần | Hủy hóa đơn tạm đã in (NV03, TV2) |
 | UC-04 | Hủy món và duyệt hủy | TV1 | Phục vụ, Quản lý ca | Có: cập nhật dòng order và ghi hao hụt | Món đã hủy không vào hóa đơn (NV03, TV2) |
 | UC-05 | Quản lý thực đơn, giá và định mức | TV1 | Quản lý, Bếp trưởng, Thủ kho | Có: món kèm danh sách định mức nguyên liệu | — |
 | UC-06 | Nhập kho | TV1 | Thủ kho | Có: phiếu nhiều dòng, cập nhật tồn và giá vốn | — |

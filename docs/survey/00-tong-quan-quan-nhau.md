@@ -45,7 +45,7 @@ Khu phụ trợ: bếp nóng, bếp nướng ngoài sân, quầy bar (bia, rư�
 flowchart TD
     CQ["Chủ quán"] --> QL["Quản lý ca (2)"]
     CQ --> TK["Thủ kho kiêm mua hàng (1)"]
-    QL --> TN["Thu ngân (2)"]
+    QL --> TN["Thu ngân (3)"]
     QL --> PV["Phục vụ (8)"]
     QL --> BT["Bếp trưởng (1)"]
     QL --> PC["Pha chế quầy bar (2)"]
@@ -57,14 +57,14 @@ flowchart TD
 | --- | ---: | --- | --- |
 | Chủ quán | 1 | Theo nhu cầu, thường có mặt buổi tối | — |
 | Quản lý ca | 2 | Mỗi người phụ trách một ca, xoay ca theo tuần | Chủ quán |
-| Thu ngân | 2 | Ca A, ca B | Quản lý ca |
+| Thu ngân | 3 | Ca A 1 người. Ca B 2 người: một phụ trách bàn, một phụ trách thanh toán | Quản lý ca |
 | Phục vụ | 8 | Ca A 3 người, ca B 5 người, cuối tuần huy động thêm | Quản lý ca |
 | Bếp trưởng | 1 | 14:00–23:30 | Quản lý ca, chủ quán về thực đơn |
 | Phụ bếp | 3 | Ca A 1 người, ca B 2 người | Bếp trưởng |
 | Pha chế quầy bar | 2 | Ca A, ca B | Quản lý ca |
 | Thủ kho kiêm mua hàng | 1 | 07:00–15:00 | Chủ quán |
 | Bảo vệ kiêm giữ xe | 2 | Ca A, ca B | Quản lý ca |
-| **Tổng** | **22** | | |
+| **Tổng** | **23** | | |
 
 Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Phục vụ và phụ bếp làm bán thời gian có thể đăng ký ca lẻ.
 
@@ -73,7 +73,7 @@ Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Phục vụ và phụ b�
 | Vị trí | Nhiệm vụ chính | Nghiệp vụ liên quan |
 | --- | --- | --- |
 | Chủ quán | Quyết định thực đơn, giá bán, chương trình khuyến mại, phụ thu. Duyệt lịch ca tuần, chênh lệch kiểm kê lớn. Xem doanh thu, tồn kho, thất thoát. Cấp và khóa tài khoản. | 02, 03, 04 |
-| Quản lý ca | Điều phối nhân viên trong ca, xử lý khiếu nại. Duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền. Lập lịch ca, sửa chấm công có lý do. Nhận bàn giao chốt ca, chốt báo cáo ngày. | 01, 03, 04 |
+| Quản lý ca | Điều phối nhân viên trong ca, xử lý khiếu nại. Nhận đặt và xếp phòng VIP. Duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền. Lập lịch ca, sửa chấm công có lý do. Nhận bàn giao chốt ca, chốt báo cáo ngày. | 01, 03, 04 |
 | Thu ngân | Nhận đặt bàn qua điện thoại/Zalo. Lập hóa đơn, áp giảm giá theo chương trình và phụ thu, thu tiền, in hóa đơn. Chốt ca tiền. | 01, 03 |
 | Phục vụ | Đón khách, xếp bàn, ghi món, chuyển phiếu cho bếp và bar, bưng món, thêm món, xử lý trả lại đồ uống. Báo thu ngân khi khách gọi thanh toán, dọn bàn. | 01 |
 | Bếp trưởng | Chế biến, kiểm soát chất lượng, xác nhận định mức nguyên liệu. Báo hết món, đề nghị nhập nguyên liệu. | 01, 02 |
