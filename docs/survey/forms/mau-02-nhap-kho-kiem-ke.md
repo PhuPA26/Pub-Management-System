@@ -70,7 +70,7 @@ Bán 186 chai bia đều trừ vào lô cũ BHN-260926 trước, lô mới chưa
 
 ## 3. Biên bản kiểm kê cuối ngày
 
-**Thời điểm đếm:** 00:50 ngày 15/11/2026 (thuộc ngày kinh doanh 14/11) · **Người đếm:** Ngô Thị Lan (pha chế), Đỗ Minh Tuấn (quản lý ca)
+**Thời điểm đếm:** 00:50 ngày 15/11/2026 (thuộc ngày kinh doanh 14/11) · **Người đếm:** Ngô Thị Lan (pha chế), Đỗ Minh Tuấn (quản lý ca), cả hai có tên trong danh sách đóng quán ([mẫu 04 §2](mau-04-phan-ca-cham-cong.md), QT-NV-04)
 
 | Nguyên liệu | Loại | ĐVT | Tồn đầu | Nhập | Xuất bán | Xuất hủy | Tồn sổ sách | Thực tế | Chênh lệch | Giá trị lệch (đồng) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -94,7 +94,7 @@ Ghi chú:
 
 | Số phiếu | Thời điểm | Loại hủy | Nguyên liệu | Lô | SL | Giá trị (đồng) | Lập | Xác nhận |
 | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
-| HH-20261114-01 | 07:20 | Hết hạn (QT-KH-10) | Đậu phộng rang túi 500 g | DP-260813 | 2 túi | 70.000 | Vũ Văn Hải (thủ kho) | Quản lý ca ca A |
+| HH-20261114-01 | 07:20 | Hết hạn (QT-KH-10) | Đậu phộng rang túi 500 g | DP-260813 | 2 túi | 70.000 | Vũ Văn Hải (thủ kho, ca kho) | Bùi Thanh Sơn (quản lý ca A), 10:05 khi vào ca. Lô đã tự khóa từ 07:15 nên chờ xác nhận không làm lô bị bán. |
 | HC-20261114-01 | 23:45 | Hàng tươi cuối ngày (QT-KH-11) | Thịt ba chỉ | — | 0,4 kg | 56.000 | Bếp trưởng | Đỗ Minh Tuấn (quản lý ca) |
 
 ## 5. Xử lý chênh lệch (QT-KH-04)

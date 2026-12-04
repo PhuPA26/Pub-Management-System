@@ -67,7 +67,7 @@ flowchart TD
 | Bảo vệ kiêm giữ xe | 2 | Ca A, ca B | Quản lý ca |
 | **Tổng** | **23** | | |
 
-Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Phục vụ và phụ bếp làm bán thời gian có thể đăng ký ca lẻ. Nhân viên bán thời gian (chủ yếu sinh viên, đăng ký theo tuần) bù chỗ trống khi nhân viên chính thức nghỉ và tăng phục vụ ca B cuối tuần; họ không tính vào 23 nhân viên chính thức ở bảng trên.
+Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Hai vị trí có giờ riêng được khai báo thành ca theo vị trí: ca kho 07:00–15:00 (thủ kho) và ca bếp trưởng 14:00–23:30. Sau 24:00, những người quản lý ca B giữ lại đóng quán (thanh toán bàn cuối, chốt ca, kiểm kê, hủy hàng tươi) làm tiếp đến khi xong việc và tính làm thêm (QT-NV-04). Phục vụ và phụ bếp làm bán thời gian có thể đăng ký ca lẻ. Nhân viên bán thời gian (chủ yếu sinh viên, đăng ký theo tuần) bù chỗ trống khi nhân viên chính thức nghỉ và tăng phục vụ ca B cuối tuần; họ không tính vào 23 nhân viên chính thức ở bảng trên.
 
 ## 5. Các vị trí và nhiệm vụ
 

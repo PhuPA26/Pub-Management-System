@@ -45,7 +45,7 @@ Mẫu 01–05 dùng chung một ca minh họa: bàn B05, tối ngày 14/11/2026.
 | [01. Phiếu order và màn hình bếp](forms/mau-01-phieu-order.md) | 01, 02, 03 | Thu ngân phụ trách bàn xếp bàn từ số bàn trống, gọi món trên app có kiểm tra tồn, món bị chặn do hết tồn, hạn ra món trên màn hình bếp. |
 | [02. Phiếu nhập kho và biên bản kiểm kê](forms/mau-02-nhap-kho-kiem-ke.md) | 02, 04 | Nhập hàng tươi và hàng có hạn sử dụng theo lô, kiểm kê cuối ngày, chênh lệch phải duyệt, hàng cận hạn, hủy hết hạn và hủy hàng tươi cuối ngày. |
 | [03. Hóa đơn thanh toán và phiếu chốt ca](forms/mau-03-hoa-don-chot-ca.md) | 03, 01 | Hóa đơn bàn B05 có giảm giá, thanh toán bằng hai phương thức, kèm chốt ca thu ngân. |
-| [04. Lịch phân ca và bảng chấm công](forms/mau-04-phan-ca-cham-cong.md) | 04 | Phân ca tuần, đổi ca và chấm công trễ. |
+| [04. Lịch phân ca và bảng chấm công](forms/mau-04-phan-ca-cham-cong.md) | 04 | Phân ca tuần, vai và khu vực trong ca, danh sách đóng quán, đổi ca và chấm công trễ. |
 | [05. Báo cáo kinh doanh ngày](forms/mau-05-bao-cao-ngay.md) | 04, 02, 03 | Doanh thu, món bán chạy, tồn kho và các khoản kiểm soát thất thoát. |
 | [06. Đặt phòng VIP và yêu cầu decor](forms/mau-06-dat-phong-vip-decor.md) | 01, 03 | Đặt phòng P02 cho tiệc sinh nhật kèm gói decor, phiếu thu cọc, việc decor có kiểm tra và hóa đơn trừ cọc. |
 
@@ -77,7 +77,9 @@ Phân công TV1/TV2 là phương án đề xuất cho nhóm 2 người: mỗi th
 | Trả lại đồ uống | Khách trả đồ uống đóng chai chưa mở trước khi thanh toán. Không tính tiền, không tính hao hụt, hàng quay lại tồn. |
 | Định mức | Lượng nguyên liệu dùng cho một đơn vị món, ví dụ mực nướng sa tế 300 g mực/đĩa, bia chai 1 chai/chai. |
 | Ngày kinh doanh | Từ 06:00 hôm nay đến 05:59 hôm sau. Hóa đơn thanh toán lúc 00:30 ngày 15/11 thuộc ngày kinh doanh 14/11. |
-| Ca | Ca A 10:00–16:00, ca B 16:00–24:00. Sau 24:00 quản lý ca B ở lại đóng quán và chốt ca. |
+| Ca | Ca A 10:00–16:00, ca B 16:00–24:00, cùng hai ca theo vị trí: ca kho 07:00–15:00 (thủ kho) và ca bếp trưởng 14:00–23:30. Sau 24:00 quản lý ca B và những người có tên trong danh sách đóng quán ở lại thanh toán bàn cuối, chốt ca, kiểm kê, tối đa đến 02:00 (QT-NV-04). |
+| Vai trò | Một trong sáu vai trò hệ thống cấp cho tài khoản: Chủ quán, Quản lý ca, Thu ngân, Phục vụ, Bếp và bar, Kho. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar (QT-NV-01). |
+| Vai trong ca | Phân công trong một ca cụ thể, ghi trên lịch ca: vai phụ trách bàn hoặc thanh toán của thu ngân, khu vực phụ trách của phục vụ (QT-NV-06). |
 | Chốt ca | Thu ngân đếm tiền mặt, đối chiếu với số hệ thống, ghi chênh lệch và bàn giao cho quản lý ca. |
 | Đã chốt | Số liệu đã được người có quyền xác nhận và khóa. Muốn sửa phải theo quy trình điều chỉnh. |
 
@@ -91,6 +93,17 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 - **Một người, nhiều vai trò:** nếu một người kiêm nhiều việc (ví dụ quản lý ca kiêm thu ngân khi thiếu người), người đó được cấp thêm vai trò theo ca, không gộp chức năng hai bộ phận vào một hệ thống con.
 
 ## 5. Các hệ thống con và chức năng
+
+Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng.
+
+| Vai trò | Hệ thống con |
+| --- | --- |
+| Chủ quán | Quản lý (toàn quyền, không giới hạn ca) |
+| Quản lý ca | Quản lý (trong ca, theo ngưỡng duyệt) |
+| Thu ngân | Thu ngân |
+| Phục vụ | Phục vụ |
+| Bếp và bar (kèm quyền Bếp trưởng nếu có) | Bếp và quầy bar |
+| Kho | Kho |
 
 ### 5.1. Hệ thống con Quản lý (chủ quán, quản lý ca)
 
@@ -182,7 +195,8 @@ Khách hàng và nhà cung cấp **không dùng hệ thống**. Thông tin của
 | Phiếu nhập, xuất, kiểm kê | Thủ kho (NV02) | Chủ quán duyệt chênh lệch vượt ngưỡng | 04 (báo cáo tồn kho) |
 | Hóa đơn, thanh toán, hoàn tiền | Thu ngân (NV03) | Quản lý ca duyệt giảm giá ngoài chương trình và hoàn tiền | 01 (giải phóng bàn), 02 (trừ kho), 04 |
 | Phiếu chốt ca | Thu ngân (NV03) | Quản lý ca | 04 |
-| Lịch phân ca, đổi ca | Quản lý ca (NV04) | Chủ quán duyệt lịch tuần | 01, 03 (quyền thao tác trong ca) |
+| Lịch phân ca (gồm vai trong ca của thu ngân, khu vực phụ trách của phục vụ), đổi ca, điều chuyển trong ca | Quản lý ca (NV04) | Chủ quán duyệt lịch tuần | 01 (quyền xếp bàn, gọi món theo vai và khu vực), 02, 03 (quyền thao tác trong ca) |
+| Danh sách đóng quán | Quản lý ca B (NV04) | — | 02, 03, 04 (thao tác sau 24:00) |
 | Chấm công | Nhân viên tự chấm, quản lý ca sửa có lý do (NV04) | — | 04 |
 | Báo cáo ngày đã chốt | Hệ thống tổng hợp, quản lý ca chốt (NV04) | Chủ quán | 04 |
 
@@ -267,7 +281,7 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | QT-BG-07 | 03 Hóa đơn | 01 Bàn | Bàn chỉ về `Chờ dọn` rồi `Trống` sau khi hóa đơn đã thanh toán đủ. |
 | QT-BG-11, QT-HD-09 | 03 Hóa đơn | 01 Đặt phòng VIP | Cọc decor thu theo đặt phòng VIP, giữ hoặc hoàn theo thời điểm hủy; khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn của phòng. |
 | QT-BG-09, QT-BC-05 | 04 Báo cáo | 01 Gọi món | Thời gian ra món của từng dòng được tổng hợp thành báo cáo món trễ hạn theo món, bếp và khung giờ. |
-| QT-NV-04 | 04 Nhân viên | 01 Gọi món, 03 Thu ngân | Chỉ nhân viên có ca đang hiệu lực và đã chấm công vào mới thao tác được order hoặc thu tiền. |
+| QT-NV-04, QT-NV-06 | 04 Nhân viên | 01 Bàn và gọi món, 02 Kho, 03 Thu ngân | Chỉ nhân viên có ca đang hiệu lực (ca A, ca B, ca kho, ca bếp trưởng hoặc danh sách đóng quán) và đã chấm công vào mới thao tác được. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ lấy từ lịch ca, quyết định ai được xếp bàn và gọi món cho bàn nào. |
 | QT-BC-02, QT-BC-03 | 04 Báo cáo | 01, 02 | Món bán chạy tính từ hóa đơn đã thanh toán theo danh mục món. Tồn kho báo cáo theo phiếu kho và kiểm kê đã duyệt. |
 
 ## 9. Phạm vi hệ thống mới
@@ -297,7 +311,7 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 
 | Mã | Nhóm | Yêu cầu |
 | --- | --- | --- |
-| NFR-01 | Phân quyền | Mỗi người dùng chỉ thấy và thao tác chức năng của vai trò được cấp, trong ca đang hiệu lực. Quyền kiểm tra ở tầng nghiệp vụ, không chỉ ẩn nút. Tối thiểu 3 vai trò. |
+| NFR-01 | Phân quyền | Mỗi người dùng chỉ thấy và thao tác chức năng của vai trò được cấp, trong ca đang hiệu lực. Quyền kiểm tra ở tầng nghiệp vụ, không chỉ ẩn nút. Sáu vai trò theo QT-NV-01, phân biệt thẩm quyền chủ quán và quản lý ca; vai và khu vực trong ca theo QT-NV-06. |
 | NFR-02 | Bảo mật | Mật khẩu lưu dạng băm. Tài khoản khóa khi nhân viên nghỉ việc. Phiên tự đăng xuất sau 15 phút không thao tác trên máy dùng chung. |
 | NFR-03 | Truy vết | Không xóa cứng order, hóa đơn, phiếu kho, chấm công. Mọi hủy, sửa, giảm giá, hoàn tiền lưu người làm, người duyệt, lý do, thời điểm. |
 | NFR-04 | Toàn vẹn giao dịch | Gọi nhiều món, chuyển/gộp bàn, thanh toán (hóa đơn + trừ kho + giải phóng bàn), nhập kho nhiều dòng, kiểm kê thành công trọn vẹn hoặc hoàn tác toàn bộ. |
