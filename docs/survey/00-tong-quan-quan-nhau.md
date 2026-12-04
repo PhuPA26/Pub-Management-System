@@ -20,7 +20,7 @@
 | --- | --- | ---: | ---: | --- |
 | Tầng 1 trong nhà | B01–B16 | 16 | 4–6 | Có điều hòa, gần quầy bar và quầy thu ngân |
 | Sân trước | S01–S10 | 10 | 4–8 | Bàn nhựa, ghép được khi đông khách, chỉ phục vụ khi trời không mưa |
-| Tầng 2 phòng riêng | P01–P04 | 4 | 10–12 | Nhận đặt trước, có phụ thu phòng riêng (NV03) |
+| Tầng 2 phòng riêng | P01–P04 | 4 | 10–12 | Phòng VIP. Nhận đặt trước, có phụ thu phòng riêng (NV03), nhận trang trí theo yêu cầu cho tiệc (NV01) |
 | **Tổng** | | **30** | | Khoảng 150 chỗ ngồi |
 
 Khu phụ trợ: bếp nóng, bếp nướng ngoài sân, quầy bar (bia, rượu, nước ngọt, đá), kho khô và tủ đông/tủ mát, quầy thu ngân cạnh lối vào.
@@ -33,6 +33,7 @@ Khu phụ trợ: bếp nóng, bếp nướng ngoài sân, quầy bar (bia, rư�
 | Sản phẩm | Khoảng 80 món ăn (mồi nhậu, nướng, lẩu, hải sản, rau) và 30 loại đồ uống (bia chai, bia lon, bia hơi theo cốc, rượu, nước ngọt). Chi tiết ở NV02. |
 | Cách phục vụ | Khách ngồi bàn, phục vụ ghi món tại bàn. Món ăn chuyển xuống bếp, đồ uống chuyển ra quầy bar. Khách thanh toán một lần khi ra về. |
 | Đặt bàn | Nhận qua điện thoại, Zalo hoặc trực tiếp. Phòng riêng tầng 2 bắt buộc đặt trước. |
+| Dịch vụ decor | Trang trí phòng VIP cho sinh nhật, liên hoan, sự kiện công ty theo yêu cầu của khách khi đặt phòng. Hiện báo giá miệng, ghi chú tay, có khách cọc có khách không. |
 | Thanh toán | Tiền mặt, chuyển khoản qua mã QR của quán, thẻ ngân hàng qua máy POS và ví điện tử. |
 | Giá | Giá niêm yết trên thực đơn, đã gồm thuế. Phụ thu phòng riêng và phụ thu ngày lễ theo quy định của chủ quán. |
 | Khuyến mại | Giảm giá theo chương trình do chủ quán ban hành (ví dụ giảm 5% món ăn với hóa đơn từ 1.000.000 đồng). Ngoài chương trình, quản lý ca có thể giảm giá cho khách quen hoặc khi có khiếu nại. |

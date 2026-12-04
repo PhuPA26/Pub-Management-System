@@ -59,6 +59,7 @@ flowchart LR
 | Khu vực bàn | Bàn thuộc phòng riêng hay không (để tính phụ thu) | Danh mục bàn |
 | Chương trình giảm giá | Tên, điều kiện (hóa đơn tối thiểu, nhóm món, khung giờ), mức giảm (% hoặc số tiền), thời gian hiệu lực | Chủ quán |
 | Phụ thu | Loại (phòng riêng, ngày lễ), cách tính, ngày áp dụng | Chủ quán |
+| Phí decor và tiền cọc | Yêu cầu decor của đặt phòng VIP, phí decor, các phiếu thu cọc | NV01, chỉ đọc; phiếu thu cọc do thu ngân lập |
 | Giảm giá ngoài chương trình | Mức giảm, lý do, người duyệt | Thu ngân đề nghị, quản lý ca duyệt |
 | Thanh toán | Phương thức, số tiền, mã giao dịch (CK, thẻ), tiền khách đưa | Khách, thu ngân |
 | Tiền đầu ca | Số tiền mặt lẻ để trả tiền thừa | Quản lý ca giao |
@@ -70,6 +71,7 @@ flowchart LR
 | Hóa đơn tạm | Bàn, các món, tạm tính, giảm giá, phụ thu, tổng | Khách kiểm tra |
 | Hóa đơn thanh toán | Số hóa đơn, ngày kinh doanh, bàn, các món, giảm giá, phụ thu, tổng, phương thức và số tiền, thu ngân, giờ | Khách, lưu tại quán; doanh thu (NV04); trừ kho (NV02) |
 | Phiếu hoàn tiền | Hóa đơn gốc, số tiền, lý do, người duyệt | Quản lý, báo cáo thất thoát (NV04) |
+| Phiếu thu cọc decor | Đặt phòng, số tiền cọc, phương thức, thu ngân, trạng thái (giữ, trừ vào hóa đơn, hoàn, giữ do hủy muộn) | Quản lý ca, chốt ca, báo cáo (NV04) |
 | Phiếu chốt ca | Tổng theo phương thức, tiền mặt hệ thống, tiền mặt thực đếm, chênh lệch, lý do | Quản lý ca, chủ quán |
 | Nhật ký giảm giá | Hóa đơn, chương trình hoặc lý do, số tiền giảm, người duyệt | Báo cáo kiểm soát (NV04) |
 
@@ -96,6 +98,7 @@ Phụ lục mô phỏng: [Mẫu 03 · Hóa đơn thanh toán và phiếu chốt 
 | QT-HD-06 | Đề xuất | Khi hóa đơn thanh toán đủ, trong cùng một giao dịch: hóa đơn chuyển `Đã thanh toán`, order đóng, kho bị trừ theo định mức (QT-KH-03), bàn chuyển `Chờ dọn` (QT-BG-07). Lỗi ở bất kỳ bước nào thì hoàn tác toàn bộ. Hoàn tiền món chưa phục vụ thì hoàn nhập kho. | Thanh toán B05 khi kho bia đang được kiểm kê. |
 | QT-HD-07 | Hiện trạng có bổ sung | Chốt ca: tiền mặt hệ thống = tiền đầu ca + tiền mặt thu − tiền mặt hoàn. Chênh lệch với số đếm thực tế phải ghi lý do. Chênh lệch trên 50.000 đồng báo chủ quán. Sau khi chốt, hóa đơn của ca không hoàn tiền được bằng tiền mặt của ca đó. | Ca B 14/11 thiếu 20.000 đồng. |
 | QT-HD-08 | Hiện trạng | Tổng phải trả làm tròn đến 1.000 đồng theo quy tắc làm tròn thông thường. | Giảm 5% của 645.000 = 32.250 → 32.000. |
+| QT-HD-09 | Đề xuất | Tiền cọc decor phòng VIP (QT-BG-11) được thu bằng phiếu thu cọc gắn với đặt phòng, chưa tính vào doanh thu cho tới khi tiệc thanh toán. Hóa đơn của phòng tự có dòng **Phí decor** (không áp giảm giá theo chương trình, không tính phụ thu phòng riêng) và dòng **Trừ tiền cọc**. Khách hủy và bị giữ cọc thì cọc chuyển thành doanh thu dịch vụ decor của ngày hủy. Hoàn cọc lập phiếu hoàn theo QT-HD-05. | Phí decor 900.000, cọc 450.000 thu ngày 10/11, tiệc thanh toán ngày 15/11. |
 
 ## 8. Hạn chế của quy trình hiện tại
 
@@ -117,3 +120,4 @@ Phụ lục mô phỏng: [Mẫu 03 · Hóa đơn thanh toán và phiếu chốt 
 | YC-HD-06 | Phiếu hoàn tiền có duyệt theo QT-HD-05. |
 | YC-HD-07 | Chốt ca theo QT-HD-07: tổng hợp tự động theo phương thức, thu ngân nhập số đếm, ghi chênh lệch, quản lý ca xác nhận. |
 | YC-HD-08 | Hệ thống con Thu ngân không sửa được order, giá bán, chương trình giảm giá. |
+| YC-HD-09 | Lập phiếu thu cọc decor gắn với đặt phòng VIP, tự đưa phí decor và trừ cọc vào hóa đơn của phòng, xử lý giữ cọc hoặc hoàn cọc khi hủy (QT-HD-09). |

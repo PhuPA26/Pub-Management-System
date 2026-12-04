@@ -11,17 +11,18 @@ Trong hệ thống mới, nghiệp vụ được thiết kế lại theo ba ý c
 1. **Đăng ký bàn tại quầy thu ngân, mỗi loại bàn có một người xếp.** Khách đăng ký tại quầy (hoặc đặt trước qua điện thoại). Bàn thường (tầng 1 và sân) do **thu ngân phụ trách bàn** xếp trực tiếp trên hệ thống từ danh sách bàn còn trống. Phòng VIP (phòng riêng tầng 2) do **quản lý ca** xếp. Trong ca B có hai thu ngân: một người chỉ lo đặt và xếp bàn, một người chỉ lo thanh toán, nên không có chuyện hai thu ngân cùng chọn một bàn.
 2. **Phục vụ gọi món trên app.** Phục vụ nhập món trực tiếp trên app (điện thoại hoặc máy tính bảng). Hệ thống kiểm tra tồn kho có đủ cho số lượng gọi không trước khi nhận món.
 3. **Món đã gọi lên thẳng màn hình bếp và bar.** Mỗi món có hạn ra món, bếp theo dõi thời gian để khách không phải chờ quá lâu.
+4. **Đặt phòng VIP kèm yêu cầu decor.** Khi đặt phòng VIP cho tiệc (sinh nhật, liên hoan, sự kiện công ty), khách có thể chọn gói decor. Quản lý ca ghi yêu cầu decor ngay trên đặt phòng, hệ thống tạo việc chuẩn bị, tính phí decor và tiền cọc để phòng được trang trí đúng yêu cầu trước giờ khách đến.
 
 ## 2. Đối tượng tham gia
 
 | Đối tượng | Công việc trong hệ thống mới |
 | --- | --- |
-| Khách hàng | Đăng ký bàn tại quầy thu ngân hoặc đặt trước, gọi món qua phục vụ, yêu cầu đổi chỗ. |
+| Khách hàng | Đăng ký bàn tại quầy thu ngân hoặc đặt trước, gọi món qua phục vụ, yêu cầu đổi chỗ. Khi đặt phòng VIP có thể nêu yêu cầu decor và đặt cọc. |
 | Thu ngân phụ trách bàn | Nhận đăng ký và đặt bàn thường, xem số bàn trống, xếp bàn cho khách trên hệ thống, chuyển, gộp và tách bàn theo yêu cầu. Ca A vắng khách nên một thu ngân kiêm cả việc thanh toán. |
-| Thu ngân thanh toán | Chỉ lập hóa đơn và thu tiền (NV03). Không xếp bàn. Khi khách hỏi bàn thì chuyển sang thu ngân phụ trách bàn. |
-| Phục vụ | Dẫn khách tới bàn đã xếp, gọi món và thêm món trên app, nhận thông báo món xong để bưng ra, đề nghị hủy món, báo khách gọi thanh toán, dọn bàn. |
+| Thu ngân thanh toán | Chỉ lập hóa đơn và thu tiền (NV03), gồm cả thu tiền cọc decor phòng VIP. Không xếp bàn. Khi khách hỏi bàn thì chuyển sang thu ngân phụ trách bàn. |
+| Phục vụ | Dẫn khách tới bàn đã xếp, gọi món và thêm món trên app, nhận thông báo món xong để bưng ra, đề nghị hủy món, báo khách gọi thanh toán, dọn bàn. Trang trí phòng VIP theo việc decor được quản lý ca giao. |
 | Bếp và quầy bar | Nhận món trên màn hình bếp hoặc bar, cập nhật trạng thái, ra món trong hạn, báo hết món. |
-| Quản lý ca | Nhận đặt và xếp phòng VIP (P01–P04), theo dõi bàn và món quá hạn, điều phối bếp giờ cao điểm, duyệt hủy món đã chế biến, xử lý khiếu nại. |
+| Quản lý ca | Nhận đặt và xếp phòng VIP (P01–P04) kèm yêu cầu decor, giao việc trang trí và kiểm tra phòng trước giờ khách đến, theo dõi bàn và món quá hạn, điều phối bếp giờ cao điểm, duyệt hủy món đã chế biến, xử lý khiếu nại. |
 
 ## 3. Quy trình nghiệp vụ hiện tại
 
@@ -52,13 +53,23 @@ flowchart LR
     G --> H["Khách chờ, không ai biết đã chờ bao lâu"]
 ```
 
-### 3.3. Hạn chế của quy trình hiện tại
+### 3.3. Yêu cầu decor phòng VIP
+
+| Bước | Ai, ở đâu và khi nào | Công việc và cách thực hiện | Kết quả |
+| --- | --- | --- | --- |
+| 1. Nhận yêu cầu | Quản lý ca hoặc chủ quán, qua điện thoại hoặc Zalo khi khách đặt phòng | Khách nói dịp tiệc, số khách và muốn trang trí gì (bóng bay, chữ tên, hoa, màu chủ đạo). Quản lý ghi vào sổ đặt bàn hoặc nhớ trong tin nhắn Zalo. | Ghi chú decor rời rạc. |
+| 2. Báo giá, nhận cọc | Quản lý ca | Báo giá miệng theo kinh nghiệm. Có khách chuyển khoản cọc vào tài khoản chủ quán, có khách không cọc. | Không có phiếu cọc. |
+| 3. Chuẩn bị | Quản lý ca nhờ phục vụ rảnh tay, chiều ngày tiệc | Mua thêm bóng bay, nến nếu thiếu, trang trí theo trí nhớ hoặc theo tin nhắn. | Phòng được trang trí. |
+| 4. Tính tiền | Thu ngân khi khách thanh toán | Quản lý ca dặn miệng số tiền decor, thu ngân cộng tay vào hóa đơn và trừ cọc nếu nhớ. | Hóa đơn tiệc. |
+
+### 3.4. Hạn chế của quy trình hiện tại
 
 | # | Hạn chế | Hậu quả |
 | ---: | --- | --- |
 | H1 | Xếp bàn do phục vụ tự nhìn bảng trắng, không có nơi nắm số bàn trống | Khách đứng chờ trong khi vẫn có bàn trống. Hai phục vụ xếp hai nhóm khách vào cùng một bàn. Bàn đặt trước bị xếp cho khách vãng lai. |
 | H2 | Gọi món trên phiếu giấy, không biết tồn kho | Phiếu thất lạc, ghi sai bàn. Nhận món đã hết nguyên liệu rồi mới báo khách, khách đã chờ mà vẫn phải đổi món. |
 | H3 | Bếp làm theo phiếu cắm, không theo dõi thời gian | Món lên chậm, phiếu bị kẹp sót, không biết bàn nào đã chờ quá lâu. Khách phải nhắc nhiều lần. |
+| H4 | Yêu cầu decor phòng VIP ghi tay hoặc nằm trong tin nhắn, không có giá và cọc rõ ràng | Phòng trang trí sai chữ, sai màu hoặc chưa xong khi khách đến. Quên cộng phí decor hoặc quên trừ cọc khi tính tiền. Khách hủy sát giờ thì quán mất tiền vật tư. |
 
 **Câu hỏi xác minh khi phỏng vấn quản lý ca, thu ngân và bếp trưởng**
 
@@ -66,6 +77,9 @@ flowchart LR
 - Thời gian chế biến chuẩn của từng món là bao lâu? Khách thường chấp nhận chờ tối đa bao lâu?
 - Món nào cần ra trước (đồ uống, khai vị) và món nào ra sau (lẩu, nướng)?
 - Quán có sẵn sàng trang bị điện thoại hoặc máy tính bảng cho phục vụ và màn hình cho bếp, bar không?
+- Quán đang nhận những kiểu decor nào cho phòng VIP? Có muốn chuẩn hóa thành gói có giá cố định không? Hạng mục nào phải đặt ngoài (in backdrop, hoa tươi) và cần báo trước bao lâu?
+- Có thu cọc decor không, bao nhiêu phần trăm? Khách hủy sát giờ thì xử lý cọc thế nào?
+- Ai trang trí phòng, mất bao lâu, phải xong trước giờ khách đến bao nhiêu phút?
 
 ## 4. Quy trình thiết kế lại cho hệ thống mới *(đề xuất)*
 
@@ -125,13 +139,36 @@ flowchart LR
     XONG --> TT["Khách gọi thanh toán, chuyển NV03"]
 ```
 
-### 4.4. Thiết kế mới giải quyết các hạn chế như thế nào
+### 4.4. Đặt phòng VIP kèm yêu cầu decor
+
+Decor chỉ áp dụng cho phòng VIP P01–P04 và chỉ khi đặt trước. Quán chuẩn hóa thành các gói có giá niêm yết do chủ quán ban hành (giá mô phỏng):
+
+| Gói | Nội dung chính | Giá (đồng) | Đặt trước tối thiểu |
+| --- | --- | ---: | --- |
+| Cơ bản | Bóng bay theo màu chủ đạo, khăn trải bàn màu, nến bàn | 300.000 | 4 giờ |
+| Sinh nhật | Gói cơ bản, cổng bóng, bộ chữ dán tên theo yêu cầu, bánh kem do khách mang tới được bảo quản và mang ra theo giờ hẹn | 800.000 | 24 giờ |
+| Sự kiện | Backdrop in chữ hoặc logo theo yêu cầu, hoa tươi trên bàn, loa và màn chiếu | 1.500.000 | 48 giờ |
+
+Phụ kiện thêm ngoài gói (bóng số, hoa thêm, chữ thêm) lấy giá từ bảng giá phụ kiện. Yêu cầu không có trong bảng giá phải được chủ quán báo giá và duyệt.
+
+| Bước | Ai | Công việc trên hệ thống | Kết quả |
+| --- | --- | --- | --- |
+| 1. Nhận yêu cầu | Quản lý ca (thu ngân phụ trách bàn chuyển yêu cầu phòng VIP sang) | Trên đặt phòng VIP, ghi **yêu cầu decor**: dịp tiệc, gói, phụ kiện thêm, chữ hoặc tên cần thể hiện, màu chủ đạo, ghi chú (bánh kem, nhạc), giờ phải xong. Hệ thống kiểm tra thời gian đặt trước tối thiểu của gói (QT-BG-10). | Yêu cầu decor `Chờ cọc`. |
+| 2. Báo giá và cọc | Hệ thống tính, thu ngân thanh toán thu | Phí decor = giá gói + phụ kiện. Tiền cọc = 50% phí decor. Thu ngân thanh toán lập phiếu thu cọc (NV03). Chưa có cọc thì phòng chỉ giữ tới hạn cọc 24 giờ sau khi đặt (QT-BG-11). | Yêu cầu `Đã xác nhận`, phòng `Đã đặt`. |
+| 3. Giao việc | Hệ thống, quản lý ca | Ngày tiệc, hệ thống tạo **việc decor** cho ca có giờ tiệc: danh sách hạng mục, giờ bắt đầu = giờ phải xong − thời gian chuẩn bị của gói. Quản lý ca giao cho phục vụ; vật tư tiêu hao (bóng bay, nến, băng dính) xuất kho theo danh mục vật tư của gói (NV02). | Việc decor `Đang làm`. |
+| 4. Kiểm tra | Quản lý ca | Đối chiếu từng hạng mục trong danh sách, chụp ảnh phòng, xác nhận `Hoàn tất` chậm nhất 30 phút trước giờ khách đến. Quá giờ chưa hoàn tất thì hệ thống báo đỏ cho quản lý ca (QT-BG-12). | Phòng sẵn sàng đón khách. |
+| 5. Tính tiền | Thu ngân thanh toán | Hóa đơn của phòng tự có dòng **Phí decor** và dòng **Trừ tiền cọc** (QT-HD-09). | Không quên phí, không quên cọc. |
+
+Khách đổi yêu cầu decor sau khi đã xác nhận: quản lý ca sửa trên hệ thống nếu còn trước giờ bắt đầu chuẩn bị, hệ thống tính lại phí và lưu lịch sử thay đổi. Khách hủy: hoàn cọc theo QT-BG-11.
+
+### 4.5. Thiết kế mới giải quyết các hạn chế như thế nào
 
 | Hạn chế | Cách hệ thống mới giải quyết |
 | --- | --- |
 | H1. Xếp bàn không có đầu mối, không biết số bàn trống | Mỗi loại bàn có đúng một người xếp trong ca (thu ngân phụ trách bàn với bàn thường, quản lý ca với phòng VIP), nhìn số bàn trống theo thời gian thực, nên không xếp trùng (QT-BG-01). Bàn sắp có khách đặt được cảnh báo (QT-BG-02). |
 | H2. Phiếu giấy thất lạc, nhận món đã hết nguyên liệu | Order điện tử gắn với bàn, không thất lạc, không sai bàn. Tồn kho được kiểm tra **trước khi** nhận món, món không đủ nguyên liệu bị chặn ngay tại bàn (QT-BG-03). |
 | H3. Bếp không theo dõi thời gian, khách chờ lâu | Món lên thẳng màn hình bếp với hạn ra món, cảnh báo vàng và đỏ, quản lý ca thấy món trễ để điều phối (QT-BG-09). |
+| H4. Yêu cầu decor phòng VIP ghi tay, giá và cọc không rõ | Yêu cầu decor gắn với đặt phòng, theo gói có giá niêm yết, có phiếu cọc, có việc chuẩn bị và kiểm tra theo danh sách hạng mục trước giờ khách đến. Phí decor và tiền cọc tự vào hóa đơn (QT-BG-10 đến QT-BG-12, QT-HD-09). |
 
 ## 5. Dữ liệu đầu vào
 
@@ -139,6 +176,8 @@ flowchart LR
 | --- | --- | --- |
 | Danh mục bàn | Mã bàn, khu vực, số chỗ tiêu chuẩn, bàn liền kề ghép được, phục vụ phụ trách khu vực theo ca | Quản lý (F1.0), NV04 |
 | Đăng ký, đặt bàn | Số khách, khu vực, tên và số điện thoại (đặt trước), giờ hẹn, bàn được xếp, thu ngân xếp | Khách qua thu ngân |
+| Gói decor và bảng giá phụ kiện | Mã gói, nội dung, giá, thời gian đặt trước tối thiểu, thời gian chuẩn bị, danh mục vật tư tiêu hao | Chủ quán ban hành |
+| Yêu cầu decor | Đặt phòng, dịp tiệc, gói, phụ kiện, chữ hoặc tên, màu chủ đạo, ghi chú, giờ phải xong, phí, tiền cọc, trạng thái | Khách qua quản lý ca |
 | Thực đơn đang bán | Mã món, nhóm, nơi chế biến, giá hiện hành, thời gian chế biến chuẩn, trạng thái | NV02, chỉ đọc |
 | Định mức và tồn khả dụng | Nguyên liệu của món, lượng dùng, tồn sổ sách, lượng đang giữ | NV02, chỉ đọc |
 | Gọi món | Bàn, món, số lượng, ghi chú, giờ gọi, phục vụ gọi | Phục vụ trên app |
@@ -151,6 +190,8 @@ flowchart LR
 | --- | --- | --- |
 | Sơ đồ bàn và số bàn trống | Theo khu vực: trạng thái, số khách, giờ vào, phục vụ, tạm tính; tổng số bàn trống theo số chỗ | Thu ngân, phục vụ, quản lý ca |
 | Danh sách đặt bàn và danh sách chờ | Theo ngày và khung giờ | Thu ngân |
+| Lịch decor phòng VIP | Theo ngày: phòng, giờ khách đến, gói, giờ bắt đầu chuẩn bị, người được giao, trạng thái, ảnh xác nhận | Quản lý ca, phục vụ |
+| Phí decor và tiền cọc của đặt phòng | Phí decor, tiền cọc đã thu, phiếu thu cọc | Thu ngân thanh toán (NV03) |
 | Order của bàn | Các dòng món, số lượng, giá, trạng thái, dòng đã hủy kèm lý do | Thu ngân (NV03), kho (NV02) |
 | Màn hình bếp và bar | Hàng đợi theo giờ gọi, hạn ra món, cảnh báo vàng và đỏ | Bếp, bar, quản lý ca |
 | Nhật ký gọi món bị chặn | Món, số lượng gọi, số phần còn lại, thời điểm | Thủ kho đặt hàng, chủ quán (NV04) |
@@ -159,7 +200,7 @@ flowchart LR
 
 ## 7. Biểu mẫu và hồ sơ sử dụng
 
-Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/mau-01-phieu-order.md).
+Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/mau-01-phieu-order.md), [Mẫu 06 · Đặt phòng VIP và yêu cầu decor](forms/mau-06-dat-phong-vip-decor.md).
 
 | Mã tham chiếu | Biểu mẫu hoặc hồ sơ | Nội dung cần đối chiếu |
 | --- | --- | --- |
@@ -167,6 +208,7 @@ Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/
 | BG-02 | Phiếu order ba liên | Số bàn, giờ, món, số lượng, ghi chú, cách ghi phiếu thêm. |
 | BG-03 | Sơ đồ bàn trên bảng trắng | Ký hiệu trạng thái bàn. |
 | BG-04 | Bảng thời gian chế biến của bếp (nếu có) | Thời gian chuẩn từng món. |
+| BG-05 | Ghi chú hoặc tin nhắn yêu cầu decor, ảnh phòng đã trang trí | Hạng mục khách hay yêu cầu, cách báo giá, cách ghi cọc. |
 
 ## 8. Quy tắc nghiệp vụ
 
@@ -181,6 +223,9 @@ Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/
 | QT-BG-07 | Đề xuất | Bàn chuyển `Chờ thanh toán` khi phục vụ yêu cầu thanh toán, `Chờ dọn` chỉ khi hóa đơn đã thanh toán đủ (NV03), `Trống` khi phục vụ xác nhận dọn xong. Khi bàn `Chờ thanh toán`, gọi thêm món sẽ hủy hóa đơn tạm. | Khách gọi thêm bia sau khi đã in hóa đơn tạm. |
 | QT-BG-08 | Đề xuất | Chỉ nhân viên có ca đang hiệu lực và đã chấm công vào mới xếp bàn, gọi món, hủy món (QT-NV-04). Vai trò phụ trách bàn hoặc thanh toán của thu ngân được gán theo lịch ca (NV04). Phục vụ chỉ gọi món cho bàn thuộc khu vực mình trong ca, trừ khi quản lý ca điều chuyển. | Phục vụ khu sân gọi món cho bàn B05 trong nhà. |
 | QT-BG-09 | Đề xuất | Hạn ra món = giờ gọi + thời gian chế biến chuẩn của món. Màn hình bếp và bar xếp theo giờ gọi. Dòng chuyển vàng khi đã dùng 80% thời gian chuẩn, đỏ khi quá hạn. Dòng đỏ báo lên màn hình quản lý ca. Món ra trễ được ghi nhận cho báo cáo (QT-BC-05). | Gà rang muối chuẩn 20 phút, gọi 18:45, 19:01 chưa xong. |
+| QT-BG-10 | Đề xuất | Yêu cầu decor chỉ gắn với đặt trước phòng VIP (P01–P04), không áp dụng cho bàn thường hay khách đến không đặt trước. Giờ đặt phải sớm hơn giờ khách đến ít nhất thời gian đặt trước tối thiểu của gói (Cơ bản 4 giờ, Sinh nhật 24 giờ, Sự kiện 48 giờ). Phụ kiện ngoài bảng giá cần chủ quán duyệt giá trước khi xác nhận. | Khách gọi lúc 15:00 đặt gói Sự kiện cho 19:00 cùng ngày: bị chặn, quản lý ca tư vấn gói Cơ bản. |
+| QT-BG-11 | Đề xuất | Tiền cọc decor = 50% phí decor, thu trong 24 giờ sau khi đặt; quá hạn chưa cọc thì yêu cầu decor và đặt phòng tự hủy. Khách hủy từ 24 giờ trở lên trước giờ đến được hoàn đủ cọc; hủy muộn hơn thì quán giữ cọc để bù vật tư và công chuẩn bị. Hoàn cọc lập phiếu hoàn có quản lý ca duyệt (QT-HD-05). | Khách hủy tiệc sinh nhật lúc 10:00 cho giờ hẹn 19:00 cùng ngày. |
+| QT-BG-12 | Đề xuất | Việc decor phải `Hoàn tất` chậm nhất 30 phút trước giờ khách đến, có quản lý ca xác nhận theo danh sách hạng mục và ảnh chụp phòng. Chưa hoàn tất khi đến mốc thì báo đỏ cho quản lý ca. Vật tư tiêu hao xuất kho theo danh mục của gói khi việc decor bắt đầu. Đổi yêu cầu chỉ được trước giờ bắt đầu chuẩn bị. | Tiệc 19:00, đến 18:30 cổng bóng chưa dựng xong. |
 
 ## 9. Yêu cầu đối với hệ thống mới
 
@@ -195,3 +240,5 @@ Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/
 | YC-BG-07 | Hủy món, trả lại đồ uống theo QT-BG-04 và QT-BG-06, có lý do, có duyệt, lưu nhật ký, trả lại tồn giữ. |
 | YC-BG-08 | Chuyển, gộp, tách bàn trong một giao dịch theo QT-BG-05, không mất dòng order, màn hình bếp cập nhật số bàn. |
 | YC-BG-09 | Phục vụ không thấy giá vốn, doanh thu. Bếp và bar không thấy giá bán. |
+| YC-BG-10 | Ghi yêu cầu decor trên đặt phòng VIP: chọn gói và phụ kiện, nhập chữ, màu, ghi chú, tự tính phí decor và tiền cọc, kiểm tra thời gian đặt trước tối thiểu, lưu lịch sử thay đổi (QT-BG-10, QT-BG-11). |
+| YC-BG-11 | Lịch decor theo ngày, giao việc decor cho phục vụ, danh sách hạng mục để đánh dấu, tải ảnh xác nhận, cảnh báo chưa hoàn tất trước 30 phút (QT-BG-12). |
