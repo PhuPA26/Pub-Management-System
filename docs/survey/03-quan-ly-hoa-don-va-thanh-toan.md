@@ -90,7 +90,7 @@ Phụ lục mô phỏng: [Mẫu 03 · Hóa đơn thanh toán và phiếu chốt 
 
 | Mã | Loại | Quy tắc | Trường hợp cần thử |
 | --- | --- | --- | --- |
-| QT-HD-01 | Hiện trạng có bổ sung | Mỗi order có một hóa đơn (hoặc nhiều nếu tách). Hóa đơn lập từ order đang mở, gồm mọi dòng chưa hủy với số lượng sau khi trừ đồ uống trả lại. Thu ngân không thêm hoặc bớt món trên hóa đơn; muốn đổi phải sửa order ở NV01 và lập lại hóa đơn tạm. | Phục vụ báo thêm 2 chai bia sau khi đã in hóa đơn tạm. |
+| QT-HD-01 | Hiện trạng có bổ sung | Mỗi order có một hóa đơn (hoặc nhiều nếu tách, QT-HD-10). Hóa đơn lập từ order đang mở, gồm mọi dòng chưa hủy với số lượng sau khi trừ đồ uống trả lại. Thu ngân không thêm hoặc bớt món trên hóa đơn; muốn đổi phải sửa order ở NV01 và lập lại hóa đơn tạm. | Phục vụ báo thêm 2 chai bia sau khi đã in hóa đơn tạm. |
 | QT-HD-02 | Hiện trạng có bổ sung | Chương trình giảm giá đang hiệu lực được tự áp khi đủ điều kiện. Mỗi hóa đơn áp tối đa một chương trình (chọn mức có lợi nhất cho khách). Giảm giá ngoài chương trình cần quản lý ca duyệt, tối đa 20% tổng tạm tính; trên mức đó chủ quán duyệt. Tổng sau giảm không âm. | Hóa đơn B05 món ăn 640.000, chương trình giảm 5% món ăn với hóa đơn từ 1.000.000. |
 | QT-HD-03 | Hiện trạng | Phụ thu phòng riêng 10% trên tổng tạm tính khi bàn thuộc khu P. Phụ thu ngày lễ theo danh sách ngày do chủ quán cấu hình. Giảm giá tính trước, phụ thu tính trên số sau giảm. | Phòng P02 ngày 02/09 có cả hai phụ thu. |
 | QT-HD-04 | Hiện trạng | Một hóa đơn được trả bằng một hoặc nhiều phương thức. Tổng các khoản thanh toán bằng tổng phải trả. Tiền mặt ghi số khách đưa và tiền thừa. Chuyển khoản và thẻ ghi mã giao dịch. | B05 trả 500.000 tiền mặt, 518.000 chuyển khoản. |
@@ -99,6 +99,7 @@ Phụ lục mô phỏng: [Mẫu 03 · Hóa đơn thanh toán và phiếu chốt 
 | QT-HD-07 | Hiện trạng có bổ sung | Chốt ca: tiền mặt hệ thống = tiền đầu ca + tiền mặt thu − tiền mặt hoàn. Chênh lệch với số đếm thực tế phải ghi lý do. Chênh lệch trên 50.000 đồng báo chủ quán. Sau khi chốt, hóa đơn của ca không hoàn tiền được bằng tiền mặt của ca đó. | Ca B 14/11 thiếu 20.000 đồng. |
 | QT-HD-08 | Hiện trạng | Tổng phải trả làm tròn đến 1.000 đồng theo quy tắc làm tròn thông thường. | Giảm 5% của 645.000 = 32.250 → 32.000. |
 | QT-HD-09 | Đề xuất | Tiền cọc decor phòng VIP (QT-BG-11) được thu bằng phiếu thu cọc gắn với đặt phòng, chưa tính vào doanh thu cho tới khi tiệc thanh toán. Hóa đơn của phòng tự có dòng **Phí decor** (không áp giảm giá theo chương trình, không tính phụ thu phòng riêng) và dòng **Trừ tiền cọc**. Khách hủy và bị giữ cọc thì cọc chuyển thành doanh thu dịch vụ decor của ngày hủy. Hoàn cọc lập phiếu hoàn theo QT-HD-05. | Phí decor 900.000, cọc 450.000 thu ngày 10/11, tiệc thanh toán ngày 15/11. |
+| QT-HD-10 | Đề xuất | Tách hóa đơn: khách cùng một bàn trả riêng. Thu ngân chia các dòng order, hoặc số lượng của một dòng, thành nhiều hóa đơn; mỗi đơn vị món chỉ vào đúng một hóa đơn và tổng số lượng các hóa đơn bằng số lượng tính tiền của order. Điều kiện chương trình giảm giá xét trên cả order; số tiền giảm (theo chương trình hoặc ngoài chương trình) phân bổ cho từng hóa đơn theo tỷ lệ giá trị món thuộc diện giảm, phần lẻ do làm tròn (QT-HD-08) dồn vào hóa đơn cuối. Phụ thu phòng riêng tính trên từng hóa đơn sau giảm. Phí decor và dòng trừ cọc chỉ vào một hóa đơn, mặc định hóa đơn đầu tiên. Mỗi hóa đơn tách thanh toán và trừ kho riêng theo QT-HD-06; order chỉ đóng và bàn chỉ chuyển `Chờ dọn` khi mọi hóa đơn tách đã thanh toán đủ. Không có gộp hóa đơn: gộp bàn đã gộp order ở NV01 (QT-BG-05) nên chỉ lập một hóa đơn. | Nếu bàn B05 xin tách 2 hóa đơn: hóa đơn 1 gồm lẩu thái và gà rang muối (460.000), hóa đơn 2 gồm nem, ngô chiên bơ và đồ uống (180.000 món ăn + 410.000). KM-11 xét trên cả order 1.050.000 nên được áp: giảm 23.000 và 9.000; hai hóa đơn còn 437.000 và 581.000, cộng 1.018.000 như hóa đơn không tách. |
 
 ## 8. Hạn chế của quy trình hiện tại
 
@@ -115,7 +116,7 @@ Phụ lục mô phỏng: [Mẫu 03 · Hóa đơn thanh toán và phiếu chốt 
 | YC-HD-01 | Lập hóa đơn tạm từ order của bàn một chạm, in khổ 80 mm. Tự hủy hóa đơn tạm khi order thay đổi. |
 | YC-HD-02 | Tự áp chương trình giảm giá và phụ thu theo QT-HD-02, QT-HD-03. Giảm giá ngoài chương trình gửi duyệt và chờ quản lý ca xác nhận trên hệ thống. |
 | YC-HD-03 | Thanh toán nhiều phương thức, tính tiền thừa. Tạo mã QR chuyển khoản có nội dung là số hóa đơn để đối chiếu. |
-| YC-HD-04 | Tách hóa đơn theo món hoặc theo số lượng, gộp hóa đơn khi gộp bàn. |
+| YC-HD-04 | Tách hóa đơn theo món hoặc theo số lượng, tự phân bổ giảm giá và phụ thu theo QT-HD-10. Gộp bàn xử lý ở order (QT-BG-05), không gộp hóa đơn. |
 | YC-HD-05 | Thanh toán là một giao dịch trọn vẹn theo QT-HD-06. Không thanh toán trùng một order. |
 | YC-HD-06 | Phiếu hoàn tiền có duyệt theo QT-HD-05. |
 | YC-HD-07 | Chốt ca theo QT-HD-07: tổng hợp tự động theo phương thức, thu ngân nhập số đếm, ghi chênh lệch, quản lý ca xác nhận. |

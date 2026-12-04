@@ -61,7 +61,7 @@ Thay đổi được nhận vì còn trước giờ bắt đầu chuẩn bị (1
 
 Bánh kem khách mang tới lúc 18:45 là ghi chú phục vụ, không thuộc danh sách hạng mục decor: phục vụ nhận và cất tủ mát lúc 18:47, mang ra lúc 20:00 kèm nến.
 
-**Vật tư tiêu hao xuất kho (phiếu XD-20261115-01, theo danh mục gói Sinh nhật và phụ kiện):** 30 bóng bay xanh dương, 20 bóng bay trắng, 1 bóng số "30", 6 nến bàn, 1 cuộn băng dính hai mặt. Bộ chữ dán, cổng bóng khung và khăn trải bàn là đồ dùng lại, không xuất kho.
+**Vật tư tiêu hao xuất kho (phiếu XD-20261115-01 lập lúc 17:30 theo danh mục gói Sinh nhật và phụ kiện, Đỗ Minh Tuấn xác nhận, QT-KH-12):** 30 bóng bay xanh dương, 20 bóng bay trắng, 1 bóng số "30", 6 nến bàn, 1 cuộn băng dính hai mặt. Bộ chữ dán, cổng bóng khung và khăn trải bàn là đồ dùng lại, không xuất kho.
 
 ## 5. Hóa đơn của phòng P02 (NV03)
 
@@ -87,3 +87,4 @@ Khi thanh toán, phiếu cọc chuyển `Đã trừ vào hóa đơn`. Doanh thu 
 | --- | --- |
 | Trước 19:00 ngày 14/11 (từ 24 giờ trở lên trước giờ đến) | Hoàn đủ 450.000 đồng bằng phiếu hoàn, quản lý ca duyệt. Phòng P02 trở về `Trống` cho tối 15/11. |
 | Từ 19:00 ngày 14/11 trở đi | Quán giữ cọc để bù vật tư và công chuẩn bị. Cọc chuyển thành doanh thu dịch vụ decor của ngày hủy (QT-HD-09). |
+| Khách không đến | Phòng P02 được giữ đến 20:00 ngày 15/11 (giờ hẹn + 60 phút), không tự nhả. Quản lý ca liên hệ khách rồi xác nhận `Không đến`; cọc xử lý như hủy muộn (QT-BG-02, QT-BG-11). |
