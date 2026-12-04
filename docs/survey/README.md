@@ -25,7 +25,11 @@
 
 ## 1. Thông tin khảo sát
 
-Nhóm chưa khảo sát trực tiếp tại một quán cụ thể, nên phần hiện trạng mô tả quy trình giả định, dựa trên cách vận hành phổ biến của quán nhậu quy mô vừa. Ngày, tên và số tiền trong biểu mẫu chỉ để minh họa và đối chiếu giữa các nghiệp vụ.
+Nhóm chưa khảo sát trực tiếp tại một quán cụ thể, nên phần hiện trạng mô tả quy trình giả định, dựa trên cách vận hành phổ biến của quán nhậu quy mô vừa. Ngày, tên và số tiền trong biểu mẫu chỉ để minh họa và đối chiếu giữa các nghiệp vụ. Con số đánh dấu *(giả định)* trong quy tắc nghiệp vụ là giá trị chưa xác minh, quy ước ở [NV01](01-quan-ly-ban-va-goi-mon.md).
+
+Câu trả lời 4W+1H của từng nghiệp vụ được tổng hợp ở [Mindmap 4W+1H](mindmap-4w1h.md).
+
+**Minh chứng còn thiếu.** Checklist mục 3.1 yêu cầu ánh xạ khảo sát với biểu mẫu thật, trong khi mẫu 01–06 là biểu mẫu mô phỏng. Trước khi nộp, nhóm cần một trong hai việc: thu thập bản chụp chứng từ thật của một quán ăn uống (thực đơn in, hóa đơn bán hàng, phiếu giao hàng của nhà cung cấp, sổ hoặc bảng chấm công) để đối chiếu với các trường ở mẫu 01–05, hoặc được giảng viên xác nhận chấp nhận biểu mẫu mô phỏng.
 
 | Mục | Nội dung |
 | --- | --- |
@@ -134,6 +138,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Nhận phiếu chế biến theo thứ tự, cập nhật trạng thái `Đang làm`, `Đã xong`. | Giá bán, hóa đơn, doanh thu. |
 | Báo hết món, khi đó món chuyển sang `Tạm ngưng` và phục vụ không gọi được. | Sửa thực đơn, định mức. |
 | Đề nghị nhập nguyên liệu, xác nhận đã nhận hàng nhập trong ngày. | Lập phiếu nhập kho chính thức. |
+| Khi có tên trong danh sách đóng quán (QT-NV-04): pha chế nhập số đếm kiểm kê đồ uống cuối ngày, bếp trưởng lập phiếu hủy hàng tươi cuối ngày, thao tác trên chức năng của hệ thống con Kho. | Duyệt chênh lệch kiểm kê, xác nhận phiếu hủy. |
 
 ### 5.4. Hệ thống con Thu ngân
 
@@ -153,7 +158,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Danh mục nguyên liệu, nhà cung cấp, đơn vị tính (NV02). | Bán hàng, hóa đơn. |
 | Lập phiếu nhập kho (hàng có hạn sử dụng nhập theo lô), phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp. Quản lý vật tư decor; phiếu xuất vật tư decor do hệ thống lập khi việc decor bắt đầu (QT-KH-12). | Sửa định mức món (chỉ đề xuất). |
 | Theo dõi hàng cận hạn và hết hạn, lập phiếu hủy hết hạn và phiếu hủy hàng tươi cuối ngày. | |
-| Kiểm kê, ghi chênh lệch và trình duyệt. | Duyệt chênh lệch kiểm kê. |
+| Kiểm kê, ghi chênh lệch và trình duyệt. Rà biên bản kiểm kê cuối ngày (do pha chế và quản lý ca B nhập sau giờ đóng quán) vào sáng hôm sau. | Duyệt chênh lệch kiểm kê. |
 | Xem tồn kho, cảnh báo dưới mức tối thiểu. | |
 
 ### 5.6. Đối tượng ngoài hệ thống
@@ -219,7 +224,7 @@ Ký hiệu: **T** tạo và sửa, **D** duyệt, **X** chỉ xem hoặc nhận 
 - Chủ quán muốn xem báo cáo trên điện thoại hằng ngày hay chỉ xem tại quán?
 - Có tính lương trong hệ thống không, hay chỉ cần tổng giờ công để kế toán ngoài tính lương?
 
-## 8. Đối chiếu với checklist (mục 3.1 và 3.3)
+## 8. Đối chiếu với checklist (mục 1.1, 1.2, 3.1 và 3.3)
 
 Mã chức năng dùng dạng `F1.x.y`, với `x` là nhánh cấp 2.
 
@@ -244,10 +249,10 @@ flowchart TD
 | F1.1 Quản lý bàn | F1.1.1 Xem sơ đồ, trạng thái và số bàn trống. F1.1.2 Đặt bàn, hủy đặt bàn và danh sách chờ. F1.1.3 Đăng ký và xếp bàn tại thu ngân. F1.1.4 Chuyển, gộp, tách bàn. F1.1.5 Đặt phòng VIP kèm yêu cầu decor và kiểm tra trang trí. | Thu ngân, Phục vụ (xem) |
 | F1.2 Gọi món | F1.2.1 Gọi món. F1.2.2 Thêm món, trả lại đồ uống chưa mở. F1.2.3 Hủy món và duyệt hủy. F1.2.4 Theo dõi chế biến tại bếp và bar. | Phục vụ, Bếp và bar, Quản lý duyệt |
 | F1.3 Thực đơn | F1.3.1 Quản lý nhóm món và món. F1.3.2 Ban hành giá bán theo hiệu lực. F1.3.3 Quản lý định mức nguyên liệu. F1.3.4 Tạm ngưng và mở bán món. | Quản lý, Bếp và bar, Kho |
-| F1.4 Kho | F1.4.1 Quản lý nguyên liệu và nhà cung cấp. F1.4.2 Nhập kho. F1.4.3 Xuất kho (tự động theo bán, xuất hủy, trả NCC, xuất vật tư decor). F1.4.4 Kiểm kê và xử lý chênh lệch. F1.4.5 Quản lý hạn sử dụng theo lô và hủy hàng (hết hạn, hàng tươi cuối ngày). | Kho, Quản lý duyệt |
+| F1.4 Kho | F1.4.1 Quản lý nguyên liệu và nhà cung cấp. F1.4.2 Nhập kho. F1.4.3 Xuất kho (tự động theo bán, xuất hủy, trả NCC, xuất vật tư decor). F1.4.4 Kiểm kê và xử lý chênh lệch. F1.4.5 Quản lý hạn sử dụng theo lô và hủy hàng (hết hạn, hàng tươi cuối ngày). F1.4.6 Thẻ kho và báo cáo nhập–xuất–tồn theo nguyên liệu. F1.4.7 Báo cáo hạn sử dụng và hủy hàng (lô cận hạn, hết hạn, lượng hủy hàng tươi theo ngày). | Kho, Quản lý duyệt |
 | F1.5 Hóa đơn và thanh toán | F1.5.1 Lập và in hóa đơn tạm. F1.5.2 Áp giảm giá, phụ thu. F1.5.3 Thanh toán nhiều phương thức, tách hóa đơn. F1.5.4 Hoàn tiền và điều chỉnh. F1.5.5 Chốt ca thu ngân. | Thu ngân, Quản lý duyệt |
 | F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Phân ca và đổi ca. F1.6.3 Chấm công. F1.6.4 Tổng hợp công tháng. | Quản lý, mọi nhân viên (chấm công) |
-| F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Thống kê món bán chạy. F1.7.3 Báo cáo tồn kho. F1.7.4 Báo cáo kiểm soát thất thoát (hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê). | Quản lý |
+| F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Thống kê món bán chạy. F1.7.3 Báo cáo tồn kho tổng hợp và giá trị tồn. F1.7.4 Báo cáo kiểm soát thất thoát (hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê). F1.7.5 Báo cáo thời gian ra món và món bị chặn do hết tồn. | Quản lý |
 
 Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 và 3 nhánh của TV2.
 
@@ -284,6 +289,33 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | QT-BG-09, QT-BC-05 | 04 Báo cáo | 01 Gọi món | Thời gian ra món của từng dòng được tổng hợp thành báo cáo món trễ hạn theo món, bếp và khung giờ. |
 | QT-NV-04, QT-NV-06 | 04 Nhân viên | 01 Bàn và gọi món, 02 Kho, 03 Thu ngân | Chỉ nhân viên có ca đang hiệu lực (ca A, ca B, ca kho, ca bếp trưởng hoặc danh sách đóng quán) và đã chấm công vào mới thao tác được. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ lấy từ lịch ca, quyết định ai được xếp bàn và gọi món cho bàn nào. |
 | QT-BC-02, QT-BC-03 | 04 Báo cáo | 01, 02 | Món bán chạy tính từ hóa đơn đã thanh toán theo danh mục món. Tồn kho báo cáo theo phiếu kho và kiểm kê đã duyệt. |
+
+### 8.4. Báo cáo và form nghiệp vụ dự kiến
+
+Checklist yêu cầu ≥5 báo cáo (mỗi thành viên ≥2, ít nhất 1 báo cáo tổng hợp liên phân hệ), ≥9 form nghiệp vụ (mỗi thành viên ≥4) và ≥4 form Master-Detail (mỗi thành viên ≥2). Bảng dưới là phương án dự kiến từ khảo sát, sẽ chốt ở giai đoạn thiết kế.
+
+**Báo cáo**
+
+| Báo cáo | Thành viên | Nguồn dữ liệu | Liên phân hệ |
+| --- | --- | --- | --- |
+| F1.4.6 Thẻ kho, nhập–xuất–tồn theo nguyên liệu (YC-KH-05) | TV1 | Phiếu nhập, xuất, điều chỉnh (NV02) | — |
+| F1.4.7 Hạn sử dụng và hủy hàng (YC-KH-08, YC-KH-09) | TV1 | Lô, phiếu hủy (NV02) | — |
+| F1.7.1 Doanh thu (YC-BC-01) | TV2 | Hóa đơn, hoàn tiền (NV03) | — |
+| F1.7.2 Món bán chạy (YC-BC-02) | TV2 | Hóa đơn (NV03), thực đơn (NV02) | Có |
+| F1.7.3 Tồn kho tổng hợp và giá trị tồn (YC-BC-03) | TV2 | Thẻ kho, kiểm kê (NV02) | Có |
+| F1.7.4 Kiểm soát thất thoát (YC-BC-04) | TV2 | Hủy món (NV01), phiếu hủy và kiểm kê (NV02), giảm giá, hoàn tiền, chốt ca (NV03) | Có, báo cáo tổng hợp |
+| F1.7.5 Thời gian ra món (YC-BC-06) | TV2 | Dòng order, nhật ký gọi bị chặn (NV01) | Có |
+
+F1.4.6 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 phục vụ chủ quán xem tổng hợp giá trị tồn và chênh lệch chờ duyệt.
+
+**Form nghiệp vụ** (MD là form Master-Detail)
+
+| Thành viên | Form nghiệp vụ |
+| --- | --- |
+| TV1 | Xếp bàn và đặt bàn (F1.1.2–F1.1.4). Gọi món: order – dòng order, **MD** (F1.2.1–F1.2.3). Màn hình bếp và bar (F1.2.4). Đặt phòng VIP: đặt phòng – hạng mục decor, **MD** (F1.1.5). Món – định mức nguyên liệu, **MD** (F1.3.3). Phiếu nhập – dòng nhập theo lô, **MD** (F1.4.2). Biên bản kiểm kê – dòng kiểm kê, **MD** (F1.4.4). |
+| TV2 | Hóa đơn – dòng hóa đơn và các khoản thanh toán, **MD** (F1.5.1–F1.5.3). Phiếu hoàn tiền (F1.5.4). Phiếu chốt ca – tổng theo phương thức, **MD** (F1.5.5). Lịch ca tuần – dòng phân ca có vai và khu vực, **MD** (F1.6.2). Chấm công (F1.6.3). |
+
+TV1 có 7 form (5 MD), TV2 có 5 form (3 MD), tổng 12 form, 8 Master-Detail.
 
 ## 9. Phạm vi hệ thống mới
 

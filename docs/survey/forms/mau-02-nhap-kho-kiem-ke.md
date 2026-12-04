@@ -70,7 +70,7 @@ Bán 186 chai bia đều trừ vào lô cũ BHN-260926 trước, lô mới chưa
 
 ## 3. Biên bản kiểm kê cuối ngày
 
-**Thời điểm đếm:** 00:50 ngày 15/11/2026 (thuộc ngày kinh doanh 14/11) · **Người đếm:** Ngô Thị Lan (pha chế), Đỗ Minh Tuấn (quản lý ca), cả hai có tên trong danh sách đóng quán ([mẫu 04 §2](mau-04-phan-ca-cham-cong.md), QT-NV-04)
+**Thời điểm đếm:** 00:50 ngày 15/11/2026 (thuộc ngày kinh doanh 14/11) · **Người đếm và nhập:** Ngô Thị Lan (pha chế) với bia và Coca-Cola; Đỗ Minh Tuấn (quản lý ca) với tôm sú, ngô ngọt, đậu phộng và hàng tươi. Cả hai có tên trong danh sách đóng quán, thủ kho Vũ Văn Hải rà biên bản lúc 07:10 ngày 15/11 (QT-KH-04) ([mẫu 04 §2](mau-04-phan-ca-cham-cong.md), QT-NV-04)
 
 | Nguyên liệu | Loại | ĐVT | Tồn đầu | Nhập | Xuất bán | Xuất hủy | Tồn sổ sách | Thực tế | Chênh lệch | Giá trị lệch (đồng) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
