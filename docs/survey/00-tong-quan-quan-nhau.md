@@ -59,7 +59,7 @@ flowchart TD
 | Chủ quán | 1 | Theo nhu cầu, thường có mặt buổi tối | — |
 | Quản lý ca | 2 | Mỗi người phụ trách một ca, xoay ca theo tuần | Chủ quán |
 | Thu ngân | 3 | Ca A 1 người. Ca B 2 người: một phụ trách bàn, một phụ trách thanh toán | Quản lý ca |
-| Phục vụ | 8 | Ca A 3 người, ca B 5 người, cuối tuần huy động thêm | Quản lý ca |
+| Phục vụ | 8 | Định biên ca A 3 người, ca B 5 người (thứ Sáu–Chủ nhật 7 người). 8 phục vụ chính thức xoay ca, mỗi người nghỉ 1 ngày/tuần; chỗ trống được bù bằng phục vụ bán thời gian | Quản lý ca |
 | Bếp trưởng | 1 | 14:00–23:30 | Quản lý ca, chủ quán về thực đơn |
 | Phụ bếp | 3 | Ca A 1 người, ca B 2 người | Bếp trưởng |
 | Pha chế quầy bar | 2 | Ca A, ca B | Quản lý ca |
@@ -67,7 +67,7 @@ flowchart TD
 | Bảo vệ kiêm giữ xe | 2 | Ca A, ca B | Quản lý ca |
 | **Tổng** | **23** | | |
 
-Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Phục vụ và phụ bếp làm bán thời gian có thể đăng ký ca lẻ.
+Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Phục vụ và phụ bếp làm bán thời gian có thể đăng ký ca lẻ. Nhân viên bán thời gian (chủ yếu sinh viên, đăng ký theo tuần) bù chỗ trống khi nhân viên chính thức nghỉ và tăng phục vụ ca B cuối tuần; họ không tính vào 23 nhân viên chính thức ở bảng trên.
 
 ## 5. Các vị trí và nhiệm vụ
 

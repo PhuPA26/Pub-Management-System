@@ -56,9 +56,10 @@ Thay đổi được nhận vì còn trước giờ bắt đầu chuẩn bị (1
 | Cổng bóng ở cửa phòng | Xong | 18:10 |
 | Bộ chữ dán HAPPY BIRTHDAY MINH ANH trên tường | Xong | 18:15 |
 | Bóng số "30" | Xong | 18:18 |
-| Nhận bánh kem lúc 18:45, cất tủ mát | Xong | 18:47 |
 
 **Xác nhận hoàn tất:** 18:22, đúng hạn trước 18:30, quản lý ca tải 2 ảnh chụp phòng lên hệ thống.
+
+Bánh kem khách mang tới lúc 18:45 là ghi chú phục vụ, không thuộc danh sách hạng mục decor: phục vụ nhận và cất tủ mát lúc 18:47, mang ra lúc 20:00 kèm nến.
 
 **Vật tư tiêu hao xuất kho (phiếu XD-20261115-01, theo danh mục gói Sinh nhật và phụ kiện):** 30 bóng bay xanh dương, 20 bóng bay trắng, 1 bóng số "30", 6 nến bàn, 1 cuộn băng dính hai mặt. Bộ chữ dán, cổng bóng khung và khăn trải bàn là đồ dùng lại, không xuất kho.
 

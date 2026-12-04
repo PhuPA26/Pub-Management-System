@@ -52,8 +52,8 @@ Phiếu ba liên, phục vụ ghi tay. Liên 1 đưa bếp hoặc bar, liên 2 p
 
 | Thời điểm | Dòng | Loại | Chi tiết | Người | Duyệt | Ảnh hưởng tồn |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 20:38 | — | Gọi món bị chặn (QT-BG-03) | Khách muốn gọi mực nướng sa tế. App hiện "Hết, còn 0 phần" vì bàn S02 đã giữ đĩa cuối lúc 20:31 và món đã tự `Tạm ngưng`. Phục vụ báo khách ngay tại bàn, khách không gọi thêm. | Trần Văn Nam | Không cần | Không giữ tồn |
 | 20:22 | 8 | Hủy sau chế biến (QT-BG-04) | Khách gọi trùng, món đã làm xong khi phát hiện | Trần Văn Nam | Đỗ Minh Tuấn (quản lý ca) | Lượng giữ chuyển thành xuất hao hụt |
+| 20:38 | — | Gọi món bị chặn (QT-BG-03) | Khách muốn gọi mực nướng sa tế. App hiện "Hết, còn 0 phần" vì bàn S02 đã giữ đĩa cuối lúc 20:31 và món đã tự `Tạm ngưng`. Phục vụ báo khách ngay tại bàn, khách không gọi thêm. | Trần Văn Nam | Không cần | Không giữ tồn |
 | 21:44 | 1 | Trả lại đồ uống chưa mở (QT-BG-06) | Khách về, còn 3 chai nguyên | Trần Văn Nam | Không cần | Trả lại 3 chai đang giữ |
 
 ## 5. Màn hình bếp và bar

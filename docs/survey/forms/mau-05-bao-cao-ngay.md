@@ -64,7 +64,7 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | Nơi làm | Số món | Thời gian trung bình | Trễ hạn | Tỷ lệ trễ | Trễ nhiều nhất |
 | --- | ---: | --- | ---: | ---: | --- |
 | Bếp | 214 | 11 phút 40 giây | 17 | 7,9% | Gà rang muối, 19:30–20:30 (6 lần) |
-| Bếp nướng | 86 | 13 phút 05 giây | 5 | 7,9% | Mực nướng sa tế |
+| Bếp nướng | 86 | 13 phút 05 giây | 5 | 5,8% | Mực nướng sa tế |
 | Bar | 512 | 2 phút 10 giây | 4 | 0,8% | |
 
 | Món bị chặn do hết tồn | Số lần gọi bị chặn | Từ lúc |

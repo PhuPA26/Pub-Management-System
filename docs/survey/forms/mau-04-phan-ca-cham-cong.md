@@ -6,7 +6,7 @@
 
 ## 1. Lịch ca tuần (trích vị trí phục vụ)
 
-Ca A 10:00–16:00, ca B 16:00–24:00. Định biên phục vụ: ca A 3 người, ca B 5 người, ca B thứ Sáu–Chủ nhật 7 người (QT-NV-02).
+Ca A 10:00–16:00, ca B 16:00–24:00. Định biên phục vụ: ca A 3 người, ca B 5 người, ca B thứ Sáu–Chủ nhật 7 người (QT-NV-02). Quán có 8 phục vụ chính thức, mỗi người nghỉ 1 ngày/tuần, nên chỗ còn thiếu (ngày thường 1 người, thứ Sáu–Chủ nhật 2–3 người) do phục vụ bán thời gian đăng ký ca lẻ đảm nhận ([Tổng quan §4](../00-tong-quan-quan-nhau.md#4-cơ-cấu-nhân-sự)).
 
 | Nhân viên | T2 09/11 | T3 10/11 | T4 11/11 | T5 12/11 | T6 13/11 | T7 14/11 | CN 15/11 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ Ca A 10:00–16:00, ca B 16:00–24:00. Định biên phục vụ: ca A 3 ngư�
 | Phạm Thu Trang | A | A | A | Nghỉ | B | ~~A~~ B *(đổi ca)* | B |
 | Hoàng Đức Long | B | Nghỉ | B | B | B | ~~B~~ A *(đổi ca)* | A |
 | Nguyễn Thị Mai | A | A | B | A | Nghỉ | B | B |
-| … (4 phục vụ khác) | | | | | | | |
+| … (4 phục vụ chính thức khác và phục vụ bán thời gian đăng ký ca lẻ) | | | | | | | |
 | **Số phục vụ ca A / ca B** | 3 / 5 | 3 / 5 | 3 / 5 | 3 / 5 | 3 / 7 | 3 / 7 | 3 / 7 |
 
 ## 2. Đơn đổi ca

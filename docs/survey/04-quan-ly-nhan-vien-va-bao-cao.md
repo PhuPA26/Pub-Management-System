@@ -127,9 +127,9 @@ Phụ lục mô phỏng: [Mẫu 04 · Lịch phân ca và bảng chấm công](f
 | QT-NV-05 | Hiện trạng có bổ sung | Đổi ca cần người nhận cùng vị trí, không trùng ca khác, và quản lý ca duyệt. Lịch sử đổi ca được lưu. | Phục vụ A đổi ca B thứ Bảy cho phục vụ C đang làm ca A cùng ngày. |
 | QT-BC-01 | Hiện trạng có bổ sung | Doanh thu chỉ tính hóa đơn `Đã thanh toán`, theo ngày kinh doanh (06:00 hôm nay đến 05:59 hôm sau). Doanh thu thuần = tạm tính − giảm giá + phụ thu − hoàn tiền. Hoàn tiền tính vào ngày của phiếu hoàn. | Hóa đơn thanh toán 00:30 ngày 15/11 thuộc ngày 14/11. |
 | QT-BC-02 | Đề xuất | Món bán chạy tính trên dòng hóa đơn đã thanh toán, không tính món hủy, đồ uống trả lại. Xếp hạng theo số lượng và theo doanh thu riêng. | Ngô chiên bơ hủy sau chế biến không vào thống kê. |
-| QT-BC-03 | Đề xuất | Báo cáo tồn kho: tồn cuối = tồn đầu + nhập − xuất bán − xuất hủy ± điều chỉnh kiểm kê đã duyệt. Giá trị tồn theo giá vốn bình quân (QT-KH-01). Chênh lệch kiểm kê chưa duyệt hiển thị riêng. | Kiểm kê bia lệch 2 chai đang chờ duyệt. |
-| QT-BC-05 | Đề xuất | Thời gian ra món của một dòng = giờ `Đã xong` − giờ gọi. Dòng trễ hạn là dòng có giờ `Đã xong` sau hạn ra món (QT-BG-09). Báo cáo không tính dòng bị hủy trước khi chế biến. | Gà rang muối gọi 18:45, xong 19:06, chuẩn 20 phút: trễ 1 phút. |
+| QT-BC-03 | Đề xuất | Báo cáo tồn kho: tồn cuối = tồn đầu + nhập − xuất bán − xuất hủy ± điều chỉnh kiểm kê đã duyệt. Giá trị tồn theo giá vốn bình quân (QT-KH-01). Chênh lệch kiểm kê chưa duyệt hiển thị riêng. | Kiểm kê tôm sú lệch 0,6 kg đang chờ chủ quán duyệt. |
 | QT-BC-04 | Đề xuất | Báo cáo ngày được quản lý ca chốt sau khi ca B chốt tiền. Báo cáo đã chốt không sửa; phát sinh sau đó (hoàn tiền muộn, duyệt kiểm kê) ghi vào ngày phát sinh và có ghi chú tham chiếu. | Chủ quán duyệt chênh lệch kiểm kê ngày 14/11 vào sáng 15/11. |
+| QT-BC-05 | Đề xuất | Thời gian ra món của một dòng = giờ `Đã xong` − giờ gọi. Dòng trễ hạn là dòng có giờ `Đã xong` sau hạn ra món (QT-BG-09). Báo cáo không tính dòng bị hủy trước khi chế biến. | Gà rang muối gọi 18:45, xong 19:06, chuẩn 20 phút: trễ 1 phút. |
 
 ## 8. Hạn chế của quy trình hiện tại
 
@@ -152,5 +152,5 @@ Phụ lục mô phỏng: [Mẫu 04 · Lịch phân ca và bảng chấm công](f
 | YC-BC-02 | Thống kê món bán chạy theo số lượng, doanh thu, nhóm món, kỳ. |
 | YC-BC-03 | Báo cáo tồn kho và giá trị tồn, cảnh báo dưới mức tối thiểu. |
 | YC-BC-04 | Báo cáo kiểm soát thất thoát theo người thực hiện và người duyệt. |
-| YC-BC-06 | Báo cáo thời gian ra món và món trễ hạn theo QT-BC-05, kèm số lần gọi món bị chặn do hết tồn để thủ kho điều chỉnh lượng nhập. |
 | YC-BC-05 | Chốt báo cáo ngày theo QT-BC-04. Xuất Excel hoặc PDF không lỗi phông tiếng Việt. |
+| YC-BC-06 | Báo cáo thời gian ra món và món trễ hạn theo QT-BC-05, kèm số lần gọi món bị chặn do hết tồn để thủ kho điều chỉnh lượng nhập. |
