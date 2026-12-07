@@ -12,8 +12,8 @@
 
 | Đối tượng | Công việc |
 | --- | --- |
-| Chủ quán | Tuyển, cho nghỉ việc, cấp và khóa tài khoản. Duyệt lịch ca tuần. Xem mọi báo cáo. |
-| Quản lý ca | Lập lịch ca, duyệt đổi ca, xác nhận chấm công bổ sung. Chốt báo cáo ngày. |
+| Chủ quán | Tuyển, cho nghỉ việc. Cấp và khóa tài khoản hệ thống *(đề xuất)*. Duyệt lịch ca tuần. Xem mọi báo cáo. |
+| Quản lý ca | Lập lịch ca, duyệt đổi ca, xác nhận chấm công bổ sung. Chốt báo cáo ngày trên hệ thống *(đề xuất)*. |
 | Mọi nhân viên | Đăng ký ca mong muốn, chấm công vào và ra, xin đổi ca. |
 | Thủ kho | Cung cấp số liệu kiểm kê cho báo cáo tồn kho (NV02). |
 | Thu ngân | Cung cấp số liệu chốt ca cho báo cáo doanh thu (NV03). |
@@ -74,7 +74,8 @@ flowchart LR
 - Đi muộn bao nhiêu phút thì tính là muộn? Có trừ công không?
 - Nhân viên có được làm hai ca liền (ca A và ca B) không?
 - Chủ quán cần xem báo cáo nào hằng ngày, báo cáo nào hằng tháng? So sánh với kỳ trước không?
-- Món bán chạy xếp theo số lượng hay theo doanh thu? Có cần xem lợi nhuận gộp theo món không?
+- Món bán chạy xếp theo số lượng hay theo doanh thu? Có cần xem lợi nhuận gộp theo món không? Món đã hoàn tiền có tính vào món bán chạy không? (QT-BC-02 đang đề xuất vẫn tính số lượng, trừ tiền hoàn khỏi doanh thu món.)
+- Nhân viên nghỉ đột xuất trong ngày (ốm, việc gia đình) thì báo ai, ai gọi người thay? Quản lý ca, thu ngân hoặc pha chế nghỉ thì ai làm thay, có cấp quyền tạm thời không? Ngày đó lịch ca và chấm công ghi thế nào?
 
 ## 4. Dữ liệu đầu vào
 
@@ -112,11 +113,13 @@ Phụ lục mô phỏng: [Mẫu 04 · Lịch phân ca và bảng chấm công](f
 
 | Mã tham chiếu | Biểu mẫu hoặc hồ sơ | Nội dung cần đối chiếu |
 | --- | --- | --- |
-| NV-01 | Sổ nhân viên | Thông tin hồ sơ. |
-| NV-02 | Lịch ca tuần (Excel) | Cách ghi ca, vị trí, đổi ca. |
-| NV-03 | Sổ chấm công | Giờ vào, ra, chữ ký. |
+| NS-01 | Sổ nhân viên | Thông tin hồ sơ. |
+| NS-02 | Lịch ca tuần (Excel) | Cách ghi ca, vị trí, đổi ca. |
+| NS-03 | Sổ chấm công | Giờ vào, ra, chữ ký. |
 | BC-01 | Tin nhắn báo cáo doanh thu ngày | Các chỉ tiêu chủ quán đang theo dõi. |
 | BC-02 | Ảnh Excel kho cuối tuần | Chỉ tiêu tồn kho. |
+
+Biểu mẫu nhân sự dùng tiền tố `NS-` để không nhầm với mã nghiệp vụ NV01–NV04. Số phiếu đổi ca dùng tiền tố `DOICA-`, khác với `ĐC-` của phiếu điều chỉnh kiểm kê và `YCD-` của yêu cầu decor.
 
 ## 7. Quy tắc nghiệp vụ
 
@@ -128,8 +131,8 @@ Phụ lục mô phỏng: [Mẫu 04 · Lịch phân ca và bảng chấm công](f
 | QT-NV-04 | Đề xuất | Chỉ nhân viên có ca đang hiệu lực và đã chấm công vào mới thao tác được nghiệp vụ của vai trò (xếp bàn, gọi món, thu tiền, nhập kho, kiểm kê). Ca đang hiệu lực là khoảng từ giờ bắt đầu đến giờ kết thúc của ca được xếp trong lịch: ca A, ca B hoặc ca theo vị trí (ca kho 07:00–15:00 của thủ kho, ca bếp trưởng 14:00–23:30). Chấm công vào sớm hay chưa chấm ra không kéo dài ca. **Gia hạn đóng quán:** quản lý ca B lập danh sách người ở lại đóng quán kèm việc được giao (thanh toán các bàn cuối, chốt ca, kiểm kê, hủy hàng tươi cuối ngày); quản lý ca B luôn có tên trong danh sách. Việc được giao cấp quyền tạm trên đúng chức năng đó, kể cả khi chức năng thuộc hệ thống con khác vai trò thường ngày (pha chế nhập số đếm kiểm kê đồ uống, bếp trưởng lập phiếu hủy hàng tươi trên hệ thống con Kho). Người có tên được thao tác đúng việc được giao sau giờ kết thúc ca, cho đến khi quản lý ca B chốt báo cáo ngày (QT-BC-04) và chậm nhất 02:00. Thời gian làm thêm đến lúc xong việc được tính là đã xác nhận (QT-NV-03). Riêng chủ quán không bị giới hạn ca. | Phục vụ ca A chưa chấm ra, gọi món lúc 16:30: bị từ chối vì ca A đã kết thúc lúc 16:00. Thu ngân thanh toán ca B có tên trong danh sách đóng quán thu tiền bàn cuối lúc 00:20: được nhận. Thủ kho nhận hàng lúc 07:35 trong ca kho: được nhận. |
 | QT-NV-05 | Hiện trạng có bổ sung | Đổi ca cần người nhận cùng vị trí, không trùng ca khác, và quản lý ca duyệt. Lịch sử đổi ca được lưu. | Phục vụ A đổi ca B thứ Bảy cho phục vụ C đang làm ca A cùng ngày. |
 | QT-NV-06 | Đề xuất | Lịch ca ghi **vai trong ca** cho thu ngân và **khu vực phụ trách** cho phục vụ; quản lý ca gán khi lập lịch, chủ quán duyệt cùng lịch tuần. Thu ngân ca A một người giữ cả hai vai phụ trách bàn và thanh toán; ca B hai người, mỗi người đúng một vai (QT-BG-01). Mỗi phục vụ phụ trách một khu vực (tầng 1, sân, tầng 2); mỗi khu vực đang phục vụ khách có ít nhất một phục vụ. Trong ca, chỉ quản lý ca được đổi vai hoặc điều chuyển khu vực, có lưu người đổi, giờ và lý do; quyền xếp bàn và gọi món thay đổi ngay theo phân công mới (QT-BG-08). Đổi ca (QT-NV-05) thì người nhận nhận luôn vai hoặc khu vực của người xin. | Trời mưa lúc 19:00, sân ngừng phục vụ: quản lý ca điều chuyển hai phục vụ khu sân vào tầng 1, từ 19:00 họ gọi món được cho bàn tầng 1. |
-| QT-BC-01 | Hiện trạng có bổ sung | Doanh thu chỉ tính hóa đơn `Đã thanh toán`, theo ngày kinh doanh (06:00 hôm nay đến 05:59 hôm sau). Doanh thu thuần = tạm tính − giảm giá + phụ thu − hoàn tiền. Hoàn tiền tính vào ngày của phiếu hoàn. | Hóa đơn thanh toán 00:30 ngày 15/11 thuộc ngày 14/11. |
-| QT-BC-02 | Đề xuất | Món bán chạy tính trên dòng hóa đơn đã thanh toán, không tính món hủy, đồ uống trả lại. Xếp hạng theo số lượng và theo doanh thu riêng. | Ngô chiên bơ hủy sau chế biến không vào thống kê. |
+| QT-BC-01 | Hiện trạng có bổ sung | Doanh thu chỉ tính hóa đơn `Đã thanh toán`, theo ngày kinh doanh (06:00 hôm nay đến 05:59 hôm sau). Doanh thu thuần = tạm tính − giảm giá + phụ thu + phí decor − hoàn tiền + cọc decor bị giữ. Hoàn tiền tính vào ngày của phiếu hoàn. Cọc decor đang giữ và cọc đã hoàn không phải doanh thu; cọc bị giữ khi hủy muộn hoặc khách không đến tính vào ngày hủy (QT-HD-09, QT-HD-11). | Hóa đơn thanh toán 00:30 ngày 15/11 thuộc ngày 14/11. |
+| QT-BC-02 | Đề xuất | Món bán chạy tính trên dòng hóa đơn đã thanh toán, không tính món hủy, đồ uống trả lại. Món đã phục vụ rồi hoàn tiền vẫn tính số lượng (nguyên liệu đã dùng) nhưng doanh thu của món trừ số tiền hoàn. Xếp hạng theo số lượng và theo doanh thu riêng. | Ngô chiên bơ hủy sau chế biến không vào thống kê. |
 | QT-BC-03 | Đề xuất | Báo cáo tồn kho: tồn cuối = tồn đầu + nhập − xuất bán − xuất hủy ± điều chỉnh kiểm kê đã duyệt. Giá trị tồn theo giá vốn bình quân (QT-KH-01). Chênh lệch kiểm kê chưa duyệt hiển thị riêng. | Kiểm kê tôm sú lệch 0,6 kg đang chờ chủ quán duyệt. |
 | QT-BC-04 | Đề xuất | Báo cáo ngày được quản lý ca chốt sau khi ca B chốt tiền. Báo cáo đã chốt không sửa; phát sinh sau đó (hoàn tiền muộn, duyệt kiểm kê) ghi vào ngày phát sinh và có ghi chú tham chiếu. | Chủ quán duyệt chênh lệch kiểm kê ngày 14/11 vào sáng 15/11. |
 | QT-BC-05 | Đề xuất | Thời gian ra món của một dòng = giờ `Đã xong` − giờ gọi. Dòng trễ hạn là dòng có giờ `Đã xong` sau hạn ra món (QT-BG-09). Báo cáo không tính dòng bị hủy trước khi chế biến. | Gà rang muối gọi 18:45, xong 19:06, chuẩn 20 phút: trễ 1 phút. |

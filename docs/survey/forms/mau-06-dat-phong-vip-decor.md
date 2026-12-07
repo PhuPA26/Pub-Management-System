@@ -3,7 +3,7 @@
 > Biểu mẫu minh họa do nhóm xây dựng. Tên khách, giá gói, số tiền và giờ giấc đều là dữ liệu mô phỏng. Tiệc diễn ra ngày 15/11/2026 và tiền cọc thu ngày 10/11/2026, nên không ảnh hưởng số liệu ngày kinh doanh 14/11 ở mẫu 01–05.
 
 **Mã mẫu:** BG-05 / HD-01 · **Phòng:** P02 (tầng 2, 12 chỗ) · **Giờ khách đến:** 19:00 Chủ nhật 15/11/2026  
-**Mã đặt phòng:** DP-20261110-07 · **Mã yêu cầu decor:** DC-20261110-07
+**Mã đặt phòng:** DP-20261110-07 · **Mã yêu cầu decor:** YCD-20261110-07
 
 ## 1. Đặt phòng và yêu cầu decor
 
@@ -85,6 +85,6 @@ Khi thanh toán, phiếu cọc chuyển `Đã trừ vào hóa đơn`. Doanh thu 
 
 | Thời điểm hủy | Cách xử lý cọc 450.000 đồng |
 | --- | --- |
-| Trước 19:00 ngày 14/11 (từ 24 giờ trở lên trước giờ đến) | Hoàn đủ 450.000 đồng bằng phiếu hoàn, quản lý ca duyệt. Phòng P02 trở về `Trống` cho tối 15/11. |
-| Từ 19:00 ngày 14/11 trở đi | Quán giữ cọc để bù vật tư và công chuẩn bị. Cọc chuyển thành doanh thu dịch vụ decor của ngày hủy (QT-HD-09). |
+| Đến 19:00 ngày 14/11, tính cả đúng 19:00 (từ 24 giờ trở lên trước giờ đến) | Hoàn đủ 450.000 đồng bằng phiếu hoàn cọc, quản lý ca duyệt (QT-HD-11). Phòng P02 trở về `Trống` cho tối 15/11. |
+| Sau 19:00 ngày 14/11, ví dụ 19:01 | Quán giữ cọc để bù vật tư và công chuẩn bị. Cọc chuyển thành doanh thu dịch vụ decor của ngày hủy (QT-HD-09). |
 | Khách không đến | Phòng P02 được giữ đến 20:00 ngày 15/11 (giờ hẹn + 60 phút), không tự nhả. Quản lý ca liên hệ khách rồi xác nhận `Không đến`; cọc xử lý như hủy muộn (QT-BG-02, QT-BG-11). |

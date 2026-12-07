@@ -49,7 +49,7 @@ Hệ thống lập danh sách cận hạn và hết hạn mỗi sáng (QT-KH-09,
 | Nguyên liệu | Mã lô | Tồn lô | Hạn sử dụng | Còn lại | Ngưỡng cảnh báo | Trạng thái | Xử lý |
 | --- | --- | ---: | --- | ---: | ---: | --- | --- |
 | Đậu phộng rang túi 500 g | DP-260813 | 2 túi | 13/11/2026 | Đã quá 1 ngày | 15 ngày | **Hết hạn** | Lô tự khóa. Lập phiếu hủy HH-20261114-01. |
-| Coca-Cola lon | COC-261020 | 60 lon | 05/12/2026 | 21 ngày | 30 ngày | **Cận hạn** | Pha chế bán lô này trước. Quản lý ca đề xuất chủ quán tặng kèm cho bàn từ 1.000.000 đồng nếu sau 7 ngày chưa hết. |
+| Coca-Cola lon | COC-261020 | 60 lon | 05/12/2026 | 21 ngày | 30 ngày | **Cận hạn** | Pha chế bán lô này trước. Nếu sau 7 ngày chưa hết, quản lý ca báo chủ quán quyết định. Quán chưa có quy tắc món tặng (xem câu hỏi xác minh ở NV02 §3.5). |
 | Ngô ngọt hạt đông lạnh | NGO-261030 | 4,0 kg | 30/11/2026 | 16 ngày | 7 ngày | Bình thường | |
 | Tôm sú đông lạnh | TOM-261110 | 0,6 kg | 10/12/2026 | 26 ngày | 7 ngày | Bình thường | |
 

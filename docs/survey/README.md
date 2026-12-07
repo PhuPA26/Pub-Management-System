@@ -128,7 +128,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Xem sơ đồ và trạng thái bàn, nhận thông báo bàn mới được xếp (NV01). Nhận và đánh dấu việc decor phòng VIP được giao. | Xếp bàn, chuyển, gộp bàn (báo thu ngân làm). Sửa giá, áp giảm giá. |
 | Gọi món, thêm món, ghi chú món, trả lại đồ uống chưa mở. | Lập hóa đơn, thu tiền. |
 | Hủy món chưa chế biến. Đề nghị hủy món đã chế biến. | Duyệt hủy món. |
-| Yêu cầu thanh toán, in hóa đơn tạm cho khách xem. | Kho, nhân sự, báo cáo doanh thu. |
+| Yêu cầu thanh toán, mang hóa đơn tạm do thu ngân thanh toán lập ra bàn cho khách xem. | Lập, in hóa đơn tạm. Kho, nhân sự, báo cáo doanh thu. |
 | Xem lịch ca và chấm công của mình. | |
 
 ### 5.3. Hệ thống con Bếp và quầy bar
@@ -148,7 +148,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Đề nghị giảm giá ngoài chương trình và hoàn tiền để quản lý duyệt. | Duyệt giảm giá, hoàn tiền. |
 | Nhận thanh toán tiền mặt, chuyển khoản, thẻ hoặc ví điện tử, tách hóa đơn. | Kho, phân ca. |
 | Vai **phụ trách bàn**: đăng ký bàn cho khách đến trực tiếp và đặt trước qua điện thoại/Zalo, xếp bàn thường (tầng 1, sân) từ số bàn còn trống, chuyển, gộp, tách bàn (NV01). Yêu cầu phòng VIP chuyển cho quản lý ca. | Xếp phòng VIP. |
-| Vai **thanh toán**: lập hóa đơn và thu tiền, thu cọc decor phòng VIP (NV03). Ca A một thu ngân giữ cả hai vai; ca B hai thu ngân, mỗi người một vai. | Thu ngân thanh toán không xếp bàn. |
+| Vai **thanh toán**: lập hóa đơn và thu tiền, thu cọc decor phòng VIP, lập phiếu hoàn cọc để quản lý ca duyệt (NV03, QT-HD-11). Ca A một thu ngân giữ cả hai vai; ca B hai thu ngân, mỗi người một vai. | Thu ngân thanh toán không xếp bàn. |
 | Chốt ca thu ngân. | |
 
 ### 5.5. Hệ thống con Kho
@@ -156,7 +156,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Có | Không có |
 | --- | --- |
 | Danh mục nguyên liệu, nhà cung cấp, đơn vị tính (NV02). | Bán hàng, hóa đơn. |
-| Lập phiếu nhập kho (hàng có hạn sử dụng nhập theo lô), phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp. Quản lý vật tư decor; phiếu xuất vật tư decor do hệ thống lập khi việc decor bắt đầu (QT-KH-12). | Sửa định mức món (chỉ đề xuất). |
+| Lập phiếu nhập kho (hàng có hạn sử dụng nhập theo lô), phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp. Quản lý vật tư decor; phiếu xuất vật tư decor do hệ thống lập khi việc decor bắt đầu (QT-KH-12). | Sửa định mức món (bếp trưởng lập, chủ quán duyệt). |
 | Theo dõi hàng cận hạn và hết hạn, lập phiếu hủy hết hạn và phiếu hủy hàng tươi cuối ngày. | |
 | Kiểm kê, ghi chênh lệch và trình duyệt. Rà biên bản kiểm kê cuối ngày (do pha chế và quản lý ca B nhập sau giờ đóng quán) vào sáng hôm sau. | Duyệt chênh lệch kiểm kê. |
 | Xem tồn kho, cảnh báo dưới mức tối thiểu. | |
@@ -181,7 +181,8 @@ Khách hàng và nhà cung cấp **không dùng hệ thống**. Thông tin của
 | Khu vực, bàn, số chỗ | Quản lý | — | 01, 03, 04 |
 | Ca làm việc, giờ mở cửa, giờ đóng bếp, ngày kinh doanh | Chủ quán | — | 01, 03, 04 |
 | Nhóm món, món, giá bán theo hiệu lực | Quản lý (NV02) | Chủ quán | 01, 03, 04 |
-| Nguyên liệu, đơn vị tính, định mức món | Thủ kho đề xuất, bếp trưởng xác nhận (NV02) | Chủ quán | 02, 03, 04 |
+| Nguyên liệu, đơn vị tính | Thủ kho (NV02) | — | 02, 03, 04 |
+| Định mức món | Bếp trưởng lập (NV02) | Chủ quán | 01 (số phần còn bán), 02, 04 |
 | Nhà cung cấp | Thủ kho (NV02) | — | 02 |
 | Chương trình giảm giá, phụ thu | Chủ quán (NV03) | — | 03, 04 |
 | Gói decor, bảng giá phụ kiện decor, danh mục vật tư của gói | Chủ quán (NV01) | — | 01, 02 (xuất vật tư), 03 |
@@ -214,7 +215,7 @@ Ký hiệu: **T** tạo và sửa, **D** duyệt, **X** chỉ xem hoặc nhận 
 | 00 Danh mục, tài khoản | T | — | — | — | T (nguyên liệu, NCC) |
 | 01 Bàn và gọi món | T (xếp phòng VIP), X (món trễ hạn), D (hủy món sau chế biến) | T (gọi món, thêm món) | X (phiếu chế biến), T (trạng thái chế biến) | T (vai phụ trách bàn: đăng ký, xếp, chuyển bàn thường), X (order) | — |
 | 02 Thực đơn và kho | T (thực đơn, giá), D (định mức, chênh lệch) | X (thực đơn đang bán) | T (báo hết món), X (định mức) | X (giá) | T |
-| 03 Hóa đơn và thanh toán | D (giảm giá ngoài chương trình, hoàn tiền), T (chương trình giảm giá, phụ thu) | T (yêu cầu thanh toán, in tạm) | — | T | — |
+| 03 Hóa đơn và thanh toán | D (giảm giá ngoài chương trình, hoàn tiền), T (chương trình giảm giá, phụ thu) | T (yêu cầu thanh toán), X (hóa đơn tạm) | — | T | — |
 | 04 Nhân viên và báo cáo | T (phân ca, sửa công), X (mọi báo cáo) | X (ca, công của mình) | X (ca, công của mình) | X (ca, công của mình; báo cáo ca) | X (ca, công của mình; báo cáo tồn) |
 
 **Câu hỏi xác minh khi phỏng vấn chủ quán**
@@ -246,15 +247,20 @@ flowchart TD
 | Nhánh cấp 2 | Chức năng lá (cấp 3) | Hệ thống con |
 | --- | --- | --- |
 | F1.0 Quản trị hệ thống | F1.0.1 Quản lý tài khoản, vai trò, phân quyền. F1.0.2 Quản lý danh mục khu vực, bàn, ca, phương thức thanh toán. F1.0.3 Cấu hình giờ hoạt động, ngày kinh doanh, ngưỡng duyệt. | Quản lý |
-| F1.1 Quản lý bàn | F1.1.1 Xem sơ đồ, trạng thái và số bàn trống. F1.1.2 Đặt bàn, hủy đặt bàn và danh sách chờ. F1.1.3 Đăng ký và xếp bàn tại thu ngân. F1.1.4 Chuyển, gộp, tách bàn. F1.1.5 Đặt phòng VIP kèm yêu cầu decor và kiểm tra trang trí. | Thu ngân, Phục vụ (xem) |
+| F1.1 Quản lý bàn | F1.1.1 Xem sơ đồ, trạng thái và số bàn trống. F1.1.2 Đặt bàn, hủy đặt bàn và danh sách chờ. F1.1.3 Đăng ký và xếp bàn tại thu ngân. F1.1.4 Chuyển, gộp, tách bàn. F1.1.5 Đặt phòng VIP kèm yêu cầu decor. F1.1.6 Giao việc decor và xác nhận trang trí xong. F1.1.7 Quản lý gói decor, bảng giá phụ kiện và danh mục vật tư của gói. | Thu ngân, Phục vụ (xem) |
 | F1.2 Gọi món | F1.2.1 Gọi món. F1.2.2 Thêm món, trả lại đồ uống chưa mở. F1.2.3 Hủy món và duyệt hủy. F1.2.4 Theo dõi chế biến tại bếp và bar. | Phục vụ, Bếp và bar, Quản lý duyệt |
 | F1.3 Thực đơn | F1.3.1 Quản lý nhóm món và món. F1.3.2 Ban hành giá bán theo hiệu lực. F1.3.3 Quản lý định mức nguyên liệu. F1.3.4 Tạm ngưng và mở bán món. | Quản lý, Bếp và bar, Kho |
 | F1.4 Kho | F1.4.1 Quản lý nguyên liệu và nhà cung cấp. F1.4.2 Nhập kho. F1.4.3 Xuất kho (tự động theo bán, xuất hủy, trả NCC, xuất vật tư decor). F1.4.4 Kiểm kê và xử lý chênh lệch. F1.4.5 Quản lý hạn sử dụng theo lô và hủy hàng (hết hạn, hàng tươi cuối ngày). F1.4.6 Thẻ kho và báo cáo nhập–xuất–tồn theo nguyên liệu. F1.4.7 Báo cáo hạn sử dụng và hủy hàng (lô cận hạn, hết hạn, lượng hủy hàng tươi theo ngày). | Kho, Quản lý duyệt |
-| F1.5 Hóa đơn và thanh toán | F1.5.1 Lập và in hóa đơn tạm. F1.5.2 Áp giảm giá, phụ thu. F1.5.3 Thanh toán nhiều phương thức, tách hóa đơn. F1.5.4 Hoàn tiền và điều chỉnh. F1.5.5 Chốt ca thu ngân. | Thu ngân, Quản lý duyệt |
+| F1.5 Hóa đơn và thanh toán | F1.5.1 Lập và in hóa đơn tạm. F1.5.2 Áp giảm giá, phụ thu. F1.5.3 Thanh toán nhiều phương thức, tách hóa đơn. F1.5.4 Hoàn tiền và điều chỉnh. F1.5.5 Chốt ca thu ngân. F1.5.6 Quản lý chương trình giảm giá và phụ thu. F1.5.7 Thu cọc và hoàn cọc decor phòng VIP. | Thu ngân, Quản lý duyệt |
 | F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Phân ca và đổi ca. F1.6.3 Chấm công. F1.6.4 Tổng hợp công tháng. | Quản lý, mọi nhân viên (chấm công) |
 | F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Thống kê món bán chạy. F1.7.3 Báo cáo tồn kho tổng hợp và giá trị tồn. F1.7.4 Báo cáo kiểm soát thất thoát (hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê). F1.7.5 Báo cáo thời gian ra món và món bị chặn do hết tồn. | Quản lý |
 
 Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 và 3 nhánh của TV2.
+
+Hướng dẫn yêu cầu mỗi chức năng lá ứng với một form. Hai chỗ còn lệch, sẽ chốt ở giai đoạn thiết kế:
+
+- F1.2.1–F1.2.3 là các thao tác trên cùng form order – dòng order. Có thể gộp thành một lá, hoặc tách màn hình duyệt hủy món của quản lý ca thành form riêng.
+- Danh mục dùng chung (khu vực, bàn, ca, phương thức thanh toán) đang nằm trong F1.0.2. Mẫu BFD của hướng dẫn tách nhánh "Quản lý danh mục" riêng; nhóm giữ trong F1.0 vì số danh mục ít và không thuộc riêng thành viên nào. Danh mục gắn với một nghiệp vụ nằm ở nhánh của nghiệp vụ đó (món ở F1.3, nguyên liệu ở F1.4, gói decor ở F1.1.7, chương trình giảm giá ở F1.5.6).
 
 ### 8.2. Use case cốt lõi
 
@@ -285,7 +291,7 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | QT-HD-06, QT-KH-03 | 03 Hóa đơn | 02 Kho | Khi hóa đơn thanh toán, kho bị trừ theo định mức của từng món. Hoàn tiền món chưa phục vụ thì hoàn nhập kho. |
 | QT-HD-10, QT-BG-05, QT-BG-13 | 03 Hóa đơn | 01 Bàn | Gộp bàn gộp order nên chỉ có một hóa đơn; tách bàn mở order mới; khách cùng bàn trả riêng thì tách hóa đơn, bàn chỉ `Chờ dọn` khi mọi hóa đơn tách đã thanh toán. |
 | QT-BG-07 | 03 Hóa đơn | 01 Bàn | Bàn chỉ về `Chờ dọn` rồi `Trống` sau khi hóa đơn đã thanh toán đủ. |
-| QT-BG-11, QT-HD-09 | 03 Hóa đơn | 01 Đặt phòng VIP | Cọc decor thu theo đặt phòng VIP, giữ hoặc hoàn theo thời điểm hủy; khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn của phòng. |
+| QT-BG-11, QT-HD-09, QT-HD-11 | 03 Hóa đơn | 01 Đặt phòng VIP | Cọc decor thu theo đặt phòng VIP, giữ hoặc hoàn theo thời điểm hủy (hoàn bằng phiếu hoàn cọc riêng); khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn của phòng. |
 | QT-BG-09, QT-BC-05 | 04 Báo cáo | 01 Gọi món | Thời gian ra món của từng dòng được tổng hợp thành báo cáo món trễ hạn theo món, bếp và khung giờ. |
 | QT-NV-04, QT-NV-06 | 04 Nhân viên | 01 Bàn và gọi món, 02 Kho, 03 Thu ngân | Chỉ nhân viên có ca đang hiệu lực (ca A, ca B, ca kho, ca bếp trưởng hoặc danh sách đóng quán) và đã chấm công vào mới thao tác được. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ lấy từ lịch ca, quyết định ai được xếp bàn và gọi món cho bàn nào. |
 | QT-BC-02, QT-BC-03 | 04 Báo cáo | 01, 02 | Món bán chạy tính từ hóa đơn đã thanh toán theo danh mục món. Tồn kho báo cáo theo phiếu kho và kiểm kê đã duyệt. |
@@ -312,10 +318,10 @@ F1.4.6 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 
 
 | Thành viên | Form nghiệp vụ |
 | --- | --- |
-| TV1 | Xếp bàn và đặt bàn (F1.1.2–F1.1.4). Gọi món: order – dòng order, **MD** (F1.2.1–F1.2.3). Màn hình bếp và bar (F1.2.4). Đặt phòng VIP: đặt phòng – hạng mục decor, **MD** (F1.1.5). Món – định mức nguyên liệu, **MD** (F1.3.3). Phiếu nhập – dòng nhập theo lô, **MD** (F1.4.2). Biên bản kiểm kê – dòng kiểm kê, **MD** (F1.4.4). |
-| TV2 | Hóa đơn – dòng hóa đơn và các khoản thanh toán, **MD** (F1.5.1–F1.5.3). Phiếu hoàn tiền (F1.5.4). Phiếu chốt ca – tổng theo phương thức, **MD** (F1.5.5). Lịch ca tuần – dòng phân ca có vai và khu vực, **MD** (F1.6.2). Chấm công (F1.6.3). |
+| TV1 | Xếp bàn và đặt bàn (F1.1.2–F1.1.4). Gọi món: order – dòng order, **MD** (F1.2.1–F1.2.3). Màn hình bếp và bar (F1.2.4). Đặt phòng VIP: đặt phòng – hạng mục decor và việc decor, **MD** (F1.1.5–F1.1.6). Gói decor – danh mục vật tư, **MD** (F1.1.7). Món – định mức nguyên liệu, **MD** (F1.3.3). Phiếu nhập – dòng nhập theo lô, **MD** (F1.4.2). Biên bản kiểm kê – dòng kiểm kê, **MD** (F1.4.4). |
+| TV2 | Hóa đơn – dòng hóa đơn và các khoản thanh toán, **MD** (F1.5.1–F1.5.3). Phiếu hoàn tiền (F1.5.4). Phiếu chốt ca – tổng theo phương thức, **MD** (F1.5.5). Chương trình giảm giá và phụ thu (F1.5.6). Phiếu thu cọc và phiếu hoàn cọc (F1.5.7). Lịch ca tuần – dòng phân ca có vai và khu vực, **MD** (F1.6.2). Chấm công (F1.6.3). |
 
-TV1 có 7 form (5 MD), TV2 có 5 form (3 MD), tổng 12 form, 8 Master-Detail.
+TV1 có 8 form (6 MD), TV2 có 7 form (3 MD), tổng 15 form, 9 Master-Detail.
 
 ## 9. Phạm vi hệ thống mới
 

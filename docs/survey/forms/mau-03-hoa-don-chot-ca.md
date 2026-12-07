@@ -55,6 +55,8 @@
 | Tiền đầu ca | 2.000.000 | | |
 | Tiền mặt thu | 17.850.000 | | |
 | Tiền mặt hoàn | −150.000 | | |
+| Thu cọc decor bằng tiền mặt | 0 | | |
+| Hoàn cọc decor bằng tiền mặt | 0 | | |
 | **Tiền mặt phải có trong két** | **19.700.000** | **19.680.000** | **−20.000** |
 | Chuyển khoản | 21.400.000 | 21.400.000 | 0 |
 | Thẻ | 1.900.000 | 1.900.000 | 0 |

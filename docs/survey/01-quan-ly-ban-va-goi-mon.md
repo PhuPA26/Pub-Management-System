@@ -15,6 +15,8 @@ Trong hệ thống mới, nghiệp vụ được thiết kế lại theo bốn �
 
 ## 2. Đối tượng tham gia
 
+Bảng dưới mô tả công việc của từng đối tượng trong hệ thống mới *(đề xuất)*. Cách các đối tượng đang làm theo hiện trạng nằm ở mục 3.
+
 | Đối tượng | Công việc trong hệ thống mới |
 | --- | --- |
 | Khách hàng | Đăng ký bàn tại quầy thu ngân hoặc đặt trước, gọi món qua phục vụ, yêu cầu đổi chỗ. Khi đặt phòng VIP có thể nêu yêu cầu decor và đặt cọc. |
@@ -81,6 +83,8 @@ flowchart LR
 - Có thu cọc decor không, bao nhiêu phần trăm? Khách hủy sát giờ thì xử lý cọc thế nào?
 - Khách đặt phòng VIP đã cọc mà đến muộn thì quán giữ phòng bao lâu trước khi coi là không đến?
 - Ai trang trí phòng, mất bao lâu, phải xong trước giờ khách đến bao nhiêu phút?
+- Khi mất mạng, mất điện hoặc hỏng máy tại quầy, app phục vụ hay màn hình bếp, quán có quay lại phiếu giấy không? Ai nhập bù lên hệ thống sau khi có lại, và giờ gọi món ghi theo giờ nào?
+- Khách bỏ về không trả tiền (bàn đang phục vụ hoặc đang chờ thanh toán) thì bàn và order xử lý thế nào, ai xác nhận?
 
 ## 4. Quy trình thiết kế lại cho hệ thống mới *(đề xuất)*
 
@@ -225,7 +229,7 @@ Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/
 | QT-BG-08 | Đề xuất | Chỉ nhân viên có ca đang hiệu lực và đã chấm công vào mới xếp bàn, gọi món, hủy món (QT-NV-04). Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ được gán theo lịch ca (QT-NV-06). Phục vụ chỉ gọi món cho bàn thuộc khu vực mình trong ca, trừ khi quản lý ca điều chuyển trên hệ thống. | Phục vụ khu sân gọi món cho bàn B05 trong nhà. |
 | QT-BG-09 | Đề xuất | Hạn ra món = giờ gọi + thời gian chế biến chuẩn của món. Màn hình bếp và bar xếp theo giờ gọi. Dòng chuyển vàng khi đã dùng 80% thời gian chuẩn, đỏ khi quá hạn. Dòng đỏ báo lên màn hình quản lý ca. Món ra trễ được ghi nhận cho báo cáo (QT-BC-05). | Gà rang muối chuẩn 20 phút, gọi 18:45, 19:01 chưa xong. |
 | QT-BG-10 | Đề xuất | Yêu cầu decor chỉ gắn với đặt trước phòng VIP (P01–P04), không áp dụng cho bàn thường hay khách đến không đặt trước. Giờ đặt phải sớm hơn giờ khách đến ít nhất thời gian đặt trước tối thiểu của gói (Cơ bản 4 giờ, Sinh nhật 24 giờ, Sự kiện 48 giờ). Phụ kiện ngoài bảng giá cần chủ quán duyệt giá trước khi xác nhận. | Khách gọi lúc 15:00 đặt gói Sự kiện cho 19:00 cùng ngày: bị chặn, quản lý ca tư vấn gói Cơ bản. |
-| QT-BG-11 | Đề xuất | Tiền cọc decor = 50% phí decor. Hạn cọc là 24 giờ sau khi đặt hoặc giờ bắt đầu chuẩn bị decor, mốc nào đến trước (đặt gói Cơ bản sát giờ thì phải cọc trước khi bắt đầu chuẩn bị); quá hạn chưa cọc thì yêu cầu decor và đặt phòng tự hủy. Khách hủy từ 24 giờ trở lên trước giờ đến được hoàn đủ cọc; hủy muộn hơn, hoặc khách không đến (QT-BG-02), thì quán giữ cọc để bù vật tư và công chuẩn bị. Hoàn cọc lập phiếu hoàn có quản lý ca duyệt (QT-HD-05). | Khách hủy tiệc sinh nhật lúc 10:00 cho giờ hẹn 19:00 cùng ngày. Khách đặt gói Cơ bản lúc 13:00 cho 19:00 cùng ngày (chuẩn bị từ 17:30): hạn cọc 17:30, không phải 13:00 hôm sau. |
+| QT-BG-11 | Đề xuất | Tiền cọc decor = 50% phí decor. Hạn cọc là 24 giờ sau khi đặt hoặc giờ bắt đầu chuẩn bị decor, mốc nào đến trước (đặt gói Cơ bản sát giờ thì phải cọc trước khi bắt đầu chuẩn bị); quá hạn chưa cọc thì yêu cầu decor và đặt phòng tự hủy. Khách hủy từ 24 giờ trở lên trước giờ đến (tính cả đúng mốc 24 giờ) được hoàn đủ cọc; hủy muộn hơn, hoặc khách không đến (QT-BG-02), thì quán giữ cọc để bù vật tư và công chuẩn bị. Hoàn cọc theo QT-HD-11. | Khách hủy tiệc sinh nhật lúc 10:00 cho giờ hẹn 19:00 cùng ngày. Khách đặt gói Cơ bản lúc 13:00 cho 19:00 cùng ngày (chuẩn bị từ 17:30): hạn cọc 17:30, không phải 13:00 hôm sau. Tiệc 19:00 ngày 15/11: hủy lúc 19:00 ngày 14/11 được hoàn, hủy lúc 19:01 bị giữ cọc. |
 | QT-BG-12 | Đề xuất | Việc decor phải `Hoàn tất` chậm nhất 30 phút trước giờ khách đến, có quản lý ca xác nhận theo danh sách hạng mục và ảnh chụp phòng. Chưa hoàn tất khi đến mốc thì báo đỏ cho quản lý ca. Vật tư tiêu hao xuất kho theo danh mục của gói khi việc decor bắt đầu (QT-KH-12). Đổi yêu cầu chỉ được trước giờ bắt đầu chuẩn bị. | Tiệc 19:00, đến 18:30 cổng bóng chưa dựng xong. |
 | QT-BG-13 | Đề xuất | Tách bàn là khi một nhóm khách trong bàn chuyển sang ngồi bàn khác và gọi món riêng; khách cùng bàn chỉ muốn trả riêng thì là tách hóa đơn (QT-HD-10), không tách bàn. Người có quyền xếp loại bàn đích (QT-BG-01) chọn bàn đích `Trống` và chọn các dòng order, hoặc một phần số lượng của dòng, chuyển theo. Hệ thống mở order mới cho bàn đích; dòng chuyển giữ giờ gọi, giá lúc gọi, trạng thái chế biến và lượng giữ tồn. Dòng đã hủy và phần đồ uống đã trả lại ở lại order cũ. Order nguồn phải còn ít nhất một dòng chưa hủy, nếu chuyển hết thì là chuyển bàn (QT-BG-05). Màn hình bếp đổi số bàn của các món chưa ra. Hóa đơn tạm của bàn nguồn bị hủy (NV03). Tất cả trong một giao dịch. | Bàn B05 có 24 chai bia và 2 nem chua rán, 2 khách sang B06 mang theo 6 chai: B06 mở order mới có dòng bia 6 chai, giờ gọi 18:44; B05 còn dòng bia 18 chai và 2 nem. |
 

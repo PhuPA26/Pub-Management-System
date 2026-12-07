@@ -77,7 +77,7 @@ Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Hai vị trí có giờ 
 | Quản lý ca | Điều phối nhân viên trong ca, xử lý khiếu nại. Nhận đặt và xếp phòng VIP. Duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền. Lập lịch ca, sửa chấm công có lý do. Nhận bàn giao chốt ca, chốt báo cáo ngày. | 01, 03, 04 |
 | Thu ngân | Nhận đặt bàn qua điện thoại/Zalo. Lập hóa đơn, áp giảm giá theo chương trình và phụ thu, thu tiền, in hóa đơn. Chốt ca tiền. | 01, 03 |
 | Phục vụ | Đón khách, xếp bàn, ghi món, chuyển phiếu cho bếp và bar, bưng món, thêm món, xử lý trả lại đồ uống. Báo thu ngân khi khách gọi thanh toán, dọn bàn. | 01 |
-| Bếp trưởng | Chế biến, kiểm soát chất lượng, xác nhận định mức nguyên liệu. Báo hết món, đề nghị nhập nguyên liệu. | 01, 02 |
+| Bếp trưởng | Chế biến, kiểm soát chất lượng, lập định mức nguyên liệu cho món để chủ quán duyệt. Báo hết món, đề nghị nhập nguyên liệu. | 01, 02 |
 | Phụ bếp | Sơ chế, chế biến theo phiếu, rửa dụng cụ. | 01 |
 | Pha chế quầy bar | Lấy bia, rượu, nước ngọt, đá theo phiếu. Theo dõi bia trong tủ mát quầy, nhận lại chai khách trả. | 01, 02 |
 | Thủ kho kiêm mua hàng | Đặt hàng nhà cung cấp, nhận hàng, nhập kho, xuất hủy, kiểm kê cuối ngày và cuối tuần. | 02 |

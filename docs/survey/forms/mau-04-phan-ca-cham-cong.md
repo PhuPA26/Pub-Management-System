@@ -2,7 +2,7 @@
 
 > Biểu mẫu minh họa do nhóm xây dựng. Tên nhân viên và giờ giấc đều là dữ liệu mô phỏng.
 
-**Mã mẫu:** NV-02 / NV-03 · **Tuần:** 09/11/2026–15/11/2026 · **Người lập:** Đỗ Minh Tuấn (quản lý ca) · **Chủ quán duyệt:** 18:30 ngày 06/11/2026
+**Mã mẫu:** NS-02 / NS-03 · **Tuần:** 09/11/2026–15/11/2026 · **Người lập:** Đỗ Minh Tuấn (quản lý ca) · **Chủ quán duyệt:** 18:30 ngày 06/11/2026
 
 ## 1. Lịch ca tuần (trích vị trí phục vụ)
 
@@ -45,7 +45,7 @@ Ghi trên lịch ca theo QT-NV-06. Quyền xếp bàn của thu ngân và quyề
 
 | Mã | Người xin | Ca bỏ | Người nhận | Ca nhận | Lý do | Duyệt | Kiểm tra |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DC-1114-01 | Hoàng Đức Long | B 14/11 | Phạm Thu Trang | Trang chuyển từ A sang B 14/11, Long nhận A 14/11 | Long có việc gia đình buổi tối | Đỗ Minh Tuấn, 12/11 | Cùng vị trí, không trùng ca, định biên giữ nguyên (QT-NV-05) |
+| DOICA-20261114-01 | Hoàng Đức Long | B 14/11 | Phạm Thu Trang | Trang chuyển từ A sang B 14/11, Long nhận A 14/11 | Long có việc gia đình buổi tối | Đỗ Minh Tuấn, 12/11 | Cùng vị trí, không trùng ca, định biên giữ nguyên (QT-NV-05) |
 
 ## 4. Bảng chấm công ngày 14/11/2026 (trích)
 

@@ -46,7 +46,7 @@ Phiếu ba liên, phục vụ ghi tay. Liên 1 đưa bếp hoặc bar, liên 2 p
 | 7 | 19:55 | Ngô chiên bơ | M015 | 19 | 1 | 1 | 50.000 | Đã phục vụ | Bếp |
 | 8 | 20:10 | Ngô chiên bơ | M015 | 15 | 1 | 0 | 50.000 | Hủy sau chế biến | Bếp |
 
-"Còn bán được khi gửi" là số phần tính từ tồn khả dụng ÷ định mức tại thời điểm gửi (QT-KH-06). Ví dụ bia Hà Nội: tồn sổ sách sau nhập là 360 chai, các bàn khác đang giữ 92 chai, còn 268 chai.
+"Còn bán được khi gửi" là số phần tính từ tồn khả dụng ÷ định mức tại thời điểm gửi (QT-KH-06). Ví dụ bia Hà Nội lúc 18:44: tồn sổ sách 334 chai (240 tồn đầu + 120 nhập − 26 chai đã trừ kho theo các hóa đơn thanh toán trước 18:44, chủ yếu của ca A), các bàn khác đang giữ 66 chai, còn 268 chai.
 
 ## 4. Nhật ký gọi món bị chặn, hủy món và trả lại
 

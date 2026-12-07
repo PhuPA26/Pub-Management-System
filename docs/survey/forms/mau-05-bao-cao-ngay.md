@@ -15,6 +15,7 @@
 | Giảm giá (đồng) | −110.000 | −1.130.000 | −1.240.000 |
 | Phụ thu phòng riêng (đồng) | 0 | 980.000 | 980.000 |
 | Hoàn tiền (đồng) | 0 | −150.000 | −150.000 |
+| Phí decor và cọc decor bị giữ (đồng) | 0 | 0 | 0 |
 | **Doanh thu thuần (đồng)** | **7.650.000** | **41.000.000** | **48.650.000** |
 
 | Phương thức | Số tiền (đồng) |
@@ -26,7 +27,7 @@
 
 ## 2. Món bán chạy (QT-BC-02)
 
-Tính trên dòng hóa đơn đã thanh toán, không tính món hủy và đồ uống trả lại.
+Tính trên dòng hóa đơn đã thanh toán, không tính món hủy và đồ uống trả lại. Món đã phục vụ rồi hoàn tiền vẫn tính số lượng nhưng doanh thu món trừ tiền hoàn (QT-BC-02).
 
 **Món ăn**
 
@@ -34,9 +35,10 @@ Tính trên dòng hóa đơn đã thanh toán, không tính món hủy và đồ
 | ---: | --- | ---: | ---: |
 | 1 | Nem chua rán | 38 đĩa | 2.470.000 |
 | 2 | Ngô chiên bơ | 31 đĩa | 1.550.000 |
-| 3 | Lẩu thái hải sản | 22 nồi | 6.160.000 |
-| 4 | Gà rang muối (nửa con) | 19 đĩa | 3.420.000 |
-| 5 | Mực nướng sa tế | 7 đĩa | 1.050.000 (hết tồn lúc 20:31, 1 đĩa đã hoàn tiền ở mục 5) |
+| 3 | Ba chỉ nướng | 23 đĩa | 2.760.000 |
+| 4 | Lẩu thái hải sản | 22 nồi | 6.160.000 |
+| 5 | Gà rang muối (nửa con) | 19 đĩa | 3.420.000 |
+| 6 | Mực nướng sa tế | 7 đĩa | 900.000 (1.050.000 trừ 150.000 hoàn tiền bàn S07 ở mục 5; hết tồn lúc 20:31) |
 
 Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 
@@ -54,7 +56,7 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | --- | ---: | ---: | ---: | ---: | --- |
 | Bia Hà Nội chai | 174 chai | −2 | 172 chai | 2.102.184 | |
 | Coca-Cola lon | 67 lon | 0 | 67 lon | 614.167 | 19 lon lô COC-261020 cận hạn 05/12/2026, bán trước |
-| Mực ống tươi | 0 kg | 0 | 0 kg | 0 | Dưới mức tối thiểu 1 kg |
+| Mực ống tươi (hàng tươi) | 0 kg | 0 | 0 kg | 0 | Hết tồn khả dụng lúc 20:31. Hàng tươi không xét mức tồn tối thiểu cuối ngày (QT-KH-05) |
 | Tôm sú đông lạnh | 1,4 kg | Chờ duyệt −0,6 | 1,4 kg | 532.000 | Có chênh lệch chờ chủ quán duyệt, chưa trừ vào tồn |
 | Đậu phộng rang túi 500 g | 6 túi | 0 | 6 túi | 210.000 | Đã hủy 2 túi hết hạn |
 | Thịt ba chỉ (hàng tươi) | 0 kg | 0 | 0 kg | 0 | Hủy cuối ngày 0,4 kg |
