@@ -255,8 +255,8 @@ Mã chức năng dùng dạng `F1.x.y`, với `x` là nhánh cấp 2.
 flowchart TD
     F1["F1 Hệ thống quản lý quán nhậu"]
     F1 --> F10["F1.0 Quản trị hệ thống"]
-    F1 --> F11["F1.1 Quản lý bàn (TV1)"]
-    F1 --> F12["F1.2 Gọi món (TV1)"]
+    F1 --> F11["F1.1 Quản lý bàn và đặt phòng VIP (TV1)"]
+    F1 --> F12["F1.2 Gọi món và chế biến (TV1)"]
     F1 --> F13["F1.3 Thực đơn (TV1)"]
     F1 --> F14["F1.4 Kho (TV1)"]
     F1 --> F15["F1.5 Hóa đơn và thanh toán (TV2)"]
@@ -264,23 +264,22 @@ flowchart TD
     F1 --> F17["F1.7 Báo cáo (TV2)"]
 ```
 
-| Nhánh cấp 2 | Chức năng lá (cấp 3) | Hệ thống con |
+BFD được phân rã theo hướng **mỗi chức năng lá là một form riêng**, không theo use case. Sơ đồ từng nhánh, nội dung từng form, các xử lý tự động không có form và bảng use case – form ở [Sơ đồ phân rã chức năng](bfd-phan-ra-chuc-nang.md).
+
+| Nhánh cấp 2 | Chức năng lá (cấp 3, mỗi lá một form) | Hệ thống con |
 | --- | --- | --- |
-| F1.0 Quản trị hệ thống | F1.0.1 Quản lý tài khoản, vai trò, phân quyền. F1.0.2 Quản lý danh mục khu vực, bàn, ca, phương thức thanh toán. F1.0.3 Cấu hình giờ hoạt động, ngày kinh doanh, ngưỡng duyệt. | Quản lý |
-| F1.1 Quản lý bàn | F1.1.1 Xem sơ đồ, trạng thái và số bàn trống. F1.1.2 Đặt bàn, hủy đặt bàn và danh sách chờ. F1.1.3 Đăng ký và xếp bàn tại thu ngân. F1.1.4 Chuyển, gộp, tách bàn. F1.1.5 Đặt phòng VIP kèm yêu cầu decor. F1.1.6 Giao việc decor và xác nhận trang trí xong. F1.1.7 Quản lý gói decor, bảng giá phụ kiện và danh mục vật tư của gói. | Thu ngân, Phục vụ (xem) |
-| F1.2 Gọi món | F1.2.1 Gọi món. F1.2.2 Thêm món, trả lại đồ uống chưa mở. F1.2.3 Hủy món và duyệt hủy. F1.2.4 Theo dõi chế biến tại bếp và bar. | Phục vụ, Bếp và bar, Quản lý duyệt |
-| F1.3 Thực đơn | F1.3.1 Quản lý nhóm món và món. F1.3.2 Ban hành giá bán theo hiệu lực. F1.3.3 Quản lý định mức nguyên liệu. F1.3.4 Tạm ngưng và mở bán món. | Quản lý, Bếp và bar, Kho |
-| F1.4 Kho | F1.4.1 Quản lý nguyên liệu và nhà cung cấp. F1.4.2 Nhập kho. F1.4.3 Xuất kho (tự động theo bán, xuất hủy, trả NCC, xuất vật tư decor). F1.4.4 Kiểm kê và xử lý chênh lệch. F1.4.5 Quản lý hạn sử dụng theo lô và hủy hàng (hết hạn, hàng tươi cuối ngày). F1.4.6 Thẻ kho và báo cáo nhập–xuất–tồn theo nguyên liệu. F1.4.7 Báo cáo hạn sử dụng và hủy hàng (lô cận hạn, hết hạn, lượng hủy hàng tươi theo ngày). | Kho, Quản lý duyệt |
-| F1.5 Hóa đơn và thanh toán | F1.5.1 Lập và in hóa đơn tạm. F1.5.2 Áp giảm giá, phụ thu. F1.5.3 Thanh toán nhiều phương thức, tách hóa đơn. F1.5.4 Hoàn tiền và điều chỉnh. F1.5.5 Chốt ca thu ngân. F1.5.6 Quản lý chương trình giảm giá và phụ thu. F1.5.7 Thu cọc và hoàn cọc decor phòng VIP. | Thu ngân, Quản lý duyệt |
-| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Phân ca và đổi ca. F1.6.3 Chấm công. F1.6.4 Tổng hợp công tháng. | Quản lý, mọi nhân viên (chấm công) |
-| F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Thống kê món bán chạy. F1.7.3 Báo cáo tồn kho tổng hợp và giá trị tồn. F1.7.4 Báo cáo kiểm soát thất thoát (hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê). F1.7.5 Báo cáo thời gian ra món và món bị chặn do hết tồn. | Quản lý |
+| F1.0 Quản trị hệ thống | F1.0.1 Đăng nhập và đổi mật khẩu. F1.0.2 Tài khoản và phân quyền. F1.0.3 Khu vực và bàn. F1.0.4 Ca làm việc và định biên. F1.0.5 Phương thức thanh toán. F1.0.6 Tham số hệ thống. | Quản lý, mọi nhân viên (đăng nhập) |
+| F1.1 Quản lý bàn và đặt phòng VIP | F1.1.1 Sơ đồ bàn và xếp bàn. F1.1.2 Phiếu đặt bàn và danh sách chờ. F1.1.3 Chuyển và gộp bàn. F1.1.4 Tách bàn. F1.1.5 Phiếu đặt phòng VIP và yêu cầu decor. F1.1.6 Duyệt phụ kiện decor ngoài bảng giá. F1.1.7 Lịch decor và giao việc decor. F1.1.8 Thực hiện việc decor. F1.1.9 Gói decor và danh mục vật tư. F1.1.10 Bảng giá phụ kiện decor. | Thu ngân, Quản lý, Phục vụ (việc decor) |
+| F1.2 Gọi món và chế biến | F1.2.1 Bàn trong khu vực. F1.2.2 Order của bàn. F1.2.3 Duyệt hủy món sau chế biến. F1.2.4 Màn hình chế biến bếp và bar. F1.2.5 Theo dõi ra món trong ca. | Phục vụ, Bếp và bar, Quản lý |
+| F1.3 Thực đơn | F1.3.1 Nhóm món. F1.3.2 Món. F1.3.3 Phiếu ban hành giá bán. F1.3.4 Định mức món. F1.3.5 Tình trạng bán của món. | Quản lý, Bếp và bar |
+| F1.4 Kho | F1.4.1 Nguyên liệu và vật tư. F1.4.2 Nhà cung cấp. F1.4.3 Phiếu đề nghị nhập hàng. F1.4.4 Phiếu nhập kho. F1.4.5 Phiếu trả nhà cung cấp. F1.4.6 Phiếu xuất hủy hàng hỏng. F1.4.7 Phiếu hủy lô hết hạn. F1.4.8 Phiếu hủy hàng tươi cuối ngày. F1.4.9 Phiếu xuất vật tư decor. F1.4.10 Biên bản kiểm kê. F1.4.11 Tồn kho hiện tại. F1.4.12 Thẻ kho. F1.4.13 Lô cận hạn và hết hạn. F1.4.14 Hủy hàng tươi và giờ hết tồn. | Kho, Bếp và bar, Quản lý xác nhận |
+| F1.5 Hóa đơn và thanh toán | F1.5.1 Hóa đơn bàn. F1.5.2 Tách hóa đơn. F1.5.3 Thanh toán hóa đơn. F1.5.4 Duyệt giảm giá ngoài chương trình. F1.5.5 Tra cứu và in lại hóa đơn. F1.5.6 Phiếu hoàn tiền. F1.5.7 Phiếu thu cọc decor. F1.5.8 Phiếu hoàn cọc decor. F1.5.9 Phiếu chốt ca thu ngân. F1.5.10 Chương trình giảm giá. F1.5.11 Phụ thu và ngày lễ. | Thu ngân, Quản lý duyệt |
+| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca và công của tôi. F1.6.9 Bảng công tháng. | Quản lý, mọi nhân viên (chấm công, xem lịch) |
+| F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Món bán chạy. F1.7.3 Tồn kho tổng hợp và giá trị tồn. F1.7.4 Kiểm soát thất thoát. F1.7.5 Thời gian ra món và món bị chặn. F1.7.6 Chốt báo cáo ngày. | Quản lý |
 
-Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 và 3 nhánh của TV2.
+Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 (34 form) và 3 nhánh của TV2 (26 form), cùng 6 form quản trị dùng chung.
 
-Hướng dẫn yêu cầu mỗi chức năng lá ứng với một form. Hai chỗ còn lệch, sẽ chốt ở giai đoạn thiết kế:
-
-- F1.2.1–F1.2.3 là các thao tác trên cùng form order – dòng order. Có thể gộp thành một lá, hoặc tách màn hình duyệt hủy món của quản lý ca thành form riêng.
-- Danh mục dùng chung (khu vực, bàn, ca, phương thức thanh toán) đang nằm trong F1.0.2. Mẫu BFD của hướng dẫn tách nhánh "Quản lý danh mục" riêng; nhóm giữ trong F1.0 vì số danh mục ít và không thuộc riêng thành viên nào. Danh mục gắn với một nghiệp vụ nằm ở nhánh của nghiệp vụ đó (món ở F1.3, nguyên liệu ở F1.4, gói decor ở F1.1.7, chương trình giảm giá ở F1.5.6).
+Hai điểm lệch của bản BFD trước với yêu cầu "mỗi lá một form" đã được xử lý: hủy món trên form order (F1.2.2) và duyệt hủy của quản lý ca (F1.2.3) là hai form riêng; danh mục dùng chung tách thành từng form trong F1.0 (F1.0.3–F1.0.6). Danh mục gắn với một nghiệp vụ vẫn nằm ở nhánh của nghiệp vụ đó (món ở F1.3, nguyên liệu ở F1.4, gói decor ở F1.1.9, chương trình giảm giá ở F1.5.10).
 
 ### 8.2. Use case cốt lõi
 
@@ -324,24 +323,28 @@ Checklist yêu cầu ≥5 báo cáo (mỗi thành viên ≥2, ít nhất 1 báo 
 
 | Báo cáo | Thành viên | Nguồn dữ liệu | Liên phân hệ |
 | --- | --- | --- | --- |
-| F1.4.6 Thẻ kho, nhập–xuất–tồn theo nguyên liệu (YC-KH-05) | TV1 | Phiếu nhập, xuất, điều chỉnh (NV02) | — |
-| F1.4.7 Hạn sử dụng và hủy hàng (YC-KH-08, YC-KH-09) | TV1 | Lô, phiếu hủy (NV02) | — |
+| F1.4.12 Thẻ kho, nhập–xuất–tồn theo nguyên liệu (YC-KH-05) | TV1 | Phiếu nhập, xuất, điều chỉnh (NV02) | — |
+| F1.4.13 Lô cận hạn và hết hạn (YC-KH-08) | TV1 | Lô, phiếu hủy hết hạn (NV02) | — |
+| F1.4.14 Hủy hàng tươi và giờ hết tồn (YC-KH-09) | TV1 | Phiếu hủy cuối ngày, giờ hết tồn khả dụng (NV02) | — |
+| F1.6.9 Bảng công tháng (YC-NV-03) | TV2 | Chấm công, lịch ca (NV04) | — |
 | F1.7.1 Doanh thu (YC-BC-01) | TV2 | Hóa đơn, hoàn tiền (NV03) | — |
 | F1.7.2 Món bán chạy (YC-BC-02) | TV2 | Hóa đơn (NV03), thực đơn (NV02) | Có |
 | F1.7.3 Tồn kho tổng hợp và giá trị tồn (YC-BC-03) | TV2 | Thẻ kho, kiểm kê (NV02) | Có |
 | F1.7.4 Kiểm soát thất thoát (YC-BC-04) | TV2 | Hủy món (NV01), phiếu hủy và kiểm kê (NV02), giảm giá, hoàn tiền, chốt ca (NV03) | Có, báo cáo tổng hợp |
 | F1.7.5 Thời gian ra món (YC-BC-06) | TV2 | Dòng order, nhật ký gọi bị chặn (NV01) | Có |
 
-F1.4.6 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 phục vụ chủ quán xem tổng hợp giá trị tồn và chênh lệch chờ duyệt.
+F1.4.12 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 phục vụ chủ quán xem tổng hợp giá trị tồn và chênh lệch chờ duyệt.
 
 **Form nghiệp vụ** (MD là form Master-Detail)
 
+Bảng chọn các form nghiệp vụ chính để đối chiếu checklist. Toàn bộ 66 form theo BFD ở [Sơ đồ phân rã chức năng](bfd-phan-ra-chuc-nang.md) mục 5.1.
+
 | Thành viên | Form nghiệp vụ |
 | --- | --- |
-| TV1 | Xếp bàn và đặt bàn (F1.1.2–F1.1.4). Gọi món: order – dòng order, **MD** (F1.2.1–F1.2.3). Màn hình bếp và bar (F1.2.4). Đặt phòng VIP: đặt phòng – hạng mục decor và việc decor, **MD** (F1.1.5–F1.1.6). Gói decor – danh mục vật tư, **MD** (F1.1.7). Món – định mức nguyên liệu, **MD** (F1.3.3). Phiếu nhập – dòng nhập theo lô, **MD** (F1.4.2). Biên bản kiểm kê – dòng kiểm kê, **MD** (F1.4.4). |
-| TV2 | Hóa đơn – dòng hóa đơn và các khoản thanh toán, **MD** (F1.5.1–F1.5.3). Phiếu hoàn tiền (F1.5.4). Phiếu chốt ca – tổng theo phương thức, **MD** (F1.5.5). Chương trình giảm giá và phụ thu (F1.5.6). Phiếu thu cọc và phiếu hoàn cọc (F1.5.7). Lịch ca tuần – dòng phân ca có vai và khu vực, **MD** (F1.6.2). Chấm công (F1.6.3). |
+| TV1 | Sơ đồ bàn và xếp bàn (F1.1.1). Phiếu đặt bàn (F1.1.2). Order – dòng order, **MD** (F1.2.2). Màn hình chế biến bếp và bar (F1.2.4). Đặt phòng VIP – phụ kiện decor đã chọn, **MD** (F1.1.5). Gói decor – danh mục vật tư, **MD** (F1.1.9). Món – định mức nguyên liệu, **MD** (F1.3.4). Phiếu nhập – dòng nhập theo lô, **MD** (F1.4.4). Biên bản kiểm kê – dòng kiểm kê, **MD** (F1.4.10). |
+| TV2 | Hóa đơn – dòng hóa đơn, **MD** (F1.5.1). Thanh toán – các khoản thanh toán, **MD** (F1.5.3). Phiếu hoàn tiền – dòng hoàn, **MD** (F1.5.6). Phiếu thu cọc (F1.5.7). Phiếu hoàn cọc (F1.5.8). Phiếu chốt ca – tổng theo phương thức, **MD** (F1.5.9). Chương trình giảm giá (F1.5.10). Lịch ca tuần – dòng phân ca có vai và khu vực, **MD** (F1.6.2). Chấm công (F1.6.6). |
 
-TV1 có 8 form (6 MD), TV2 có 7 form (3 MD), tổng 15 form, 9 Master-Detail.
+TV1 có 9 form (6 MD), TV2 có 9 form (5 MD), tổng 18 form, 11 Master-Detail.
 
 ### 8.5. Ứng viên thực thể và quan hệ n–n
 
