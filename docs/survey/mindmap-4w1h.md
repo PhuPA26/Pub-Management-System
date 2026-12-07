@@ -1,6 +1,6 @@
 # Mindmap 4W+1H của khảo sát
 
-> Tổng hợp câu trả lời 4W+1H (Who, What, Where, When, How) theo bài tập ở tài liệu hướng dẫn xây dựng HTTTQL (phần Khảo sát). Nội dung rút từ các tài liệu nghiệp vụ 00–04 và biểu mẫu mô phỏng, mô tả hiện trạng của Quán nhậu Sông Quê (tên giả định), không thêm thông tin mới. Chi tiết và nguồn nằm ở từng nghiệp vụ.
+> Tổng hợp câu trả lời 4W+1H (Who, What, Where, When, How) theo bài tập ở tài liệu hướng dẫn xây dựng HTTTQL (phần Khảo sát). Nội dung rút từ các tài liệu nghiệp vụ 00–05 và biểu mẫu mô phỏng, mô tả hiện trạng của Quán nhậu Sông Quê (tên giả định), không thêm thông tin mới. Chi tiết và nguồn nằm ở từng nghiệp vụ.
 
 ```mermaid
 mindmap
@@ -29,6 +29,12 @@ mindmap
       Where: quầy thu ngân, bảng tin, nhóm Zalo
       When: lịch tuần trước thứ Sáu, chấm công đầu và cuối ca, báo cáo sau chốt ca
       How: sổ nhân viên, Excel lịch ca, sổ chấm công, tin nhắn báo cáo
+    NV05 Khách hàng thân thiết
+      Who: chủ quán, quản lý ca, thu ngân, khách quen
+      What: nhận diện khách quen, giữ bàn, giảm giá khách quen
+      Where: quầy thu ngân, Zalo cá nhân
+      When: khi khách đặt bàn, khi thanh toán
+      How: trí nhớ, danh bạ điện thoại, giảm giá miệng
 ```
 
 | Nghiệp vụ | Who | What | Where | When | How | Nguồn |
@@ -37,3 +43,4 @@ mindmap
 | 02 Thực đơn và kho | Chủ quán định giá, bếp trưởng đề xuất món, thủ kho nhập xuất kiểm kê, pha chế đếm bia | Thực đơn, giá, nhập kho, xuất bếp và bar, xuất hủy, kiểm kê, hạn sử dụng | Kho, tủ đông, tủ mát, cửa kho | Nhận hàng buổi sáng, kiểm kê cuối ngày và chủ nhật | Excel kho, phiếu giao, phiếu lĩnh, đếm và cân | [NV02 §3](02-quan-ly-thuc-don-va-kho.md), [mẫu 02](forms/mau-02-nhap-kho-kiem-ke.md) |
 | 03 Hóa đơn và thanh toán | Thu ngân tính tiền, phục vụ đếm vỏ và mang hóa đơn, quản lý ca cho giảm giá và nhận bàn giao | Hóa đơn tạm, giảm giá, phụ thu, thanh toán, hoàn tiền, chốt ca | Quầy thu ngân, tại bàn | Khi khách gọi tính tiền, cuối mỗi ca | Gom liên 3, nhập máy tính tiền, tính tay, QR, POS, sổ bàn giao | [NV03 §3](03-quan-ly-hoa-don-va-thanh-toan.md), [mẫu 03](forms/mau-03-hoa-don-chot-ca.md) |
 | 04 Nhân viên và báo cáo | Chủ quán tuyển và duyệt lịch, quản lý ca lập lịch và tổng hợp công, nhân viên chấm công | Hồ sơ, lịch ca, đổi ca, chấm công, báo cáo doanh thu và tồn kho | Quầy thu ngân, bảng tin, Zalo | Thứ Năm–thứ Sáu lập lịch, đầu và cuối ca chấm công, cuối tháng tổng hợp | Sổ nhân viên, Excel, sổ chấm công, tin nhắn và ảnh Excel | [NV04 §3](04-quan-ly-nhan-vien-va-bao-cao.md), [mẫu 04](forms/mau-04-phan-ca-cham-cong.md), [mẫu 05](forms/mau-05-bao-cao-ngay.md) |
+| 05 Khách hàng thân thiết | Quản lý ca, chủ quán nhận ra khách quen, thu ngân giảm theo lời quản lý ca | Nhận diện khách quen, giữ bàn, giảm giá hoặc tặng món cho khách quen | Quầy thu ngân, Zalo và điện thoại cá nhân | Khi khách đặt bàn, khi thanh toán | Trí nhớ, danh bạ, giảm giá ngoài chương trình lý do "khách quen" | [NV05 §3](05-quan-ly-khach-hang-than-thiet.md), [mẫu 05](forms/mau-05-bao-cao-ngay.md) |

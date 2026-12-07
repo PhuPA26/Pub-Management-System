@@ -19,7 +19,7 @@ Bảng dưới mô tả công việc của từng đối tượng trong hệ th�
 
 | Đối tượng | Công việc trong hệ thống mới |
 | --- | --- |
-| Khách hàng | Đăng ký bàn tại quầy thu ngân hoặc đặt trước, gọi món qua phục vụ, yêu cầu đổi chỗ. Khi đặt phòng VIP có thể nêu yêu cầu decor và đặt cọc. |
+| Khách hàng | Đăng ký bàn tại quầy thu ngân hoặc đặt trước, gọi món qua phục vụ, yêu cầu đổi chỗ. Khi đặt phòng VIP có thể nêu yêu cầu decor và đặt cọc. Khách có tài khoản có thể tự gửi yêu cầu đặt bàn và gọi món qua mã QR tại bàn (NV05). |
 | Thu ngân phụ trách bàn | Nhận đăng ký và đặt bàn thường, xem số bàn trống, xếp bàn cho khách trên hệ thống, chuyển, gộp và tách bàn theo yêu cầu. Ca A vắng khách nên một thu ngân kiêm cả việc thanh toán. |
 | Thu ngân thanh toán | Chỉ lập hóa đơn và thu tiền (NV03), gồm cả thu tiền cọc decor phòng VIP. Không xếp bàn. Khi khách hỏi bàn thì chuyển sang thu ngân phụ trách bàn. |
 | Phục vụ | Dẫn khách tới bàn đã xếp, gọi món và thêm món trên app, nhận thông báo món xong để bưng ra, đề nghị hủy món, báo khách gọi thanh toán, dọn bàn. Trang trí phòng VIP theo việc decor được quản lý ca giao. |
@@ -248,3 +248,4 @@ Phụ lục mô phỏng: [Mẫu 01 · Phiếu order và màn hình bếp](forms/
 | YC-BG-09 | Phục vụ không thấy giá vốn, doanh thu. Bếp và bar không thấy giá bán. |
 | YC-BG-10 | Ghi yêu cầu decor trên đặt phòng VIP: chọn gói và phụ kiện, nhập chữ, màu, ghi chú, tự tính phí decor và tiền cọc, kiểm tra thời gian đặt trước tối thiểu, lưu lịch sử thay đổi (QT-BG-10, QT-BG-11). |
 | YC-BG-11 | Lịch decor theo ngày, giao việc decor cho phục vụ, danh sách hạng mục để đánh dấu, tải ảnh xác nhận, cảnh báo chưa hoàn tất trước 30 phút (QT-BG-12). |
+| YC-BG-12 | Nhận việc từ kênh tự phục vụ của khách (NV05): yêu cầu đặt bàn online hiện trong danh sách đặt bàn để người có quyền xếp loại bàn đó xác nhận và chọn bàn (QT-KQ-07); dòng món khách gọi qua QR hiện trên order của bàn ở trạng thái `Chờ xác nhận` để phục vụ khu vực xác nhận hoặc từ chối (QT-KQ-08). |

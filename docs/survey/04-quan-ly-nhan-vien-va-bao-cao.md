@@ -119,7 +119,7 @@ Phụ lục mô phỏng: [Mẫu 04 · Lịch phân ca và bảng chấm công](f
 | BC-01 | Tin nhắn báo cáo doanh thu ngày | Các chỉ tiêu chủ quán đang theo dõi. |
 | BC-02 | Ảnh Excel kho cuối tuần | Chỉ tiêu tồn kho. |
 
-Biểu mẫu nhân sự dùng tiền tố `NS-` để không nhầm với mã nghiệp vụ NV01–NV04. Số phiếu đổi ca dùng tiền tố `DOICA-`, khác với `ĐC-` của phiếu điều chỉnh kiểm kê và `YCD-` của yêu cầu decor.
+Biểu mẫu nhân sự dùng tiền tố `NS-` để không nhầm với mã nghiệp vụ NV01–NV05. Số phiếu đổi ca dùng tiền tố `DOICA-`, khác với `ĐC-` của phiếu điều chỉnh kiểm kê và `YCD-` của yêu cầu decor.
 
 ## 7. Quy tắc nghiệp vụ
 
