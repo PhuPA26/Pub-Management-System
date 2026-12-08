@@ -104,7 +104,7 @@ Gom các trạng thái đã dùng trong NV01–NV05 và biểu mẫu. Tên có n
 | Đặt bàn, đặt phòng VIP | `Chờ xác nhận` *(tên đề xuất)*, `Bị từ chối` *(tên đề xuất)*, `Chờ đến` *(tên đề xuất)*, `Đã nhận bàn` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Không đến` | Đặt online: `Chờ xác nhận` → `Chờ đến` khi người có quyền xếp chọn bàn, → `Bị từ chối` khi từ chối có lý do (QT-KQ-07). `Chờ đến` → `Đã nhận bàn` khi khách tới và được xếp; → `Đã hủy` khi khách hủy hoặc quá hạn cọc decor; → `Không đến` khi quá giờ hẹn + 15 phút (phòng VIP có cọc: quản lý ca xác nhận sau giờ hẹn + 60 phút). | QT-BG-02, 11, QT-KQ-07 |
 | Order | `Đang mở` *(tên đề xuất)*, `Đã đóng` | `Đang mở` → `Đã đóng` khi hóa đơn thanh toán đủ, trong cùng giao dịch thanh toán. Order bị gộp vào order khác cũng đóng. | QT-BG-01, 05, QT-HD-06 |
 | Dòng order | `Chờ xác nhận` *(tên đề xuất)*, `Chờ làm`, `Đang làm`, `Đã xong`, `Đã phục vụ`, `Đã hủy` *(tên đề xuất)*, `Hủy sau chế biến` | Dòng khách gọi qua QR bắt đầu ở `Chờ xác nhận`, → `Chờ làm` khi phục vụ xác nhận, → `Đã hủy` khi khách tự hủy hoặc phục vụ từ chối, trả tồn giữ (QT-KQ-08). `Chờ làm` → `Đang làm` → `Đã xong` → `Đã phục vụ`. `Chờ làm` → `Đã hủy` do phục vụ tự hủy, trả tồn giữ. `Đang làm` hoặc `Đã xong` → `Hủy sau chế biến` khi quản lý ca duyệt, ghi hao hụt. Trả lại đồ uống chỉ giảm số lượng, không đổi trạng thái. | QT-BG-04, 06, 09, QT-KQ-08 |
-| Món | `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` *(tên đề xuất)* | `Đang bán` ⇄ `Tạm ngưng`: tự động khi số phần còn bán về 0 hoặc bếp `Báo hết`, mở lại khi có nhập hoặc tồn giữ được trả. Chủ quán cho ngừng kinh doanh: món ẩn khỏi thực đơn, không xóa. | QT-BG-03, QT-TD-03 |
+| Món | `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` *(tên đề xuất)* | `Đang bán` ⇄ `Tạm ngưng`: tự động khi số phần còn bán về 0 hoặc bếp `Báo hết`, mở lại khi có nhập hoặc tồn giữ được trả; quản lý ca tạm ngưng trong ca có lý do; bếp hoặc quản lý ca mở bán lại món đã báo hết hoặc tạm ngưng tay. Chủ quán cho ngừng kinh doanh: món ẩn khỏi thực đơn, không xóa. | QT-BG-03, QT-TD-03 |
 | Yêu cầu decor | `Chờ cọc`, `Đã xác nhận`, `Đang làm`, `Hoàn tất`, `Đã hủy` *(tên đề xuất)* | `Chờ cọc` → `Đã xác nhận` khi có phiếu thu cọc; → `Đang làm` ở giờ bắt đầu chuẩn bị (xuất vật tư); → `Hoàn tất` khi quản lý ca xác nhận, chậm nhất 30 phút trước giờ khách đến. `Chờ cọc` → `Đã hủy` khi quá hạn cọc; `Đã xác nhận` → `Đã hủy` khi khách hủy. | QT-BG-10, 11, 12, QT-KH-12 |
 | Phiếu cọc decor | `Đang giữ`, `Đã trừ vào hóa đơn`, `Đã hoàn`, `Đã chuyển doanh thu` *(tên đề xuất)* | `Đang giữ` → `Đã trừ vào hóa đơn` khi tiệc thanh toán; → `Đã hoàn` khi hủy đủ sớm và phiếu hoàn cọc được duyệt; → `Đã chuyển doanh thu` khi hủy muộn hoặc khách không đến. | QT-HD-09, 11 |
 | Hóa đơn | `Tạm` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Đã thanh toán` | `Tạm` khi in hóa đơn tạm; → `Đã hủy` khi order thay đổi, chuyển, gộp hoặc tách bàn; → `Đã thanh toán` khi tổng các khoản thanh toán khớp tổng phải trả. Hóa đơn đã thanh toán không sửa, chỉ điều chỉnh bằng phiếu hoàn tiền. | QT-HD-01, 04, 05, 06, QT-BG-07 |
@@ -146,7 +146,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | --- | --- |
 | Tài khoản, vai trò, phân quyền. Khóa tài khoản khi nhân viên nghỉ việc (NV04). | Trực tiếp gọi món cho khách (trừ khi được cấp thêm vai trò Phục vụ trong ca). |
 | Danh mục dùng chung: khu vực, bàn, ca làm việc, phương thức thanh toán, cấu hình giờ mở cửa, giờ đóng bếp, ngưỡng duyệt. | Thu tiền tại quầy (trừ khi được cấp thêm vai trò Thu ngân trong ca). |
-| Ban hành thực đơn, giá bán, chương trình giảm giá và phụ thu (chủ quán). | Lập phiếu nhập, xuất kho. |
+| Ban hành thực đơn, giá bán, chương trình giảm giá và phụ thu (chủ quán). Quản lý ca cập nhật nhóm món, món theo quyết định của chủ quán và tạm ngưng món trong ca (NV02). | Lập phiếu nhập, xuất kho. |
 | Duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền, chênh lệch kiểm kê, đổi ca. | |
 | Quản lý ca nhận đặt và xếp phòng VIP (P01–P04) kèm yêu cầu decor, giao việc decor và xác nhận phòng đã trang trí xong, chuyển khách vào hoặc ra phòng VIP (NV01). Chủ quán ban hành gói decor và duyệt phụ kiện ngoài bảng giá. | |
 | Phân ca, sửa chấm công có lý do, nhận bàn giao chốt ca. | |
@@ -158,17 +158,18 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Có | Không có |
 | --- | --- |
 | Xem sơ đồ và trạng thái bàn, nhận thông báo bàn mới được xếp (NV01). Nhận và đánh dấu việc decor phòng VIP được giao. | Xếp bàn, chuyển, gộp bàn (báo thu ngân làm). Sửa giá, áp giảm giá. |
-| Gọi món, thêm món, ghi chú món, trả lại đồ uống chưa mở. Xác nhận hoặc từ chối dòng khách gọi qua QR ở bàn thuộc khu vực mình (QT-KQ-08). | Lập hóa đơn, thu tiền. |
+| Gọi món, thêm món, ghi chú món, trả lại đồ uống chưa mở, xác nhận `Đã phục vụ` khi bưng món ra. Xác nhận hoặc từ chối dòng khách gọi qua QR ở bàn thuộc khu vực mình (QT-KQ-08). | Lập hóa đơn, thu tiền. |
 | Hủy món chưa chế biến. Đề nghị hủy món đã chế biến. | Duyệt hủy món. |
 | Yêu cầu thanh toán, mang hóa đơn tạm do thu ngân thanh toán lập ra bàn cho khách xem. | Lập, in hóa đơn tạm. Kho, nhân sự, báo cáo doanh thu. |
-| Xem lịch ca và chấm công của mình. | |
+| Đăng ký ca mong muốn, xem lịch ca và chấm công của mình. | |
 
 ### 5.3. Hệ thống con Bếp và quầy bar
 
 | Có | Không có |
 | --- | --- |
 | Nhận phiếu chế biến theo thứ tự, cập nhật trạng thái `Đang làm`, `Đã xong`. | Giá bán, hóa đơn, doanh thu. |
-| Báo hết món, khi đó món chuyển sang `Tạm ngưng` và phục vụ không gọi được. | Sửa thực đơn, định mức. |
+| Báo hết món, khi đó món chuyển sang `Tạm ngưng` và phục vụ không gọi được; mở bán lại món mình đã báo hết (YC-TD-02). | Sửa thực đơn, giá bán. |
+| Bếp trưởng (quyền bổ sung, QT-NV-01) lập định mức món và đề xuất thời gian chế biến chuẩn để chủ quán duyệt. | Ban hành định mức, thời gian chuẩn. |
 | Đề nghị nhập nguyên liệu, xác nhận đã nhận hàng nhập trong ngày. | Lập phiếu nhập kho chính thức. |
 | Khi có tên trong danh sách đóng quán (QT-NV-04): pha chế nhập số đếm kiểm kê đồ uống cuối ngày, bếp trưởng lập phiếu hủy hàng tươi cuối ngày, thao tác trên chức năng của hệ thống con Kho. | Duyệt chênh lệch kiểm kê, xác nhận phiếu hủy. |
 
@@ -188,7 +189,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Có | Không có |
 | --- | --- |
 | Danh mục nguyên liệu, nhà cung cấp, đơn vị tính (NV02). | Bán hàng, hóa đơn. |
-| Lập phiếu nhập kho (hàng có hạn sử dụng nhập theo lô), phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp. Quản lý vật tư decor; phiếu xuất vật tư decor do hệ thống lập khi việc decor bắt đầu (QT-KH-12). | Sửa định mức món (bếp trưởng lập, chủ quán duyệt). |
+| Lập phiếu nhập kho (hàng có hạn sử dụng nhập theo lô), phiếu xuất hủy/hao hụt, phiếu trả nhà cung cấp, phiếu điều chỉnh khi chứng từ đã ghi sai (QT-KH-01). Quản lý vật tư decor; phiếu xuất vật tư decor do hệ thống lập khi việc decor bắt đầu (QT-KH-12). | Sửa định mức món (bếp trưởng lập, chủ quán duyệt). |
 | Theo dõi hàng cận hạn và hết hạn, lập phiếu hủy hết hạn và phiếu hủy hàng tươi cuối ngày. | |
 | Kiểm kê, ghi chênh lệch và trình duyệt. Rà biên bản kiểm kê cuối ngày (do pha chế và quản lý ca B nhập sau giờ đóng quán) vào sáng hôm sau. | Duyệt chênh lệch kiểm kê. |
 | Xem tồn kho, cảnh báo dưới mức tối thiểu. | |
@@ -223,7 +224,8 @@ Nhà cung cấp **không dùng hệ thống**. Khách hàng dùng hệ thống c
 | --- | --- | --- | --- |
 | Khu vực, bàn, số chỗ | Quản lý | — | 01, 03, 04 |
 | Ca làm việc, giờ mở cửa, giờ đóng bếp, ngày kinh doanh | Chủ quán | — | 01, 03, 04 |
-| Nhóm món, món, giá bán theo hiệu lực | Quản lý (NV02) | Chủ quán | 01, 03, 04 |
+| Nhóm món, món | Chủ quán; quản lý ca cập nhật theo quyết định của chủ quán (NV02) | — | 01, 03, 04 |
+| Giá bán theo hiệu lực | Chủ quán ban hành (NV02) | — | 01, 03, 04 |
 | Nguyên liệu, đơn vị tính | Thủ kho (NV02) | — | 02, 03, 04 |
 | Định mức món | Bếp trưởng lập (NV02) | Chủ quán | 01 (số phần còn bán), 02, 04 |
 | Nhà cung cấp | Thủ kho (NV02) | — | 02 |
@@ -248,7 +250,7 @@ Nhà cung cấp **không dùng hệ thống**. Khách hàng dùng hệ thống c
 | Lịch phân ca (gồm vai trong ca của thu ngân, khu vực phụ trách của phục vụ), đổi ca, điều chuyển trong ca | Quản lý ca (NV04) | Chủ quán duyệt lịch tuần | 01 (quyền xếp bàn, gọi món theo vai và khu vực), 02, 03 (quyền thao tác trong ca) |
 | Danh sách đóng quán | Quản lý ca B (NV04) | — | 02, 03, 04 (thao tác sau 24:00) |
 | Chấm công | Nhân viên tự chấm, quản lý ca sửa có lý do (NV04) | — | 04 |
-| Báo cáo ngày đã chốt | Hệ thống tổng hợp, quản lý ca chốt (NV04) | Chủ quán | 04 |
+| Báo cáo ngày đã chốt | Hệ thống tổng hợp, quản lý ca chốt (NV04) | — (chủ quán xem; phát sinh sau khi chốt ghi vào ngày phát sinh, QT-BC-04) | 04 |
 | Tài khoản khách | Khách tự đăng ký; thu ngân thanh toán tạo nhanh (NV05) | Chủ quán khóa khi vi phạm | 03, 05 |
 | Điểm, hạng, voucher của khách | Hệ thống ghi khi thanh toán, hoàn tiền, xét hạng; khách đổi điểm; chủ quán lập đợt phát (NV05) | — | 03, 05 |
 | Yêu cầu đặt bàn online | Khách (NV05) | Thu ngân phụ trách bàn hoặc quản lý ca xác nhận, chọn bàn (NV01) | 01, 05 |
@@ -262,9 +264,9 @@ Ký hiệu: **T** tạo và sửa, **D** duyệt, **X** chỉ xem hoặc nhận 
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 Danh mục, tài khoản | T | — | — | — | T (nguyên liệu, NCC) | — |
 | 01 Bàn và gọi món | T (xếp phòng VIP), X (món trễ hạn), D (hủy món sau chế biến, đặt phòng VIP online) | T (gọi món, thêm món), D (dòng gọi qua QR) | X (phiếu chế biến), T (trạng thái chế biến) | T (vai phụ trách bàn: đăng ký, xếp, chuyển bàn thường), D (đặt bàn thường online), X (order) | — | T (yêu cầu đặt bàn, dòng gọi qua QR) |
-| 02 Thực đơn và kho | T (thực đơn, giá), D (định mức, chênh lệch) | X (thực đơn đang bán) | T (báo hết món), X (định mức) | X (giá) | T | X (thực đơn đang bán) |
+| 02 Thực đơn và kho | T (thực đơn, giá), D (định mức, chênh lệch) | X (thực đơn đang bán) | T (báo hết món, mở bán lại; bếp trưởng lập định mức), X (định mức đã duyệt) | X (giá) | T | X (thực đơn đang bán) |
 | 03 Hóa đơn và thanh toán | D (giảm giá ngoài chương trình, hoàn tiền), T (chương trình giảm giá, phụ thu) | T (yêu cầu thanh toán), X (hóa đơn tạm) | — | T | — | X (tạm tính, hóa đơn của mình) |
-| 04 Nhân viên và báo cáo | T (phân ca, sửa công), X (mọi báo cáo) | X (ca, công của mình) | X (ca, công của mình) | X (ca, công của mình; báo cáo ca) | X (ca, công của mình; báo cáo tồn) | — |
+| 04 Nhân viên và báo cáo | T (phân ca, sửa công), X (mọi báo cáo) | T (đăng ký ca), X (ca, công của mình) | T (đăng ký ca), X (ca, công của mình) | T (đăng ký ca), X (ca, công của mình; báo cáo ca) | T (đăng ký ca), X (ca, công của mình; báo cáo tồn, món bị chặn) | — |
 | 05 Khách hàng thân thiết | T (chính sách điểm, hạng, mẫu voucher, đợt phát), X (hồ sơ khách, báo cáo) | — | — | T (gắn tài khoản, tạo nhanh, áp voucher) | — | T (tài khoản, đổi điểm), X (điểm, hạng, voucher) |
 
 **Câu hỏi xác minh khi phỏng vấn chủ quán**
@@ -302,13 +304,13 @@ BFD được phân rã theo hướng **mỗi chức năng lá là một form ri�
 | F1.1 Quản lý bàn và đặt phòng VIP | F1.1.1 Sơ đồ bàn và xếp bàn. F1.1.2 Phiếu đặt bàn và danh sách chờ. F1.1.3 Chuyển và gộp bàn. F1.1.4 Tách bàn. F1.1.5 Phiếu đặt phòng VIP và yêu cầu decor. F1.1.6 Duyệt phụ kiện decor ngoài bảng giá. F1.1.7 Lịch decor và giao việc decor. F1.1.8 Thực hiện việc decor. F1.1.9 Gói decor và danh mục vật tư. F1.1.10 Bảng giá phụ kiện decor. | Thu ngân, Quản lý, Phục vụ (việc decor) |
 | F1.2 Gọi món và chế biến | F1.2.1 Bàn trong khu vực. F1.2.2 Order của bàn. F1.2.3 Duyệt hủy món sau chế biến. F1.2.4 Màn hình chế biến bếp và bar. F1.2.5 Theo dõi ra món trong ca. | Phục vụ, Bếp và bar, Quản lý |
 | F1.3 Thực đơn | F1.3.1 Nhóm món. F1.3.2 Món. F1.3.3 Phiếu ban hành giá bán. F1.3.4 Định mức món. F1.3.5 Tình trạng bán của món. | Quản lý, Bếp và bar |
-| F1.4 Kho | F1.4.1 Nguyên liệu và vật tư. F1.4.2 Nhà cung cấp. F1.4.3 Phiếu đề nghị nhập hàng. F1.4.4 Phiếu nhập kho. F1.4.5 Phiếu trả nhà cung cấp. F1.4.6 Phiếu xuất hủy hàng hỏng. F1.4.7 Phiếu hủy lô hết hạn. F1.4.8 Phiếu hủy hàng tươi cuối ngày. F1.4.9 Phiếu xuất vật tư decor. F1.4.10 Biên bản kiểm kê. F1.4.11 Tồn kho hiện tại. F1.4.12 Thẻ kho. F1.4.13 Lô cận hạn và hết hạn. F1.4.14 Hủy hàng tươi và giờ hết tồn. | Kho, Bếp và bar, Quản lý xác nhận |
+| F1.4 Kho | F1.4.1 Nguyên liệu và vật tư. F1.4.2 Nhà cung cấp. F1.4.3 Phiếu đề nghị nhập hàng. F1.4.4 Phiếu nhập kho. F1.4.5 Phiếu trả nhà cung cấp. F1.4.6 Phiếu xuất hủy hàng hỏng. F1.4.7 Phiếu hủy lô hết hạn. F1.4.8 Phiếu hủy hàng tươi cuối ngày. F1.4.9 Phiếu xuất vật tư decor. F1.4.10 Biên bản kiểm kê. F1.4.11 Tồn kho hiện tại. F1.4.12 Thẻ kho. F1.4.13 Lô cận hạn và hết hạn. F1.4.14 Hủy hàng tươi và giờ hết tồn. F1.4.15 Phiếu điều chỉnh kho. | Kho, Bếp và bar, Quản lý xác nhận |
 | F1.5 Hóa đơn và thanh toán | F1.5.1 Hóa đơn bàn. F1.5.2 Tách hóa đơn. F1.5.3 Thanh toán hóa đơn. F1.5.4 Duyệt giảm giá ngoài chương trình. F1.5.5 Tra cứu và in lại hóa đơn. F1.5.6 Phiếu hoàn tiền. F1.5.7 Phiếu thu cọc decor. F1.5.8 Phiếu hoàn cọc decor. F1.5.9 Phiếu chốt ca thu ngân. F1.5.10 Chương trình giảm giá. F1.5.11 Phụ thu và ngày lễ. | Thu ngân, Quản lý duyệt |
-| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca và công của tôi. F1.6.9 Bảng công tháng. | Quản lý, mọi nhân viên (chấm công, xem lịch) |
-| F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Món bán chạy. F1.7.3 Tồn kho tổng hợp và giá trị tồn. F1.7.4 Kiểm soát thất thoát. F1.7.5 Thời gian ra món và món bị chặn. F1.7.6 Chốt báo cáo ngày. | Quản lý |
+| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca và công của tôi. F1.6.9 Bảng công tháng. F1.6.10 Đăng ký ca mong muốn. | Quản lý, mọi nhân viên (chấm công, xem lịch, đăng ký ca) |
+| F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Món bán chạy. F1.7.3 Tồn kho tổng hợp và giá trị tồn. F1.7.4 Kiểm soát thất thoát. F1.7.5 Thời gian ra món và món bị chặn. F1.7.6 Chốt báo cáo ngày. | Quản lý, Kho (F1.7.3, phần món bị chặn của F1.7.5) |
 | F1.8 Khách hàng thân thiết | F1.8.1 Đăng ký và đăng nhập tài khoản khách. F1.8.2 Tài khoản của tôi. F1.8.3 Ví voucher và đổi điểm. F1.8.4 Đặt bàn online. F1.8.5 Gọi món qua QR tại bàn. F1.8.6 Hồ sơ khách hàng. F1.8.7 Chính sách điểm và hạng thành viên. F1.8.8 Mẫu voucher. F1.8.9 Đợt phát voucher khách quen. F1.8.10 Báo cáo khách hàng thân thiết. | Khách hàng (F1.8.1–F1.8.5), Quản lý |
 
-Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 (34 form) và 4 nhánh của TV2 (36 form), cùng 6 form quản trị dùng chung.
+Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 (35 form) và 4 nhánh của TV2 (37 form), cùng 6 form quản trị dùng chung.
 
 Hai điểm lệch của bản BFD trước với yêu cầu "mỗi lá một form" đã được xử lý: hủy món trên form order (F1.2.2) và duyệt hủy của quản lý ca (F1.2.3) là hai form riêng; danh mục dùng chung tách thành từng form trong F1.0 (F1.0.3–F1.0.6). Danh mục gắn với một nghiệp vụ vẫn nằm ở nhánh của nghiệp vụ đó (món ở F1.3, nguyên liệu ở F1.4, gói decor ở F1.1.9, chương trình giảm giá ở F1.5.10).
 
@@ -361,7 +363,6 @@ Checklist yêu cầu ≥5 báo cáo (mỗi thành viên ≥2, ít nhất 1 báo 
 | Báo cáo | Thành viên | Nguồn dữ liệu | Liên phân hệ |
 | --- | --- | --- | --- |
 | F1.4.12 Thẻ kho, nhập–xuất–tồn theo nguyên liệu (YC-KH-05) | TV1 | Phiếu nhập, xuất, điều chỉnh (NV02) | — |
-| F1.4.13 Lô cận hạn và hết hạn (YC-KH-08) | TV1 | Lô, phiếu hủy hết hạn (NV02) | — |
 | F1.4.14 Hủy hàng tươi và giờ hết tồn (YC-KH-09) | TV1 | Phiếu hủy cuối ngày, giờ hết tồn khả dụng (NV02) | — |
 | F1.6.9 Bảng công tháng (YC-NV-03) | TV2 | Chấm công, lịch ca (NV04) | — |
 | F1.8.10 Khách hàng thân thiết (YC-KQ-08) | TV2 | Tài khoản, sổ điểm, voucher (NV05), hóa đơn (NV03) | — |
@@ -371,11 +372,11 @@ Checklist yêu cầu ≥5 báo cáo (mỗi thành viên ≥2, ít nhất 1 báo 
 | F1.7.4 Kiểm soát thất thoát (YC-BC-04) | TV2 | Hủy món (NV01), phiếu hủy và kiểm kê (NV02), giảm giá, hoàn tiền, chốt ca (NV03) | Có, báo cáo tổng hợp |
 | F1.7.5 Thời gian ra món (YC-BC-06) | TV2 | Dòng order, nhật ký gọi bị chặn (NV01) | Có |
 
-F1.4.12 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 phục vụ chủ quán xem tổng hợp giá trị tồn và chênh lệch chờ duyệt.
+F1.4.12 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 phục vụ chủ quán xem tổng hợp giá trị tồn và chênh lệch chờ duyệt. Danh sách lô cận hạn và hết hạn (F1.4.13, YC-KH-08) là màn tra cứu làm việc hằng ngày nên không tính là báo cáo.
 
 **Form nghiệp vụ** (MD là form Master-Detail)
 
-Bảng chọn các form nghiệp vụ chính để đối chiếu checklist. Toàn bộ 76 form theo BFD ở [Sơ đồ phân rã chức năng](bfd-phan-ra-chuc-nang.md) mục 5.1.
+Bảng chọn các form nghiệp vụ chính để đối chiếu checklist. Toàn bộ 78 form theo BFD ở [Sơ đồ phân rã chức năng](bfd-phan-ra-chuc-nang.md) mục 5.1.
 
 | Thành viên | Form nghiệp vụ |
 | --- | --- |
@@ -397,7 +398,7 @@ Danh sách rút từ dữ liệu đầu vào và đầu ra (mục 4–5) của c
 | Thực đơn | Nhóm món, Món, Giá bán theo hiệu lực | TV1 |
 | Kho | Nguyên liệu (loại tươi, có hạn sử dụng, vật tư), Nhà cung cấp, Lô hàng, Phiếu nhập, Phiếu xuất và hủy, Phiếu xuất vật tư decor, Biên bản kiểm kê, Phiếu điều chỉnh | TV1 |
 | Hóa đơn và thanh toán | Hóa đơn, Dòng hóa đơn, Phương thức thanh toán, Chương trình giảm giá, Phụ thu, Phiếu hoàn tiền, Phiếu thu cọc, Phiếu hoàn cọc, Phiếu chốt ca | TV2 |
-| Nhân viên | Nhân viên, Tài khoản, Vai trò, Ca, Lịch ca, Phiếu đổi ca, Chấm công, Danh sách đóng quán | TV2 |
+| Nhân viên | Nhân viên, Tài khoản, Vai trò, Ca, Đăng ký ca, Lịch ca, Phiếu đổi ca, Chấm công, Danh sách đóng quán | TV2 |
 | Báo cáo | Báo cáo ngày đã chốt (số liệu chốt, ghi chú) | TV2 |
 | Khách hàng thân thiết | Tài khoản khách, Chính sách điểm, Hạng thành viên, Mẫu voucher, Voucher, Giao dịch điểm, Đợt phát voucher, Yêu cầu đặt bàn online | TV2 |
 
