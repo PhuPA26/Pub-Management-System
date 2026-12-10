@@ -166,8 +166,8 @@ INSERT INTO mon (id, ma, ten, nhom_mon_id, don_vi_ban, noi_che_bien, thoi_gian_c
 (11, 'D030', 'Đá viên',                 7, 'xô',  'Bar',       3,  0),
 (12, 'D031', 'Khăn lạnh',               7, 'cái', 'Bar',       3,  0);
 
-INSERT INTO phieu_ban_hanh_gia (id, so_phieu, hieu_luc_tu, nguoi_lap_id, nguoi_duyet_id, trang_thai, ghi_chu) VALUES
-(1, 'BHG-20261101-01', '2026-11-01 00:00:00', 1, 1, 'Đã ban hành', 'Bảng giá tháng 11/2026');
+INSERT INTO phieu_ban_hanh_gia (id, so_phieu, hieu_luc_tu, nguoi_lap_id, trang_thai, ghi_chu) VALUES
+(1, 'BHG-20261101-01', '2026-11-01 00:00:00', 1, 'Đã ban hành', 'Bảng giá tháng 11/2026');   -- chủ quán ban hành
 
 INSERT INTO gia_ban (phieu_ban_hanh_gia_id, mon_id, gia, hieu_luc_tu)
 SELECT 1, id, gia, '2026-11-01 00:00:00' FROM (
@@ -227,6 +227,20 @@ INSERT INTO vat_tu_goi (goi_decor_id, nguyen_lieu_id, so_luong_moi_lan) VALUES
 (1, 9, 10), (1, 10, 10), (1, 12, 6), (1, 13, 1),
 (2, 9, 30), (2, 10, 20), (2, 12, 6), (2, 13, 1),
 (3, 9, 60), (3, 10, 40), (3, 12, 12), (3, 13, 2);
+
+-- Hạng mục mẫu để hệ thống tự tạo việc decor. Gói Sinh nhật theo mẫu 06 §4; hai gói còn lại (giả định).
+INSERT INTO hang_muc_goi_decor (goi_decor_id, thu_tu, noi_dung) VALUES
+(1, 1, 'Khăn trải bàn, nến bàn'),
+(1, 2, 'Bóng bay {mau} theo bàn'),
+(2, 1, 'Khăn trải bàn màu trắng, nến bàn'),
+(2, 2, 'Bóng bay {mau} theo bàn'),
+(2, 3, 'Cổng bóng ở cửa phòng'),
+(2, 4, 'Bộ chữ dán {chu} trên tường'),
+(3, 1, 'Khăn trải bàn màu trắng, nến bàn'),
+(3, 2, 'Bóng bay {mau} theo bàn'),
+(3, 3, 'Cổng bóng ở cửa phòng'),
+(3, 4, 'Bộ chữ dán {chu} trên tường'),
+(3, 5, 'Phông nền và bàn đón khách');
 
 INSERT INTO phu_kien_decor (id, ma, ten, gia, nguyen_lieu_id, so_luong_vat_tu) VALUES
 (1, 'PK01', 'Bóng số cỡ lớn', 100000, 11, 1);
@@ -424,16 +438,16 @@ INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu,
 
 -- Bếp, bar cập nhật trạng thái (giờ phục vụ = giờ xong + 1 phút, giả định)
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = '2026-11-14 18:44:00',
-       thoi_diem_xong = '2026-11-14 18:46:00', thoi_diem_phuc_vu = '2026-11-14 18:47:00' WHERE id IN (1, 2, 3);
+       thoi_diem_xong = '2026-11-14 18:46:00', thoi_diem_phuc_vu = '2026-11-14 18:47:00', nguoi_phuc_vu_id = 7 WHERE id IN (1, 2, 3);
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = '2026-11-14 18:47:00',
-       thoi_diem_xong = '2026-11-14 18:56:00', thoi_diem_phuc_vu = '2026-11-14 18:57:00' WHERE id = 4;
+       thoi_diem_xong = '2026-11-14 18:56:00', thoi_diem_phuc_vu = '2026-11-14 18:57:00', nguoi_phuc_vu_id = 7 WHERE id = 4;
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = '2026-11-14 18:46:00',
-       thoi_diem_xong = '2026-11-14 18:55:00', thoi_diem_phuc_vu = '2026-11-14 18:56:00' WHERE id = 6;
+       thoi_diem_xong = '2026-11-14 18:55:00', thoi_diem_phuc_vu = '2026-11-14 18:56:00', nguoi_phuc_vu_id = 7 WHERE id = 6;
 -- Gà rang muối trễ 1 phút: đỏ lúc 19:05, quản lý ca được báo
 INSERT INTO thong_bao (nhan_vien_id, loai, noi_dung, bang_lien_quan, ban_ghi_lien_quan_id, thoi_diem, da_doc) VALUES
 (2, 'Món trễ hạn', 'B05 · Gà rang muối quá hạn ra món 19:05', 'dong_order', 5, '2026-11-14 19:05:00', 1);
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = '2026-11-14 18:48:00',
-       thoi_diem_xong = '2026-11-14 19:06:00', thoi_diem_phuc_vu = '2026-11-14 19:07:00' WHERE id = 5;
+       thoi_diem_xong = '2026-11-14 19:06:00', thoi_diem_phuc_vu = '2026-11-14 19:07:00', nguoi_phuc_vu_id = 7 WHERE id = 5;
 
 -- 19:55 và 20:10 gọi thêm ngô chiên bơ (lần 2 là khách gọi trùng)
 INSERT INTO dong_order (id, don_goi_mon_id, mon_id, so_luong_goi, gia_luc_goi, ghi_chu, nguoi_goi_id, thoi_diem_goi, han_ra_mon, trang_thai) VALUES
@@ -443,7 +457,7 @@ INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu,
 (7, 4, 0.1, 0.1, '2026-11-14 19:55:00'),
 (8, 4, 0.1, 0.1, '2026-11-14 20:10:00');
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = '2026-11-14 19:57:00',
-       thoi_diem_xong = '2026-11-14 20:03:00', thoi_diem_phuc_vu = '2026-11-14 20:04:00' WHERE id = 7;
+       thoi_diem_xong = '2026-11-14 20:03:00', thoi_diem_phuc_vu = '2026-11-14 20:04:00', nguoi_phuc_vu_id = 7 WHERE id = 7;
 UPDATE dong_order SET trang_thai = 'Đã xong', thoi_diem_bat_dau = '2026-11-14 20:12:00',
        thoi_diem_xong = '2026-11-14 20:17:00' WHERE id = 8;
 
@@ -570,10 +584,11 @@ INSERT INTO dong_kiem_ke (id, bien_ban_kiem_ke_id, nguyen_lieu_id, ton_so_sach, 
 
 -- Quản lý ca duyệt dòng bia (trong ngưỡng, người duyệt khác người đếm), lập phiếu điều chỉnh
 UPDATE dong_kiem_ke SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-15 00:55:00' WHERE id = 1;
-INSERT INTO phieu_dieu_chinh (id, so_phieu, loai, dong_kiem_ke_id, nguyen_lieu_id, lo_hang_id, so_truoc, so_luong, ly_do,
-                              nguoi_duyet_id, thoi_diem, ngay_kd) VALUES
-(1, 'ĐC-20261114-01', 'Kiểm kê', 1, 1, 1, 174, -2, 'Vỡ 2 chai khi bê két lúc 21:10', 2, '2026-11-15 00:55:00', '2026-11-14');
-INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, lo_hang_id, loai, so_luong, gia_von, phieu_dieu_chinh_id, nhan_vien_id)
+INSERT INTO phieu_dieu_chinh (id, so_phieu, loai, dong_kiem_ke_id, ly_do, nguoi_lap_id, nguoi_duyet_id, thoi_diem, ngay_kd) VALUES
+(1, 'ĐC-20261114-01', 'Kiểm kê', 1, 'Vỡ 2 chai khi bê két lúc 21:10', 2, 2, '2026-11-15 00:55:00', '2026-11-14');
+INSERT INTO dong_dieu_chinh (id, phieu_dieu_chinh_id, nguyen_lieu_id, lo_hang_id, so_luong_truoc, so_luong_sau, thay_doi_ton) VALUES
+(1, 1, 1, 1, 174, 172, -2);
+INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, lo_hang_id, loai, so_luong, gia_von, dong_dieu_chinh_id, nhan_vien_id)
 SELECT '2026-11-15 00:55:00', '2026-11-14', 1, 1, 'Điều chỉnh', -2, gia_von_binh_quan, 1, 2 FROM nguyen_lieu WHERE id = 1;
 -- Dòng tôm sú (−0,6 kg, vượt ngưỡng, quản lý ca tự đếm) để Chờ duyệt: chủ quán xử lý sáng 15/11
 
@@ -610,15 +625,23 @@ INSERT INTO phieu_thu_coc (id, so_phieu, yeu_cau_decor_id, so_tien, phuong_thuc_
                            thu_ngan_id, phan_ca_id) VALUES
 (1, 'TC-20261110-01', 1, 450000, 2, 'DP20261110-07', '2026-11-10 15:05:00', '2026-11-10', 4, 1);
 UPDATE yeu_cau_decor SET trang_thai = 'Đã xác nhận' WHERE id = 1;
+-- Hệ thống tạo việc decor và hạng mục từ hạng mục mẫu của gói (điền chữ, màu) và phụ kiện đã chọn
+INSERT INTO viec_decor (id, yeu_cau_decor_id) VALUES (1, 1);
+INSERT INTO hang_muc_decor (id, viec_decor_id, thu_tu, noi_dung)
+SELECT h.thu_tu, 1, h.thu_tu, replace(replace(h.noi_dung, '{chu}', y.chu_the_hien), '{mau}', lower(y.mau_chu_dao))
+  FROM hang_muc_goi_decor h JOIN yeu_cau_decor y ON y.goi_decor_id = h.goi_decor_id
+ WHERE y.id = 1;
+INSERT INTO hang_muc_decor (id, viec_decor_id, thu_tu, noi_dung) VALUES (5, 1, 5, 'Bóng số "30"');   -- từ phụ kiện PK01
 
 -- 12/11 10:15 Khách đổi màu chủ đạo (trước giờ bắt đầu chuẩn bị)
 INSERT INTO lich_su_doi_decor (yeu_cau_decor_id, thoi_diem, noi_dung_doi, phi_truoc, phi_sau, nguoi_sua_id) VALUES
 (1, '2026-11-12 10:15:00', 'Màu chủ đạo: hồng → xanh dương và trắng', 900000, 900000, 3);
 UPDATE yeu_cau_decor SET mau_chu_dao = 'Xanh dương và trắng' WHERE id = 1;
+UPDATE hang_muc_decor SET noi_dung = 'Bóng bay xanh dương và trắng theo bàn' WHERE id = 2;   -- cập nhật theo yêu cầu mới
 
 -- 15/11 17:30 Bắt đầu decor: phòng chuyển Đã đặt, hệ thống lập phiếu xuất vật tư chờ xác nhận
 UPDATE ban SET trang_thai = 'Đã đặt' WHERE id = 28;
-INSERT INTO viec_decor (id, yeu_cau_decor_id, thoi_diem_bat_dau) VALUES (1, 1, '2026-11-15 17:30:00');
+UPDATE viec_decor SET thoi_diem_bat_dau = '2026-11-15 17:30:00' WHERE id = 1;
 UPDATE yeu_cau_decor SET trang_thai = 'Đang làm' WHERE id = 1;
 INSERT INTO phan_cong_decor (viec_decor_id, nhan_vien_id) VALUES (1, 10), (1, 8);
 INSERT INTO phieu_xuat (id, so_phieu, loai, ngay_kd, thoi_diem_lap, nguoi_lap_id, viec_decor_id, ly_do) VALUES
@@ -634,12 +657,11 @@ INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, lo_hang_id, loai,
 SELECT '2026-11-15 17:35:00', '2026-11-15', nguyen_lieu_id, NULL, 'Xuất decor', -so_luong, gia_von, id, 2
   FROM dong_xuat WHERE phieu_xuat_id = 3;
 
-INSERT INTO hang_muc_decor (viec_decor_id, thu_tu, noi_dung, da_xong, gio_xong, nguoi_danh_dau_id) VALUES
-(1, 1, 'Khăn trải bàn màu trắng, nến bàn',               1, '2026-11-15 17:45:00', 10),
-(1, 2, 'Bóng bay xanh dương và trắng theo bàn',           1, '2026-11-15 17:55:00', 8),
-(1, 3, 'Cổng bóng ở cửa phòng',                           1, '2026-11-15 18:10:00', 10),
-(1, 4, 'Bộ chữ dán HAPPY BIRTHDAY MINH ANH trên tường',   1, '2026-11-15 18:15:00', 8),
-(1, 5, 'Bóng số "30"',                                    1, '2026-11-15 18:18:00', 10);
+UPDATE hang_muc_decor SET da_xong = 1, gio_xong = '2026-11-15 17:45:00', nguoi_danh_dau_id = 10 WHERE id = 1;
+UPDATE hang_muc_decor SET da_xong = 1, gio_xong = '2026-11-15 17:55:00', nguoi_danh_dau_id = 8  WHERE id = 2;
+UPDATE hang_muc_decor SET da_xong = 1, gio_xong = '2026-11-15 18:10:00', nguoi_danh_dau_id = 10 WHERE id = 3;
+UPDATE hang_muc_decor SET da_xong = 1, gio_xong = '2026-11-15 18:15:00', nguoi_danh_dau_id = 8  WHERE id = 4;
+UPDATE hang_muc_decor SET da_xong = 1, gio_xong = '2026-11-15 18:18:00', nguoi_danh_dau_id = 10 WHERE id = 5;
 INSERT INTO anh_xac_nhan_decor (viec_decor_id, duong_dan, thoi_diem_tai, nguoi_tai_id) VALUES
 (1, 'uploads/decor/YCD-20261110-07-1.jpg', '2026-11-15 18:22:00', 2),
 (1, 'uploads/decor/YCD-20261110-07-2.jpg', '2026-11-15 18:22:00', 2);
@@ -669,7 +691,7 @@ INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu,
 (12, 4, 0.1, 1.0, '2026-11-15 19:08:00'),
 (13, 1, 1,   85,  '2026-11-15 19:05:00');
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = datetime(thoi_diem_goi, '+1 minute'),
-       thoi_diem_xong = datetime(han_ra_mon, '-1 minute'), thoi_diem_phuc_vu = han_ra_mon
+       thoi_diem_xong = datetime(han_ra_mon, '-1 minute'), thoi_diem_phuc_vu = han_ra_mon, nguoi_phuc_vu_id = 8
  WHERE don_goi_mon_id = 2;                                         -- các mốc chế biến (giả định)
 
 -- 22:40 Hóa đơn phòng: KM-11, phụ thu phòng riêng 10%, phí decor, trừ cọc (QT-HD-03, 09)
