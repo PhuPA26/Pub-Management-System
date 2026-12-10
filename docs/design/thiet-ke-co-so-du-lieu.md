@@ -100,6 +100,38 @@ Hàm dùng chung: `ngay_kd(t) = CAST(DATEADD(hour, -6, t) AS date)`.
 | CK | Ràng buộc kiểm tra (`CHECK`) |
 | *(cache)* | Cột lưu sẵn giá trị tính được, cập nhật trong cùng giao dịch với dữ liệu gốc (mục 6.4) |
 
+### 1.7. Bản cài đặt SQLite
+
+Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (87 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
+
+**Đổi kiểu dữ liệu**
+
+| Kiểu trong tài liệu này | Kiểu SQLite |
+| --- | --- |
+| `int`, `bigint`, `smallint`, `tinyint`, `bit`, tiền `decimal(12,0)` | `INTEGER` |
+| Giá vốn `decimal(14,2)`, số lượng `decimal(12,3)`, tỷ lệ | `REAL`, làm tròn 2 hoặc 3 chữ số mỗi lần ghi |
+| `varchar`, `nvarchar`, ngày, giờ, thời điểm | `TEXT`: thời điểm `'YYYY-MM-DD HH:MM:SS'`, ngày `'YYYY-MM-DD'`, giờ `'HH:MM'` |
+
+**Khác với bản logic**
+
+| Mục | Bản logic | Bản SQLite |
+| --- | --- | --- |
+| Khóa dòng khi giữ tồn, thanh toán | `UPDLOCK`, `rowversion` | `BEGIN IMMEDIATE` cho mọi giao dịch ghi; `phien_ban` là `INTEGER` do ứng dụng tăng |
+| Thủ tục nghiệp vụ (mục 7) | Thủ tục lưu trữ | Ứng dụng tự viết, vì SQLite không có thủ tục lưu trữ |
+| Cột cache (mục 6.4) | Ứng dụng cập nhật | Trigger tự cập nhật khi ghi `giao_dich_kho`, `giu_ton`, `dong_hoa_don`, `giao_dich_diem`, `dong_nhap`, `dong_xuat`. Trigger trên `giao_dich_kho` cũng tự tính giá vốn bình quân |
+| Cột tính từ cột khác: `so_luong_tinh`, `luong_con_giu`, `chenh_lech`, `tong_cong`, `tong_phai_tra`, `thanh_tien`… | Ứng dụng tính | Cột sinh tự động (`GENERATED ALWAYS AS … STORED`) |
+| `giao_dich_kho.ton_sau` | Cột lưu | Bỏ, tính trong view `v_the_kho` |
+| Hàm `fn_duoc_thao_tac` (mục 6.6) | Hàm trong cơ sở dữ liệu | View `v_phan_ca_khung_gio` cho khung giờ thực của ca; ứng dụng ghép điều kiện |
+| Ngày kinh doanh | `CAST(DATEADD(hour, -6, t) AS date)` | `date(t, '-6 hours')` |
+
+**Ứng dụng phải nhớ**
+
+- Mỗi kết nối phải chạy `PRAGMA foreign_keys = ON`, vì SQLite tắt khóa ngoại theo mặc định.
+- Thứ tự ghi trong một giao dịch:
+  - Thanh toán: ghi `khoan_thanh_toan` trước, rồi mới đổi hóa đơn sang `Đã thanh toán`. Trigger kiểm tra tổng tiền ở bước đổi trạng thái.
+  - Xuất bán và xuất hao hụt: cập nhật `giu_ton.luong_da_xuat` trước, rồi mới ghi `giao_dich_kho`. Làm ngược lại thì ràng buộc tồn sổ sách ≥ lượng đang giữ sẽ chặn.
+  - Hóa đơn: thêm dòng hóa đơn trước, rồi mới ghi số tiền giảm giá và phụ thu.
+
 ## 2. Tổng quan
 
 ### 2.1. Danh sách bảng theo nhóm
@@ -622,7 +654,7 @@ UQ (`mon_id`, `nguyen_lieu_id`, `hieu_luc_tu`).
 | `id` | `int` | PK | |
 | `mon_id` | `int` | FK → `mon`, NN | |
 | `trang_thai_cu`, `trang_thai_moi` | `nvarchar(20)` | NN | |
-| `nguyen_nhan` | `nvarchar(30)` | NN | `Hết tồn`, `Bếp báo hết`, `Nhập hàng`, `Trả tồn giữ`, `Lô hết hạn`, `Chủ quán ngừng kinh doanh` |
+| `nguyen_nhan` | `nvarchar(30)` | NN | `Hết tồn`, `Bếp báo hết`, `Bếp mở bán`, `Nhập hàng`, `Trả tồn giữ`, `Lô hết hạn`, `Chủ quán ngừng kinh doanh` |
 | `thoi_diem` | `datetime2(0)` | NN | Ví dụ M034 mực nướng sa tế tạm ngưng lúc 20:31 ngày 14/11 |
 | `nhan_vien_id` | `int` | FK → `nhan_vien` | Trống khi hệ thống tự chuyển |
 
@@ -871,11 +903,11 @@ Món `co_dinh_muc = 0` không có dòng giữ.
 | `ngay_kd` | `date` | NN | |
 | `nguyen_lieu_id` | `int` | FK, NN | |
 | `lo_hang_id` | `int` | FK | Có với hàng có hạn sử dụng |
-| `loai` | `nvarchar(20)` | NN, CK `Nhập`, `Xuất bán`, `Xuất hao hụt`, `Xuất hủy`, `Trả NCC`, `Xuất decor`, `Điều chỉnh`, `Hoàn nhập` | |
+| `loai` | `nvarchar(20)` | NN, CK `Tồn đầu kỳ`, `Nhập`, `Xuất bán`, `Xuất hao hụt`, `Xuất hủy`, `Trả NCC`, `Xuất decor`, `Điều chỉnh`, `Hoàn nhập` | `Tồn đầu kỳ` chỉ dùng một lần khi khởi tạo hệ thống, không có chứng từ nguồn |
 | `so_luong` | `decimal(12,3)` | NN, CK ≠ 0 | Có dấu: nhập dương, xuất âm |
 | `gia_von` | `decimal(14,2)` | NN | |
 | `gia_tri` | `decimal(14,0)` | NN | |
-| `ton_sau` | `decimal(12,3)` | NN | Tồn sổ sách của nguyên liệu ngay sau giao dịch, để in thẻ kho không phải cộng dồn |
+| `ton_sau` | `decimal(12,3)` | NN | Tồn sổ sách của nguyên liệu ngay sau giao dịch, để in thẻ kho không phải cộng dồn. Bản SQLite không lưu cột này mà tính trong view `v_the_kho` bằng hàm cửa sổ (mục 1.7) |
 | `dong_nhap_id` | `int` | FK | Nguồn khi loại `Nhập` |
 | `dong_xuat_id` | `int` | FK | Nguồn khi `Xuất hủy`, `Trả NCC`, `Xuất decor` |
 | `phieu_dieu_chinh_id` | `int` | FK | Nguồn khi `Điều chỉnh` |
@@ -884,7 +916,7 @@ Món `co_dinh_muc = 0` không có dòng giữ.
 | `dong_hoan_id` | `int` | FK | Nguồn khi `Hoàn nhập` |
 | `nhan_vien_id` | `int` | FK | Người xác nhận chứng từ gốc |
 
-CK: đúng một trong sáu cột nguồn có giá trị, và cột đó khớp với `loai`.
+CK: đúng một trong sáu cột nguồn có giá trị, và cột đó khớp với `loai`. Riêng loại `Tồn đầu kỳ` không có cột nguồn nào.
 
 Đây là bảng **chỉ thêm, không sửa**. `nguyen_lieu.ton_so_sach` và `lo_hang.ton_lo` luôn bằng tổng `so_luong` tương ứng, nên cache có thể đối chiếu và tính lại bất cứ lúc nào.
 
