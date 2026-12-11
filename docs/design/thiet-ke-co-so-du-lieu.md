@@ -402,7 +402,12 @@ Vị trí là chức danh công việc. Vai trò ở `vai_tro` là quyền dùng
 | `ten` | `nvarchar(50)` | NN | Tiền mặt, Chuyển khoản, Thẻ, Ví điện tử |
 | `la_tien_mat` | `bit` | NN | Dùng khi chốt ca (QT-HD-07) |
 | `bat_buoc_ma_gd` | `bit` | NN | Chuyển khoản và thẻ phải ghi mã giao dịch (QT-HD-04) |
+| `ngan_hang` | `nvarchar(100)` | | Tài khoản nhận chuyển khoản để sinh QR (F1.0.5). Hóa đơn (F1.5.3) và phiếu thu cọc (F1.5.7) sinh QR với tài khoản này, nội dung là số chứng từ |
+| `so_tai_khoan` | `varchar(30)` | | |
+| `chu_tai_khoan` | `nvarchar(100)` | | |
 | `dang_dung` | `bit` | NN | |
+
+CK: ba cột tài khoản nhận cùng có hoặc cùng trống; phương thức tiền mặt không có tài khoản nhận.
 
 #### `nhat_ky_thao_tac`: nhật ký thao tác chung (NFR-03)
 
@@ -876,6 +881,10 @@ Phiếu đã lưu không sửa, không xóa. Sai thì lập `phieu_dieu_chinh` l
 | `han_su_dung` | `date` | | Bắt buộc với hàng có hạn sử dụng. Thiếu thì không lưu được phiếu (QT-KH-07) |
 | `ngay_san_xuat` | `date` | | |
 | `ghi_chu` | `nvarchar(200)` | | |
+| `nguoi_nhan_id` | `int` | FK → `nhan_vien` | Bếp hoặc bar xác nhận đã nhận hàng của trạm mình trong ngày (F1.4.4, README §5.3), trên máy bếp hoặc máy quầy bar. Trống với vật tư, hàng thủ kho tự nhận |
+| `thoi_diem_nhan` | `datetime2(0)` | | Có cùng lúc với `nguoi_nhan_id` |
+
+Xác nhận theo dòng chứ không theo phiếu, vì một phiếu có thể vừa có hàng của bếp vừa có hàng của bar. Xác nhận nhận hàng không đổi tồn: tồn đã ghi lúc thủ kho lưu phiếu (7.9).
 
 Điều kiện "bắt buộc với hàng có hạn sử dụng" phụ thuộc `nguyen_lieu.loai` nên không viết được bằng CHECK trên một bảng. Kiểm tra bằng trigger hoặc ở tầng nghiệp vụ.
 
@@ -1071,6 +1080,7 @@ Thủ kho dùng giờ hết tồn của hàng tươi để chỉnh lượng nh�
 | `sdt_khach` | `varchar(15)` | | Bắt buộc với kênh `Web`: báo kết quả xác nhận và tra cứu, hủy bằng số này. Nhân viên chỉ thấy số đã che một phần (NFR-10) |
 | `so_khach` | `smallint` | NN, CK > 0 | |
 | `khu_vuc_mong_muon_id` | `int` | FK → `khu_vuc` | |
+| `goi_decor_mong_muon_id` | `int` | FK → `goi_decor`, CK chỉ có khi `loai_ban = 'VIP'` và `loai = 'Đặt trước'` | Gói decor khách chọn khi gửi yêu cầu phòng VIP trên web (F1.8.4). Khi xác nhận trên F1.1.5, quản lý ca lập `yeu_cau_decor` với gói này (7.12) |
 | `gio_hen` | `datetime2(0)` | NN | |
 | `ban_id` | `int` | FK → `ban` | Trống khi `Chờ xác nhận` hoặc đang trong danh sách chờ |
 | `chan_tu`, `chan_den` | `datetime2(0)` | *(cache)* | Khung chặn trùng [`chan_tu`, `chan_den`). Bàn thường: [giờ hẹn, giờ hẹn + 2 giờ). Phòng VIP có decor: [giờ bắt đầu chuẩn bị decor, giờ hẹn + 2 giờ) (QT-BG-02) |
@@ -1090,6 +1100,7 @@ Ràng buộc:
 - Hai đặt bàn của cùng một bàn, ở trạng thái `Chờ đến`, không được có khung [`chan_tu`, `chan_den`) giao nhau. Kiểm tra bằng trigger hoặc ở tầng nghiệp vụ. Vì mỗi khung dài 2 giờ tính từ giờ hẹn, hai khung giao nhau đúng khi hai giờ hẹn cách nhau dưới 2 giờ.
   - Ví dụ ở QT-BG-02: đặt P02 cho 16:00, khung [16:00, 18:00), giao với khung [17:30, 21:00) của tiệc có decor bắt đầu 17:30, nên bị chặn.
 - `loai_ban = 'VIP'` thì `ban_id` (nếu có) phải thuộc khu vực có `loai_xep = 'VIP'`.
+- Có `goi_decor_mong_muon_id` thì gói phải đang dùng và `thoi_diem_gui` phải trước giờ hẹn ít nhất `dat_truoc_toi_thieu_gio` của gói (QT-BG-10). Trigger chặn lúc khách gửi.
 
 #### `goi_decor`: gói decor (F1.1.9)
 
@@ -1155,7 +1166,7 @@ Danh sách việc cần làm khi trang trí theo gói. Hệ thống dùng danh s
 | `han_coc` | `datetime2(0)` | NN | min(thời điểm tạo + 24 giờ, giờ bắt đầu chuẩn bị) |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Chờ cọc`, `Đã xác nhận`, `Đang làm`, `Hoàn tất`, `Đã hủy` | |
 | `nguoi_tao_id` | `int` | FK → `nhan_vien`, NN | Quản lý ca |
-| `thoi_diem_tao` | `datetime2(0)` | NN | Phải trước giờ đến ít nhất `dat_truoc_toi_thieu_gio` của gói |
+| `thoi_diem_tao` | `datetime2(0)` | NN | Phải trước giờ đến ít nhất `dat_truoc_toi_thieu_gio` của gói. Với yêu cầu khách gửi từ web kèm gói, mốc này là `dat_ban.thoi_diem_gui` *(đề xuất, mục 11 vấn đề 19)* |
 
 #### `yc_decor_phu_kien`: yêu cầu decor – phụ kiện (n–n có thuộc tính)
 
@@ -2201,6 +2212,7 @@ Khi phiếu hoàn tiền được duyệt:
    3. Thêm `giao_dich_kho` loại `Nhập`. Cộng `ton_so_sach` và `lo_hang.ton_lo`.
    4. Cập nhật `ncc_nguyen_lieu.gia_gan_nhat`.
 4. Món đang `Tạm ngưng` vì `Hết tồn` mà có lại số phần còn bán thì mở bán. Ghi `nhat_ky_het_ton.thoi_diem_co_lai`.
+5. Trong ngày, bếp hoặc bar mở phiếu trên máy của trạm và xác nhận đã nhận các dòng hàng của mình: ghi `dong_nhap.nguoi_nhan_id`, `thoi_diem_nhan` (người trực máy). Bước này không đổi tồn.
 
 Ví dụ bia Hà Nội ở mẫu 02: tồn trước nhập 240 chai (10 két), giá vốn 290.000 ÷ 24 = 12.083,33 đồng/chai; nhập 120 chai giá 300.000 ÷ 24 = 12.500 đồng/chai.
 
@@ -2254,6 +2266,7 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
    1. Quản lý ca thêm `dat_ban` (`loai_ban = 'VIP'`, `Chờ đến`). `chan_tu` = giờ bắt đầu chuẩn bị decor, `chan_den` = giờ hẹn + 2 giờ. Kiểm tra trùng khung.
    2. Thêm `yeu_cau_decor` `Chờ cọc`. Tính `phi_decor`, `tien_coc`, `han_coc`, kiểm tra thời gian đặt trước tối thiểu của gói.
    3. Thêm các `yc_decor_phu_kien`. Phụ kiện ngoài bảng giá ở `Chờ duyệt`.
+   - **Yêu cầu từ web** (F1.8.4, QT-KQ-07): khách gửi `dat_ban` `Chờ xác nhận`, kênh `Web`, chưa có phòng, kèm `goi_decor_mong_muon_id` nếu chọn gói. Trigger kiểm tra gói đang dùng và thời gian đặt trước tối thiểu tính từ lúc gửi. Quản lý ca mở yêu cầu trên F1.1.5, chọn phòng (bước 1.1, `dat_ban` → `Chờ đến`) rồi lập `yeu_cau_decor` với gói khách đã chọn và hoàn thiện chữ, màu, phụ kiện (bước 1.2, 1.3). Mốc kiểm tra thời gian đặt trước của `yeu_cau_decor` lúc này là giờ khách gửi *(đề xuất, mục 11 vấn đề 19)*. Từ chối thì `dat_ban` → `Bị từ chối`.
 2. **Thu cọc** (thu ngân thanh toán):
    1. Thêm `phieu_thu_coc` `Đang giữ`.
    2. Đủ cọc và không còn phụ kiện chờ duyệt thì yêu cầu → `Đã xác nhận`.
@@ -2610,6 +2623,8 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 - 6 tài khoản máy, mỗi máy gắn thiết bị của mình: máy thu ngân, máy phục vụ (ba máy tính bảng: tầng 1, sân, tầng 2, mỗi máy một lượt trực riêng), máy bếp, máy quầy bar, máy kho, máy chấm công.
 - Lượt trực ngày 14/11 trên máy thu ngân *(giả định cách giao máy, biểu mẫu không ghi)*: Vũ Thị Ngân 10:00–16:00; Đặng Thu Hằng 16:00–21:45, trong lượt này xếp B05 lúc 18:40; Lê Thị Hoa từ 21:45, trong lượt này lập hóa đơn, thu tiền B05 và chốt ca lúc 00:40.
 - Một đặt bàn online của khách không có tài khoản, theo ví dụ QT-KQ-07: sân 6 người ngày 21/11, xếp bàn S04.
+- Một yêu cầu phòng VIP từ web kèm gói Sinh nhật, 10 khách ngày 22/11, đang `Chờ xác nhận` *(giả định)*.
+- Phương thức chuyển khoản có tài khoản nhận để sinh QR *(giả định)*. Các dòng nhập sáng 14/11 có bếp trưởng (14:05) và pha chế (16:10) xác nhận đã nhận hàng khi vào ca *(giả định)*.
 - Chưa có danh sách bán chạy, vì seed mới có 1 ngày đã chốt, chưa đủ 7 ngày.
 
 ## 11. Vấn đề còn mở cần nhóm chốt
@@ -2634,6 +2649,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 | 16 | Mô hình tài khoản máy và người trực (QT-NV-07), đặt bàn không cần tài khoản, mật khẩu thành viên (QT-KQ-01, 07), món bán chạy (QT-BC-06, QT-KQ-09) mới có trên nhánh `docs/giao-dien-he-thong`, chưa vào `main` | Thiết kế đã theo mô hình mới. Nếu nhóm không chốt các quy tắc này thì phải bỏ các bảng `thiet_bi`, `vi_tri_nhan_may`, `luot_truc_may`, `ma_xac_nhan_sms`, `ds_ban_chay`, `dong_ds_ban_chay` | README §5, NV04, NV05 |
 | 17 | Ca B có hai thu ngân (phụ trách bàn, thanh toán) dùng chung một máy thu ngân rồi đổi người trực, hay mỗi người một máy. Ví dụ QT-NV-07 cho thấy dùng chung | Cho phép cả hai: lượt trực gắn với thiết bị, nên một máy dùng chung thì đổi người trực; hai máy thì là hai thiết bị cùng tài khoản máy thu ngân, mỗi thiết bị một người trực | QT-NV-07, QT-BG-01 |
 | 18 | Mã xác nhận SMS lưu trong cơ sở dữ liệu hay giao hẳn cho dịch vụ SMS | Lưu bảng `ma_xac_nhan_sms` (mã đã băm, hạn, số lần thử), vì hủy đặt bàn cần gắn mã với đúng đặt bàn | QT-KQ-01, 07 |
+| 19 | Yêu cầu phòng VIP gửi từ web kèm gói decor: thời gian đặt trước tối thiểu của gói tính từ lúc khách gửi hay lúc quản lý ca xác nhận | Tính từ lúc khách gửi, để khách không bị từ chối vì nhân viên xác nhận chậm. Quản lý ca vẫn từ chối được nếu không kịp chuẩn bị | QT-BG-10, QT-KQ-07, F1.8.4 |
 
 **Đối chiếu checklist mục 3.2:**
 
@@ -2643,7 +2659,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 
 **Việc tiếp theo:**
 
-1. Nhóm chốt 18 vấn đề trên.
+1. Nhóm chốt 19 vấn đề trên.
 2. Vẽ ERD chính thức từ mục 2 và 3.
 3. Viết script `CREATE TABLE` đầy đủ kèm dữ liệu mẫu ở mục 10 để chạy thử các truy vấn ở mục 9.
 4. Cập nhật README §8.5 để trỏ sang tài liệu này.
