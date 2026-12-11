@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-The coursework project (bài tập lớn HTTTQL, 2-person group) for a **pub management information system** (hệ thống thông tin quản lý quán nhậu). The repo is in the **survey phase**: it holds only Vietnamese Markdown documents, with no code, build, lint or tests yet. Everything is written in Vietnamese, and new content should be too.
+The coursework project (bài tập lớn HTTTQL, 2-person group) for a **pub management information system** (hệ thống thông tin quản lý quán nhậu). The repo is in the **survey phase**: it holds mostly Vietnamese Markdown documents. Everything is written in Vietnamese, and new content should be too.
+
+The only code is `frontend/`, a React (Vite) port of the static UI mockup in `docs/ui/giao-dien`: one component per BFD leaf in `frontend/src/screens/F1-x-y.jsx`, the page frame in `frontend/src/shell/`, and an API layer in `frontend/src/api/` that serves mock data until a backend exists. Run it with `npm install` then `npm run dev` inside `frontend/`; `npm run build` is the only check (no lint or tests). See `frontend/README.md`.
 
 The document structure deliberately copies the survey of the group's earlier project, https://github.com/CAMEL1204/Kindergarten-Management-System (`docs/survey/`). When you're unsure how a section should look, follow that repo's pattern.
 

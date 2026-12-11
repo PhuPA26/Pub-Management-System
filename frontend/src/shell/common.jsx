@@ -1,0 +1,63 @@
+import { createContext, useContext, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Icon } from "./Icon";
+
+/* Ngữ cảnh của màn đang mở: ngày, giờ, ca của người dùng (do khung trang điền) */
+export const ScreenContext = createContext({ day: "", time: "", shift: "" });
+export const useScreen = () => useContext(ScreenContext);
+
+/* Dòng ngữ cảnh dưới tiêu đề: "Thứ Bảy 14/11/2026 · Ca B · 18:40 · <nội dung riêng>" */
+export function CtxLine({ extra }) {
+  const { day, time, shift } = useScreen();
+  return <>{day + " · " + (shift || "") + " · " + time + (extra ? " · " + extra : "")}</>;
+}
+
+/* Quay lại: về trang trước nếu vừa đi từ một trang trong ứng dụng, nếu không thì về đường dẫn `to` */
+export function BackLink({ to, onClick, ...rest }) {
+  const navigate = useNavigate();
+  const loc = useLocation();
+  return (
+    <Link
+      to={to}
+      onClick={(e) => {
+        onClick && onClick(e);
+        if (loc.key !== "default" && window.history.length > 1) { e.preventDefault(); navigate(-1); }
+      }}
+      {...rest}
+    />
+  );
+}
+
+/* Thêm class vào <body> trong lúc khung trang đang hiển thị */
+export function useBodyClass(...names) {
+  const key = names.filter(Boolean).join(" ");
+  useEffect(() => {
+    const list = key ? key.split(" ") : [];
+    list.forEach((n) => document.body.classList.add(n));
+    return () => list.forEach((n) => document.body.classList.remove(n));
+  }, [key]);
+}
+
+/* Đóng mọi ô bật lên (.tb-pop) khi bấm ra ngoài */
+export function useClickAway(active, close) {
+  useEffect(() => {
+    if (!active) return;
+    const h = () => close();
+    document.addEventListener("click", h);
+    return () => document.removeEventListener("click", h);
+  }, [active, close]);
+}
+
+export const initials = (n) => {
+  const p = n.trim().split(/\s+/);
+  return (p.length > 1 ? p[p.length - 2][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase();
+};
+
+export function Logo() {
+  return (
+    <>
+      <span className="logo-mark"><Icon name="beer" /></span>
+      <span className="logo-word">Sông Quê</span>
+    </>
+  );
+}

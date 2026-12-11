@@ -1,0 +1,17 @@
+/* Kiểu riêng của màn, giới hạn trong .pg-F1-8-1 */
+.pg-F1-8-1 .join { display: grid; grid-template-columns: 1fr 480px; gap: 40px; align-items: center; padding-top: 48px; padding-bottom: 80px; }
+  .pg-F1-8-1 .join-art { border-radius: 24px; min-height: 560px; position: relative; overflow: hidden; color: #fff; padding: 36px; display: flex; flex-direction: column; justify-content: flex-end;
+    background: url("https://images.unsplash.com/photo-1436076863939-06870fe779c2?w=1400&q=70&auto=format&fit=crop") center / cover; }
+  .pg-F1-8-1 .join-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,24,14,.1), rgba(8,24,14,.9)); }
+  .pg-F1-8-1 .join-art > * { position: relative; }
+  .pg-F1-8-1 .join-art h1 { color: #fff; font-size: 38px; line-height: 1.15; font-weight: 800; }
+  .pg-F1-8-1 .join-art h1 em { font-family: "Lobster", var(--font); font-style: normal; font-weight: 400; color: var(--accent-500); }
+  .pg-F1-8-1 .join-art ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+  .pg-F1-8-1 .join-art li { display: flex; gap: 10px; align-items: center; }
+  .pg-F1-8-1 .join-art li svg { color: var(--accent-500); }
+  .pg-F1-8-1 .steps { display: flex; gap: 8px; margin: 18px 0 22px; }
+  .pg-F1-8-1 .steps span { flex: 1; height: 5px; border-radius: 99px; background: var(--border); }
+  .pg-F1-8-1 .steps span.on { background: var(--brand-600); }
+  .pg-F1-8-1 .seg-full { display: flex; width: 100%; } .pg-F1-8-1 .seg-full span { flex: 1; text-align: center; cursor: pointer; }
+  .pg-F1-8-1 .tab-login { display: none; } .pg-F1-8-1 .is-login .tab-login { display: block; } .pg-F1-8-1 .is-login .tab-reg { display: none; }
+  @media (max-width: 960px) { .pg-F1-8-1 .join { grid-template-columns: 1fr; } .pg-F1-8-1 .join-art { min-height: 300px; } }

@@ -6,6 +6,8 @@ Bản giao diện HTML tĩnh của hệ thống, trình bày như một hệ th�
 - **Đăng nhập nhân viên:** tài khoản cá nhân (chủ quán, quản lý ca, nhân viên) và tài khoản máy của quán (thu ngân, phục vụ, bếp, bar, kho).
 - **Hệ thống nội bộ:** thanh trên cùng có nút ☰. Bấm nút để mở menu chức năng; menu chỉ hiện các chức năng mà chức vụ đang đăng nhập được dùng.
 
+Bản React của giao diện này nằm ở [`frontend/`](../../../frontend/README.md), dùng để nối API và cơ sở dữ liệu.
+
 Mỗi chức năng lá `F1.x.y` trong [sơ đồ phân rã chức năng](../../survey/bfd-phan-ra-chuc-nang.md) là **đúng một màn** (`man-hinh/F1-x-y.html`). Giao diện không hiện mã BFD; việc đối chiếu làm trên trang riêng [kiem-tra-bfd.html](kiem-tra-bfd.html).
 
 ## Cách mở

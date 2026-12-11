@@ -1,0 +1,27 @@
+/* Kiểu riêng của màn, giới hạn trong .pg-F1-0-1 */
+.pg-F1-0-1 .login { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); min-height: 100vh; }
+  .pg-F1-0-1 .login-art { position: relative; color: #fff; padding: 40px 56px; display: flex; flex-direction: column; justify-content: space-between;
+    background: url("https://images.unsplash.com/photo-1567696911980-2eed69a46042?w=1600&q=70&auto=format&fit=crop") center / cover; }
+  .pg-F1-0-1 .login-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(10,28,17,.55), rgba(10,28,17,.92)); }
+  .pg-F1-0-1 .login-art > * { position: relative; }
+  .pg-F1-0-1 .login-art h2 { font-size: 44px; line-height: 1.15; font-weight: 800; color: #fff; max-width: 520px; }
+  .pg-F1-0-1 .login-art h2 em { font-family: "Lobster", var(--font); font-style: normal; color: var(--accent-500); font-weight: 400; }
+  .pg-F1-0-1 .login-art p { opacity: .85; max-width: 480px; margin-top: 14px; line-height: 1.7; }
+  .pg-F1-0-1 .login-art .site-logo .logo-word { font-size: 34px; }
+  .pg-F1-0-1 .login-side { display: flex; flex-direction: column; justify-content: center; padding: 40px clamp(24px, 6vw, 80px); background: var(--surface); }
+  .pg-F1-0-1 .login-box { width: 100%; max-width: 440px; margin: 0 auto; }
+  .pg-F1-0-1 .login-box h1 { font-size: 30px; }
+  .pg-F1-0-1 .login-box .field input { height: 50px; width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 14px 0 44px; font: inherit; font-size: 16px; background: var(--surface); color: var(--text); }
+  .pg-F1-0-1 .login-box .field select { height: 50px; width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 14px 0 44px; font: inherit; font-size: 15px; background: var(--surface); color: var(--text); }
+  .pg-F1-0-1 .login-box .field input:focus { outline: none; border: 2px solid var(--brand-600); padding-left: 43px; }
+  .pg-F1-0-1 .in-ic { position: relative; }
+  .pg-F1-0-1 .in-ic > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 20px; height: 20px; }
+  .pg-F1-0-1 .demo { margin-top: 28px; border-top: 1px dashed var(--border-strong); padding-top: 20px; }
+  .pg-F1-0-1 .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .pg-F1-0-1 .demo-grid button { display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; cursor: pointer; color: var(--text); }
+  .pg-F1-0-1 .demo-grid button:hover { border-color: var(--brand-500); background: var(--brand-100); }
+  .pg-F1-0-1 .demo-grid svg { width: 18px; height: 18px; color: var(--brand-600); flex: none; }
+  .pg-F1-0-1 .demo-grid small { display: block; color: var(--text-muted); font-size: 12px; }
+  .pg-F1-0-1 .pw-panel { display: none; }
+  .pg-F1-0-1 .show-pw .pw-panel { display: block; } .pg-F1-0-1 .show-pw .lg-panel { display: none; }
+  @media (max-width: 900px) { .pg-F1-0-1 .login { grid-template-columns: 1fr; } .pg-F1-0-1 .login-art { min-height: 260px; padding: 28px; } .pg-F1-0-1 .login-art h2 { font-size: 30px; } }
