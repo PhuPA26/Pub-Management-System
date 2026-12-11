@@ -117,10 +117,10 @@ INSERT INTO nhan_vien (id, ma, ho_ten, vi_tri_id, hinh_thuc, ngay_vao_lam) VALUE
 (12, 'NV012', 'Ngô Thị Lan',               7, 'Chính thức', '2023-09-01'),
 (13, 'NV013', 'Vũ Văn Hải',                8, 'Chính thức', '2021-07-01');
 
--- Mật khẩu: chỗ giữ chỗ, KHÔNG phải mật khẩu thật. Ứng dụng phải đặt
--- mật khẩu băm thật (bcrypt/argon2) trước khi dùng.
-INSERT INTO tai_khoan (id, nhan_vien_id, ten_dang_nhap, mat_khau_bam)
-SELECT id, id, lower(ma), 'CHUA_DAT_MAT_KHAU' FROM nhan_vien;
+-- Tài khoản cá nhân (QT-NV-01). Mật khẩu và mã PIN: chỗ giữ chỗ, KHÔNG phải giá trị thật.
+-- Ứng dụng phải đặt giá trị băm thật (bcrypt/argon2) trước khi dùng.
+INSERT INTO tai_khoan (id, loai, nhan_vien_id, ten_dang_nhap, mat_khau_bam, ma_pin_bam)
+SELECT id, 'Cá nhân', id, lower(ma), 'CHUA_DAT_MAT_KHAU', 'CHUA_DAT_PIN' FROM nhan_vien;
 
 INSERT INTO vai_tro (id, ma, ten, he_thong_con, gioi_han_ca) VALUES
 (1, 'CHU_QUAN',   'Chủ quán',   'Quản lý',         0),
@@ -138,6 +138,33 @@ INSERT INTO phan_quyen (tai_khoan_id, vai_tro_id, quyen_bep_truong, ngay_cap, ng
 (11, 5, 1, '2020-03-01', 1),          -- bếp trưởng: vai trò Bếp và bar + quyền bếp trưởng
 (12, 5, 0, '2023-09-01', 1),
 (13, 6, 0, '2021-07-01', 1);
+
+-- Tài khoản máy của quán (QT-NV-07): mỗi máy một vai trò, gắn thiết bị, khai báo vị trí được nhận máy
+INSERT INTO tai_khoan (id, loai, ten_dang_nhap, mat_khau_bam, loai_may, vai_tro_id, phut_tu_khoa) VALUES
+(101, 'Máy', 'may-thu-ngan',  'CHUA_DAT_MAT_KHAU', 'Thu ngân',  3,    15),
+(102, 'Máy', 'may-phuc-vu',   'CHUA_DAT_MAT_KHAU', 'Phục vụ',   4,    15),
+(103, 'Máy', 'may-bep',       'CHUA_DAT_MAT_KHAU', 'Bếp',       5,    NULL),   -- màn hình bếp không tự khóa
+(104, 'Máy', 'may-quay-bar',  'CHUA_DAT_MAT_KHAU', 'Quầy bar',  5,    NULL),
+(105, 'Máy', 'may-kho',       'CHUA_DAT_MAT_KHAU', 'Kho',       6,    15),
+(106, 'Máy', 'may-cham-cong', 'CHUA_DAT_MAT_KHAU', 'Chấm công', NULL, NULL);
+
+-- Thiết bị (mã định danh là giả định)
+INSERT INTO thiet_bi (id, ma, ten, ma_dinh_danh, tai_khoan_id) VALUES
+(1, 'TB01', 'Máy POS quầy thu ngân',         'DEV-POS-01',   101),
+(2, 'TB02', 'Máy tính bảng phục vụ tầng 1',  'DEV-TAB-T1',   102),
+(3, 'TB03', 'Máy tính bảng phục vụ sân',     'DEV-TAB-SAN',  102),
+(4, 'TB04', 'Máy tính bảng phục vụ tầng 2',  'DEV-TAB-T2',   102),
+(5, 'TB05', 'Màn hình bếp',                  'DEV-KDS-BEP',  103),
+(6, 'TB06', 'Màn hình quầy bar',             'DEV-KDS-BAR',  104),
+(7, 'TB07', 'Máy tính kho',                  'DEV-PC-KHO',   105),
+(8, 'TB08', 'Máy chấm công tại quầy',        'DEV-CHAMCONG', 106);
+
+INSERT INTO vi_tri_nhan_may (tai_khoan_id, vi_tri_id) VALUES
+(101, 3),            -- máy thu ngân: thu ngân
+(102, 4),            -- máy phục vụ: phục vụ
+(103, 5), (103, 6),  -- máy bếp: bếp trưởng, phụ bếp
+(104, 7),            -- máy quầy bar: pha chế
+(105, 8);            -- máy kho: thủ kho
 
 -- Thực đơn. Mã M012, M015, M021, M034, M041, D001, D030, D031 lấy từ mẫu 01;
 -- các mã còn lại và giá lạc rang tỏi là giả định. Giá lấy từ mẫu 01, 05.
@@ -277,8 +304,8 @@ INSERT INTO hang_thanh_vien (id, ma, ten, chi_tieu_toi_thieu, la_khach_quen, thu
 (3, 'VANG', 'Vàng',       20000000, 1, 3, 4);
 
 -- Một tài khoản khách mẫu để thử chức năng (không có trong biểu mẫu)
-INSERT INTO tai_khoan_khach (id, ma_thanh_vien, sdt, ho_ten, dong_y_dieu_khoan_luc, kenh_tao, ngay_dang_ky, trang_thai, hang_thanh_vien_id) VALUES
-(1, 'TV-000001', '0900000001', 'Khách mẫu', '2026-11-01 12:00:00', 'Tự đăng ký', '2026-11-01 12:00:00', 'Hoạt động', 1);
+INSERT INTO tai_khoan_khach (id, ma_thanh_vien, sdt, ho_ten, mat_khau_bam, dong_y_dieu_khoan_luc, kenh_tao, ngay_dang_ky, trang_thai, hang_thanh_vien_id) VALUES
+(1, 'TV-000001', '0900000001', 'Khách mẫu', 'CHUA_DAT_MAT_KHAU', '2026-11-01 12:00:00', 'Tự đăng ký', '2026-11-01 12:00:00', 'Hoạt động', 1);
 
 -- =====================================================================
 -- PHẦN 2. KỊCH BẢN (theo trình tự thời gian)
@@ -323,6 +350,21 @@ INSERT INTO phan_ca (id, lich_ca_tuan_id, nhan_vien_id, ngay, ca_lam_viec_id, vi
 (20, 1, 10, '2026-11-15', 2, 4, NULL,            2),
 (21, 1, 8,  '2026-11-15', 2, 4, NULL,            1),
 (22, 1, 7,  '2026-11-15', 2, 4, NULL,            1);
+
+-- Lượt trực máy (QT-NV-07). Biểu mẫu không ghi cách giao máy nên giờ nhận, giao là giả định;
+-- chỉ giữ đúng người đã lập chứng từ: Hằng xếp B05 lúc 18:40, Hoa lập hóa đơn 21:46 và chốt ca 00:40.
+INSERT INTO luot_truc_may (thiet_bi_id, nhan_vien_id, phan_ca_id, gio_nhan, gio_giao) VALUES
+(1, 4,  10, '2026-11-14 10:00:00', '2026-11-14 16:00:00'),   -- máy thu ngân: Vũ Thị Ngân, ca A
+(1, 5,  11, '2026-11-14 16:00:00', '2026-11-14 21:45:00'),   -- Đặng Thu Hằng, phụ trách bàn
+(1, 6,  12, '2026-11-14 21:45:00', '2026-11-15 00:45:00'),   -- Lê Thị Hoa, thanh toán
+(2, 9,  6,  '2026-11-14 10:00:00', '2026-11-14 16:00:00'),   -- máy tính bảng tầng 1: Hoàng Đức Long
+(2, 7,  8,  '2026-11-14 16:00:00', '2026-11-15 00:14:00'),   -- Trần Văn Nam
+(3, 10, 9,  '2026-11-14 16:00:00', '2026-11-15 00:02:00'),   -- máy tính bảng sân: Nguyễn Thị Mai
+(5, 11, 16, '2026-11-14 14:00:00', '2026-11-14 23:45:00'),   -- màn hình bếp: bếp trưởng
+(6, 12, 15, '2026-11-14 16:00:00', '2026-11-15 00:50:00'),   -- màn hình quầy bar: Ngô Thị Lan
+(7, 13, 17, '2026-11-14 07:00:00', '2026-11-14 15:00:00'),   -- máy kho: Vũ Văn Hải
+(1, 6,  18, '2026-11-15 16:00:00', '2026-11-15 22:45:00'),   -- 15/11 máy thu ngân: Lê Thị Hoa
+(2, 8,  21, '2026-11-15 16:00:00', '2026-11-15 23:00:00');   -- 15/11 máy tính bảng tầng 1: Phạm Thu Trang
 
 -- Chấm công 14/11 (mẫu 04 §4). gio_cong_phut theo QT-NV-03.
 INSERT INTO cham_cong (phan_ca_id, gio_vao_he_thong, gio_ra_he_thong, gio_vao, gio_ra, la_bo_sung,
@@ -726,5 +768,18 @@ UPDATE don_goi_mon SET trang_thai = 'Đã đóng', ly_do_dong = 'Thanh toán', t
        phien_ban = phien_ban + 1 WHERE id = 2;
 UPDATE ban SET trang_thai = 'Chờ dọn' WHERE id = 28;
 UPDATE ban SET trang_thai = 'Trống'   WHERE id = 28;
+
+-- ---------------------------------------------------------------------
+-- 2.8. Đặt bàn online không cần tài khoản (ví dụ QT-KQ-07)
+-- Khách đặt sân 6 người ngày 21/11, thu ngân phụ trách bàn xếp S04 và báo khách qua số điện thoại.
+-- Giờ hẹn, giờ gửi, số điện thoại và người xác nhận là giả định.
+-- ---------------------------------------------------------------------
+INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id, gio_hen,
+                     trang_thai, thoi_diem_gui) VALUES
+(2, 'DB-20261120-01', 'Đặt trước', 'Web', 'Thường', 'Anh Dũng (giả định)', '0933000021', 6, 2, '2026-11-21 19:00:00',
+    'Chờ xác nhận', '2026-11-20 10:00:00');
+UPDATE dat_ban SET trang_thai = 'Chờ đến', ban_id = 20, chan_tu = '2026-11-21 19:00:00', chan_den = '2026-11-21 21:00:00',
+       nguoi_xac_nhan_id = 4, thoi_diem_xac_nhan = '2026-11-20 10:20:00'
+ WHERE id = 2;
 
 COMMIT;

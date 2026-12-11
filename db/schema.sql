@@ -132,7 +132,8 @@ CREATE TABLE phuong_thuc_tt (
 CREATE TABLE nhat_ky_thao_tac (                                -- NFR-03, chỉ thêm
     id              INTEGER PRIMARY KEY,
     thoi_diem       TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-    nhan_vien_id    INTEGER REFERENCES nhan_vien(id),          -- NULL: hệ thống tự làm
+    nhan_vien_id    INTEGER REFERENCES nhan_vien(id),          -- người thực hiện (trên máy: người trực); NULL: hệ thống
+    tai_khoan_id    INTEGER REFERENCES tai_khoan(id),          -- tài khoản đã đăng nhập: cá nhân hoặc máy nào
     bang            TEXT NOT NULL,
     ban_ghi_id      INTEGER NOT NULL,
     hanh_dong       TEXT NOT NULL,                             -- Thêm, Sửa, Đổi trạng thái, Đăng nhập...
@@ -175,14 +176,25 @@ CREATE TABLE nhan_vien (
     CHECK (ngay_nghi_viec IS NULL OR ngay_nghi_viec >= ngay_vao_lam)
 ) STRICT;
 
-CREATE TABLE tai_khoan (
+CREATE TABLE tai_khoan (                                      -- QT-NV-01, 07: cá nhân hoặc máy của quán
     id                  INTEGER PRIMARY KEY,
-    nhan_vien_id        INTEGER NOT NULL UNIQUE REFERENCES nhan_vien(id),
+    loai                TEXT NOT NULL CHECK (loai IN ('Cá nhân', 'Máy')),
+    nhan_vien_id        INTEGER UNIQUE REFERENCES nhan_vien(id),   -- chỉ tài khoản cá nhân
     ten_dang_nhap       TEXT NOT NULL UNIQUE,
     mat_khau_bam        TEXT NOT NULL,                         -- bcrypt hoặc argon2 (NFR-02)
+    ma_pin_bam          TEXT,                                  -- chỉ tài khoản cá nhân: PIN nhận máy, mở khóa màn hình
+    loai_may            TEXT CHECK (loai_may IN ('Thu ngân', 'Phục vụ', 'Bếp', 'Quầy bar', 'Kho', 'Chấm công')),
+    vai_tro_id          INTEGER REFERENCES vai_tro(id),        -- chức năng của máy
+    phut_tu_khoa        INTEGER CHECK (phut_tu_khoa > 0),      -- NULL: không tự khóa (máy bếp, quầy bar)
     trang_thai          TEXT NOT NULL DEFAULT 'Hoạt động' CHECK (trang_thai IN ('Hoạt động', 'Đã khóa')),
     thoi_diem_khoa      TEXT,
-    lan_dang_nhap_cuoi  TEXT
+    lan_dang_nhap_cuoi  TEXT,
+    CHECK ((loai = 'Cá nhân') = (nhan_vien_id IS NOT NULL)),
+    CHECK ((loai = 'Máy') = (loai_may IS NOT NULL)),
+    CHECK (loai = 'Cá nhân' OR ma_pin_bam IS NULL),
+    CHECK (loai = 'Máy' OR (vai_tro_id IS NULL AND phut_tu_khoa IS NULL)),
+    -- Máy nghiệp vụ có đúng một vai trò; máy chấm công không có vai trò
+    CHECK (loai = 'Cá nhân' OR ((loai_may = 'Chấm công') = (vai_tro_id IS NULL)))
 ) STRICT;
 
 CREATE TABLE vai_tro (
@@ -202,6 +214,39 @@ CREATE TABLE phan_quyen (                                      -- n–n tài kho
     nguoi_cap_id        INTEGER NOT NULL REFERENCES nhan_vien(id),
     PRIMARY KEY (tai_khoan_id, vai_tro_id)
 ) STRICT;
+
+CREATE TABLE thiet_bi (                                      -- thiết bị gắn với tài khoản máy (NFR-02)
+    id              INTEGER PRIMARY KEY,
+    ma              TEXT NOT NULL UNIQUE,
+    ten             TEXT NOT NULL,
+    ma_dinh_danh    TEXT NOT NULL UNIQUE,                      -- ứng dụng gửi lên khi đăng nhập
+    tai_khoan_id    INTEGER NOT NULL REFERENCES tai_khoan(id),
+    dang_dung       INTEGER NOT NULL DEFAULT 1 CHECK (dang_dung IN (0, 1)),
+    tao_boi INTEGER REFERENCES nhan_vien(id), tao_luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    sua_boi INTEGER REFERENCES nhan_vien(id), sua_luc TEXT
+) STRICT;
+
+CREATE TABLE vi_tri_nhan_may (                                 -- máy – vị trí được nhận máy
+    tai_khoan_id    INTEGER NOT NULL REFERENCES tai_khoan(id),
+    vi_tri_id       INTEGER NOT NULL REFERENCES vi_tri(id),
+    PRIMARY KEY (tai_khoan_id, vi_tri_id)
+) STRICT;
+
+CREATE TABLE luot_truc_may (                                   -- n–n thiết bị của máy – nhân viên (QT-NV-07)
+    id                      INTEGER PRIMARY KEY,
+    thiet_bi_id             INTEGER NOT NULL REFERENCES thiet_bi(id),   -- máy cụ thể; tài khoản máy lấy qua thiết bị
+    nhan_vien_id            INTEGER NOT NULL REFERENCES nhan_vien(id),
+    phan_ca_id              INTEGER REFERENCES phan_ca(id),
+    danh_sach_dong_quan_id  INTEGER REFERENCES danh_sach_dong_quan(id),
+    gio_nhan                TEXT NOT NULL,
+    gio_giao                TEXT,                              -- NULL: đang trực
+    CHECK ((phan_ca_id IS NULL) <> (danh_sach_dong_quan_id IS NULL)),
+    CHECK (gio_giao IS NULL OR gio_giao > gio_nhan)
+) STRICT;
+
+-- Mỗi thiết bị tối đa một lượt đang trực (nhiều máy tính bảng phục vụ dùng chung một tài khoản máy)
+CREATE UNIQUE INDEX ux_luot_truc_dang_mo ON luot_truc_may (thiet_bi_id) WHERE gio_giao IS NULL;
+CREATE INDEX ix_luot_truc_nhan_vien ON luot_truc_may (nhan_vien_id, gio_nhan);
 
 CREATE TABLE phieu_dang_ky_ca (                              -- F1.6.10 đăng ký ca mong muốn
     id                  INTEGER PRIMARY KEY,
@@ -339,6 +384,7 @@ CREATE TABLE mon (
     thoi_gian_chuan_phut    INTEGER NOT NULL CHECK (thoi_gian_chuan_phut > 0),   -- QT-BG-09
     co_dinh_muc             INTEGER NOT NULL DEFAULT 1 CHECK (co_dinh_muc IN (0, 1)),
     hinh_anh                TEXT,
+    an_khoi_ban_chay        INTEGER NOT NULL DEFAULT 0 CHECK (an_khoi_ban_chay IN (0, 1)),   -- QT-BC-06, chỉ chủ quán
     trang_thai              TEXT NOT NULL DEFAULT 'Đang bán'
                             CHECK (trang_thai IN ('Đang bán', 'Tạm ngưng', 'Ngừng kinh doanh')),
     ly_do_tam_ngung         TEXT CHECK (ly_do_tam_ngung IN ('Hết tồn', 'Bếp báo hết', 'Quản lý ca tạm ngưng', 'Lô hết hạn')),
@@ -682,9 +728,9 @@ CREATE TABLE dat_ban (                                         -- F1.1.2, F1.1.5
     id                      INTEGER PRIMARY KEY,
     so_phieu                TEXT NOT NULL UNIQUE,              -- DP-20261110-07 (VIP), DB-... (thường)
     loai                    TEXT NOT NULL DEFAULT 'Đặt trước' CHECK (loai IN ('Đặt trước', 'Danh sách chờ')),
-    kenh                    TEXT NOT NULL CHECK (kenh IN ('Tại quầy', 'Điện thoại', 'Zalo', 'App')),
+    kenh                    TEXT NOT NULL CHECK (kenh IN ('Tại quầy', 'Điện thoại', 'Zalo', 'Web')),
     loai_ban                TEXT NOT NULL CHECK (loai_ban IN ('Thường', 'VIP')),
-    tai_khoan_khach_id      INTEGER REFERENCES tai_khoan_khach(id),
+    tai_khoan_khach_id      INTEGER REFERENCES tai_khoan_khach(id),   -- thành viên đã đăng nhập, nếu có
     ten_khach               TEXT,
     sdt_khach               TEXT,
     so_khach                INTEGER NOT NULL CHECK (so_khach > 0),
@@ -704,7 +750,8 @@ CREATE TABLE dat_ban (                                         -- F1.1.2, F1.1.5
     ben_huy                 TEXT CHECK (ben_huy IN ('Khách', 'Hệ thống', 'Nhân viên')),
     ly_do_huy               TEXT,
     ghi_chu                 TEXT,
-    CHECK (kenh <> 'App' OR tai_khoan_khach_id IS NOT NULL),
+    -- Đặt qua web không cần tài khoản nhưng phải có họ tên và số điện thoại (QT-KQ-07)
+    CHECK (kenh <> 'Web' OR (ten_khach IS NOT NULL AND sdt_khach IS NOT NULL)),
     CHECK (trang_thai <> 'Bị từ chối' OR ly_do_tu_choi IS NOT NULL),
     CHECK (trang_thai <> 'Đã hủy' OR (thoi_diem_huy IS NOT NULL AND ben_huy IS NOT NULL)),
     CHECK (trang_thai NOT IN ('Chờ đến', 'Đã nhận bàn') OR loai = 'Danh sách chờ' OR ban_id IS NOT NULL),
@@ -1229,6 +1276,7 @@ CREATE TABLE tai_khoan_khach (                                 -- QT-KQ-01
     sdt                     TEXT,                              -- xóa khi khách xóa tài khoản
     ho_ten                  TEXT,
     ngay_sinh               TEXT,
+    mat_khau_bam            TEXT,                              -- đặt khi tự đăng ký (QT-KQ-01)
     dong_y_dieu_khoan_luc   TEXT,                              -- NFR-10
     kenh_tao                TEXT NOT NULL CHECK (kenh_tao IN ('Tự đăng ký', 'Thu ngân tạo nhanh')),
     nguoi_tao_id            INTEGER REFERENCES nhan_vien(id),
@@ -1244,6 +1292,9 @@ CREATE TABLE tai_khoan_khach (                                 -- QT-KQ-01
     thoi_diem_xoa           TEXT,
     CHECK (kenh_tao <> 'Thu ngân tạo nhanh' OR nguoi_tao_id IS NOT NULL),
     CHECK ((trang_thai = 'Đã xóa') = (sdt IS NULL)),
+    -- Hoạt động thì có mật khẩu; tạo nhanh tại quầy và đã xóa thì không (QT-KQ-01)
+    CHECK (trang_thai <> 'Hoạt động' OR mat_khau_bam IS NOT NULL),
+    CHECK (trang_thai NOT IN ('Chưa kích hoạt', 'Đã xóa') OR mat_khau_bam IS NULL),
     CHECK (trang_thai <> 'Đã xóa' OR (ho_ten IS NULL AND ngay_sinh IS NULL AND thoi_diem_xoa IS NOT NULL)),
     -- Chỉ lưu họ tên, ngày sinh khi khách đã đồng ý điều khoản (NFR-10)
     CHECK ((ho_ten IS NULL AND ngay_sinh IS NULL) OR dong_y_dieu_khoan_luc IS NOT NULL)
@@ -1371,6 +1422,22 @@ CREATE TABLE dong_dot_phat (                                   -- n–n đợt p
     PRIMARY KEY (dot_phat_voucher_id, tai_khoan_khach_id)
 ) STRICT;
 
+CREATE TABLE ma_xac_nhan_sms (                                 -- đăng ký, quên mật khẩu, hủy đặt bàn không tài khoản
+    id              INTEGER PRIMARY KEY,
+    sdt             TEXT NOT NULL,
+    muc_dich        TEXT NOT NULL CHECK (muc_dich IN ('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn')),
+    dat_ban_id      INTEGER REFERENCES dat_ban(id),
+    ma_bam          TEXT NOT NULL,                             -- không lưu mã gốc
+    thoi_diem_gui   TEXT NOT NULL,
+    het_han         TEXT NOT NULL,                             -- ví dụ 5 phút (giả định)
+    so_lan_thu      INTEGER NOT NULL DEFAULT 0 CHECK (so_lan_thu BETWEEN 0 AND 5),   -- quá 5 lần thì hết hiệu lực (giả định)
+    da_dung_luc     TEXT,                                      -- dùng một lần
+    CHECK ((muc_dich = 'Hủy đặt bàn') = (dat_ban_id IS NOT NULL)),
+    CHECK (het_han > thoi_diem_gui)
+) STRICT;
+
+CREATE INDEX ix_ma_sms ON ma_xac_nhan_sms (sdt, muc_dich, thoi_diem_gui);
+
 -- =====================================================================
 -- 3.9. BÁO CÁO (TV2, BFD F1.7)
 -- =====================================================================
@@ -1418,6 +1485,29 @@ CREATE TABLE ghi_chu_bao_cao (
     CHECK (ngay_kd_phat_sinh > ngay_kd)
 ) STRICT;
 
+CREATE TABLE ds_ban_chay (                                     -- QT-BC-06: lập sau mỗi lần chốt báo cáo ngày
+    ngay_kd         TEXT PRIMARY KEY REFERENCES bao_cao_ngay(ngay_kd),
+    ky_tu           TEXT NOT NULL,
+    ky_den          TEXT NOT NULL,
+    so_ngay_chot    INTEGER NOT NULL CHECK (so_ngay_chot >= 7),   -- chưa đủ 7 ngày đã chốt thì không lập
+    so_order        INTEGER NOT NULL CHECK (so_order >= 0),       -- dưới 100 thì không dùng lý do tỷ lệ (QT-KQ-09)
+    thoi_diem_lap   TEXT NOT NULL,
+    CHECK (ky_tu <= ky_den AND ky_den <= ngay_kd)
+) STRICT;
+
+CREATE TABLE dong_ds_ban_chay (                                -- n–n danh sách bán chạy – món
+    ngay_kd         TEXT NOT NULL REFERENCES ds_ban_chay(ngay_kd),
+    mon_id          INTEGER NOT NULL REFERENCES mon(id),
+    loai_nhom       TEXT NOT NULL CHECK (loai_nhom IN ('Món ăn', 'Đồ uống')),
+    thu_hang        INTEGER NOT NULL CHECK (thu_hang > 0),     -- theo số lượng bán
+    so_luong        INTEGER NOT NULL CHECK (so_luong > 0),
+    ty_le_order     REAL CHECK (ty_le_order BETWEEN 0 AND 100),
+    hang_trong_nhom INTEGER NOT NULL CHECK (hang_trong_nhom > 0),
+    ly_do_hien_thi  TEXT NOT NULL,                             -- một dòng lý do có số liệu (QT-KQ-09)
+    PRIMARY KEY (ngay_kd, mon_id),
+    UNIQUE (ngay_kd, loai_nhom, thu_hang)
+) STRICT;
+
 -- =====================================================================
 -- 9. VIEW
 -- =====================================================================
@@ -1428,7 +1518,17 @@ SELECT tk.nhan_vien_id, vt.ma AS vai_tro, pq.quyen_bep_truong
 FROM tai_khoan tk
 JOIN phan_quyen pq ON pq.tai_khoan_id = tk.id
 JOIN vai_tro vt    ON vt.id = pq.vai_tro_id
-WHERE tk.trang_thai = 'Hoạt động';
+WHERE tk.loai = 'Cá nhân' AND tk.trang_thai = 'Hoạt động';
+
+-- Người đang trực từng máy (QT-NV-07). Thủ tục nghiệp vụ trên tài khoản máy lấy người trực từ đây.
+CREATE VIEW v_nguoi_truc_hien_tai AS
+SELECT tb.id AS thiet_bi_id, tb.ten AS thiet_bi, tk.id AS tai_khoan_id, tk.loai_may, l.nhan_vien_id, nv.ho_ten,
+       l.gio_nhan, l.phan_ca_id, l.danh_sach_dong_quan_id
+FROM luot_truc_may l
+JOIN thiet_bi tb  ON tb.id = l.thiet_bi_id
+JOIN tai_khoan tk ON tk.id = tb.tai_khoan_id
+JOIN nhan_vien nv ON nv.id = l.nhan_vien_id
+WHERE l.gio_giao IS NULL;
 
 -- Khung giờ thực của từng dòng lịch ca, dùng kiểm tra ca đang hiệu lực (QT-NV-04).
 -- Ứng dụng: ... WHERE nhan_vien_id = ? AND ? >= bat_dau AND ? < ket_thuc AND da_cham_vao = 1
@@ -1453,6 +1553,28 @@ JOIN dong_dang_ky_ca d ON d.phieu_dang_ky_ca_id = p.id
 JOIN nhan_vien nv      ON nv.id = p.nhan_vien_id
 JOIN ca_lam_viec c     ON c.id = d.ca_lam_viec_id
 WHERE p.trang_thai = 'Đã gửi';
+
+-- Danh sách bán chạy mới nhất cho app khách, app phục vụ (QT-BC-06, QT-KQ-09)
+CREATE VIEW v_ban_chay_hien_hanh AS
+SELECT d.*, m.ten, m.trang_thai
+FROM dong_ds_ban_chay d
+JOIN mon m ON m.id = d.mon_id
+WHERE d.ngay_kd = (SELECT max(ngay_kd) FROM ds_ban_chay);
+
+-- Lỗi đang ghi nhận trên trang cá nhân (QT-NV-08)
+CREATE VIEW v_loi_nhan_vien AS
+SELECT p.nhan_vien_id, p.ngay AS ngay_kd, 'Đi muộn' AS loai_loi, c.di_muon_phut || ' phút' AS chi_tiet
+  FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE c.di_muon_phut > 0
+UNION ALL
+SELECT p.nhan_vien_id, p.ngay, 'Về sớm', c.ve_som_phut || ' phút'
+  FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE c.ve_som_phut > 0
+UNION ALL
+SELECT p.nhan_vien_id, p.ngay, 'Quên chấm công, đã bổ sung', c.ly_do_bo_sung
+  FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE c.la_bo_sung = 1
+UNION ALL
+SELECT h.nguoi_de_nghi_id, date(h.thoi_diem_de_nghi, '-6 hours'), 'Hủy món sau chế biến', m.ten || ' × ' || h.so_luong
+  FROM huy_mon h JOIN dong_order d ON d.id = h.dong_order_id JOIN mon m ON m.id = d.mon_id
+ WHERE h.giai_doan = 'Sau chế biến' AND h.trang_thai = 'Đã duyệt';
 
 -- Giá hiện hành (QT-TD-01)
 CREATE VIEW v_gia_hien_hanh AS
@@ -1839,6 +1961,72 @@ BEGIN
      WHERE NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.nguoi_lap_id AND vai_tro = 'CHU_QUAN');
 END;
 
+-- Vai trò chỉ cấp cho tài khoản cá nhân; tài khoản máy dùng vai trò của máy (QT-NV-01, 07)
+CREATE TRIGGER trg_phan_quyen_ca_nhan BEFORE INSERT ON phan_quyen
+WHEN (SELECT loai FROM tai_khoan WHERE id = NEW.tai_khoan_id) <> 'Cá nhân'
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-07: tài khoản máy không được cấp vai trò; chức năng máy ghi ở tai_khoan.vai_tro_id');
+END;
+
+-- Vai trò của máy phải khớp loại máy
+CREATE TRIGGER trg_tai_khoan_may BEFORE INSERT ON tai_khoan
+WHEN NEW.loai = 'Máy' AND NEW.vai_tro_id IS NOT NULL
+ AND (SELECT ma FROM vai_tro WHERE id = NEW.vai_tro_id) <> CASE NEW.loai_may
+        WHEN 'Thu ngân' THEN 'THU_NGAN' WHEN 'Phục vụ' THEN 'PHUC_VU'
+        WHEN 'Bếp' THEN 'BEP_BAR' WHEN 'Quầy bar' THEN 'BEP_BAR' WHEN 'Kho' THEN 'KHO' END
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-07: vai trò của máy không khớp loại máy');
+END;
+
+-- Thiết bị và vị trí nhận máy chỉ gắn với tài khoản máy
+CREATE TRIGGER trg_thiet_bi_la_may BEFORE INSERT ON thiet_bi
+WHEN (SELECT loai FROM tai_khoan WHERE id = NEW.tai_khoan_id) <> 'Máy'
+BEGIN
+    SELECT RAISE(ABORT, 'NFR-02: thiết bị chỉ gắn với tài khoản máy');
+END;
+
+CREATE TRIGGER trg_vi_tri_nhan_may_la_may BEFORE INSERT ON vi_tri_nhan_may
+WHEN (SELECT loai FROM tai_khoan WHERE id = NEW.tai_khoan_id) <> 'Máy'
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-07: vị trí nhận máy chỉ khai báo cho tài khoản máy');
+END;
+
+-- Nhận máy: đúng tài khoản máy; người trực có lịch ca trong ngày ở vị trí máy nhận,
+-- hoặc có tên trong danh sách đóng quán chưa khóa; tài khoản cá nhân còn hoạt động (QT-NV-07, QT-NV-04)
+CREATE TRIGGER trg_luot_truc_them BEFORE INSERT ON luot_truc_may
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-07: chỉ nhận máy trên thiết bị đang dùng của tài khoản máy nghiệp vụ')
+     WHERE NOT EXISTS (SELECT 1 FROM thiet_bi tb JOIN tai_khoan tk ON tk.id = tb.tai_khoan_id
+                        WHERE tb.id = NEW.thiet_bi_id AND tb.dang_dung = 1
+                          AND tk.loai = 'Máy' AND tk.loai_may <> 'Chấm công' AND tk.trang_thai = 'Hoạt động');
+    SELECT RAISE(ABORT, 'QT-NV-07: người trực phải có tài khoản cá nhân đang hoạt động')
+     WHERE NOT EXISTS (SELECT 1 FROM tai_khoan WHERE nhan_vien_id = NEW.nhan_vien_id AND trang_thai = 'Hoạt động');
+    SELECT RAISE(ABORT, 'QT-NV-07: người trực không có lịch ca trong ngày ở vị trí được nhận máy này')
+     WHERE NEW.phan_ca_id IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM phan_ca p
+                        JOIN vi_tri_nhan_may v ON v.vi_tri_id = p.vi_tri_id
+                         AND v.tai_khoan_id = (SELECT tai_khoan_id FROM thiet_bi WHERE id = NEW.thiet_bi_id)
+                       WHERE p.id = NEW.phan_ca_id AND p.nhan_vien_id = NEW.nhan_vien_id
+                         AND p.trang_thai = 'Hiệu lực' AND p.ngay = date(NEW.gio_nhan, '-6 hours'));
+    SELECT RAISE(ABORT, 'QT-NV-04: người trực không có tên trong danh sách đóng quán còn hiệu lực')
+     WHERE NEW.danh_sach_dong_quan_id IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM danh_sach_dong_quan d
+                        JOIN dong_dong_quan x ON x.danh_sach_dong_quan_id = d.id
+                       WHERE d.id = NEW.danh_sach_dong_quan_id AND x.nhan_vien_id = NEW.nhan_vien_id
+                         AND d.ngay_kd = date(NEW.gio_nhan, '-6 hours')
+                         AND (d.thoi_diem_khoa IS NULL OR d.thoi_diem_khoa > NEW.gio_nhan)
+                         AND NEW.gio_nhan < datetime(d.ngay_kd, '+1 day', '+2 hours'));
+END;
+
+-- Danh sách bán chạy chỉ gồm món đang bán, không bị chủ quán ẩn (QT-BC-06)
+CREATE TRIGGER trg_dong_ds_ban_chay_them BEFORE INSERT ON dong_ds_ban_chay
+WHEN NOT EXISTS (SELECT 1 FROM mon m JOIN nhom_mon n ON n.id = m.nhom_mon_id
+                  WHERE m.id = NEW.mon_id AND m.trang_thai = 'Đang bán' AND m.an_khoi_ban_chay = 0
+                    AND n.loai = NEW.loai_nhom)
+BEGIN
+    SELECT RAISE(ABORT, 'QT-BC-06: món phải Đang bán, không bị ẩn, và đúng loại nhóm');
+END;
+
 -- Quyền bếp trưởng chỉ gắn với vai trò Bếp và bar (QT-NV-01)
 CREATE TRIGGER trg_phan_quyen_bep_truong BEFORE INSERT ON phan_quyen
 WHEN NEW.quyen_bep_truong = 1 AND (SELECT ma FROM vai_tro WHERE id = NEW.vai_tro_id) <> 'BEP_BAR'
@@ -2153,4 +2341,6 @@ CREATE TRIGGER trg_xoa_nguyen_lieu        BEFORE DELETE ON nguyen_lieu        BE
 CREATE TRIGGER trg_xoa_nhan_vien          BEFORE DELETE ON nhan_vien          BEGIN SELECT RAISE(ABORT, 'QT-NV-01: không xóa nhân viên; chuyển Đã nghỉ'); END;
 CREATE TRIGGER trg_xoa_tai_khoan          BEFORE DELETE ON tai_khoan          BEGIN SELECT RAISE(ABORT, 'QT-NV-01: không xóa tài khoản; khóa tài khoản'); END;
 CREATE TRIGGER trg_xoa_ban                BEFORE DELETE ON ban                BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa bàn; đặt dang_dung = 0'); END;
+CREATE TRIGGER trg_xoa_luot_truc_may      BEFORE DELETE ON luot_truc_may      BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa lượt trực máy'); END;
+CREATE TRIGGER trg_xoa_ds_ban_chay        BEFORE DELETE ON ds_ban_chay        BEGIN SELECT RAISE(ABORT, 'QT-BC-06: không xóa danh sách bán chạy đã lập'); END;
 CREATE TRIGGER trg_xoa_tai_khoan_khach    BEFORE DELETE ON tai_khoan_khach    BEGIN SELECT RAISE(ABORT, 'QT-KQ-01: không xóa dòng tài khoản khách; ẩn danh và chuyển Đã xóa'); END;
