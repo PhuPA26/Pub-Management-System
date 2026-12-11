@@ -7,6 +7,7 @@
 > - dữ liệu đầu vào, đầu ra và quy tắc nghiệp vụ của NV01–NV05
 > - các xử lý tự động trong [BFD §4](../survey/bfd-phan-ra-chuc-nang.md), theo bản BFD 78 form (có F1.4.15 Phiếu điều chỉnh kho và F1.6.10 Đăng ký ca mong muốn)
 > - số liệu của mẫu 01–06
+> - mô hình tài khoản trên nhánh `docs/giao-dien-he-thong`: tài khoản cá nhân và tài khoản máy có người trực (QT-NV-07, 08), thành viên đăng nhập bằng số điện thoại và mật khẩu, đặt bàn online không cần tài khoản (QT-KQ-01, 07), món bán chạy hiển thị (QT-BC-06, QT-KQ-09). Các quy tắc này đang là *(đề xuất)* và chưa vào `main`
 >
 > Tên bảng, tên cột và các lựa chọn ghi *(đề xuất)* là phương án của nhóm, cần chốt lại trước khi vẽ ERD chính thức và viết script tạo bảng. Mỗi mục ghi rõ quy tắc làm căn cứ để tiện đối chiếu.
 
@@ -102,7 +103,7 @@ Hàm dùng chung: `ngay_kd(t) = CAST(DATEADD(hour, -6, t) AS date)`.
 
 ### 1.7. Bản cài đặt SQLite
 
-Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (91 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
+Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (97 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
 
 **Đổi kiểu dữ liệu**
 
@@ -136,23 +137,23 @@ Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.s
 
 ### 2.1. Danh sách bảng theo nhóm
 
-Tổng cộng 91 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
+Tổng cộng 97 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
 
 | Nhóm | Bảng | Số bảng | Thành viên | Làm chủ |
 | --- | --- | ---: | --- | --- |
 | 3.1 Danh mục và hệ thống | `tham_so`, `khu_vuc`, `ban`, `ban_lien_ke`, `ca_lam_viec`, `vi_tri`, `dinh_bien`, `phuong_thuc_tt`, `nhat_ky_thao_tac`, `thong_bao` | 10 | Chung | Quản lý |
-| 3.2 Nhân viên | `nhan_vien`, `tai_khoan`, `vai_tro`, `phan_quyen`, `phieu_dang_ky_ca`, `dong_dang_ky_ca`, `lich_ca_tuan`, `phan_ca`, `dieu_chuyen_trong_ca`, `phieu_doi_ca`, `danh_sach_dong_quan`, `dong_dong_quan`, `cham_cong` | 13 | TV2 | Quản lý |
+| 3.2 Nhân viên | `nhan_vien`, `tai_khoan`, `vai_tro`, `phan_quyen`, `thiet_bi`, `vi_tri_nhan_may`, `luot_truc_may`, `phieu_dang_ky_ca`, `dong_dang_ky_ca`, `lich_ca_tuan`, `phan_ca`, `dieu_chuyen_trong_ca`, `phieu_doi_ca`, `danh_sach_dong_quan`, `dong_dong_quan`, `cham_cong` | 16 | TV2 | Quản lý |
 | 3.3 Thực đơn | `nhom_mon`, `mon`, `phieu_ban_hanh_gia`, `gia_ban`, `dinh_muc`, `nhat_ky_trang_thai_mon` | 6 | TV1 | Quản lý |
 | 3.4 Kho | `nguyen_lieu`, `quy_doi_dvt`, `nha_cung_cap`, `ncc_nguyen_lieu`, `lo_hang`, `phieu_de_nghi_nhap`, `dong_de_nghi_nhap`, `phieu_nhap`, `dong_nhap`, `phieu_xuat`, `dong_xuat`, `bien_ban_kiem_ke`, `dong_kiem_ke`, `phieu_dieu_chinh`, `dong_dieu_chinh`, `giu_ton`, `giao_dich_kho`, `nhat_ky_het_ton` | 18 | TV1 | Kho |
 | 3.5 Bàn, đặt bàn và decor | `dat_ban`, `goi_decor`, `vat_tu_goi`, `hang_muc_goi_decor`, `phu_kien_decor`, `yeu_cau_decor`, `yc_decor_phu_kien`, `lich_su_doi_decor`, `viec_decor`, `phan_cong_decor`, `hang_muc_decor`, `anh_xac_nhan_decor` | 12 | TV1 | Thu ngân (bàn thường), Quản lý (phòng VIP, decor) |
 | 3.6 Gọi món | `don_goi_mon`, `lich_su_ban_order`, `dong_order`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 6 | TV1 | Phục vụ |
 | 3.7 Hóa đơn và thanh toán | `chuong_trinh_giam_gia`, `ctgg_nhom_mon`, `phu_thu`, `ngay_le`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `de_nghi_giam_gia`, `phieu_hoan_tien`, `dong_hoan`, `phieu_thu_coc`, `phieu_hoan_coc`, `phieu_chot_ca`, `dong_chot_ca` | 14 | TV2 | Thu ngân |
-| 3.8 Khách hàng thân thiết | `tai_khoan_khach`, `chinh_sach_diem`, `hang_thanh_vien`, `lich_su_hang`, `giao_dich_diem`, `mau_voucher`, `voucher`, `dot_phat_voucher`, `dong_dot_phat` | 9 | TV2 | Khách hàng, Quản lý |
-| 3.9 Báo cáo | `bao_cao_ngay`, `bao_cao_ngay_pttt`, `ghi_chu_bao_cao` | 3 | TV2 | Quản lý |
+| 3.8 Khách hàng thân thiết | `tai_khoan_khach`, `chinh_sach_diem`, `hang_thanh_vien`, `lich_su_hang`, `giao_dich_diem`, `mau_voucher`, `voucher`, `dot_phat_voucher`, `dong_dot_phat`, `ma_xac_nhan_sms` | 10 | TV2 | Khách hàng, Quản lý |
+| 3.9 Báo cáo | `bao_cao_ngay`, `bao_cao_ngay_pttt`, `ghi_chu_bao_cao`, `ds_ban_chay`, `dong_ds_ban_chay` | 5 | TV2 | Quản lý |
 
 **Thay đổi so với ứng viên thực thể ở README §8.5:**
 
-- **Yêu cầu đặt bàn online** gộp vào bảng `dat_ban`, phân biệt bằng `kenh = 'App'`. Đặt online và đặt qua điện thoại có cùng vòng đời và cùng người xác nhận (QT-KQ-07), tách hai bảng sẽ phải viết hai lần mọi kiểm tra trùng bàn.
+- **Yêu cầu đặt bàn online** gộp vào bảng `dat_ban`, phân biệt bằng `kenh = 'Web'`. Đặt online và đặt qua điện thoại có cùng vòng đời và cùng người xác nhận (QT-KQ-07), tách hai bảng sẽ phải viết hai lần mọi kiểm tra trùng bàn.
 - **Phiếu xuất và hủy** cùng **phiếu xuất vật tư decor** dùng chung bảng `phieu_xuat`, phân biệt bằng cột `loai`.
 - **Ca** trong README tương ứng hai bảng:
   - `ca_lam_viec`: danh mục ca A, ca B, ca kho, ca bếp trưởng.
@@ -269,7 +270,13 @@ erDiagram
     phieu_thu_coc ||--o| phieu_hoan_coc : ""
     phan_ca ||--o| phieu_chot_ca : ""
     phieu_chot_ca ||--|{ dong_chot_ca : ""
-    nhan_vien ||--o| tai_khoan : ""
+    nhan_vien |o--o| tai_khoan : "tài khoản cá nhân"
+    tai_khoan ||--o{ thiet_bi : "máy gắn thiết bị"
+    thiet_bi ||--o{ luot_truc_may : "máy cụ thể"
+    nhan_vien ||--o{ luot_truc_may : "người trực"
+    bao_cao_ngay ||--o| ds_ban_chay : "lập sau chốt"
+    ds_ban_chay ||--|{ dong_ds_ban_chay : ""
+    mon ||--o{ dong_ds_ban_chay : ""
     tai_khoan ||--o{ phan_quyen : ""
     vai_tro ||--o{ phan_quyen : ""
     lich_ca_tuan ||--|{ phan_ca : ""
@@ -403,7 +410,8 @@ Vị trí là chức danh công việc. Vai trò ở `vai_tro` là quyền dùng
 | --- | --- | --- | --- |
 | `id` | `bigint` | PK | |
 | `thoi_diem` | `datetime2(0)` | NN | |
-| `nhan_vien_id` | `int` | FK → `nhan_vien` | Trống khi là xử lý tự động của hệ thống |
+| `nhan_vien_id` | `int` | FK → `nhan_vien` | Người thực hiện; trên tài khoản máy là người trực (QT-NV-07). Trống khi là xử lý tự động của hệ thống |
+| `tai_khoan_id` | `int` | FK → `tai_khoan` | Tài khoản đã đăng nhập: tài khoản cá nhân, hoặc tài khoản máy nào |
 | `bang` | `varchar(40)` | NN | Tên bảng bị tác động |
 | `ban_ghi_id` | `int` | NN | |
 | `hanh_dong` | `nvarchar(20)` | NN | `Thêm`, `Sửa`, `Đổi trạng thái`, `Đăng nhập`... |
@@ -446,17 +454,29 @@ CK: đúng một trong hai cột `nhan_vien_id`, `tai_khoan_khach_id` có giá t
 | `ngay_nghi_viec` | `date` | CK ≥ `ngay_vao_lam` | |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Đang làm`, `Đã nghỉ` | |
 
-#### `tai_khoan`: tài khoản nhân viên (F1.0.2)
+#### `tai_khoan`: tài khoản cá nhân và tài khoản máy (F1.0.1, F1.0.2, QT-NV-01, 07)
+
+Có hai loại tài khoản:
+
+- **Cá nhân:** mỗi nhân viên một tài khoản gắn với hồ sơ. Chủ quán và quản lý ca làm nghiệp vụ bằng tài khoản này. Nhân viên các vai trò khác chỉ dùng nó để mở trang cá nhân, đăng ký ca, xin đổi ca và chấm công (QT-NV-08).
+- **Máy:** tài khoản của máy đặt tại quán (thu ngân, phục vụ, bếp, quầy bar, kho, chấm công). Không gắn với một nhân viên. Mỗi máy chỉ mở chức năng của một vai trò và chỉ đăng nhập được trên thiết bị đã gắn. Nhân viên trong ca nhận máy bằng cách chọn mình làm người trực và nhập mã PIN (QT-NV-07).
 
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
 | `id` | `int` | PK | |
-| `nhan_vien_id` | `int` | FK → `nhan_vien`, UQ, NN | Mỗi nhân viên một tài khoản (QT-NV-01) |
-| `ten_dang_nhap` | `varchar(50)` | UQ, NN | |
-| `mat_khau_bam` | `varchar(255)` | NN | Băm bằng bcrypt hoặc argon2 (NFR-02) |
-| `trang_thai` | `nvarchar(20)` | NN, CK `Hoạt động`, `Đã khóa` | Khóa từ ngày nghỉ việc, không xóa |
+| `loai` | `nvarchar(10)` | NN, CK `Cá nhân`, `Máy` | |
+| `nhan_vien_id` | `int` | FK → `nhan_vien`, UQ khi có giá trị | Có khi và chỉ khi loại `Cá nhân`. Mỗi nhân viên một tài khoản cá nhân |
+| `ten_dang_nhap` | `varchar(50)` | UQ, NN | Ví dụ `nv007`, `may-thu-ngan` |
+| `mat_khau_bam` | `varchar(255)` | NN | Mật khẩu cá nhân, hoặc mật khẩu máy. Băm bằng bcrypt hoặc argon2 (NFR-02) |
+| `ma_pin_bam` | `varchar(255)` | | Chỉ tài khoản cá nhân: mã PIN dùng khi nhận máy, mở khóa màn hình máy (QT-NV-07). Băm như mật khẩu |
+| `loai_may` | `nvarchar(15)` | CK `Thu ngân`, `Phục vụ`, `Bếp`, `Quầy bar`, `Kho`, `Chấm công` | Có khi và chỉ khi loại `Máy` |
+| `vai_tro_id` | `int` | FK → `vai_tro` | Chức năng của máy: vai trò duy nhất máy được mở. Máy bếp và máy quầy bar cùng là `BEP_BAR`, khác trạm; máy chấm công không có vai trò |
+| `phut_tu_khoa` | `smallint` | CK > 0 | Máy thu ngân, phục vụ, kho tự khóa màn hình sau 15 phút không thao tác. Trống với máy bếp, quầy bar (NFR-02) |
+| `trang_thai` | `nvarchar(20)` | NN, CK `Hoạt động`, `Đã khóa` | Tài khoản cá nhân khóa từ ngày nghỉ việc, không xóa |
 | `thoi_diem_khoa` | `datetime2(0)` | | |
 | `lan_dang_nhap_cuoi` | `datetime2(0)` | | |
+
+"Loại người dùng" của tài khoản cá nhân (nhân viên, quản lý ca, chủ quán) không lưu riêng. Nó suy ra từ vai trò trong `phan_quyen`.
 
 Tài khoản khách nằm ở bảng riêng `tai_khoan_khach` (QT-KQ-01).
 
@@ -506,6 +526,46 @@ UQ (`nhan_vien_id`, `tuan_bat_dau`).
 | `ghi_chu` | `nvarchar(200)` | | Ví dụ "chỉ làm được đến 22:00" |
 
 Đăng ký chỉ là nguyện vọng. Lịch ca chính thức vẫn là `phan_ca` do quản lý ca lập và chủ quán duyệt.
+
+#### `thiet_bi`: thiết bị gắn với tài khoản máy (F1.0.2, NFR-02)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | PK | |
+| `ma` | `varchar(20)` | UQ, NN | |
+| `ten` | `nvarchar(100)` | NN | Ví dụ "Máy tính bảng phục vụ tầng 1" |
+| `ma_dinh_danh` | `varchar(100)` | UQ, NN | Mã định danh thiết bị mà ứng dụng gửi lên khi đăng nhập |
+| `tai_khoan_id` | `int` | FK → `tai_khoan`, NN | Tài khoản máy được phép đăng nhập trên thiết bị này |
+| `dang_dung` | `bit` | NN | |
+
+Một tài khoản máy có thể gắn nhiều thiết bị (ví dụ vài máy tính bảng phục vụ). Tài khoản máy chỉ đăng nhập được khi `ma_dinh_danh` gửi lên thuộc một thiết bị đang dùng của nó.
+
+#### `vi_tri_nhan_may`: máy – vị trí được nhận máy
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `tai_khoan_id` | `int` | PK, FK → `tai_khoan` | Tài khoản máy |
+| `vi_tri_id` | `int` | PK, FK → `vi_tri` | Ví dụ máy bếp nhận Bếp trưởng và Phụ bếp; máy quầy bar nhận Pha chế |
+
+#### `luot_truc_may`: thiết bị của máy – nhân viên (n–n có thuộc tính, QT-NV-07)
+
+Mỗi dòng là một lượt một nhân viên trực một máy cụ thể (một thiết bị), từ lúc nhận đến lúc giao. Lượt gắn với thiết bị chứ không gắn với tài khoản máy, vì nhiều máy tính bảng phục vụ dùng chung một tài khoản máy mà mỗi máy có người trực riêng. Giao ca là đóng lượt cũ và mở lượt mới, máy không đăng xuất.
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | PK | |
+| `thiet_bi_id` | `int` | FK → `thiet_bi`, NN | Thiết bị đang dùng của một tài khoản máy nghiệp vụ (không phải máy chấm công) |
+| `nhan_vien_id` | `int` | FK → `nhan_vien`, NN | Người trực |
+| `phan_ca_id` | `int` | FK → `phan_ca` | Dòng lịch ca cho phép nhận máy (cùng ngày, vị trí thuộc `vi_tri_nhan_may`) |
+| `danh_sach_dong_quan_id` | `int` | FK → `danh_sach_dong_quan` | Thay cho lịch ca khi nhận máy sau giờ ca theo danh sách đóng quán (QT-NV-04) |
+| `gio_nhan` | `datetime2(0)` | NN | |
+| `gio_giao` | `datetime2(0)` | CK > `gio_nhan` | Trống khi đang trực |
+
+Ràng buộc:
+
+- Có đúng một trong hai căn cứ: `phan_ca_id` hoặc `danh_sach_dong_quan_id`.
+- Mỗi thiết bị tối đa một lượt đang trực (UQ `thiet_bi_id` khi `gio_giao` trống).
+- Mọi chứng từ lập trên máy ghi người trực vào các cột người thực hiện (`nguoi_lap_id`, `nguoi_goi_id`…). Quyền theo ca, vai trong ca và khu vực xét theo người trực (mục 6.6).
 
 #### `lich_ca_tuan`: lịch ca tuần, phần đầu (F1.6.2)
 
@@ -636,6 +696,7 @@ Ví dụ ở mẫu 04, Trần Văn Nam vào 16:12, ra 00:14, không làm thêm �
 | `thoi_gian_chuan_phut` | `smallint` | NN, CK > 0 | Bếp trưởng đề xuất. Dùng tính hạn ra món (QT-BG-09) |
 | `co_dinh_muc` | `bit` | NN | `0` với khăn lạnh, đá viên: không giữ tồn, không trừ kho |
 | `hinh_anh` | `varchar(255)` | | Đường dẫn ảnh |
+| `an_khoi_ban_chay` | `bit` | NN, mặc định 0 | Chủ quán ẩn món khỏi danh sách món bán chạy hiển thị (QT-BC-06). Chủ quán không được thêm tay món không đủ điều kiện |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` | |
 | `ly_do_tam_ngung` | `nvarchar(25)` | CK `Hết tồn`, `Bếp báo hết`, `Quản lý ca tạm ngưng`, `Lô hết hạn` | Có giá trị khi `Tạm ngưng`. Món tạm ngưng vì `Hết tồn` tự mở lại khi có tồn. Món `Bếp báo hết` hoặc `Quản lý ca tạm ngưng` chỉ mở lại khi bếp hoặc quản lý ca mở bán lại (QT-TD-03, F1.2.4, F1.3.5). Lý do chi tiết ghi ở `nhat_ky_trang_thai_mon` |
 
@@ -1003,11 +1064,11 @@ Thủ kho dùng giờ hết tồn của hàng tươi để chỉnh lượng nh�
 | `id` | `int` | PK | |
 | `so_phieu` | `varchar(30)` | UQ, NN | `DP-20261110-07` (phòng VIP), `DB-…` (bàn thường) |
 | `loai` | `nvarchar(15)` | NN, CK `Đặt trước`, `Danh sách chờ` | Danh sách chờ là khách tại quầy khi hết bàn phù hợp |
-| `kenh` | `nvarchar(15)` | NN, CK `Tại quầy`, `Điện thoại`, `Zalo`, `App` | `App` là yêu cầu đặt bàn online (QT-KQ-07) |
+| `kenh` | `nvarchar(15)` | NN, CK `Tại quầy`, `Điện thoại`, `Zalo`, `Web` | `Web` là yêu cầu đặt bàn online trên web của quán (QT-KQ-07) |
 | `loai_ban` | `nvarchar(10)` | NN, CK `Thường`, `VIP` | Quyết định ai xác nhận và xếp (QT-BG-01) |
-| `tai_khoan_khach_id` | `int` | FK → `tai_khoan_khach` | Bắt buộc khi kênh `App` |
-| `ten_khach` | `nvarchar(100)` | | |
-| `sdt_khach` | `varchar(15)` | | Nhân viên chỉ thấy số đã che một phần (NFR-10) |
+| `tai_khoan_khach_id` | `int` | FK → `tai_khoan_khach` | Có khi thành viên đã đăng nhập lúc đặt. Đặt online **không cần tài khoản** (QT-KQ-07) |
+| `ten_khach` | `nvarchar(100)` | | Bắt buộc với kênh `Web` |
+| `sdt_khach` | `varchar(15)` | | Bắt buộc với kênh `Web`: báo kết quả xác nhận và tra cứu, hủy bằng số này. Nhân viên chỉ thấy số đã che một phần (NFR-10) |
 | `so_khach` | `smallint` | NN, CK > 0 | |
 | `khu_vuc_mong_muon_id` | `int` | FK → `khu_vuc` | |
 | `gio_hen` | `datetime2(0)` | NN | |
@@ -1015,11 +1076,11 @@ Thủ kho dùng giờ hết tồn của hàng tươi để chỉnh lượng nh�
 | `chan_tu`, `chan_den` | `datetime2(0)` | *(cache)* | Khung chặn trùng [`chan_tu`, `chan_den`). Bàn thường: [giờ hẹn, giờ hẹn + 2 giờ). Phòng VIP có decor: [giờ bắt đầu chuẩn bị decor, giờ hẹn + 2 giờ) (QT-BG-02) |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Chờ xác nhận`, `Bị từ chối`, `Chờ đến`, `Đã nhận bàn`, `Đã hủy`, `Không đến` | |
 | `thoi_diem_gui` | `datetime2(0)` | NN | Lúc khách gửi hoặc nhân viên tiếp nhận |
-| `nguoi_tiep_nhan_id` | `int` | FK → `nhan_vien` | Trống với kênh `App` |
+| `nguoi_tiep_nhan_id` | `int` | FK → `nhan_vien` | Trống với kênh `Web` |
 | `nguoi_xac_nhan_id` | `int` | FK → `nhan_vien` | Người chọn bàn: thu ngân phụ trách bàn hoặc quản lý ca |
 | `thoi_diem_xac_nhan` | `datetime2(0)` | | |
 | `ly_do_tu_choi` | `nvarchar(200)` | | Bắt buộc khi `Bị từ chối` |
-| `thoi_diem_huy` | `datetime2(0)` | | Mốc tính hoàn cọc (QT-BG-11). Với kênh `App` là giờ khách bấm hủy |
+| `thoi_diem_huy` | `datetime2(0)` | | Mốc tính hoàn cọc (QT-BG-11). Với kênh `Web` là giờ khách hủy (sau khi nhập mã xác nhận SMS, hoặc thành viên hủy trong tài khoản) |
 | `ben_huy` | `nvarchar(15)` | CK `Khách`, `Hệ thống`, `Nhân viên` | `Hệ thống` khi quá hạn cọc |
 | `ly_do_huy` | `nvarchar(200)` | | |
 | `ghi_chu` | `nvarchar(300)` | | |
@@ -1538,11 +1599,12 @@ CK: chỉ được lập khi `du_dieu_kien_hoan = 1`. Hủy muộn không lập 
 | `sdt` | `varchar(15)` | UQ khi có giá trị | Mỗi số điện thoại một tài khoản. Bị xóa khi khách xóa tài khoản |
 | `ho_ten` | `nvarchar(100)` | | |
 | `ngay_sinh` | `date` | | Dùng phát voucher sinh nhật |
+| `mat_khau_bam` | `varchar(255)` | | Đặt khi khách tự đăng ký (QT-KQ-01). Bắt buộc khi `Hoạt động`; trống khi `Chưa kích hoạt` (thu ngân tạo nhanh) và khi `Đã xóa`. Quy tắc ít nhất 8 ký tự, có chữ và số kiểm tra ở ứng dụng trước khi băm |
 | `dong_y_dieu_khoan_luc` | `datetime2(0)` | | Chỉ lưu họ tên, ngày sinh sau khi khách đồng ý (NFR-10) |
 | `kenh_tao` | `nvarchar(25)` | NN, CK `Tự đăng ký`, `Thu ngân tạo nhanh` | |
 | `nguoi_tao_id` | `int` | FK → `nhan_vien` | Có khi thu ngân tạo nhanh |
 | `ngay_dang_ky` | `datetime2(0)` | NN | |
-| `trang_thai` | `nvarchar(20)` | NN, CK `Chưa kích hoạt`, `Hoạt động`, `Đã khóa`, `Đã xóa` *(đề xuất thêm)* | Tài khoản chưa kích hoạt tích được điểm nhưng chưa dùng được điểm và voucher |
+| `trang_thai` | `nvarchar(20)` | NN, CK `Chưa kích hoạt`, `Hoạt động`, `Đã khóa`, `Đã xóa` *(đề xuất thêm)* | Tài khoản chưa kích hoạt tích được điểm nhưng chưa dùng được điểm và voucher. Khách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu) thì chuyển `Hoạt động` và giữ điểm đã tích |
 | `hang_thanh_vien_id` | `int` | FK, NN | Mặc định hạng Thành viên |
 | `diem_hien_co` | `int` | NN, CK ≥ 0 *(cache)* | Tổng `giao_dich_diem.so_diem` |
 | `chi_tieu_12_thang` | `decimal(14,0)` | *(cache)* | Tính ở lần xét hạng gần nhất |
@@ -1554,14 +1616,29 @@ Bảng tách hẳn khỏi `tai_khoan` của nhân viên và không có cột vai
 
 **Khi khách xóa tài khoản** (đề xuất), trong một giao dịch:
 
-1. Xóa `sdt`, `ho_ten`, `ngay_sinh` và chuyển trạng thái sang `Đã xóa`.
+1. Khách nhập lại mật khẩu (QT-KQ-01). Xóa `sdt`, `mat_khau_bam`, `ho_ten`, `ngay_sinh` và chuyển trạng thái sang `Đã xóa`.
 2. Ghi một dòng `giao_dich_diem` loại `Hủy do xóa tài khoản` để đưa điểm về 0.
 3. Chuyển voucher còn hiệu lực sang `Hết hạn`.
 4. Đặt `hoa_don.tai_khoan_khach_id = NULL` trên hóa đơn cũ. Hóa đơn giữ nguyên số tiền nhưng không còn liên kết với khách.
 
 Giữ lại dòng tài khoản đã ẩn danh, không xóa hẳn, để các khóa ngoại từ sổ điểm và voucher không bị gãy.
 
-Mã OTP do dịch vụ gửi tin nhắn quản lý. Nếu tự lưu thì thêm bảng kỹ thuật `ma_otp` (`sdt`, `ma_bam`, `het_han`, `so_lan_thu`), không tính vào danh sách bảng nghiệp vụ.
+#### `ma_xac_nhan_sms`: mã xác nhận gửi qua SMS (QT-KQ-01, 07)
+
+Mã dùng khi khách đăng ký thành viên, đặt lại mật khẩu, và khi khách không có tài khoản hủy đặt bàn online.
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | PK | |
+| `sdt` | `varchar(15)` | NN | Số nhận mã |
+| `muc_dich` | `nvarchar(20)` | NN, CK `Đăng ký`, `Quên mật khẩu`, `Hủy đặt bàn` | |
+| `dat_ban_id` | `int` | FK → `dat_ban` | Có khi và chỉ khi mục đích `Hủy đặt bàn` |
+| `ma_bam` | `varchar(255)` | NN | Không lưu mã gốc |
+| `thoi_diem_gui` | `datetime2(0)` | NN | |
+| `het_han` | `datetime2(0)` | NN, CK > `thoi_diem_gui` | Ví dụ 5 phút sau khi gửi *(giả định)* |
+| `so_lan_thu` | `tinyint` | NN, mặc định 0 | Nhập sai quá 5 lần thì mã hết hiệu lực *(giả định)* |
+| `da_dung_luc` | `datetime2(0)` | | Mã chỉ dùng một lần |
+
 
 #### `chinh_sach_diem`: chính sách điểm (F1.8.7)
 
@@ -1678,7 +1755,7 @@ Ràng buộc: `trang_thai IN ('Đang dùng','Đã dùng')` khi và chỉ khi `ho
 
 ### 3.9. Báo cáo (TV2, BFD F1.7)
 
-Báo cáo đọc trực tiếp từ dữ liệu nghiệp vụ qua các view ở mục 9. Chỉ **báo cáo ngày đã chốt** được lưu lại, để số liệu đã chốt không đổi nữa (QT-BC-04).
+Báo cáo đọc trực tiếp từ dữ liệu nghiệp vụ qua các view ở mục 9. Chỉ **báo cáo ngày đã chốt** và **danh sách món bán chạy hiển thị** được lưu lại: báo cáo ngày để số liệu đã chốt không đổi nữa (QT-BC-04), danh sách bán chạy để app khách và app phục vụ đọc nhanh mà không tính lại 30 ngày mỗi lần mở thực đơn (QT-BC-06).
 
 #### `bao_cao_ngay`: báo cáo ngày (F1.7.6)
 
@@ -1709,6 +1786,33 @@ Báo cáo ngày đã chốt không sửa. Phát sinh sau khi chốt thì ghi và
 | `phuong_thuc_tt_id` | `int` | PK, FK | |
 | `so_tien` | `decimal(14,0)` | NN | Tiền mặt 19.200.000 (đã trừ hoàn), chuyển khoản 26.950.000, thẻ 2.500.000 |
 
+#### `ds_ban_chay`: danh sách món bán chạy hiển thị, phần đầu (QT-BC-06, YC-BC-07)
+
+Hệ thống lập một danh sách mỗi ngày, ngay sau khi chốt báo cáo ngày (7.15).
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `ngay_kd` | `date` | PK, FK → `bao_cao_ngay` | Ngày vừa chốt |
+| `ky_tu`, `ky_den` | `date` | NN | Kỳ tính: 30 ngày kinh doanh đã chốt gần nhất *(giả định)* |
+| `so_ngay_chot` | `smallint` | NN, CK ≥ 7 | Chưa đủ 7 ngày đã chốt thì không lập danh sách |
+| `so_order` | `int` | NN | Số order đã thanh toán trong kỳ. Dưới 100 thì không dùng lý do tỷ lệ (QT-KQ-09) |
+| `thoi_diem_lap` | `datetime2(0)` | NN | |
+
+#### `dong_ds_ban_chay`: danh sách bán chạy – món (n–n có thuộc tính, QT-BC-06, QT-KQ-09)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `ngay_kd` | `date` | PK, FK → `ds_ban_chay` | |
+| `mon_id` | `int` | PK, FK → `mon` | Lúc lập phải `Đang bán`, không bị ẩn, có trên thực đơn từ 7 ngày, bán từ 30 phần trong kỳ *(giả định)* |
+| `loai_nhom` | `nvarchar(10)` | NN, CK `Món ăn`, `Đồ uống` | Xếp riêng hai loại: 6 món ăn, 2 đồ uống *(giả định)* |
+| `thu_hang` | `tinyint` | NN | Theo số lượng bán, không theo doanh thu |
+| `so_luong` | `int` | NN | Số lượng bán trong kỳ, đếm theo QT-BC-02 |
+| `ty_le_order` | `decimal(5,2)` | | Tỷ lệ order có món (%) |
+| `hang_trong_nhom` | `tinyint` | NN | Thứ hạng trong nhóm món |
+| `ly_do_hien_thi` | `nvarchar(100)` | NN | Một dòng lý do có số liệu, ví dụ "Bán chạy nhất nhóm Lẩu" (QT-KQ-09) |
+
+UQ (`ngay_kd`, `loai_nhom`, `thu_hang`). App đọc danh sách mới nhất qua view `v_ban_chay_hien_hanh`. Món `Tạm ngưng` vẫn giữ thứ hạng nhưng hiện là hết món.
+
 #### `ghi_chu_bao_cao`: ghi chú tham chiếu sau chốt
 
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
@@ -1724,7 +1828,7 @@ Báo cáo ngày đã chốt không sửa. Phát sinh sau khi chốt thì ghi và
 
 ## 4. Quan hệ n–n có thuộc tính
 
-Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả nhóm. Bản thiết kế giữ đủ 13 quan hệ của README §8.5 và thêm 7 quan hệ.
+Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả nhóm. Bản thiết kế giữ đủ 13 quan hệ của README §8.5 và thêm 9 quan hệ.
 
 | # | Quan hệ | Bảng liên kết | Thuộc tính của liên kết | Quy tắc | Thành viên |
 | ---: | --- | --- | --- | --- | --- |
@@ -1748,10 +1852,12 @@ Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả n
 | 18 | Ca – Vị trí | `dinh_bien` | Loại ngày, số tối thiểu | QT-NV-02 | Chung |
 | 19 | Phiếu điều chỉnh – Nguyên liệu | `dong_dieu_chinh` | Lô, dòng gốc, số trước, số sau, thay đổi tồn, đơn giá trước và sau | QT-KH-01, 04 | TV1 |
 | 20 | Phiếu đăng ký ca – Ca | `dong_dang_ky_ca` | Ngày, ghi chú | YC-NV-02 | TV2 |
+| 21 | Thiết bị của máy – Nhân viên | `luot_truc_may` | Giờ nhận, giờ giao, lịch ca hoặc danh sách đóng quán làm căn cứ | QT-NV-07 | TV2 |
+| 22 | Danh sách bán chạy – Món | `dong_ds_ban_chay` | Loại nhóm, thứ hạng, số lượng, tỷ lệ order, hạng trong nhóm, dòng lý do | QT-BC-06, QT-KQ-09 | TV2 |
 
-TV1 có 10 quan hệ (số 1–6, 14–16, 19), TV2 có 9 (số 7–13, 17, 20). Như vậy vượt xa mức ≥3 của checklist.
+TV1 có 10 quan hệ (số 1–6, 14–16, 19), TV2 có 11 (số 7–13, 17, 20–22). Như vậy vượt xa mức ≥3 của checklist.
 
-Bảng `ctgg_nhom_mon`, `ban_lien_ke`, `phan_cong_decor` cũng là quan hệ n–n nhưng không có thuộc tính, nên không tính.
+Bảng `ctgg_nhom_mon`, `ban_lien_ke`, `phan_cong_decor`, `vi_tri_nhan_may` cũng là quan hệ n–n nhưng không có thuộc tính, nên không tính.
 
 ## 5. Tập trạng thái trong cơ sở dữ liệu
 
@@ -1771,7 +1877,7 @@ Cột trạng thái lưu đúng tên trong tài liệu và có `CHECK` giới h�
 | Hóa đơn | `hoa_don.trang_thai` | `Tạm`, `Đã hủy`, `Đã thanh toán` | 7.6, 7.7, cùng mọi giao dịch làm order thay đổi |
 | Lô hàng | `lo_hang.trang_thai` | `Bình thường`, `Cận hạn`, `Hết hạn` | Mục 8 (đầu ngày) |
 | Chênh lệch kiểm kê | `dong_kiem_ke.trang_thai` | `Chờ duyệt`, `Đã duyệt` | 7.10 |
-| Tài khoản khách | `tai_khoan_khach.trang_thai` | `Chưa kích hoạt`, `Hoạt động`, `Đã khóa`, thêm `Đã xóa` *(đề xuất)* | Khách kích hoạt bằng OTP, chủ quán khóa, khách xóa |
+| Tài khoản khách | `tai_khoan_khach.trang_thai` | `Chưa kích hoạt`, `Hoạt động`, `Đã khóa`, thêm `Đã xóa` *(đề xuất)* | Khách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu), chủ quán khóa, khách xóa |
 | Voucher | `voucher.trang_thai` | `Còn hiệu lực`, `Đang dùng`, `Đã dùng`, `Hết hạn` | 7.6, 7.7; mục 8 (hết hạn) |
 | Báo cáo ngày | `bao_cao_ngay.trang_thai` | `Chưa chốt`, `Đã chốt` | 7.15 |
 
@@ -1783,7 +1889,7 @@ Cột trạng thái lưu đúng tên trong tài liệu và có `CHECK` giới h�
 | Dòng lịch ca | `phan_ca.trang_thai` | `Hiệu lực`, `Đã đổi` |
 | Phiếu đăng ký ca | `phieu_dang_ky_ca.trang_thai` | `Nháp`, `Đã gửi` |
 | Phiếu đổi ca | `phieu_doi_ca.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối` |
-| Tài khoản nhân viên | `tai_khoan.trang_thai` | `Hoạt động`, `Đã khóa` |
+| Tài khoản cá nhân và tài khoản máy | `tai_khoan.trang_thai` | `Hoạt động`, `Đã khóa` |
 | Nhân viên | `nhan_vien.trang_thai` | `Đang làm`, `Đã nghỉ` |
 | Phiếu ban hành giá | `phieu_ban_hanh_gia.trang_thai` | `Nháp`, `Đã ban hành` |
 | Phiếu đề nghị nhập | `phieu_de_nghi_nhap.trang_thai` | `Mới`, `Đã đặt hàng`, `Đã nhận`, `Hủy` |
@@ -1890,6 +1996,11 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Dòng điều chỉnh khớp chứng từ gốc: dòng nhập, dòng xuất thuộc đúng phiếu gốc và đúng nguyên liệu; dấu của `thay_doi_ton` khớp loại phiếu | Trigger trên `dong_dieu_chinh` | QT-KH-01 |
 | Ngày đăng ký ca nằm trong tuần của phiếu đăng ký | Trigger trên `dong_dang_ky_ca` | F1.6.10 |
 | Quản lý ca tạm ngưng món phải ghi lý do | CHECK trên `nhat_ky_trang_thai_mon` | F1.3.5 |
+| Tài khoản cá nhân có nhân viên, không có loại máy; tài khoản máy ngược lại; vai trò chỉ cấp cho tài khoản cá nhân | CHECK trên `tai_khoan`, trigger trên `phan_quyen` | QT-NV-01, 07 |
+| Người trực có lịch ca trong ngày ở vị trí máy nhận, hoặc có tên trong danh sách đóng quán; mỗi thiết bị một lượt đang trực | Trigger và chỉ mục duy nhất trên `luot_truc_may` | QT-NV-07 |
+| Thành viên `Hoạt động` phải có mật khẩu; tài khoản tạo nhanh và tài khoản đã xóa không có | CHECK trên `tai_khoan_khach` | QT-KQ-01 |
+| Đặt bàn qua web phải có họ tên và số điện thoại, không bắt buộc tài khoản | CHECK trên `dat_ban` | QT-KQ-07 |
+| Món bị ẩn hoặc không `Đang bán` không vào danh sách bán chạy | Trigger trên `dong_ds_ban_chay` | QT-BC-06 |
 | Yêu cầu decor chỉ cho đặt trước phòng VIP, và lập đủ sớm theo thời gian đặt trước tối thiểu của gói | Thủ tục 7.12 | QT-BG-10 |
 | Một nhân viên không có hai ca trùng giờ | Trigger trên `phan_ca` so khoảng giờ của `ca_lam_viec` | QT-NV-02 |
 | Ca B có đúng một người `Phụ trách bàn` và một người `Thanh toán`; ca A một người `Cả hai` | Kiểm tra khi trình duyệt lịch tuần | QT-BG-01, QT-NV-06 |
@@ -1930,7 +2041,7 @@ Lý do lưu cache tồn kho thay vì tính mỗi lần: kiểm tra tồn khi g�
 
 ### 6.6. Phân quyền theo ca trên dữ liệu (QT-NV-04, QT-NV-06, NFR-01)
 
-Mọi thủ tục nghiệp vụ gọi hàm `fn_duoc_thao_tac(@nhan_vien_id, @thoi_diem, @viec)`. Hàm trả về đúng nếu thỏa một trong ba điều kiện:
+Mọi thủ tục nghiệp vụ gọi hàm `fn_duoc_thao_tac(@nhan_vien_id, @thoi_diem, @viec)`. Trên tài khoản máy, `@nhan_vien_id` là **người trực** của lượt đang mở trên thiết bị đó (`luot_truc_may`), và việc phải thuộc vai trò của máy (QT-NV-07, NFR-01). Trên tài khoản cá nhân, `@nhan_vien_id` là chủ tài khoản. Hàm trả về đúng nếu thỏa một trong ba điều kiện:
 
 1. Nhân viên có vai trò `CHU_QUAN`, là vai trò không giới hạn ca.
 2. Thỏa cả hai ý sau:
@@ -2187,6 +2298,7 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
    - Không còn order `Đang mở` thuộc ngày kinh doanh.
 2. Tính số liệu từ các view ở mục 9. Ghi `bao_cao_ngay` → `Đã chốt` và ghi `bao_cao_ngay_pttt`.
 3. Ghi `danh_sach_dong_quan.thoi_diem_khoa` = thời điểm chốt. Quyền tạm của danh sách đóng quán hết hiệu lực ngay.
+4. Nếu đã có từ 7 ngày chốt: lập `ds_ban_chay` và `dong_ds_ban_chay` cho ngày vừa chốt theo QT-BC-06, chọn dòng lý do theo QT-KQ-09 (BFD §4).
 
 ### 7.16. Lập lịch ca và chấm công (UC-11, F1.6.2, F1.6.6)
 
@@ -2214,6 +2326,19 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
 5. Món đang `Tạm ngưng` vì `Hết tồn` mà có lại số phần còn bán thì mở bán lại (BFD §4).
 
 Ví dụ: PN-20261114-02 ghi 5 két bia nhưng thực nhận 4 két. Phiếu điều chỉnh có một dòng: dòng nhập bia, lô BHN-261114, trước 120 chai, sau 96 chai, thay đổi tồn −24, sinh giao dịch `Điều chỉnh` −24 chai với đơn giá 12.500.
+
+### 7.18. Nhận máy, giao máy (F1.0.1, QT-NV-07)
+
+1. Máy gửi `ma_dinh_danh` khi đăng nhập bằng tài khoản máy. Thiết bị phải thuộc `thiet_bi` đang dùng của tài khoản đó, nếu không thì từ chối.
+2. Màn hình liệt kê người được chọn làm người trực:
+   - nhân viên có `phan_ca` `Hiệu lực` trong ngày, vị trí thuộc `vi_tri_nhan_may` của máy;
+   - hoặc nhân viên có tên trong `danh_sach_dong_quan` của ngày, với việc tương ứng, khi danh sách chưa khóa.
+3. Nhân viên chọn tên mình, nhập mã PIN. Ứng dụng so với `tai_khoan.ma_pin_bam` của tài khoản cá nhân người đó.
+4. Đóng lượt đang mở của thiết bị (ghi `gio_giao`), mở `luot_truc_may` mới cho thiết bị đó. Máy không đăng xuất.
+5. Từ đó mọi chứng từ lập trên máy ghi người trực. `nhat_ky_thao_tac` ghi thêm `tai_khoan_id` của máy.
+6. Màn hình tự khóa sau `phut_tu_khoa`; mở lại bằng PIN của chính người trực.
+
+Ví dụ QT-NV-07: Lê Thị Hoa (thu ngân thanh toán) đang trực máy thu ngân bấm xếp khách vào B03. Thủ tục xếp bàn kiểm tra vai trong ca của người trực (`Thanh toán`), nên từ chối. Đổi người trực sang Đặng Thu Hằng (`Phụ trách bàn`) thì xếp được.
 
 ## 8. Xử lý theo giờ
 
@@ -2290,6 +2415,30 @@ Ví dụ ở mẫu 01, bia Hà Nội lúc 18:44:
 - số phần còn bán = **268**, đúng số app hiện khi gửi dòng bia của B05
 
 Ví dụ QT-KH-06: mực sổ sách 2,1 kg, đang giữ 1,8 kg, định mức 0,3 kg/đĩa. Số phần còn bán = floor(0,3 ÷ 0,3) = **1**.
+
+```sql
+-- Danh sách bán chạy mới nhất cho app khách, app phục vụ (QT-BC-06, QT-KQ-09)
+CREATE VIEW v_ban_chay_hien_hanh AS
+SELECT d.*, m.ten, m.trang_thai
+FROM dong_ds_ban_chay d
+JOIN mon m ON m.id = d.mon_id
+WHERE d.ngay_kd = (SELECT max(ngay_kd) FROM ds_ban_chay);
+
+-- Lỗi đang ghi nhận trên trang cá nhân (QT-NV-08)
+CREATE VIEW v_loi_nhan_vien AS
+SELECT p.nhan_vien_id, p.ngay AS ngay_kd, 'Đi muộn' AS loai_loi, c.di_muon_phut || ' phút' AS chi_tiet
+  FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE c.di_muon_phut > 0
+UNION ALL
+SELECT p.nhan_vien_id, p.ngay, 'Về sớm', c.ve_som_phut || ' phút'
+  FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE c.ve_som_phut > 0
+UNION ALL
+SELECT p.nhan_vien_id, p.ngay, 'Quên chấm công, đã bổ sung', c.ly_do_bo_sung
+  FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE c.la_bo_sung = 1
+UNION ALL
+SELECT h.nguoi_de_nghi_id, date(h.thoi_diem_de_nghi, '-6 hours'), 'Hủy món sau chế biến', m.ten || ' × ' || h.so_luong
+  FROM huy_mon h JOIN dong_order d ON d.id = h.dong_order_id JOIN mon m ON m.id = d.mon_id
+ WHERE h.giai_doan = 'Sau chế biến' AND h.trang_thai = 'Đã duyệt';
+```
 
 **Các báo cáo chính**
 
@@ -2455,6 +2604,14 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 | `phieu_xuat` | XD-20261115-01, `Xuất vật tư decor`: 30 bóng xanh dương, 20 bóng trắng, 1 bóng số "30", 6 nến bàn, 1 cuộn băng dính |
 | `hoa_don` | HD-20261115-0052: tạm tính 4.200.000, KM-11 giảm 130.000, phụ thu phòng riêng 407.000, phí decor 900.000, `tong_cong` 5.377.000, `tru_coc` 450.000, `tong_phai_tra` 4.927.000. Nếu có gắn tài khoản: floor((4.927.000 − 900.000 + 450.000) ÷ 10.000) = 447 điểm |
 
+### 10.6. Tài khoản và người trực máy (QT-NV-07)
+
+- 13 tài khoản cá nhân, mỗi nhân viên có tên trong biểu mẫu một tài khoản.
+- 6 tài khoản máy, mỗi máy gắn thiết bị của mình: máy thu ngân, máy phục vụ (ba máy tính bảng: tầng 1, sân, tầng 2, mỗi máy một lượt trực riêng), máy bếp, máy quầy bar, máy kho, máy chấm công.
+- Lượt trực ngày 14/11 trên máy thu ngân *(giả định cách giao máy, biểu mẫu không ghi)*: Vũ Thị Ngân 10:00–16:00; Đặng Thu Hằng 16:00–21:45, trong lượt này xếp B05 lúc 18:40; Lê Thị Hoa từ 21:45, trong lượt này lập hóa đơn, thu tiền B05 và chốt ca lúc 00:40.
+- Một đặt bàn online của khách không có tài khoản, theo ví dụ QT-KQ-07: sân 6 người ngày 21/11, xếp bàn S04.
+- Chưa có danh sách bán chạy, vì seed mới có 1 ngày đã chốt, chưa đủ 7 ngày.
+
 ## 11. Vấn đề còn mở cần nhóm chốt
 
 | # | Vấn đề | Phương án trong bản này | Ảnh hưởng |
@@ -2474,16 +2631,19 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 | 13 | Phiếu điều chỉnh sửa chứng từ kho (F1.4.15) có cần duyệt không. BFD chỉ ghi người dùng là thủ kho | Không bắt duyệt; cột `nguoi_duyet_id` để trống được với loại sửa chứng từ | F1.4.15, QT-KH-01 |
 | 14 | Sửa đơn giá nhập khi một phần lô đã bán: giá vốn của phần đã bán có tính lại không | Không tính lại; phần chênh dồn vào giá vốn của hàng đang tồn | QT-KH-01, báo cáo giá vốn |
 | 15 | "Gửi đăng ký ca trước thứ Năm": hạn là 00:00 hay hết ngày thứ Năm, và gửi muộn có bị chặn không | Hạn 00:00 thứ Năm của tuần trước; gửi muộn vẫn nhận nhưng gắn cờ `dung_han = 0` | F1.6.10 |
+| 16 | Mô hình tài khoản máy và người trực (QT-NV-07), đặt bàn không cần tài khoản, mật khẩu thành viên (QT-KQ-01, 07), món bán chạy (QT-BC-06, QT-KQ-09) mới có trên nhánh `docs/giao-dien-he-thong`, chưa vào `main` | Thiết kế đã theo mô hình mới. Nếu nhóm không chốt các quy tắc này thì phải bỏ các bảng `thiet_bi`, `vi_tri_nhan_may`, `luot_truc_may`, `ma_xac_nhan_sms`, `ds_ban_chay`, `dong_ds_ban_chay` | README §5, NV04, NV05 |
+| 17 | Ca B có hai thu ngân (phụ trách bàn, thanh toán) dùng chung một máy thu ngân rồi đổi người trực, hay mỗi người một máy. Ví dụ QT-NV-07 cho thấy dùng chung | Cho phép cả hai: lượt trực gắn với thiết bị, nên một máy dùng chung thì đổi người trực; hai máy thì là hai thiết bị cùng tài khoản máy thu ngân, mỗi thiết bị một người trực | QT-NV-07, QT-BG-01 |
+| 18 | Mã xác nhận SMS lưu trong cơ sở dữ liệu hay giao hẳn cho dịch vụ SMS | Lưu bảng `ma_xac_nhan_sms` (mã đã băm, hạn, số lần thử), vì hủy đặt bàn cần gắn mã với đúng đặt bàn | QT-KQ-01, 07 |
 
 **Đối chiếu checklist mục 3.2:**
 
-- Có 20 quan hệ n–n có thuộc tính: TV1 có 10, TV2 có 9 (mục 4).
+- Có 22 quan hệ n–n có thuộc tính: TV1 có 10, TV2 có 11 (mục 4).
 - Mọi thực thể ở README §8.5 đều có bảng tương ứng, có ghi chú khi gộp (mục 2.1).
 - Các thực thể nhiều trạng thái có cột trạng thái với tập giá trị cố định (mục 5), dùng được để vẽ sơ đồ trạng thái.
 
 **Việc tiếp theo:**
 
-1. Nhóm chốt 15 vấn đề trên.
+1. Nhóm chốt 18 vấn đề trên.
 2. Vẽ ERD chính thức từ mục 2 và 3.
 3. Viết script `CREATE TABLE` đầy đủ kèm dữ liệu mẫu ở mục 10 để chạy thử các truy vấn ở mục 9.
 4. Cập nhật README §8.5 để trỏ sang tài liệu này.
