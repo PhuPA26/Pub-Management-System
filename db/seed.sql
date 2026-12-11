@@ -71,6 +71,9 @@ INSERT INTO dinh_bien (ca_lam_viec_id, vi_tri_id, loai_ngay, so_toi_thieu) VALUE
 INSERT INTO phuong_thuc_tt (id, ma, ten, la_tien_mat, bat_buoc_ma_gd) VALUES
 (1, 'TM', 'Tiền mặt', 1, 0), (2, 'CK', 'Chuyển khoản', 0, 1),
 (3, 'THE', 'Thẻ', 0, 1), (4, 'VI', 'Ví điện tử', 0, 1);
+-- Tài khoản nhận chuyển khoản để sinh QR theo số hóa đơn (F1.0.5). Số liệu giả định.
+UPDATE phuong_thuc_tt SET ngan_hang = 'Ngân hàng A (giả định)', so_tai_khoan = '0123456789',
+       chu_tai_khoan = 'TRINH VAN QUE' WHERE ma = 'CK';
 
 INSERT INTO khu_vuc (id, ma, ten, loai_xep, la_phong_rieng) VALUES
 (1, 'T1',  'Tầng 1',               'Thường', 0),
@@ -434,6 +437,11 @@ INSERT INTO dong_nhap (id, phieu_nhap_id, nguyen_lieu_id, dvt_nhap, so_luong_gia
 (4, 2, 2, 'thùng', 2,   0,   24, 220000, 'COC-261114', '2027-06-20', NULL),
 (5, 3, 3, 'kg',    3.0, 0,   1,  380000, 'TOM-261114', '2027-02-14', NULL);
 
+-- Bếp và bar xác nhận đã nhận hàng của trạm mình khi vào ca (F1.4.4). Giờ xác nhận giả định:
+-- bếp trưởng vào ca 14:00, pha chế vào ca B 16:00.
+UPDATE dong_nhap SET nguoi_nhan_id = 11, thoi_diem_nhan = '2026-11-14 14:05:00' WHERE id IN (1, 2, 5);
+UPDATE dong_nhap SET nguoi_nhan_id = 12, thoi_diem_nhan = '2026-11-14 16:10:00' WHERE id IN (3, 4);
+
 INSERT INTO lo_hang (id, nguyen_lieu_id, ma_lo, dong_nhap_id, han_su_dung, so_luong_nhap) VALUES
 (8,  1, 'BHN-261114', 3, '2027-10-05', 120),
 (9,  2, 'COC-261114', 4, '2027-06-20', 48),
@@ -781,5 +789,13 @@ INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, s
 UPDATE dat_ban SET trang_thai = 'Chờ đến', ban_id = 20, chan_tu = '2026-11-21 19:00:00', chan_den = '2026-11-21 21:00:00',
        nguoi_xac_nhan_id = 4, thoi_diem_xac_nhan = '2026-11-20 10:20:00'
  WHERE id = 2;
+
+-- Yêu cầu đặt phòng VIP từ web kèm gói decor khách chọn (F1.8.4), chờ quản lý ca xác nhận trên
+-- F1.1.5. Khi xác nhận, quản lý ca chọn phòng và lập yeu_cau_decor với gói lấy từ goi_decor_mong_muon_id.
+-- Toàn bộ số liệu là giả định.
+INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id,
+                     goi_decor_mong_muon_id, gio_hen, trang_thai, thoi_diem_gui, ghi_chu) VALUES
+(3, 'DP-20261120-01', 'Đặt trước', 'Web', 'VIP', 'Chị Thảo (giả định)', '0944000022', 10, 3,
+    2, '2026-11-22 19:00:00', 'Chờ xác nhận', '2026-11-20 11:00:00', 'Sinh nhật mẹ, chữ HAPPY BIRTHDAY MẸ');
 
 COMMIT;

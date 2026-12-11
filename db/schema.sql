@@ -124,9 +124,15 @@ CREATE TABLE phuong_thuc_tt (
     ten             TEXT NOT NULL,
     la_tien_mat     INTEGER NOT NULL DEFAULT 0 CHECK (la_tien_mat IN (0, 1)),
     bat_buoc_ma_gd  INTEGER NOT NULL DEFAULT 0 CHECK (bat_buoc_ma_gd IN (0, 1)),  -- QT-HD-04
+    -- Tài khoản nhận chuyển khoản để sinh QR theo số hóa đơn (F1.0.5, F1.5.3, F1.5.7)
+    ngan_hang       TEXT,
+    so_tai_khoan    TEXT,
+    chu_tai_khoan   TEXT,
     dang_dung       INTEGER NOT NULL DEFAULT 1 CHECK (dang_dung IN (0, 1)),
     tao_boi INTEGER REFERENCES nhan_vien(id), tao_luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-    sua_boi INTEGER REFERENCES nhan_vien(id), sua_luc TEXT
+    sua_boi INTEGER REFERENCES nhan_vien(id), sua_luc TEXT,
+    CHECK ((ngan_hang IS NULL) = (so_tai_khoan IS NULL) AND (ngan_hang IS NULL) = (chu_tai_khoan IS NULL)),
+    CHECK (so_tai_khoan IS NULL OR la_tien_mat = 0)
 ) STRICT;
 
 CREATE TABLE nhat_ky_thao_tac (                                -- NFR-03, chỉ thêm
@@ -550,7 +556,12 @@ CREATE TABLE dong_nhap (                                       -- n–n phiếu 
     han_su_dung         TEXT,
     ngay_san_xuat       TEXT,
     ghi_chu             TEXT,
-    CHECK (so_luong_tra_lai < so_luong_giao)
+    -- Bếp hoặc bar xác nhận đã nhận hàng của trạm mình trong ngày (F1.4.4, README §5.3).
+    -- Chỉ là xác nhận, không đổi tồn: tồn đã ghi lúc thủ kho lưu phiếu.
+    nguoi_nhan_id       INTEGER REFERENCES nhan_vien(id),
+    thoi_diem_nhan      TEXT,
+    CHECK (so_luong_tra_lai < so_luong_giao),
+    CHECK ((nguoi_nhan_id IS NULL) = (thoi_diem_nhan IS NULL))
 ) STRICT;
 
 CREATE TABLE phieu_xuat (                                      -- F1.4.5..F1.4.9
@@ -735,6 +746,7 @@ CREATE TABLE dat_ban (                                         -- F1.1.2, F1.1.5
     sdt_khach               TEXT,
     so_khach                INTEGER NOT NULL CHECK (so_khach > 0),
     khu_vuc_mong_muon_id    INTEGER REFERENCES khu_vuc(id),
+    goi_decor_mong_muon_id  INTEGER REFERENCES goi_decor(id),  -- gói khách chọn khi đặt phòng VIP trên web (F1.8.4)
     gio_hen                 TEXT NOT NULL,
     ban_id                  INTEGER REFERENCES ban(id),
     chan_tu                 TEXT,                              -- khung chặn trùng [chan_tu, chan_den)
@@ -755,7 +767,9 @@ CREATE TABLE dat_ban (                                         -- F1.1.2, F1.1.5
     CHECK (trang_thai <> 'Bị từ chối' OR ly_do_tu_choi IS NOT NULL),
     CHECK (trang_thai <> 'Đã hủy' OR (thoi_diem_huy IS NOT NULL AND ben_huy IS NOT NULL)),
     CHECK (trang_thai NOT IN ('Chờ đến', 'Đã nhận bàn') OR loai = 'Danh sách chờ' OR ban_id IS NOT NULL),
-    CHECK (chan_tu IS NULL OR chan_den > chan_tu)
+    CHECK (chan_tu IS NULL OR chan_den > chan_tu),
+    -- Gói decor chỉ đi kèm đặt trước phòng VIP (QT-BG-10)
+    CHECK (goi_decor_mong_muon_id IS NULL OR (loai_ban = 'VIP' AND loai = 'Đặt trước'))
 ) STRICT;
 
 CREATE INDEX ix_dat_ban_ban ON dat_ban (ban_id, chan_tu);
@@ -2075,16 +2089,33 @@ BEGIN
                       AND d.chan_tu < NEW.chan_den AND NEW.chan_tu < d.chan_den);
 END;
 
--- Yêu cầu decor chỉ cho đặt trước phòng VIP, đặt đủ sớm theo gói (QT-BG-10)
+-- Yêu cầu decor chỉ cho đặt trước phòng VIP, đặt đủ sớm theo gói (QT-BG-10).
+-- Mốc tính: lúc quản lý ca lập yêu cầu; với yêu cầu khách gửi từ web kèm gói thì là
+-- lúc khách gửi (dat_ban.thoi_diem_gui), để khách không bị chặn vì nhân viên xác nhận chậm
+-- (đề xuất, thiết kế mục 11 vấn đề 19).
 CREATE TRIGGER trg_yeu_cau_decor_them BEFORE INSERT ON yeu_cau_decor
 BEGIN
     SELECT RAISE(ABORT, 'QT-BG-10: yêu cầu decor chỉ gắn với đặt trước phòng VIP')
      WHERE NOT EXISTS (SELECT 1 FROM dat_ban WHERE id = NEW.dat_ban_id
                         AND loai_ban = 'VIP' AND loai = 'Đặt trước');
     SELECT RAISE(ABORT, 'QT-BG-10: chưa đủ thời gian đặt trước tối thiểu của gói decor')
-     WHERE NEW.thoi_diem_tao > (SELECT datetime(d.gio_hen, '-' || g.dat_truoc_toi_thieu_gio || ' hours')
-                                  FROM dat_ban d, goi_decor g
-                                 WHERE d.id = NEW.dat_ban_id AND g.id = NEW.goi_decor_id);
+     WHERE (SELECT CASE WHEN d.kenh = 'Web' AND d.goi_decor_mong_muon_id IS NOT NULL
+                        THEN d.thoi_diem_gui ELSE NEW.thoi_diem_tao END
+              FROM dat_ban d WHERE d.id = NEW.dat_ban_id)
+         > (SELECT datetime(d.gio_hen, '-' || g.dat_truoc_toi_thieu_gio || ' hours')
+              FROM dat_ban d, goi_decor g
+             WHERE d.id = NEW.dat_ban_id AND g.id = NEW.goi_decor_id);
+END;
+
+-- Khách chọn gói trên web: gói phải đang dùng và còn đủ thời gian đặt trước tối thiểu (QT-BG-10, QT-KQ-07)
+CREATE TRIGGER trg_dat_ban_goi_decor BEFORE INSERT ON dat_ban
+WHEN NEW.goi_decor_mong_muon_id IS NOT NULL
+BEGIN
+    SELECT RAISE(ABORT, 'QT-BG-10: gói decor đã ngừng dùng')
+     WHERE (SELECT dang_dung FROM goi_decor WHERE id = NEW.goi_decor_mong_muon_id) = 0;
+    SELECT RAISE(ABORT, 'QT-BG-10: chưa đủ thời gian đặt trước tối thiểu của gói decor')
+     WHERE NEW.thoi_diem_gui > (SELECT datetime(NEW.gio_hen, '-' || dat_truoc_toi_thieu_gio || ' hours')
+                                  FROM goi_decor WHERE id = NEW.goi_decor_mong_muon_id);
 END;
 
 -- Dòng order: không sửa món, giá lúc gọi, giờ gọi (QT-TD-01, QT-BG-05)
