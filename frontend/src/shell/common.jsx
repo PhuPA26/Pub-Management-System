@@ -2,8 +2,9 @@ import { createContext, useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "./Icon";
 
-/* Ngữ cảnh của màn đang mở: ngày, giờ, ca của người dùng (do khung trang điền) */
-export const ScreenContext = createContext({ day: "", time: "", shift: "" });
+/* Ngữ cảnh của màn đang mở: ngày, giờ, ca của người dùng, tài khoản đang dùng (khóa trong ROLES)
+   và tên người dùng (do khung trang điền). Màn dùng role để hiện đúng phần của từng tài khoản. */
+export const ScreenContext = createContext({ day: "", time: "", shift: "", role: "", who: "" });
 export const useScreen = () => useContext(ScreenContext);
 
 /* Dòng ngữ cảnh dưới tiêu đề: "Thứ Bảy 14/11/2026 · Ca B · 18:40 · <nội dung riêng>" */

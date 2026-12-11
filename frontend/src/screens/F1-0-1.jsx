@@ -58,7 +58,7 @@ export default function ScreenF1_0_1() {
           <h2>Hệ thống quản lý <em>quán nhậu</em> Sông Quê</h2>
           <p>
             Xếp bàn, gọi món, bếp, kho, thu ngân, ca làm và báo cáo trên cùng một hệ thống. Máy đặt tại quầy, bếp, bar,
-            kho dùng tài khoản của máy; chủ quán, quản lý ca và nhân viên dùng tài khoản riêng.
+            kho dùng tài khoản của máy; chủ quán, quản lý ca, bếp trưởng và nhân viên dùng tài khoản riêng.
           </p>
         </div>
         <div className="row" style={{ gap: "20px", opacity: ".85", fontSize: "14px" }}>
@@ -90,7 +90,7 @@ export default function ScreenF1_0_1() {
             {kind === "personal" ? (
               <form className="stack mt-4" autoComplete="off" onSubmit={loginPersonal}>
                 <p className="sm muted">
-                  Chủ quán, quản lý ca và từng nhân viên có tài khoản riêng. Nhân viên đăng nhập để xem lịch làm, giờ công và lỗi của mình.
+                  Chủ quán, quản lý ca và từng nhân viên có tài khoản riêng. Bếp trưởng làm việc quản lý bếp trên tài khoản này. Nhân viên đăng nhập để xem lịch làm, giờ công và lỗi của mình.
                 </p>
                 <div className="field">
                   <label htmlFor="u">Tên đăng nhập</label>

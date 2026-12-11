@@ -17,7 +17,7 @@ export const PERSONAS = {
   tnBan: { name: "Đặng Thu Hằng", role: "Thu ngân · phụ trách bàn", shift: "Ca B · 16:00–24:00" },
   tnTT: { name: "Lê Thị Hoa", role: "Thu ngân · thanh toán", shift: "Ca B · 16:00–24:00" },
   kho: { name: "Vũ Văn Hải", role: "Thủ kho", shift: "Ca kho · 07:00–15:00" },
-  bt: { name: "Hoàng Văn Bình", role: "Bếp trưởng", shift: "14:00–23:30" },
+  bt: { name: "Hoàng Văn Bình", role: "Bếp trưởng", shift: "Ca bếp trưởng · 14:00–23:30" },
   pv: { name: "Trần Văn Nam", role: "Phục vụ", shift: "Ca B · Tầng 1" },
   bep: { name: "Nguyễn Văn Tú", role: "Bếp nóng", shift: "Ca B" },
   khach: { name: "Anh Huy", role: "Khách hàng", shift: "" },
@@ -193,6 +193,10 @@ export const ROLES = {
   quanly: { kind: "personal", label: "Quản lý ca", icon: "clipboard-check", who: { name: "Đỗ Minh Tuấn", shift: "Ca B · 16:00–24:00" }, home: "F1.1.1", user: "tuan.dm",
     leaves: ["F1.1.1","F1.1.3","F1.1.5","F1.1.7","F1.2.3","F1.2.5","F1.3.1","F1.3.2","F1.3.5","F1.4.6","F1.4.7","F1.4.8","F1.4.9","F1.4.10","F1.4.11","F1.4.13","F1.5.4","F1.5.5","F1.5.6","F1.5.8","F1.5.9","F1.6.2","F1.6.3","F1.6.4","F1.6.7","F1.6.9","F1.7.1","F1.7.2","F1.7.5","F1.7.6","F1.8.6"].concat(STAFF),
     notes: ["S08 đề nghị giảm 150.000 đ chờ duyệt", "Hủy món Ngô chiên bơ bàn B05 chờ duyệt", "P03 chưa xong decor, khách đến 19:00"] },
+  /* Bếp trưởng: việc quản lý bếp làm trên tài khoản cá nhân; khi đứng bếp thì trực máy bếp (QT-NV-01, 07) */
+  beptruong: { kind: "personal", label: "Bếp trưởng", icon: "chef-hat", who: { name: "Hoàng Văn Bình", shift: "Ca bếp trưởng · 14:00–23:30" }, home: "F1.3.5", user: "binh.hv",
+    leaves: ["F1.3.2","F1.3.4","F1.3.5","F1.4.3","F1.4.8","F1.7.5"].concat(STAFF),
+    notes: ["Đề xuất Gà rang muối 22 phút chờ chủ quán duyệt", "Định mức Lẩu thái hải sản bản 3 chờ duyệt", "Mực ống tươi hết lúc 20:31"] },
   nhanvien: { kind: "personal", label: "Nhân viên", icon: "user-round", who: { name: "Trần Văn Nam", shift: "Phục vụ · Ca B" }, home: "F1.6.8", user: "nam.tv",
     leaves: STAFF.slice(),
     notes: ["Lịch ca tuần 16–22/11 đã công bố", "Hạn đăng ký ca tuần 23–29/11: thứ Năm 19/11", "Đi muộn 5 phút ngày 10/11 đã ghi nhận"] },
@@ -206,9 +210,9 @@ export const ROLES = {
     crew: ["Trần Văn Nam|Phục vụ Tầng 1", "Phạm Thu Trang|Phục vụ Tầng 1", "Nguyễn Thị Mai|Phục vụ Sân", "Đinh Thu Hà|Phục vụ Tầng 2"],
     leaves: ["F1.2.1","F1.2.2","F1.1.8"],
     notes: ["B05: khách gọi 2 Coca-Cola qua QR", "B09: Nem chua rán đã xong, mang ra", "B03 vừa được xếp 4 khách"] },
-  bep: { kind: "station", label: "Máy bếp", icon: "chef-hat", who: { name: "Nguyễn Văn Tú", shift: "Bếp nóng · Ca B" }, home: "F1.2.4", user: "may.bep", dark: true,
+  bep: { kind: "station", label: "Máy bếp", icon: "utensils", who: { name: "Nguyễn Văn Tú", shift: "Bếp nóng · Ca B" }, home: "F1.2.4", user: "may.bep", dark: true,
     crew: ["Hoàng Văn Bình|Bếp trưởng", "Nguyễn Văn Tú|Bếp nóng", "Lý Văn Hùng|Bếp nướng"],
-    leaves: ["F1.2.4","F1.3.2","F1.3.4","F1.3.5","F1.4.3","F1.4.4","F1.4.8","F1.7.5"],
+    leaves: ["F1.2.4","F1.4.3","F1.4.4"],
     notes: ["B05 thêm 1 Gà rang muối", "Mực ống tươi đã hết lúc 20:31", "Gà rang muối trễ 6 lần 19:30–20:30"] },
   bar: { kind: "station", label: "Máy quầy bar", icon: "beer", who: { name: "Ngô Thị Lan", shift: "Quầy bar · Ca B" }, home: "F1.2.4", user: "may.bar", dark: true,
     crew: ["Ngô Thị Lan|Pha chế", "Trịnh Minh Khoa|Pha chế"],
@@ -234,7 +238,7 @@ export const PARENT = {
   "F1.8.3": "F1.8.2", "F1.8.7": "F1.8.6", "F1.8.8": "F1.8.6", "F1.8.9": "F1.8.8", "F1.8.10": "F1.8.6",
 };
 /* Người dùng mẫu của từng màn → tài khoản */
-export const P2R = { owner: "chuquan", qlB: "quanly", qlA: "quanly", tnA: "thungan", tnTT: "thungan", tnBan: "thungan", pv: "phucvu", mai: "phucvu", nv: "nhanvien", bep: "bep", lan: "bar", bt: "bep", kho: "kho", khach: "khach" };
+export const P2R = { owner: "chuquan", qlB: "quanly", qlA: "quanly", tnA: "thungan", tnTT: "thungan", tnBan: "thungan", pv: "phucvu", mai: "phucvu", nv: "nhanvien", bep: "bep", lan: "bar", bt: "beptruong", kho: "kho", khach: "khach" };
 
 export const DEVICES = {
   desktop: "Máy tính (quầy, văn phòng)",

@@ -76,7 +76,7 @@ export default function AppFrame({ code, meta, scope, children }) {
   const login = screenPath("F1.0.1");
 
   return (
-    <ScreenContext.Provider value={{ day, time, shift: who.shift }}>
+    <ScreenContext.Provider value={{ day, time, shift: who.shift, role, who: who.name }}>
       <header className="topbar">
         <button className="tb-btn" aria-label="Mở menu" onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
         <Link className="tb-logo" to={screenPath(r.home)}><Logo /></Link>
