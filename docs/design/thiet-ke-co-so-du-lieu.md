@@ -100,10 +100,11 @@ Hàm dùng chung: `ngay_kd(t) = CAST(DATEADD(hour, -6, t) AS date)`.
 | NN | Không được trống |
 | CK | Ràng buộc kiểm tra (`CHECK`) |
 | *(cache)* | Cột lưu sẵn giá trị tính được, cập nhật trong cùng giao dịch với dữ liệu gốc (mục 6.4) |
+| *(dẫn xuất)* | Giá trị tính được từ các cột khác hoặc bảng khác. **Không lưu** trong bảng để bảng đạt BCNF; đọc qua view `v_<tên bảng>` (mục 12) |
 
 ### 1.7. Bản cài đặt SQLite
 
-Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (100 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
+Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (101 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
 
 **Đổi kiểu dữ liệu**
 
@@ -120,7 +121,7 @@ Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.s
 | Khóa dòng khi giữ tồn, thanh toán | `UPDLOCK`, `rowversion` | `BEGIN IMMEDIATE` cho mọi giao dịch ghi; `phien_ban` là `INTEGER` do ứng dụng tăng |
 | Thủ tục nghiệp vụ (mục 7) | Thủ tục lưu trữ | Ứng dụng tự viết, vì SQLite không có thủ tục lưu trữ |
 | Cột cache (mục 6.4) | Ứng dụng cập nhật | Trigger tự cập nhật khi ghi `giao_dich_kho`, `giu_ton`, `dong_hoa_don`, `giao_dich_diem`, `dong_nhap`, `dong_xuat`. Trigger trên `giao_dich_kho` cũng tự tính giá vốn bình quân, kể cả khi điều chỉnh số lượng hoặc đơn giá của phiếu nhập |
-| Cột tính từ cột khác: `so_luong_tinh`, `luong_con_giu`, `chenh_lech`, `tong_cong`, `tong_phai_tra`, `thanh_tien`… | Ứng dụng tính | Cột sinh tự động (`GENERATED ALWAYS AS … STORED`) |
+| Thuộc tính dẫn xuất: `so_luong_tinh`, `luong_con_giu`, `chenh_lech`, `tong_cong`, `tong_phai_tra`, `thanh_tien`… | Không lưu (mục 12) | Không lưu; view `v_<tên bảng>` tính ra (`v_dong_order`, `v_hoa_don`…) |
 | `giao_dich_kho.ton_sau` | Cột lưu | Bỏ, tính trong view `v_the_kho` |
 | Hàm `fn_duoc_thao_tac` (mục 6.6) | Hàm trong cơ sở dữ liệu | View `v_phan_ca_khung_gio` cho khung giờ thực của ca; ứng dụng ghép điều kiện |
 | Ngày kinh doanh | `CAST(DATEADD(hour, -6, t) AS date)` | `date(t, '-6 hours')` |
@@ -137,7 +138,7 @@ Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.s
 
 ### 2.1. Danh sách bảng theo nhóm
 
-Tổng cộng 100 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
+Tổng cộng 101 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
 
 | Nhóm | Bảng | Số bảng | Thành viên | Làm chủ |
 | --- | --- | ---: | --- | --- |
@@ -146,7 +147,7 @@ Tổng cộng 100 bảng. Cột "Làm chủ" là hệ thống con được tạo
 | 3.3 Thực đơn | `nhom_mon`, `mon`, `phieu_ban_hanh_gia`, `gia_ban`, `dinh_muc`, `nhat_ky_trang_thai_mon`, `de_xuat_thoi_gian_chuan` | 7 | TV1 | Quản lý |
 | 3.4 Kho | `nguyen_lieu`, `quy_doi_dvt`, `nha_cung_cap`, `ncc_nguyen_lieu`, `lo_hang`, `phieu_de_nghi_nhap`, `dong_de_nghi_nhap`, `phieu_nhap`, `dong_nhap`, `phieu_xuat`, `dong_xuat`, `bien_ban_kiem_ke`, `dong_kiem_ke`, `phieu_dieu_chinh`, `dong_dieu_chinh`, `giu_ton`, `giao_dich_kho`, `nhat_ky_het_ton` | 18 | TV1 | Kho |
 | 3.5 Bàn, đặt bàn và decor | `dat_ban`, `goi_decor`, `vat_tu_goi`, `hang_muc_goi_decor`, `phu_kien_decor`, `yeu_cau_decor`, `yc_decor_phu_kien`, `lich_su_doi_decor`, `viec_decor`, `phan_cong_decor`, `hang_muc_decor`, `anh_xac_nhan_decor` | 12 | TV1 | Thu ngân (bàn thường), Quản lý (phòng VIP, decor) |
-| 3.6 Gọi món | `don_goi_mon`, `lich_su_ban_order`, `dong_order`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 6 | TV1 | Phục vụ |
+| 3.6 Gọi món | `don_goi_mon`, `lich_su_ban_order`, `dong_order`, `dong_order_tach`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 7 | TV1 | Phục vụ |
 | 3.7 Hóa đơn và thanh toán | `chuong_trinh_giam_gia`, `ctgg_nhom_mon`, `ctgg_mon`, `phu_thu`, `ngay_le`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `de_nghi_giam_gia`, `phieu_hoan_tien`, `dong_hoan`, `phieu_thu_coc`, `phieu_hoan_coc`, `phieu_chot_ca`, `dong_chot_ca` | 15 | TV2 | Thu ngân |
 | 3.8 Khách hàng thân thiết | `tai_khoan_khach`, `chinh_sach_diem`, `hang_thanh_vien`, `nguong_hang`, `lich_su_hang`, `giao_dich_diem`, `mau_voucher`, `voucher`, `dot_phat_voucher`, `dong_dot_phat`, `ma_xac_nhan_sms` | 11 | TV2 | Khách hàng, Quản lý |
 | 3.9 Báo cáo | `bao_cao_ngay`, `bao_cao_ngay_pttt`, `ghi_chu_bao_cao`, `ds_ban_chay`, `dong_ds_ban_chay` | 5 | TV2 | Quản lý |
@@ -212,7 +213,7 @@ erDiagram
     dong_nhap ||--o| lo_hang : "tạo lô"
     nguyen_lieu ||--o{ lo_hang : ""
     phieu_xuat ||--|{ dong_xuat : ""
-    lo_hang |o--o{ dong_xuat : ""
+    lo_hang |o--o{ dong_xuat : "(nguyen_lieu_id, ma_lo)"
     bien_ban_kiem_ke ||--|{ dong_kiem_ke : ""
     dong_kiem_ke ||--o| phieu_dieu_chinh : ""
     phieu_dieu_chinh ||--|{ dong_dieu_chinh : ""
@@ -220,7 +221,8 @@ erDiagram
     phieu_nhap |o--o{ phieu_dieu_chinh : "sửa"
     phieu_xuat |o--o{ phieu_dieu_chinh : "sửa"
     nguyen_lieu ||--o{ giao_dich_kho : ""
-    lo_hang |o--o{ giao_dich_kho : ""
+    lo_hang |o--o{ giao_dich_kho : "(nguyen_lieu_id, ma_lo)"
+    lo_hang |o--o{ dong_kiem_ke : "(nguyen_lieu_id, ma_lo)"
     phieu_de_nghi_nhap ||--|{ dong_de_nghi_nhap : ""
 ```
 
@@ -251,6 +253,7 @@ erDiagram
     dong_order ||--o{ huy_mon : ""
     dong_order ||--o{ tra_lai_do_uong : ""
     dong_order ||--o{ giu_ton : ""
+    dong_order ||--o{ dong_order_tach : "tách ra"
     don_goi_mon ||--o{ nhat_ky_goi_bi_chan : ""
 ```
 
@@ -281,7 +284,7 @@ erDiagram
     mon ||--o{ dong_ds_ban_chay : ""
     tai_khoan ||--o{ phan_quyen : ""
     vai_tro ||--o{ phan_quyen : ""
-    lich_ca_tuan ||--|{ phan_ca : ""
+    lich_ca_tuan ||--|{ phan_ca : "theo tuần của ngày"
     nhan_vien ||--o{ phieu_dang_ky_ca : ""
     phieu_dang_ky_ca ||--|{ dong_dang_ky_ca : ""
     phan_ca ||--o{ dieu_chuyen_trong_ca : ""
@@ -375,7 +378,7 @@ NFR-07 viết "tham số chung đặt trong một tệp cấu hình", còn BFD c
 | `ten` | `nvarchar(50)` | NN | |
 | `gio_bat_dau` | `time(0)` | NN | 10:00, 16:00, 07:00, 14:00 |
 | `gio_ket_thuc` | `time(0)` | NN | 16:00, 00:00, 15:00, 23:30 |
-| `qua_nua_dem` | `bit` | NN | `1` khi giờ kết thúc thuộc ngày hôm sau, như ca B kết thúc 24:00 |
+| `qua_nua_dem` | `bit` | *(dẫn xuất)* | `1` khi giờ kết thúc ≤ giờ bắt đầu, như ca B kết thúc 00:00. Không lưu, đọc qua `v_ca_lam_viec` |
 | `vi_tri_id` | `int` | FK → `vi_tri` | Trống: ca áp dụng mọi vị trí (ca A, ca B). Có giá trị: ca theo vị trí (ca kho cho thủ kho, ca bếp trưởng) |
 
 #### `vi_tri`: vị trí công việc
@@ -478,7 +481,7 @@ Có hai loại tài khoản:
 | `ten_dang_nhap` | `varchar(50)` | UQ, NN | Ví dụ `nv007`, `may-thu-ngan` |
 | `mat_khau_bam` | `varchar(255)` | NN | Mật khẩu cá nhân, hoặc mật khẩu máy. Băm bằng bcrypt hoặc argon2 (NFR-02) |
 | `ma_pin_bam` | `varchar(255)` | | Chỉ tài khoản cá nhân: mã PIN dùng khi nhận máy, mở khóa màn hình máy (QT-NV-07). Băm như mật khẩu |
-| `loai_may` | `nvarchar(15)` | CK `Thu ngân`, `Phục vụ`, `Bếp`, `Quầy bar`, `Kho`, `Chấm công` | Có khi và chỉ khi loại `Máy` |
+| `loai_may` | `nvarchar(15)` | UQ, CK `Thu ngân`, `Phục vụ`, `Bếp`, `Quầy bar`, `Kho`, `Chấm công` | Có khi và chỉ khi loại `Máy`. Mỗi loại máy một tài khoản, nhiều thiết bị dùng chung, nên `loai_may` là khóa ứng viên |
 | `vai_tro_id` | `int` | FK → `vai_tro` | Chức năng của máy: vai trò duy nhất máy được mở. Máy bếp và máy quầy bar cùng là `BEP_BAR`, khác trạm; máy chấm công không có vai trò |
 | `phut_tu_khoa` | `smallint` | CK > 0 | Máy thu ngân, phục vụ, kho tự khóa màn hình sau 15 phút không thao tác. Trống với máy bếp, quầy bar (NFR-02) |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Hoạt động`, `Đã khóa` | Tài khoản cá nhân khóa từ ngày nghỉ việc, không xóa |
@@ -520,7 +523,7 @@ Mỗi nhân viên đăng ký các ca có thể làm cho tuần sau, gửi trư�
 | `tuan_bat_dau` | `date` | NN, CK là thứ Hai | Tuần được đăng ký |
 | `trang_thai` | `nvarchar(15)` | NN, CK `Nháp`, `Đã gửi` | *(tên đề xuất)* |
 | `thoi_diem_gui` | `datetime2(0)` | | Bắt buộc khi `Đã gửi` |
-| `dung_han` | `bit` | *(tính từ cột khác)* | `thoi_diem_gui` trước 00:00 thứ Năm của tuần trước tuần đăng ký *(giả định cách hiểu "gửi trước thứ Năm")*. Gửi muộn vẫn lưu, quản lý ca thấy cờ này |
+| `dung_han` | `bit` | *(dẫn xuất)* | `thoi_diem_gui` trước 00:00 thứ Năm của tuần trước tuần đăng ký *(giả định cách hiểu "gửi trước thứ Năm")*. Gửi muộn vẫn lưu, quản lý ca thấy cờ này. Đọc qua `v_dang_ky_ca` |
 | `ghi_chu` | `nvarchar(200)` | | |
 
 UQ (`nhan_vien_id`, `tuan_bat_dau`).
@@ -565,14 +568,13 @@ Mỗi dòng là một lượt một nhân viên trực một máy cụ thể (m�
 | `id` | `int` | PK | |
 | `thiet_bi_id` | `int` | FK → `thiet_bi`, NN | Thiết bị đang dùng của một tài khoản máy nghiệp vụ (không phải máy chấm công) |
 | `nhan_vien_id` | `int` | FK → `nhan_vien`, NN | Người trực |
-| `phan_ca_id` | `int` | FK → `phan_ca` | Dòng lịch ca cho phép nhận máy (cùng ngày, vị trí thuộc `vi_tri_nhan_may`) |
-| `danh_sach_dong_quan_id` | `int` | FK → `danh_sach_dong_quan` | Thay cho lịch ca khi nhận máy sau giờ ca theo danh sách đóng quán (QT-NV-04) |
+| `can_cu` | `nvarchar(25)` | NN, CK `Lịch ca`, `Danh sách đóng quán` | Căn cứ nhận máy. Dòng lịch ca (cùng ngày kinh doanh, vị trí thuộc `vi_tri_nhan_may`) hoặc dòng danh sách đóng quán cụ thể suy ra từ người trực và `gio_nhan`; `v_nguoi_truc_hien_tai` trả `phan_ca_id` |
 | `gio_nhan` | `datetime2(0)` | NN | |
 | `gio_giao` | `datetime2(0)` | CK > `gio_nhan` | Trống khi đang trực |
 
 Ràng buộc:
 
-- Có đúng một trong hai căn cứ: `phan_ca_id` hoặc `danh_sach_dong_quan_id`.
+- Trigger kiểm tra căn cứ: có lịch ca hiệu lực trong ngày ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa. Không lưu `phan_ca_id` vì `phan_ca_id → nhan_vien_id` (mục 12).
 - Mỗi thiết bị tối đa một lượt đang trực (UQ `thiet_bi_id` khi `gio_giao` trống).
 - Mọi chứng từ lập trên máy ghi người trực vào các cột người thực hiện (`nguoi_lap_id`, `nguoi_goi_id`…). Quyền theo ca, vai trong ca và khu vực xét theo người trực (mục 6.6).
 
@@ -593,9 +595,8 @@ Ràng buộc:
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
 | `id` | `int` | PK | |
-| `lich_ca_tuan_id` | `int` | FK → `lich_ca_tuan`, NN | |
 | `nhan_vien_id` | `int` | FK → `nhan_vien`, NN | |
-| `ngay` | `date` | NN | Ngày bắt đầu ca |
+| `ngay` | `date` | NN | Ngày bắt đầu ca. Lịch ca tuần của dòng là lịch có `tuan_bat_dau` = thứ Hai của tuần chứa ngày (trigger kiểm tra lịch đã lập; `v_phan_ca` trả `lich_ca_tuan_id`) |
 | `ca_lam_viec_id` | `int` | FK → `ca_lam_viec`, NN | |
 | `vi_tri_id` | `int` | FK → `vi_tri`, NN | Vị trí đảm nhận trong ca, có thể khác vị trí chính |
 | `vai_thu_ngan` | `nvarchar(20)` | CK `Phụ trách bàn`, `Thanh toán`, `Cả hai` | Chỉ có khi vị trí là Thu ngân |
@@ -627,8 +628,8 @@ Ràng buộc:
 | `id` | `int` | PK | |
 | `so_phieu` | `varchar(30)` | UQ, NN | `DOICA-20261114-01` |
 | `phan_ca_xin_id` | `int` | FK → `phan_ca`, NN | Ca người xin bỏ (Long, ca B 14/11) |
-| `nguoi_nhan_id` | `int` | FK → `nhan_vien`, NN | Người nhận ca, cùng vị trí |
-| `phan_ca_nhan_id` | `int` | FK → `phan_ca` | Ca người nhận đổi lại cho người xin, nếu có (Trang, ca A 14/11). Trống nếu người nhận đang rảnh |
+| `phan_ca_nhan_id` | `int` | FK → `phan_ca` | Ca người nhận đổi lại cho người xin (Trang, ca A 14/11). Người nhận là chủ dòng ca này |
+| `nguoi_nhan_id` | `int` | FK → `nhan_vien` | Chỉ khi người nhận đang rảnh, nhận ca không đổi lại. CK: có đúng một trong `phan_ca_nhan_id`, `nguoi_nhan_id` |
 | `ly_do` | `nvarchar(200)` | NN | |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Chờ duyệt`, `Đã duyệt`, `Từ chối` | |
 | `thoi_diem_lap` | `datetime2(0)` | NN | |
@@ -717,7 +718,7 @@ Số phần còn bán được không lưu trong bảng `mon`, vì nó thay đ�
 | --- | --- | --- | --- |
 | `id` | `int` | PK | |
 | `so_phieu` | `varchar(30)` | UQ, NN | `BHG-…` *(đề xuất)* |
-| `hieu_luc_tu` | `datetime2(0)` | NN | Áp cho mọi dòng giá trong phiếu |
+| `hieu_luc_tu` | `datetime2(0)` | NN, UQ | Áp cho mọi dòng giá trong phiếu. Mỗi mốc hiệu lực một phiếu |
 | `nguoi_lap_id` | `int` | FK → `nhan_vien`, NN | Chủ quán lập và ban hành, không qua bước duyệt riêng (README §6) |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Nháp`, `Đã ban hành` | Phiếu đã ban hành không sửa |
 | `ghi_chu` | `nvarchar(200)` | | |
@@ -730,9 +731,8 @@ Số phần còn bán được không lưu trong bảng `mon`, vì nó thay đ�
 | `phieu_ban_hanh_gia_id` | `int` | FK, NN | |
 | `mon_id` | `int` | FK → `mon`, NN | |
 | `gia` | `decimal(12,0)` | NN, CK ≥ 0 | |
-| `hieu_luc_tu` | `datetime2(0)` | NN | Chép từ phiếu, để truy vấn giá hiện hành không cần nối bảng |
 
-UQ (`mon_id`, `hieu_luc_tu`). **Giá hiện hành** của một món là dòng có `hieu_luc_tu` lớn nhất mà ≤ thời điểm gọi. Đổi giá là thêm dòng mới, không sửa dòng cũ. Dòng order chép giá vào `gia_luc_goi`, nên tăng giá lúc 17:00 không ảnh hưởng món đã gọi lúc 16:50.
+UQ (`phieu_ban_hanh_gia_id`, `mon_id`). Ngày hiệu lực lấy từ phiếu, không chép xuống dòng (`phieu_ban_hanh_gia_id → hieu_luc_tu`, mục 12); `v_gia_ban` nối sẵn. **Giá hiện hành** của một món là dòng của phiếu `Đã ban hành` có `hieu_luc_tu` lớn nhất mà ≤ thời điểm gọi. Đổi giá là thêm dòng mới, không sửa dòng cũ. Dòng order chép giá vào `gia_luc_goi`, nên tăng giá lúc 17:00 không ảnh hưởng món đã gọi lúc 16:50.
 
 #### `dinh_muc`: món – nguyên liệu (n–n có thuộc tính, F1.3.4, QT-TD-02)
 
@@ -804,7 +804,7 @@ Ràng buộc:
 | `nguong_can_han_ngay` | `smallint` | CK chỉ có khi loại `Có hạn sử dụng` | Bia, nước ngọt, rượu 30; đồ khô 15; đông lạnh 7 (QT-KH-09) |
 | `gia_von_binh_quan` | `decimal(14,2)` | NN | Cập nhật sau mỗi lần nhập (QT-KH-01) |
 | `ton_so_sach` | `decimal(12,3)` | NN, CK ≥ 0 *(cache)* | Bằng tổng `giao_dich_kho.so_luong` của nguyên liệu |
-| `luong_dang_giu` | `decimal(12,3)` | NN, CK ≥ 0 *(cache)* | Bằng tổng `giu_ton.luong_con_giu` |
+| `luong_dang_giu` | `decimal(12,3)` | NN, CK ≥ 0 *(cache)* | Bằng tổng lượng còn giữ (`luong_giu − luong_da_tra − luong_da_xuat`) của `giu_ton` |
 | `dang_dung` | `bit` | NN | |
 
 CK bảng: `ton_so_sach >= luong_dang_giu` (QT-KH-03, QT-KH-04). Phiếu hủy hoặc điều chỉnh làm vi phạm ràng buộc này sẽ bị chặn.
@@ -842,17 +842,16 @@ CK bảng: `ton_so_sach >= luong_dang_giu` (QT-KH-03, QT-KH-04). Phiếu hủy h
 
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
-| `id` | `int` | PK | |
-| `nguyen_lieu_id` | `int` | FK, NN, CK nguyên liệu loại `Có hạn sử dụng` | |
-| `ma_lo` | `varchar(30)` | NN | `BHN-261114` |
-| `dong_nhap_id` | `int` | FK → `dong_nhap` | Dòng nhập tạo ra lô. Trống với lô tồn đầu kỳ khi khởi tạo hệ thống |
+| `nguyen_lieu_id` | `int` | PK, FK, CK nguyên liệu loại `Có hạn sử dụng` | |
+| `ma_lo` | `varchar(30)` | PK | `BHN-261114` |
+| `dong_nhap_id` | `int` | FK → `dong_nhap`, UQ | Dòng nhập tạo ra lô, cùng nguyên liệu. Mỗi dòng nhập tạo một lô. Trống với lô tồn đầu kỳ khi khởi tạo hệ thống |
 | `han_su_dung` | `date` | NN | |
 | `ngay_san_xuat` | `date` | | |
 | `so_luong_nhap` | `decimal(12,3)` | NN | |
 | `ton_lo` | `decimal(12,3)` | NN, CK ≥ 0 *(cache)* | Bằng tổng `giao_dich_kho.so_luong` của lô |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Bình thường`, `Cận hạn`, `Hết hạn` | Xử lý đầu ngày kinh doanh tự cập nhật (mục 8) |
 
-UQ (`nguyen_lieu_id`, `ma_lo`). Chỉ mục (`nguyen_lieu_id`, `han_su_dung`) để xuất theo nguyên tắc hết hạn trước, xuất trước (QT-KH-08).
+Khóa chính là khóa tự nhiên (`nguyen_lieu_id`, `ma_lo`). Các bảng khác tham chiếu lô bằng cặp này (khóa ngoại kép), nên không có phụ thuộc lô → nguyên liệu nằm ngoài khóa (mục 12). Chỉ mục (`nguyen_lieu_id`, `han_su_dung`) để xuất theo nguyên tắc hết hạn trước, xuất trước (QT-KH-08).
 
 Hàng tươi và vật tư không có lô. Tồn của chúng chỉ nằm ở `nguyen_lieu.ton_so_sach`.
 
@@ -900,17 +899,16 @@ Phiếu đã lưu không sửa, không xóa. Sai thì lập `phieu_dieu_chinh` l
 | `dvt_nhap` | `nvarchar(10)` | NN | Két hoặc trùng `dvt_kho` |
 | `so_luong_giao` | `decimal(12,3)` | NN | 2,5 kg mực |
 | `so_luong_tra_lai` | `decimal(12,3)` | NN, mặc định 0 | 0,4 kg không đạt, trả ngay, không vào kho (QT-KH-02) |
-| `so_luong_nhap` | `decimal(12,3)` | NN, CK = giao − trả lại | Theo đơn vị nhập |
+| `so_luong_nhap` | `decimal(12,3)` | *(dẫn xuất)* | Giao − trả lại, theo đơn vị nhập. Đọc qua `v_dong_nhap` |
 | `he_so_quy_doi` | `decimal(12,3)` | NN | Chép từ `quy_doi_dvt` lúc nhập |
-| `so_luong_kho` | `decimal(12,3)` | NN | `so_luong_nhap × he_so_quy_doi`: 5 két → 120 chai |
+| `so_luong_kho` | `decimal(12,3)` | *(dẫn xuất)* | `so_luong_nhap × he_so_quy_doi`: 5 két → 120 chai |
 | `don_gia` | `decimal(12,0)` | NN | Theo đơn vị nhập: 300.000/két |
-| `thanh_tien` | `decimal(12,0)` | NN | |
-| `ma_lo` | `varchar(30)` | | Bắt buộc với hàng có hạn sử dụng |
-| `han_su_dung` | `date` | | Bắt buộc với hàng có hạn sử dụng. Thiếu thì không lưu được phiếu (QT-KH-07) |
-| `ngay_san_xuat` | `date` | | |
+| `thanh_tien` | `decimal(12,0)` | *(dẫn xuất)* | `so_luong_nhap × don_gia` |
 | `ghi_chu` | `nvarchar(200)` | | |
 | `nguoi_nhan_id` | `int` | FK → `nhan_vien` | Bếp hoặc bar xác nhận đã nhận hàng của trạm mình trong ngày (F1.4.4, README §5.3), trên máy bếp hoặc máy quầy bar. Trống với vật tư, hàng thủ kho tự nhận |
 | `thoi_diem_nhan` | `datetime2(0)` | | Có cùng lúc với `nguoi_nhan_id` |
+
+Mã lô, hạn sử dụng, ngày sản xuất của hàng có hạn nằm ở `lo_hang` (dòng lô có `dong_nhap_id` trỏ về dòng này), không lặp lại ở dòng nhập; `v_dong_nhap` nối sẵn. Hàng có hạn sử dụng mà không tạo lô thì giao dịch `Nhập` bị chặn (QT-KH-07).
 
 Xác nhận theo dòng chứ không theo phiếu, vì một phiếu có thể vừa có hàng của bếp vừa có hàng của bar. Xác nhận nhận hàng không đổi tồn: tồn đã ghi lúc thủ kho lưu phiếu (7.9).
 
@@ -945,12 +943,12 @@ Giá trị phiếu decor tính vào chi phí decor, không vào báo cáo thất
 | `id` | `int` | PK | |
 | `phieu_xuat_id` | `int` | FK, NN | |
 | `nguyen_lieu_id` | `int` | FK, NN | |
-| `lo_hang_id` | `int` | FK → `lo_hang` | Bắt buộc với hàng có hạn sử dụng; trống với hàng tươi và vật tư |
+| `ma_lo` | `varchar(30)` | FK (`nguyen_lieu_id`, `ma_lo`) → `lo_hang` | Bắt buộc với hàng có hạn sử dụng; trống với hàng tươi và vật tư |
 | `so_luong_de_xuat` | `decimal(12,3)` | | Phiếu decor: số lượng theo danh mục vật tư của gói và phụ kiện |
 | `so_luong` | `decimal(12,3)` | NN, CK > 0 | Số thực xuất |
 | `ly_do_chenh` | `nvarchar(200)` | | Bắt buộc khi xuất thêm ngoài danh mục decor (QT-KH-12) |
 | `gia_von` | `decimal(14,2)` | NN | Giá vốn bình quân lúc xuất |
-| `gia_tri` | `decimal(12,0)` | NN | |
+| `gia_tri` | `decimal(12,0)` | *(dẫn xuất)* | `so_luong × gia_von`. Đọc qua `v_dong_xuat` |
 
 #### `bien_ban_kiem_ke`: biên bản kiểm kê, phần đầu (F1.4.10)
 
@@ -972,12 +970,12 @@ Giá trị phiếu decor tính vào chi phí decor, không vào báo cáo thất
 | `id` | `int` | PK | |
 | `bien_ban_kiem_ke_id` | `int` | FK, NN | |
 | `nguyen_lieu_id` | `int` | FK, NN | |
-| `lo_hang_id` | `int` | FK | Kiểm kê hàng có hạn sử dụng đếm theo lô (QT-KH-08) |
+| `ma_lo` | `varchar(30)` | FK (`nguyen_lieu_id`, `ma_lo`) → `lo_hang` | Khi đếm theo lô. Đếm cả nguyên liệu thì trống, lô được điều chỉnh ghi ở dòng điều chỉnh |
 | `ton_so_sach` | `decimal(12,3)` | NN | Chụp lúc đếm. Chỉ hiện ra sau khi người đếm đã nhập số thực tế (YC-KH-04) |
 | `luong_da_ra_mon` | `decimal(12,3)` | NN, mặc định 0 | Lượng giữ của các dòng order đã ra món nhưng chưa thanh toán. Hàng đã rời kho nhưng vẫn còn trong sổ sách |
 | `so_thuc_te` | `decimal(12,3)` | NN | |
-| `chenh_lech` | `decimal(12,3)` | NN | `so_thuc_te − (ton_so_sach − luong_da_ra_mon)` |
-| `gia_tri_chenh_lech` | `decimal(12,0)` | NN | `chenh_lech × gia_von_binh_quan` |
+| `chenh_lech` | `decimal(12,3)` | *(dẫn xuất)* | `so_thuc_te − (ton_so_sach − luong_da_ra_mon)`. Đọc qua `v_dong_kiem_ke` |
+| `gia_tri_chenh_lech` | `decimal(12,0)` | NN | `chenh_lech × gia_von_binh_quan` lúc đếm. Lưu vì giá vốn bình quân thay đổi sau đó |
 | `vuot_nguong` | `bit` | NN | `|chenh_lech| > 2% tồn sổ sách` hoặc `|gia_tri| > 200.000` |
 | `ly_do` | `nvarchar(200)` | | Bắt buộc khi `chenh_lech ≠ 0` |
 | `nguoi_dem_id` | `int` | FK → `nhan_vien`, NN | |
@@ -1009,23 +1007,24 @@ Một phiếu điều chỉnh có hai nguồn:
 | `thoi_diem` | `datetime2(0)` | NN | |
 | `ngay_kd` | `date` | NN | Ngày phát sinh, tức ngày lập hoặc ngày duyệt. Chủ quán duyệt sáng 15/11 thì phiếu thuộc ngày 15/11, không sửa báo cáo đã chốt ngày 14/11 (QT-BC-04) |
 
-#### `dong_dieu_chinh`: phiếu điều chỉnh – nguyên liệu (n–n có thuộc tính)
+#### `dong_dieu_chinh`: phiếu điều chỉnh – dòng chứng từ gốc (n–n có thuộc tính)
 
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
 | `id` | `int` | PK | |
 | `phieu_dieu_chinh_id` | `int` | FK, NN | |
-| `nguyen_lieu_id` | `int` | FK, NN | |
-| `lo_hang_id` | `int` | FK | Bắt buộc với hàng có hạn sử dụng, ví dụ BHN-260926 |
 | `dong_nhap_id` | `int` | FK | Dòng gốc bị sửa, khi phiếu loại `Sửa phiếu nhập` |
 | `dong_xuat_id` | `int` | FK | Dòng gốc bị sửa, khi phiếu loại `Sửa phiếu xuất` |
+| `ma_lo` | `varchar(30)` | | Chỉ phiếu `Kiểm kê` khi dòng kiểm kê đếm cả nguyên liệu hàng có hạn: lô được điều chỉnh, ví dụ BHN-260926 |
 | `so_luong_truoc` | `decimal(12,3)` | NN | Số trên chứng từ gốc (theo ĐVT kho); với kiểm kê là tồn sổ sách hiện tại |
 | `so_luong_sau` | `decimal(12,3)` | NN | Số đúng |
-| `thay_doi_ton` | `decimal(12,3)` | NN | Ảnh hưởng tới tồn sổ sách, có dấu. Kiểm kê và sửa phiếu nhập: `sau − trước`. Sửa phiếu xuất: `trước − sau` (ghi xuất thừa thì hàng quay lại kho) |
+| `thay_doi_ton` | `decimal(12,3)` | *(dẫn xuất)* | Ảnh hưởng tới tồn sổ sách, có dấu. Kiểm kê và sửa phiếu nhập: `sau − trước`. Sửa phiếu xuất: `trước − sau` (ghi xuất thừa thì hàng quay lại kho) |
 | `don_gia_truoc`, `don_gia_sau` | `decimal(14,2)` | | Chỉ khi sửa đơn giá của dòng nhập, theo ĐVT kho. Có cả hai hoặc không có cả hai |
 | `ly_do` | `nvarchar(200)` | | Lý do riêng của dòng, nếu khác lý do của phiếu |
 
-CK: mỗi dòng phải đổi số lượng hoặc đổi đơn giá (`thay_doi_ton ≠ 0` hoặc có `don_gia_sau`).
+Nguyên liệu và lô của dòng **không lưu**, lấy từ chứng từ gốc: dòng nhập (lô qua `lo_hang.dong_nhap_id`), dòng xuất, hoặc dòng kiểm kê của phiếu (`phieu_dieu_chinh.dong_kiem_ke_id`). Lưu lại thì `dong_nhap_id → nguyen_lieu_id` vi phạm BCNF (mục 12). `v_dong_dieu_chinh` trả `nguyen_lieu_id`, `ma_lo_hieu_luc`, `thay_doi_ton`.
+
+CK: mỗi dòng sửa **đúng một** thứ, số lượng hoặc đơn giá (`so_luong_sau ≠ so_luong_truoc` hoặc có `don_gia_sau`, không cả hai). Sửa cả hai thì lập hai dòng, để mỗi dòng sinh đúng một giao dịch kho.
 
 Mỗi dòng sinh giao dịch kho:
 
@@ -1042,10 +1041,10 @@ Mỗi dòng sinh giao dịch kho:
 | `luong_giu` | `decimal(12,3)` | NN | Số lượng gọi × `luong_moi_don_vi` |
 | `luong_da_tra` | `decimal(12,3)` | NN, mặc định 0 | Do hủy trước chế biến, trả đồ uống, từ chối dòng QR |
 | `luong_da_xuat` | `decimal(12,3)` | NN, mặc định 0 | Đã chuyển thành xuất bán hoặc xuất hao hụt |
-| `luong_con_giu` | `decimal(12,3)` | NN, CK ≥ 0 | `luong_giu − luong_da_tra − luong_da_xuat` |
+| `luong_con_giu` | `decimal(12,3)` | *(dẫn xuất)*, CK ≥ 0 | `luong_giu − luong_da_tra − luong_da_xuat`. Đọc qua `v_giu_ton` |
 | `thoi_diem_giu` | `datetime2(0)` | NN | |
 
-Ba cột tích lũy (`luong_da_tra`, `luong_da_xuat`, `luong_con_giu`) cho phép xử lý từng phần:
+Hai cột tích lũy (`luong_da_tra`, `luong_da_xuat`) cho phép xử lý từng phần:
 
 - Trả 3 trong 24 chai bia.
 - Tách hóa đơn: mỗi hóa đơn thanh toán thì xuất phần của mình.
@@ -1061,22 +1060,24 @@ Món `co_dinh_muc = 0` không có dòng giữ.
 | `thoi_diem` | `datetime2(0)` | NN | |
 | `ngay_kd` | `date` | NN | |
 | `nguyen_lieu_id` | `int` | FK, NN | |
-| `lo_hang_id` | `int` | FK | Có với hàng có hạn sử dụng |
+| `ma_lo` | `varchar(30)` | FK (`nguyen_lieu_id`, `ma_lo`) → `lo_hang` | Có với hàng có hạn sử dụng |
 | `loai` | `nvarchar(20)` | NN, CK `Tồn đầu kỳ`, `Nhập`, `Xuất bán`, `Xuất hao hụt`, `Xuất hủy`, `Trả NCC`, `Xuất decor`, `Điều chỉnh`, `Điều chỉnh giá`, `Hoàn nhập` | `Tồn đầu kỳ` chỉ dùng một lần khi khởi tạo hệ thống, không có chứng từ nguồn |
 | `so_luong` | `decimal(12,3)` | NN, CK ≠ 0 trừ loại `Điều chỉnh giá` | Có dấu: nhập dương, xuất âm. Loại `Điều chỉnh giá` có số lượng 0 |
 | `gia_von` | `decimal(14,2)` | NN | |
-| `gia_tri` | `decimal(14,0)` | NN | |
+| `gia_tri` | `decimal(14,0)` | *(dẫn xuất)* | `so_luong × gia_von`. Đọc qua `v_the_kho` |
 | `gia_tri_dieu_chinh` | `decimal(14,0)` | NN, mặc định 0 | Chỉ loại `Điều chỉnh giá`: phần giá trị tồn tăng hoặc giảm do sửa đơn giá nhập |
 | `ton_sau` | `decimal(12,3)` | NN | Tồn sổ sách của nguyên liệu ngay sau giao dịch, để in thẻ kho không phải cộng dồn. Bản SQLite không lưu cột này mà tính trong view `v_the_kho` bằng hàm cửa sổ (mục 1.7) |
-| `dong_nhap_id` | `int` | FK | Nguồn khi loại `Nhập` |
-| `dong_xuat_id` | `int` | FK | Nguồn khi `Xuất hủy`, `Trả NCC`, `Xuất decor` |
-| `dong_dieu_chinh_id` | `int` | FK | Nguồn khi `Điều chỉnh`, `Điều chỉnh giá` |
+| `dong_nhap_id` | `int` | FK, UQ | Nguồn khi loại `Nhập` |
+| `dong_xuat_id` | `int` | FK, UQ | Nguồn khi `Xuất hủy`, `Trả NCC`, `Xuất decor` |
+| `dong_dieu_chinh_id` | `int` | FK, UQ | Nguồn khi `Điều chỉnh`, `Điều chỉnh giá` |
 | `dong_hoa_don_id` | `int` | FK | Nguồn khi `Xuất bán` |
 | `huy_mon_id` | `int` | FK | Nguồn khi `Xuất hao hụt` |
 | `dong_hoan_id` | `int` | FK | Nguồn khi `Hoàn nhập` |
 | `nhan_vien_id` | `int` | FK | Người xác nhận chứng từ gốc |
 
 CK: đúng một trong sáu cột nguồn có giá trị, và cột đó khớp với `loai`. Riêng loại `Tồn đầu kỳ` không có cột nguồn nào.
+
+Mỗi dòng nhập, dòng xuất, dòng điều chỉnh sinh **đúng một** giao dịch (UQ), nên ba cột này là khóa ứng viên của sổ cái: phụ thuộc dòng nguồn → nguyên liệu, lô không vi phạm BCNF. Trigger kiểm tra giao dịch khớp nguyên liệu, lô và số lượng của dòng nguồn. Dòng hóa đơn, hủy món, dòng hoàn trừ nhiều nguyên liệu, nhiều lô, nên không xác định nguyên liệu.
 
 Đây là bảng **chỉ thêm, không sửa**. `nguyen_lieu.ton_so_sach` và `lo_hang.ton_lo` luôn bằng tổng `so_luong` tương ứng, nên cache có thể đối chiếu và tính lại bất cứ lúc nào.
 
@@ -1308,7 +1309,7 @@ Ràng buộc quan trọng nhất của nhóm này: **mỗi bàn tối đa một 
 | `so_luong_goi` | `smallint` | NN, CK > 0 | 24 |
 | `so_luong_tra_lai` | `smallint` | NN, mặc định 0 | Đồ uống chưa mở trả lại: 3 |
 | `so_luong_huy` | `smallint` | NN, mặc định 0 | Hủy trước chế biến hoặc sau chế biến được duyệt |
-| `so_luong_tinh` | `smallint` | NN, CK ≥ 0 | `goi − tra_lai − huy`: 21 |
+| `so_luong_tinh` | `smallint` | *(dẫn xuất)*, CK ≥ 0 | `goi − tra_lai − huy`: 21. Đọc qua `v_dong_order` |
 | `gia_luc_goi` | `decimal(12,0)` | NN | Chép từ giá hiện hành (QT-TD-01) |
 | `ghi_chu` | `nvarchar(200)` | | Ít cay |
 | `nguon` | `nvarchar(10)` | NN, CK `Phục vụ`, `QR` | |
@@ -1323,13 +1324,23 @@ Ràng buộc quan trọng nhất của nhóm này: **mỗi bàn tối đa một 
 | `thoi_diem_phuc_vu` | `datetime2(0)` | | Mốc `Đã phục vụ`. Bắt buộc khi trạng thái `Đã phục vụ` |
 | `nguoi_phuc_vu_id` | `int` | FK → `nhan_vien` | Phục vụ xác nhận `Đã phục vụ` khi bưng món ra (F1.2.2) |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Chờ xác nhận`, `Chờ làm`, `Đang làm`, `Đã xong`, `Đã phục vụ`, `Đã hủy`, `Hủy sau chế biến` | |
-| `tach_tu_dong_id` | `int` | FK → `dong_order` | Dòng gốc khi tách một phần số lượng sang order khác |
+
+Dòng tách từ dòng khác ghi ở bảng `dong_order_tach` (dưới đây), không ở cột của `dong_order`.
 
 Quy ước:
 
 - **Mỗi dòng có đúng một trạng thái chế biến.** Muốn hủy sau chế biến chỉ một phần số lượng của dòng thì tách dòng trước, giống cách tách bàn.
 - **Màu vàng, đỏ** trên màn hình bếp tính lúc hiển thị từ `han_ra_mon` và giờ hiện tại, không lưu.
 - **Màn hình bếp không thấy giá:** API của hệ thống con Bếp và bar không trả cột `gia_luc_goi` (YC-BG-09).
+
+#### `dong_order_tach`: dòng order tách từ dòng khác (QT-BG-05, QT-BG-13)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `dong_order_id` | `int` | PK, FK → `dong_order` | Dòng mới sinh ra khi tách một phần số lượng sang order khác |
+| `tach_tu_dong_id` | `int` | FK → `dong_order`, NN, CK ≠ `dong_order_id` | Dòng gốc |
+
+Tách khỏi `dong_order` vì dòng gốc quyết định món, giá lúc gọi, giờ gọi của dòng mới: để cột `tach_tu_dong_id` trong `dong_order` thì `tach_tu_dong_id → mon_id, gia_luc_goi` vi phạm BCNF (mục 12). Trigger kiểm tra dòng mới cùng món, giá lúc gọi, giờ gọi với dòng gốc.
 
 #### `huy_mon`: nhật ký hủy món (F1.2.3, QT-BG-04)
 
@@ -1439,23 +1450,23 @@ Trigger giữ phạm vi nhất quán: `ctgg_nhom_mon` chỉ nhận chương trì
 | `don_goi_mon_id` | `int` | FK, NN | Hóa đơn chỉ lập từ order đang mở (QT-HD-01) |
 | `thu_tu_tach` | `smallint` | NN, mặc định 1 | 1, 2, … khi tách hóa đơn (QT-HD-10) |
 | `ngay_kd` | `date` | NN | Ghi lại khi thanh toán. Hóa đơn tạm in lúc 23:50 nhưng trả lúc 00:30 thì vẫn thuộc ngày kinh doanh của thời điểm thanh toán |
-| `ban_id` | `int` | FK → `ban`, NN | Chụp bàn lúc lập, để in và báo cáo theo khu vực |
+| `ban_id` | `int` | *(dẫn xuất)* | Bàn của order (`don_goi_mon_id → ban_id`). Đọc qua `v_hoa_don` |
 | `so_khach` | `smallint` | NN | |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Tạm`, `Đã hủy`, `Đã thanh toán` | |
 | `so_lan_in` | `smallint` | NN | |
-| `tam_tinh` | `decimal(12,0)` | NN | Tổng `dong_hoa_don.thanh_tien` |
+| `tam_tinh` | `decimal(12,0)` | NN *(cache)* | Tổng `so_luong × dong_order.gia_luc_goi` của các dòng hóa đơn |
 | `loai_uu_dai` | `nvarchar(15)` | NN, CK `Không`, `Chương trình`, `Voucher` | Mỗi hóa đơn tối đa một ưu đãi (QT-KQ-06) |
 | `chuong_trinh_giam_gia_id` | `int` | FK | Có khi `loai_uu_dai = 'Chương trình'` |
-| `voucher_id` | `int` | FK → `voucher`, UQ (khi có) | Có khi `loai_uu_dai = 'Voucher'` |
+| `voucher_id` | `int` | *(dẫn xuất)* | Voucher gắn vào hóa đơn ghi một chiều ở `voucher.hoa_don_id` (UQ). Không lưu ở đây vì `voucher_id → tai_khoan_khach_id` (mục 12). Đọc qua `v_hoa_don`. Hóa đơn `Voucher` phải có voucher gắn vào khi thanh toán |
 | `tien_giam_uu_dai` | `decimal(12,0)` | NN, mặc định 0 | Đã làm tròn 1.000 đồng (QT-HD-08). Khi tách hóa đơn là phần được phân bổ cho hóa đơn này |
 | `tien_giam_ngoai_ct` | `decimal(12,0)` | NN, mặc định 0 | Từ `de_nghi_giam_gia` đã duyệt, phân bổ như trên. Bằng 0 khi áp voucher *(giả định, QT-KQ-06)* |
 | `phu_thu_phong_rieng` | `decimal(12,0)` | NN, mặc định 0 | 10% × (tạm tính − giảm giá) khi bàn thuộc khu phòng riêng |
 | `phu_thu_ngay_le` | `decimal(12,0)` | NN, mặc định 0 | |
 | `yeu_cau_decor_id` | `int` | FK, UQ (khi có) | Phí decor chỉ vào một hóa đơn, mặc định hóa đơn tách đầu tiên |
 | `phi_decor` | `decimal(12,0)` | NN, mặc định 0 | Không giảm giá, không tính phụ thu (QT-HD-09) |
-| `tong_cong` | `decimal(12,0)` | NN | tạm tính − giảm + phụ thu + phí decor |
+| `tong_cong` | `decimal(12,0)` | *(dẫn xuất)* | tạm tính − giảm + phụ thu + phí decor. Đọc qua `v_hoa_don` |
 | `tru_coc` | `decimal(12,0)` | NN, mặc định 0 | Tổng phiếu thu cọc `Đang giữ` của yêu cầu decor |
-| `tong_phai_tra` | `decimal(12,0)` | NN, CK ≥ 0 | `tong_cong − tru_coc`. Tổng các khoản thanh toán phải bằng số này |
+| `tong_phai_tra` | `decimal(12,0)` | *(dẫn xuất)*, CK ≥ 0 | `tong_cong − tru_coc`. Tổng các khoản thanh toán phải bằng số này |
 | `tai_khoan_khach_id` | `int` | FK → `tai_khoan_khach` | Tối đa một tài khoản. Không gắn thêm sau khi đã thanh toán (QT-KQ-02) |
 | `cach_gan_tai_khoan` | `nvarchar(10)` | CK `QR`, `SĐT` | Gắn bằng SĐT chỉ để tích điểm, không dùng được voucher |
 | `diem_cong` | `int` | NN, mặc định 0 | `floor((tong_phai_tra − phi_decor + tru_coc) / 10.000)` (QT-KQ-03) |
@@ -1488,8 +1499,8 @@ Hóa đơn `Đã thanh toán` không sửa được bất kỳ cột nào. Mọi
 | `hoa_don_id` | `int` | FK, NN | |
 | `dong_order_id` | `int` | FK, NN | |
 | `so_luong` | `smallint` | NN, CK > 0 | Số lượng của dòng order tính vào hóa đơn này |
-| `don_gia` | `decimal(12,0)` | NN | Bằng `dong_order.gia_luc_goi` |
-| `thanh_tien` | `decimal(12,0)` | NN | `so_luong × don_gia` |
+| `don_gia` | `decimal(12,0)` | *(dẫn xuất)* | Bằng `dong_order.gia_luc_goi` (`dong_order_id → don_gia`). Đọc qua `v_dong_hoa_don` |
+| `thanh_tien` | `decimal(12,0)` | *(dẫn xuất)* | `so_luong × don_gia` |
 | `thuoc_dien_giam` | `bit` | NN | Món thuộc phạm vi ưu đãi đang áp |
 | `giam_gia_phan_bo` | `decimal(12,0)` | NN, mặc định 0 | Phần giảm giá của hóa đơn chia cho dòng, theo tỷ lệ giá trị. Dùng cho doanh thu món (QT-BC-02) |
 | `phu_thu_phan_bo` | `decimal(12,0)` | NN, mặc định 0 | |
@@ -1505,7 +1516,7 @@ UQ (`hoa_don_id`, `dong_order_id`). Ràng buộc liên bảng (mục 6.3): với
 | `phuong_thuc_tt_id` | `int` | FK, NN | |
 | `so_tien` | `decimal(12,0)` | NN, CK > 0 | |
 | `tien_khach_dua` | `decimal(12,0)` | | Bắt buộc với tiền mặt, CK ≥ `so_tien` |
-| `tien_thua` | `decimal(12,0)` | | `tien_khach_dua − so_tien` |
+| `tien_thua` | `decimal(12,0)` | *(dẫn xuất)* | `tien_khach_dua − so_tien`. Đọc qua `v_khoan_thanh_toan` |
 | `ma_giao_dich` | `varchar(50)` | | Bắt buộc khi `phuong_thuc_tt.bat_buoc_ma_gd = 1`, ví dụ `FT26318-0047` |
 | `thoi_diem` | `datetime2(0)` | NN | |
 | `thu_ngan_id` | `int` | FK → `nhan_vien`, NN | |
@@ -1614,7 +1625,7 @@ CK: chỉ được lập khi `du_dieu_kien_hoan = 1`. Hủy muộn không lập 
 | `so_hoa_don` | `smallint` | NN | 48 |
 | `tien_mat_he_thong` | `decimal(12,0)` | NN | Tiền đầu ca + thu tiền mặt + cọc thu tiền mặt − hoàn tiền mặt − hoàn cọc tiền mặt |
 | `tien_mat_thuc_te` | `decimal(12,0)` | NN | Thu ngân đếm |
-| `chenh_lech` | `decimal(12,0)` | NN | Thực tế − hệ thống |
+| `chenh_lech` | `decimal(12,0)` | *(dẫn xuất)* | Thực tế − hệ thống. Đọc qua `v_phieu_chot_ca` |
 | `ly_do_chenh_lech` | `nvarchar(300)` | | Bắt buộc khi chênh lệch ≠ 0 |
 | `da_bao_chu_quan` | `bit` | NN | Tự bật khi chênh lệch tuyệt đối > 50.000 |
 | `thoi_diem_chot` | `datetime2(0)` | NN | 00:40 ngày 15/11 |
@@ -1634,7 +1645,7 @@ CK: chỉ được lập khi `du_dieu_kien_hoan = 1`. Hủy muộn không lập 
 | `hoan_coc` | `decimal(12,0)` | NN | |
 | `so_he_thong` | `decimal(12,0)` | NN | Thu − hoàn (cộng tiền đầu ca với tiền mặt) |
 | `so_thuc_te` | `decimal(12,0)` | NN | Với chuyển khoản, thẻ: số đối chiếu sao kê |
-| `chenh_lech` | `decimal(12,0)` | NN | |
+| `chenh_lech` | `decimal(12,0)` | *(dẫn xuất)* | Đọc qua `v_dong_chot_ca` |
 
 ### 3.8. Khách hàng thân thiết (TV2, BFD F1.8)
 
@@ -1727,7 +1738,7 @@ Ràng buộc:
 
 - UQ (`chinh_sach_diem_id`, `chi_tieu_toi_thieu`).
 - Trong một chính sách, hạng thấp nhất có ngưỡng 0, hạng có `thu_tu` cao hơn có ngưỡng cao hơn (trigger).
-- Chính sách đã đến ngày hiệu lực thì không sửa ngưỡng. Muốn đổi thì ban hành chính sách mới; kỳ xét hạng cũ vẫn đọc được ngưỡng đã dùng qua `lich_su_hang.chinh_sach_diem_id`.
+- Chính sách đã đến ngày hiệu lực thì không sửa ngưỡng. Muốn đổi thì ban hành chính sách mới; kỳ xét hạng cũ vẫn đọc được ngưỡng đã dùng qua `v_lich_su_hang.chinh_sach_diem_id`.
 
 Ngưỡng đang áp dụng đọc qua view `v_nguong_hang_hien_hanh` (F1.8.2 tính mức còn thiếu để lên hạng, xử lý xét hạng ngày 1).
 
@@ -1738,7 +1749,7 @@ Ngưỡng đang áp dụng đọc qua view `v_nguong_hang_hien_hanh` (F1.8.2 tí
 | `id` | `int` | PK | |
 | `tai_khoan_khach_id` | `int` | FK, NN | |
 | `ky_xet` | `date` | NN | 01/12/2026 |
-| `chinh_sach_diem_id` | `int` | FK, NN | Chính sách có hiệu lực ở kỳ xét, để biết đã xét theo ngưỡng nào |
+| `chinh_sach_diem_id` | `int` | *(dẫn xuất)* | Chính sách có `hieu_luc_tu` gần nhất ≤ `ky_xet` (`ky_xet → chính sách`). Đọc qua `v_lich_su_hang` để biết đã xét theo ngưỡng nào |
 | `chi_tieu_12_thang` | `decimal(14,0)` | NN | Tổng phải trả không tính phí decor, đã trừ hoàn tiền |
 | `hang_cu_id`, `hang_moi_id` | `int` | FK, NN | |
 
@@ -1755,9 +1766,11 @@ UQ (`tai_khoan_khach_id`, `ky_xet`).
 | `so_diem` | `int` | NN, CK ≠ 0 | Có dấu: tích dương, các loại khác âm |
 | `han_diem` | `date` | | Chỉ có ở dòng `Tích`: ngày tích + 12 tháng |
 | `diem_con_lai` | `int` | | Chỉ có ở dòng `Tích`: phần chưa bị tiêu. Điểm tiêu theo thứ tự hết hạn trước dùng trước, để biết chính xác bao nhiêu điểm hết hạn mỗi ngày |
-| `hoa_don_id` | `int` | FK | Nguồn của dòng `Tích` |
-| `phieu_hoan_tien_id` | `int` | FK | Nguồn của dòng `Trừ do hoàn tiền` |
-| `voucher_id` | `int` | FK | Nguồn của dòng `Đổi voucher` |
+| `hoa_don_id` | `int` | FK, UQ | Nguồn của dòng `Tích` |
+| `phieu_hoan_tien_id` | `int` | FK, UQ | Nguồn của dòng `Trừ do hoàn tiền` |
+| `voucher_id` | `int` | FK, UQ | Nguồn của dòng `Đổi voucher` |
+
+Mỗi chứng từ nguồn sinh đúng một dòng sổ điểm (UQ), nên chứng từ → khách không vi phạm BCNF.
 
 Trừ điểm do hoàn tiền mà điểm không đủ thì chỉ trừ đến 0 (QT-KQ-03), nên `diem_hien_co` không âm.
 
@@ -1789,14 +1802,15 @@ Trừ điểm do hoàn tiền mà điểm không đủ thì chỉ trừ đến 0
 | `mau_voucher_id` | `int` | FK, NN | |
 | `loai_giam`, `muc_giam`, `giam_toi_da`, `hoa_don_toi_thieu`, `pham_vi` | | NN | Chép từ mẫu lúc phát. Chủ quán sửa mẫu sau đó không làm đổi voucher đã phát |
 | `nguon` | `nvarchar(15)` | NN | |
-| `dot_phat_voucher_id` | `int` | FK | Có khi nguồn `Đợt phát` |
 | `ngay_phat` | `date` | NN | |
 | `han_dung` | `date` | NN | |
 | `trang_thai` | `nvarchar(20)` | NN, CK `Còn hiệu lực`, `Đang dùng`, `Đã dùng`, `Hết hạn` | |
-| `hoa_don_id` | `int` | FK | Hóa đơn tạm đang giữ voucher, hoặc hóa đơn đã dùng |
+| `hoa_don_id` | `int` | FK, UQ | Hóa đơn tạm đang giữ voucher, hoặc hóa đơn đã dùng. Đây là liên kết duy nhất voucher – hóa đơn (hóa đơn không lưu `voucher_id`) |
 | `tien_giam_thuc_te` | `decimal(12,0)` | | Khi `Đã dùng` |
 
-Ràng buộc: `trang_thai IN ('Đang dùng','Đã dùng')` khi và chỉ khi `hoa_don_id IS NOT NULL`.
+Ràng buộc: `trang_thai IN ('Đang dùng','Đã dùng')` khi và chỉ khi `hoa_don_id IS NOT NULL`. Gắn voucher vào hóa đơn (trigger): hóa đơn `Tạm` loại `Voucher`, gắn tài khoản bằng QR, đúng chủ, voucher còn hiệu lực và còn hạn. Hủy hóa đơn tạm thì trả `hoa_don_id` về trống.
+
+Voucher phát theo đợt ghi đợt ở `dong_dot_phat.voucher_id`, không lưu `dot_phat_voucher_id` ở đây (đợt → mẫu voucher, mục 12).
 
 #### `dot_phat_voucher`: đợt phát voucher cho khách quen (F1.8.9)
 
@@ -1839,7 +1853,7 @@ Báo cáo đọc trực tiếp từ dữ liệu nghiệp vụ qua các view ở 
 | `phi_decor` | `decimal(14,0)` | | |
 | `hoan_tien` | `decimal(14,0)` | | 150.000 |
 | `coc_bi_giu` | `decimal(14,0)` | | |
-| `doanh_thu_thuan` | `decimal(14,0)` | | 48.650.000 = tạm tính − giảm giá + phụ thu + phí decor − hoàn tiền + cọc bị giữ |
+| `doanh_thu_thuan` | `decimal(14,0)` | *(dẫn xuất)* | 48.650.000 = tạm tính − giảm giá + phụ thu + phí decor − hoàn tiền + cọc bị giữ. Đọc qua `v_bao_cao_ngay` |
 | `gia_tri_huy_mon`, `gia_tri_huy_kho`, `gia_tri_chenh_kiem_ke`, `chenh_lech_chot_ca` | `decimal(14,0)` | | Các chỉ tiêu kiểm soát thất thoát chụp lúc chốt |
 | `thoi_diem_chot` | `datetime2(0)` | | 00:55 ngày 15/11 |
 | `nguoi_chot_id` | `int` | FK → `nhan_vien` | Quản lý ca B, sau khi ca B đã chốt tiền. Không có bước chủ quán duyệt; chủ quán chỉ xem (README §6) |
@@ -1916,11 +1930,11 @@ Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả n
 | 14 | Dòng order – Nguyên liệu | `giu_ton` | Lượng mỗi đơn vị, lượng giữ, đã trả, đã xuất, còn giữ | QT-KH-06 | TV1 |
 | 15 | Phiếu xuất – Nguyên liệu | `dong_xuat` | Lô, số lượng đề xuất, số thực xuất, lý do chênh, giá vốn | QT-KH-10, 11, 12 | TV1 |
 | 16 | Nhà cung cấp – Nguyên liệu | `ncc_nguyen_lieu` | Giá lần nhập gần nhất | YC-KH-01 | TV1 |
-| 17 | Phiếu chốt ca – Phương thức thanh toán | `dong_chot_ca` | Thu hóa đơn, hoàn tiền, thu cọc, hoàn cọc, số hệ thống, số thực tế, chênh lệch | QT-HD-07 | TV2 |
+| 17 | Phiếu chốt ca – Phương thức thanh toán | `dong_chot_ca` | Thu hóa đơn, hoàn tiền, thu cọc, hoàn cọc, số hệ thống, số thực tế | QT-HD-07 | TV2 |
 | 18 | Ca – Vị trí | `dinh_bien` | Loại ngày, số tối thiểu | QT-NV-02 | Chung |
-| 19 | Phiếu điều chỉnh – Nguyên liệu | `dong_dieu_chinh` | Lô, dòng gốc, số trước, số sau, thay đổi tồn, đơn giá trước và sau | QT-KH-01, 04 | TV1 |
+| 19 | Phiếu điều chỉnh – Dòng chứng từ gốc | `dong_dieu_chinh` | Dòng gốc, lô (kiểm kê), số trước, số sau, đơn giá trước và sau | QT-KH-01, 04 | TV1 |
 | 20 | Phiếu đăng ký ca – Ca | `dong_dang_ky_ca` | Ngày, ghi chú | YC-NV-02 | TV2 |
-| 21 | Thiết bị của máy – Nhân viên | `luot_truc_may` | Giờ nhận, giờ giao, lịch ca hoặc danh sách đóng quán làm căn cứ | QT-NV-07 | TV2 |
+| 21 | Thiết bị của máy – Nhân viên | `luot_truc_may` | Giờ nhận, giờ giao, căn cứ nhận máy | QT-NV-07 | TV2 |
 | 22 | Danh sách bán chạy – Món | `dong_ds_ban_chay` | Loại nhóm, thứ hạng, số lượng, tỷ lệ order, hạng trong nhóm, dòng lý do | QT-BC-06, QT-KQ-09 | TV2 |
 | 23 | Chính sách điểm – Hạng thành viên | `nguong_hang` | Ngưỡng chi tiêu, voucher lên hạng | QT-KQ-04, 05 | TV2 |
 
@@ -1987,10 +2001,6 @@ CREATE UNIQUE INDEX ux_order_mo_ban_ghep
 CREATE UNIQUE INDEX ux_hoa_don_phan_tach
     ON hoa_don (don_goi_mon_id, thu_tu_tach) WHERE trang_thai <> N'Đã hủy';
 
--- Một voucher chỉ gắn với một hóa đơn còn hiệu lực
-CREATE UNIQUE INDEX ux_hoa_don_voucher
-    ON hoa_don (voucher_id) WHERE voucher_id IS NOT NULL AND trang_thai <> N'Đã hủy';
-
 -- Phí decor chỉ vào một hóa đơn (QT-HD-10)
 CREATE UNIQUE INDEX ux_hoa_don_decor
     ON hoa_don (yeu_cau_decor_id) WHERE yeu_cau_decor_id IS NOT NULL AND trang_thai <> N'Đã hủy';
@@ -2008,27 +2018,22 @@ CREATE UNIQUE INDEX ux_phan_ca
 
 ```sql
 ALTER TABLE dong_order ADD CONSTRAINT ck_dong_order_so_luong CHECK (
-    so_luong_tinh = so_luong_goi - so_luong_tra_lai - so_luong_huy
-    AND so_luong_tinh >= 0);
+    so_luong_goi - so_luong_tra_lai - so_luong_huy >= 0);
 
 ALTER TABLE nguyen_lieu ADD CONSTRAINT ck_ton_du_giu CHECK (
     luong_dang_giu >= 0 AND ton_so_sach >= luong_dang_giu);       -- QT-KH-03
 
 ALTER TABLE giu_ton ADD CONSTRAINT ck_giu_ton_con_giu CHECK (
-    luong_con_giu = luong_giu - luong_da_tra - luong_da_xuat
-    AND luong_con_giu >= 0);
+    luong_giu - luong_da_tra - luong_da_xuat >= 0);
 
 ALTER TABLE hoa_don ADD CONSTRAINT ck_hoa_don_mot_uu_dai CHECK (     -- QT-KQ-06
-       (loai_uu_dai = N'Không'        AND chuong_trinh_giam_gia_id IS NULL     AND voucher_id IS NULL)
-    OR (loai_uu_dai = N'Chương trình' AND chuong_trinh_giam_gia_id IS NOT NULL AND voucher_id IS NULL)
-    OR (loai_uu_dai = N'Voucher'      AND chuong_trinh_giam_gia_id IS NULL     AND voucher_id IS NOT NULL
-        AND tien_giam_ngoai_ct = 0));
+       (loai_uu_dai = N'Không'        AND chuong_trinh_giam_gia_id IS NULL     AND tien_giam_uu_dai = 0)
+    OR (loai_uu_dai = N'Chương trình' AND chuong_trinh_giam_gia_id IS NOT NULL)
+    OR (loai_uu_dai = N'Voucher'      AND chuong_trinh_giam_gia_id IS NULL     AND tien_giam_ngoai_ct = 0));
 
-ALTER TABLE hoa_don ADD CONSTRAINT ck_hoa_don_tong CHECK (
-    tong_cong = tam_tinh - tien_giam_uu_dai - tien_giam_ngoai_ct
-              + phu_thu_phong_rieng + phu_thu_ngay_le + phi_decor
-    AND tong_phai_tra = tong_cong - tru_coc
-    AND tong_phai_tra >= 0);
+ALTER TABLE hoa_don ADD CONSTRAINT ck_hoa_don_tong CHECK (           -- tổng phải trả không âm
+    tam_tinh - tien_giam_uu_dai - tien_giam_ngoai_ct
+      + phu_thu_phong_rieng + phu_thu_ngay_le + phi_decor - tru_coc >= 0);
 
 ALTER TABLE dong_kiem_ke ADD CONSTRAINT ck_kk_nguoi_duyet CHECK (
     nguoi_duyet_id IS NULL OR nguoi_duyet_id <> nguoi_dem_id);     -- QT-KH-04
@@ -2041,9 +2046,14 @@ ALTER TABLE giao_dich_kho ADD CONSTRAINT ck_gdk_mot_nguon CHECK (
     + IIF(dong_dieu_chinh_id  IS NULL, 0, 1) + IIF(dong_hoa_don_id IS NULL, 0, 1)
     + IIF(huy_mon_id          IS NULL, 0, 1) + IIF(dong_hoan_id    IS NULL, 0, 1) = 1);
 
-ALTER TABLE khoan_thanh_toan ADD CONSTRAINT ck_tien_thua CHECK (
-    tien_khach_dua IS NULL
-    OR (tien_khach_dua >= so_tien AND tien_thua = tien_khach_dua - so_tien));
+ALTER TABLE khoan_thanh_toan ADD CONSTRAINT ck_tien_khach_dua CHECK (
+    tien_khach_dua IS NULL OR tien_khach_dua >= so_tien);
+
+ALTER TABLE dong_dieu_chinh ADD CONSTRAINT ck_ddc_mot_thu CHECK (     -- sửa số lượng hoặc đơn giá, không cả hai
+    IIF(so_luong_sau <> so_luong_truoc, 1, 0) + IIF(don_gia_sau IS NULL, 0, 1) = 1);
+
+ALTER TABLE phieu_doi_ca ADD CONSTRAINT ck_doi_ca_nguoi_nhan CHECK (
+    IIF(phan_ca_nhan_id IS NULL, 0, 1) + IIF(nguoi_nhan_id IS NULL, 0, 1) = 1);
 ```
 
 ### 6.3. Ràng buộc liên bảng
@@ -2052,18 +2062,23 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 
 | Ràng buộc | Cách kiểm tra | Căn cứ |
 | --- | --- | --- |
-| Hàng `Có hạn sử dụng` phải có mã lô và hạn sử dụng khi nhập | Trigger trên `dong_nhap` đọc `nguyen_lieu.loai` | QT-KH-07 |
+| Hàng `Có hạn sử dụng` phải có lô khi nhập; lô cùng nguyên liệu với dòng nhập tạo ra nó | Trigger trên `lo_hang` và `giao_dich_kho` (giao dịch hàng có hạn phải ghi lô) | QT-KH-07 |
+| Giao dịch kho khớp nguyên liệu, lô, số lượng của dòng nhập, dòng xuất, dòng điều chỉnh nguồn | Trigger trên `giao_dich_kho` | YC-KH-05, QT-KH-01 |
+| Dòng hóa đơn: giảm giá phân bổ ≤ số lượng × giá lúc gọi | Trigger trên `dong_hoa_don` | QT-HD-02 |
+| Dòng lịch ca thuộc một lịch ca tuần đã lập (tuần chứa ngày) | Trigger trên `phan_ca` | F1.6.2 |
+| Dòng tách cùng món, giá lúc gọi, giờ gọi với dòng gốc | Trigger trên `dong_order_tach` | QT-BG-05 |
+| Voucher của đợt phát đúng mẫu của đợt, đúng khách | Trigger trên `dong_dot_phat` | F1.8.9 |
 | Định mức và danh mục vật tư chỉ dùng đúng loại nguyên liệu | `dinh_muc` không nhận `Vật tư`; `vat_tu_goi` và `phu_kien_decor` chỉ nhận `Vật tư` | QT-KH-07, 12 |
 | Chỉ gọi món `Đang bán`, và tồn khả dụng đủ cho mọi nguyên liệu | Thủ tục gửi món (7.2) | QT-BG-03 |
 | Không xuất bán từ lô `Hết hạn` | Thủ tục chọn lô hết hạn trước, xuất trước bỏ qua lô `Hết hạn` | QT-KH-10 |
-| Với mỗi dòng order: tổng số lượng trên các hóa đơn chưa hủy ≤ `so_luong_tinh`; khi order đóng thì phải bằng | Trigger trên `dong_hoa_don`, kiểm lại ở 7.7 | QT-HD-10 |
-| Tổng `khoan_thanh_toan` của hóa đơn = `tong_phai_tra` | Kiểm tra ở 7.7 trước khi chuyển `Đã thanh toán` | QT-HD-04 |
+| Với mỗi dòng order: tổng số lượng trên các hóa đơn chưa hủy ≤ số lượng tính tiền (`goi − tra_lai − huy`); khi order đóng thì phải bằng | Trigger trên `dong_hoa_don`, kiểm lại ở 7.7 | QT-HD-10 |
+| Tổng `khoan_thanh_toan` của hóa đơn = tổng phải trả; hóa đơn loại `Voucher` có voucher gắn vào | Trigger khi chuyển `Đã thanh toán` (7.7) | QT-HD-04, QT-KQ-06 |
 | Hóa đơn `Đã thanh toán` không sửa được | Trigger `INSTEAD OF UPDATE` chặn mọi cột khi trạng thái cũ là `Đã thanh toán` | QT-HD-05 |
 | Bảng sổ cái chỉ được thêm | Trigger chặn `UPDATE`, `DELETE` trên `giao_dich_kho`, `giao_dich_diem`, `nhat_ky_thao_tac` | NFR-03 |
 | Không xóa cứng chứng từ | Thu quyền `DELETE` của tài khoản ứng dụng trên các bảng chứng từ | NFR-03 |
 | Hai đặt bàn `Chờ đến` của cùng bàn không có khung chặn giao nhau | Trigger trên `dat_ban` | QT-BG-02 |
 | Bàn ghép là bàn liền kề của bàn chính, và không thuộc order đang mở khác (dù là bàn chính hay bàn ghép) | Trigger trên `don_goi_mon` | F1.1.1, QT-BG-01 |
-| Dòng điều chỉnh khớp chứng từ gốc: dòng nhập, dòng xuất thuộc đúng phiếu gốc và đúng nguyên liệu; dấu của `thay_doi_ton` khớp loại phiếu | Trigger trên `dong_dieu_chinh` | QT-KH-01 |
+| Dòng điều chỉnh khớp chứng từ gốc: dòng nhập, dòng xuất thuộc đúng phiếu gốc; dòng kiểm kê đếm cả nguyên liệu hàng có hạn thì ghi lô đúng nguyên liệu | Trigger trên `dong_dieu_chinh` | QT-KH-01, 07 |
 | Ngày đăng ký ca nằm trong tuần của phiếu đăng ký | Trigger trên `dong_dang_ky_ca` | F1.6.10 |
 | Quản lý ca tạm ngưng món phải ghi lý do | CHECK trên `nhat_ky_trang_thai_mon` | F1.3.5 |
 | Tài khoản cá nhân có nhân viên, không có loại máy; tài khoản máy ngược lại; vai trò chỉ cấp cho tài khoản cá nhân | CHECK trên `tai_khoan`, trigger trên `phan_quyen` | QT-NV-01, 07 |
@@ -2085,10 +2100,10 @@ Mỗi cột *(cache)* được cập nhật **trong cùng giao dịch** với d�
 | Cột cache | Luôn bằng |
 | --- | --- |
 | `nguyen_lieu.ton_so_sach` | `SUM(giao_dich_kho.so_luong)` của nguyên liệu |
-| `nguyen_lieu.luong_dang_giu` | `SUM(giu_ton.luong_con_giu)` của nguyên liệu |
+| `nguyen_lieu.luong_dang_giu` | `SUM(luong_giu − luong_da_tra − luong_da_xuat)` của `giu_ton` theo nguyên liệu |
 | `lo_hang.ton_lo` | `SUM(giao_dich_kho.so_luong)` của lô |
 | `tai_khoan_khach.diem_hien_co` | `SUM(giao_dich_diem.so_diem)` của tài khoản |
-| `hoa_don.tam_tinh` | `SUM(dong_hoa_don.thanh_tien)` |
+| `hoa_don.tam_tinh` | `SUM(dong_hoa_don.so_luong × dong_order.gia_luc_goi)` |
 | `phieu_nhap.tong_tien`, `phieu_xuat.tong_gia_tri` | Tổng dòng |
 
 Lý do lưu cache tồn kho thay vì tính mỗi lần: kiểm tra tồn khi gửi món phải xong trong ≤ 1 giây (NFR-06), và cần khóa dòng `nguyen_lieu` để hai phục vụ không cùng giữ phần cuối cùng (6.5).
@@ -2165,7 +2180,7 @@ Mỗi giao dịch dưới đây chạy trọn trong một transaction: thành c�
 **Trước chế biến** (dòng `Chờ làm`), phục vụ tự hủy:
 
 1. Thêm `huy_mon` (`Trước chế biến`, `Đã hủy`, lý do).
-2. Cộng `dong_order.so_luong_huy` và cập nhật `so_luong_tinh`. Hủy hết số lượng thì dòng chuyển `Đã hủy`.
+2. Cộng `dong_order.so_luong_huy` (số lượng tính tiền giảm theo). Hủy hết số lượng thì dòng chuyển `Đã hủy`.
 3. Cộng `giu_ton.luong_da_tra` và trừ `nguyen_lieu.luong_dang_giu` theo phần bị hủy.
 4. Món đang `Tạm ngưng` vì `Hết tồn` mà nay có lại số phần còn bán thì mở bán lại.
 
@@ -2183,7 +2198,7 @@ Mỗi giao dịch dưới đây chạy trọn trong một transaction: thành c�
 ### 7.4. Trả lại đồ uống chưa mở (F1.2.2, QT-BG-06)
 
 1. Thêm `tra_lai_do_uong`.
-2. Cộng `dong_order.so_luong_tra_lai` và cập nhật `so_luong_tinh`.
+2. Cộng `dong_order.so_luong_tra_lai`.
 3. Cộng `giu_ton.luong_da_tra` và trừ `nguyen_lieu.luong_dang_giu`.
 4. Không ghi `giao_dich_kho`, vì hàng chưa rời sổ sách.
 
@@ -2201,12 +2216,12 @@ Order có bàn ghép thì chuyển hoặc tách theo cả hai bàn: chuyển bà
 | --- | --- |
 | **Chuyển bàn** (QT-BG-05) | Bàn đích phải `Trống`. Đổi `don_goi_mon.ban_id` sang bàn đích; dòng order giữ nguyên giờ gọi. Bàn nguồn → `Chờ dọn`, bàn đích → `Đang phục vụ`. Thêm `lich_su_ban_order` loại `Chuyển bàn`. Màn hình bếp đọc số bàn qua order nên tự hiện số bàn mới |
 | **Gộp bàn** (QT-BG-05) | Order nguồn → `Đã đóng`, `ly_do_dong = 'Gộp bàn'`, `gop_vao_order_id` = order đích. Mọi dòng order nguồn đổi `don_goi_mon_id` sang order đích, giữ giờ gọi, giá, trạng thái và lượng giữ. Bàn nguồn → `Chờ dọn`. Đề nghị giảm giá đang chờ của order nguồn chuyển `Đã hủy`, thu ngân đề nghị lại trên order đã gộp *(đề xuất)* |
-| **Tách bàn** (QT-BG-13) | Bàn đích phải `Trống`. Thêm order mới với `tach_tu_order_id`. Dòng chuyển nguyên vẹn thì đổi `don_goi_mon_id`. Dòng chuyển một phần thì: giảm `so_luong_goi` của dòng cũ, thêm dòng mới với `tach_tu_dong_id` (cùng giờ gọi, giá, trạng thái, hạn ra món), chuyển phần `giu_ton` tương ứng. Dòng đã hủy và phần đã trả lại ở lại order cũ. Order nguồn phải còn ít nhất một dòng chưa hủy; nếu chuyển hết thì đó là chuyển bàn |
+| **Tách bàn** (QT-BG-13) | Bàn đích phải `Trống`. Thêm order mới với `tach_tu_order_id`. Dòng chuyển nguyên vẹn thì đổi `don_goi_mon_id`. Dòng chuyển một phần thì: giảm `so_luong_goi` của dòng cũ, thêm dòng mới (cùng giờ gọi, giá, trạng thái, hạn ra món) và một dòng `dong_order_tach` trỏ về dòng cũ, chuyển phần `giu_ton` tương ứng. Dòng đã hủy và phần đã trả lại ở lại order cũ. Order nguồn phải còn ít nhất một dòng chưa hủy; nếu chuyển hết thì đó là chuyển bàn |
 
 Ví dụ tách bàn của QT-BG-13: B05 có dòng bia 24 chai (giờ gọi 18:44). 2 khách sang B06 mang theo 6 chai.
 
 - Dòng cũ còn `so_luong_goi = 18`, `giu_ton` còn giữ 18 chai.
-- Order mới của B06 có dòng bia 6 chai, `tach_tu_dong_id` trỏ về dòng cũ, giờ gọi 18:44, giữ 6 chai.
+- Order mới của B06 có dòng bia 6 chai, `dong_order_tach` trỏ về dòng cũ, giờ gọi 18:44, giữ 6 chai.
 
 ### 7.6. Lập hóa đơn tạm (F1.5.1, F1.5.2)
 
@@ -2220,7 +2235,7 @@ Ví dụ tách bàn của QT-BG-13: B05 có dòng bia 24 chai (giờ gọi 18:44
 5. Cộng giảm giá ngoài chương trình đã duyệt. Phân bổ giảm giá theo tỷ lệ giá trị món thuộc diện giảm, làm tròn 1.000 đồng, phần lẻ dồn vào hóa đơn cuối.
 6. Tính phụ thu trên số tiền sau giảm.
 7. Nếu order có đặt bàn kèm yêu cầu decor: thêm phí decor và trừ cọc vào hóa đơn tách đầu tiên.
-8. Tính `tong_cong`, `tong_phai_tra`. Tăng `so_lan_in`.
+8. In hóa đơn với `tong_cong`, `tong_phai_tra` đọc từ `v_hoa_don`. Tăng `so_lan_in`.
 
 ### 7.7. Thanh toán (UC-08, UC-15, F1.5.3, QT-HD-06)
 
@@ -2262,9 +2277,9 @@ Khi phiếu hoàn tiền được duyệt:
 ### 7.9. Nhập kho (UC-06, F1.4.4)
 
 1. Kiểm tra quyền: thủ kho trong ca kho.
-2. Thêm `phieu_nhap` và các `dong_nhap`. Thiếu hạn sử dụng với hàng có hạn sử dụng thì ROLLBACK.
+2. Thêm `phieu_nhap` và các `dong_nhap`.
 3. Với mỗi dòng:
-   1. Hàng có hạn sử dụng: thêm `lo_hang`.
+   1. Hàng có hạn sử dụng: thêm `lo_hang` với mã lô, hạn sử dụng và `dong_nhap_id`. Thiếu lô thì bước ghi sổ cái bị chặn, ROLLBACK.
    2. Tính giá vốn bình quân mới (QT-KH-01):
       `gvbq_mới = (ton_so_sach × gvbq_cũ + so_luong_kho × don_gia ÷ he_so_quy_doi) ÷ (ton_so_sach + so_luong_kho)`.
       Nếu `ton_so_sach = 0` thì `gvbq_mới` = đơn giá theo đơn vị tính kho.
@@ -2296,9 +2311,9 @@ Ví dụ bia Hà Nội ở mẫu 02: tồn trước nhập 240 chai (10 két), g
 2. Kiểm tra `ton_so_sach + chenh_lech ≥ luong_dang_giu`. Nếu không thỏa thì chặn: quản lý ca phải xử lý các dòng order đang giữ trước.
 3. Thêm `phieu_dieu_chinh` loại `Kiểm kê` (`dong_kiem_ke_id`, người lập và người duyệt là người duyệt dòng, `ngay_kd` = ngày duyệt) và một `dong_dieu_chinh`:
    - `so_luong_truoc` = tồn sổ sách **hiện tại**
-   - `thay_doi_ton` = `chenh_lech`
    - `so_luong_sau` = `so_luong_truoc + chenh_lech`
-4. Thêm `giao_dich_kho` loại `Điều chỉnh` tham chiếu dòng điều chỉnh, ghi vào lô của dòng kiểm kê.
+   - `ma_lo`: chỉ khi dòng kiểm kê đếm cả nguyên liệu hàng có hạn, lô được trừ hoặc cộng (lô hết hạn trước). Lệch rải nhiều lô thì lập một phiếu cho mỗi lô *(đề xuất)*.
+4. Thêm `giao_dich_kho` loại `Điều chỉnh` tham chiếu dòng điều chỉnh, `so_luong` = `chenh_lech`, ghi vào lô của dòng kiểm kê hoặc lô của dòng điều chỉnh.
 5. Dòng kiểm kê → `Đã duyệt`.
 6. Nếu ngày của biên bản đã chốt báo cáo thì thêm `ghi_chu_bao_cao`.
 
@@ -2392,7 +2407,7 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
 1. Thủ kho chọn chứng từ gốc (phiếu nhập, phiếu trả nhà cung cấp hoặc phiếu hủy đã xác nhận), lập `phieu_dieu_chinh` loại `Sửa phiếu nhập` hoặc `Sửa phiếu xuất`, ghi lý do.
 2. Với mỗi dòng sai, thêm `dong_dieu_chinh` trỏ dòng gốc (`dong_nhap_id` hoặc `dong_xuat_id`), ghi số trước và số sau, và đơn giá trước và sau nếu sửa giá.
 3. Ghi sổ cái:
-   - Đổi số lượng: thêm `giao_dich_kho` loại `Điều chỉnh`, `so_luong = thay_doi_ton`, cùng lô với dòng gốc. Dòng sửa phiếu nhập dùng đơn giá của dòng nhập gốc, và giá vốn bình quân được tính lại như một lần nhập hoặc bớt nhập.
+   - Đổi số lượng: thêm `giao_dich_kho` loại `Điều chỉnh`, `so_luong` = thay đổi tồn (`v_dong_dieu_chinh`), cùng nguyên liệu và lô với dòng gốc. Dòng sửa phiếu nhập dùng đơn giá của dòng nhập gốc, và giá vốn bình quân được tính lại như một lần nhập hoặc bớt nhập.
    - Đổi đơn giá: thêm `giao_dich_kho` loại `Điều chỉnh giá`, `so_luong = 0`, `gia_tri_dieu_chinh = số lượng nhập đúng × (giá sau − giá trước)`. Giá vốn bình quân = (tồn × giá vốn + chênh) ÷ tồn.
 4. Cũng như phiếu hủy, điều chỉnh giảm không được làm tồn sổ sách nhỏ hơn lượng đang giữ (QT-KH-03).
 5. Món đang `Tạm ngưng` vì `Hết tồn` mà có lại số phần còn bán thì mở bán lại (BFD §4).
@@ -2440,7 +2455,7 @@ Ví dụ: bếp trưởng đề xuất Gà rang muối từ 20 lên 22 phút lú
 | Khóa quyền danh sách đóng quán | 02:00 | Nếu `thoi_diem_khoa` còn trống thì ghi 02:00 | QT-NV-04 |
 | Hết hạn điểm | Hằng ngày | Dòng `Tích` có `han_diem` < hôm nay và `diem_con_lai` > 0: thêm dòng `Hết hạn` với số âm, đưa `diem_con_lai` về 0 | QT-KQ-03 |
 | Hết hạn voucher | Hằng ngày | `Còn hiệu lực` có `han_dung` < hôm nay → `Hết hạn` | QT-KQ-05 |
-| Xét hạng, phát voucher lên hạng và sinh nhật | Ngày 1 hằng tháng | Tính chi tiêu 12 tháng, thêm `lich_su_hang`, đổi `hang_thanh_vien_id`. Ngưỡng lấy từ `v_nguong_hang_hien_hanh`, ghi `lich_su_hang.chinh_sach_diem_id`. Lên hạng thì phát voucher theo `nguong_hang.mau_voucher_len_hang_id`. Tài khoản `Hoạt động` có tháng sinh là tháng này thì nhận voucher sinh nhật | QT-KQ-04, 05 |
+| Xét hạng, phát voucher lên hạng và sinh nhật | Ngày 1 hằng tháng | Tính chi tiêu 12 tháng, thêm `lich_su_hang`, đổi `hang_thanh_vien_id`. Ngưỡng lấy từ `v_nguong_hang_hien_hanh`. Lên hạng thì phát voucher theo `nguong_hang.mau_voucher_len_hang_id`. Tài khoản `Hoạt động` có tháng sinh là tháng này thì nhận voucher sinh nhật | QT-KQ-04, 05 |
 | Đối chiếu cache | Hằng đêm | So các cột cache với tổng sổ cái (6.4). Lệch thì ghi `nhat_ky_thao_tac` và báo chủ quán | NFR-03 |
 
 Chi tiêu 12 tháng của một khách = Σ (`tong_phai_tra − phi_decor + tru_coc`) trên các hóa đơn đã thanh toán trong 12 tháng − Σ tiền hoàn của các phiếu hoàn tiền đã duyệt của những hóa đơn đó (QT-KQ-04).
@@ -2454,12 +2469,14 @@ Ví dụ lô ở mẫu 02, chạy cho ngày 14/11:
 ## 9. View và truy vấn báo cáo
 
 ```sql
--- Giá hiện hành (QT-TD-01)
+-- Giá hiện hành (QT-TD-01): giá của phiếu đã ban hành có hiệu lực gần nhất
 CREATE VIEW v_gia_hien_hanh AS
-SELECT g.mon_id, g.gia, g.hieu_luc_tu
+SELECT g.mon_id, g.gia, p.hieu_luc_tu
 FROM gia_ban g
-WHERE g.hieu_luc_tu = (SELECT MAX(g2.hieu_luc_tu) FROM gia_ban g2
-                       WHERE g2.mon_id = g.mon_id AND g2.hieu_luc_tu <= SYSDATETIME());
+JOIN phieu_ban_hanh_gia p ON p.id = g.phieu_ban_hanh_gia_id AND p.trang_thai = N'Đã ban hành'
+WHERE p.hieu_luc_tu = (SELECT MAX(p2.hieu_luc_tu) FROM gia_ban g2
+                       JOIN phieu_ban_hanh_gia p2 ON p2.id = g2.phieu_ban_hanh_gia_id AND p2.trang_thai = N'Đã ban hành'
+                       WHERE g2.mon_id = g.mon_id AND p2.hieu_luc_tu <= SYSDATETIME());
 
 -- Định mức đang có hiệu lực
 CREATE VIEW v_dinh_muc_hien_hanh AS
@@ -2522,16 +2539,41 @@ SELECT h.nguoi_de_nghi_id, date(h.thoi_diem_de_nghi, '-6 hours'), 'Hủy món sa
  WHERE h.giai_doan = 'Sau chế biến' AND h.trang_thai = 'Đã duyệt';
 ```
 
+**View thuộc tính dẫn xuất (mục 12)**
+
+Các giá trị tính được không lưu trong bảng. Mỗi view dưới đây trả mọi cột của bảng gốc cộng các cột dẫn xuất; ứng dụng đọc view thay cho bảng khi cần các cột này.
+
+| View | Cột dẫn xuất | Công thức |
+| --- | --- | --- |
+| `v_ca_lam_viec` | `qua_nua_dem` | `gio_ket_thuc <= gio_bat_dau` |
+| `v_phan_ca` | `lich_ca_tuan_id` | Lịch có `tuan_bat_dau` = thứ Hai của tuần chứa `ngay` |
+| `v_dang_ky_ca` | `dung_han` | `thoi_diem_gui` < 00:00 thứ Năm tuần trước |
+| `v_nguoi_truc_hien_tai` | `phan_ca_id` | Ca hiệu lực của người trực trong ngày kinh doanh, ở vị trí được nhận máy |
+| `v_gia_ban` | `hieu_luc_tu` | Của phiếu ban hành giá |
+| `v_dong_nhap` | `so_luong_nhap`, `so_luong_kho`, `thanh_tien`, `ma_lo`, `han_su_dung` | Giao − trả lại; × hệ số; × đơn giá; lô có `dong_nhap_id` trỏ về dòng |
+| `v_dong_xuat` | `gia_tri` | `so_luong × gia_von` |
+| `v_dong_kiem_ke` | `chenh_lech` | `so_thuc_te − (ton_so_sach − luong_da_ra_mon)` |
+| `v_dong_dieu_chinh` | `nguyen_lieu_id`, `ma_lo_hieu_luc`, `thay_doi_ton` | Từ dòng nhập, dòng xuất hoặc dòng kiểm kê gốc; `sau − trước` (xuất: `trước − sau`) |
+| `v_giu_ton` | `luong_con_giu` | `luong_giu − luong_da_tra − luong_da_xuat` |
+| `v_the_kho` | `gia_tri`, `ton_sau` | `so_luong × gia_von + gia_tri_dieu_chinh`; cộng dồn theo nguyên liệu |
+| `v_dong_order` | `so_luong_tinh`, `tach_tu_dong_id` | `goi − tra_lai − huy`; từ `dong_order_tach` |
+| `v_hoa_don` | `ban_id`, `voucher_id`, `tong_cong`, `tong_phai_tra` | Bàn của order; voucher có `hoa_don_id` trỏ về; công thức ở 3.7 |
+| `v_dong_hoa_don` | `don_gia`, `thanh_tien` | `dong_order.gia_luc_goi`; `so_luong × don_gia` |
+| `v_khoan_thanh_toan` | `tien_thua` | `tien_khach_dua − so_tien` |
+| `v_phieu_chot_ca`, `v_dong_chot_ca` | `chenh_lech` | Thực tế − hệ thống |
+| `v_bao_cao_ngay` | `doanh_thu_thuan` | Công thức QT-BC-01 |
+| `v_lich_su_hang` | `chinh_sach_diem_id` | Chính sách có `hieu_luc_tu` gần nhất ≤ `ky_xet` |
+
 **Các báo cáo chính**
 
 | Báo cáo | Cách tính trên dữ liệu | Quy tắc |
 | --- | --- | --- |
 | Doanh thu thuần ngày `d` (F1.7.1) | Cộng ba phần:<br>(1) Σ (`tam_tinh − tien_giam_uu_dai − tien_giam_ngoai_ct + phu_thu_phong_rieng + phu_thu_ngay_le + phi_decor`) của hóa đơn `Đã thanh toán` có `ngay_kd = d`<br>(2) trừ Σ `so_tien_hoan` của phiếu hoàn tiền `Đã duyệt` có `ngay_kd = d`<br>(3) cộng Σ `so_tien` của phiếu thu cọc `Đã chuyển doanh thu` có `ngay_kd_ghi_doanh_thu = d`<br>Phí decor tính đủ vào doanh thu ngày tiệc. Tiền cọc đã nhận trước đó không phải doanh thu | QT-BC-01 |
-| Doanh thu theo phương thức | Σ `khoan_thanh_toan.so_tien` theo phương thức, trừ hoàn tiền cùng phương thức. Các cột ca, khu vực lấy qua `hoa_don.phan_ca_id`, `hoa_don.ban_id` | QT-BC-01 |
-| Món bán chạy (F1.7.2) | Từ `dong_hoa_don` của hóa đơn đã thanh toán, nhóm theo `mon_id`:<br>số lượng = Σ `so_luong`<br>doanh thu = Σ (`thanh_tien − giam_gia_phan_bo`) − Σ `dong_hoan.so_tien`<br>Món hủy và đồ uống trả lại tự nhiên không có trong `dong_hoa_don` | QT-BC-02 |
+| Doanh thu theo phương thức | Σ `khoan_thanh_toan.so_tien` theo phương thức, trừ hoàn tiền cùng phương thức. Các cột ca, khu vực lấy qua `hoa_don.phan_ca_id` và bàn của order (`v_hoa_don.ban_id`) | QT-BC-01 |
+| Món bán chạy (F1.7.2) | Từ `dong_hoa_don` của hóa đơn đã thanh toán, nhóm theo `mon_id`:<br>số lượng = Σ `so_luong`<br>doanh thu = Σ (`so_luong × dong_order.gia_luc_goi − giam_gia_phan_bo`) − Σ `dong_hoan.so_tien`<br>Món hủy và đồ uống trả lại tự nhiên không có trong `dong_hoa_don` | QT-BC-02 |
 | Thẻ kho (F1.4.12) | Tồn đầu kỳ = Σ `giao_dich_kho.so_luong` có `ngay_kd` < từ ngày. Nhập, xuất bán, xuất hủy, điều chỉnh trong kỳ = Σ theo `loai`. Từng dòng in kèm `ton_sau` | QT-BC-03, YC-KH-05 |
 | Tồn kho tổng hợp (F1.7.3) | Tồn cuối và giá trị theo `gia_von_binh_quan`. Thêm cột các `dong_kiem_ke` `Chờ duyệt`, hiện riêng | QT-BC-03 |
-| Kiểm soát thất thoát (F1.7.4) | Hợp các nguồn sau, có người thực hiện và người duyệt:<br>`huy_mon` sau chế biến (`gia_tri_hao_hut`)<br>`phieu_xuat` loại hủy (trừ loại decor)<br>`dong_kiem_ke` có lệch<br>`de_nghi_giam_gia` đã duyệt<br>`phieu_hoan_tien`<br>`phieu_chot_ca.chenh_lech` | YC-BC-04 |
+| Kiểm soát thất thoát (F1.7.4) | Hợp các nguồn sau, có người thực hiện và người duyệt:<br>`huy_mon` sau chế biến (`gia_tri_hao_hut`)<br>`phieu_xuat` loại hủy (trừ loại decor)<br>`dong_kiem_ke` có lệch<br>`de_nghi_giam_gia` đã duyệt<br>`phieu_hoan_tien`<br>`v_phieu_chot_ca.chenh_lech` | YC-BC-04 |
 | Thời gian ra món (F1.7.5) | Với dòng order trừ các dòng `Đã hủy`:<br>thời gian ra = `thoi_diem_xong − COALESCE(thoi_diem_xac_nhan, thoi_diem_goi)`<br>trễ = `thoi_diem_xong > han_ra_mon`<br>Kèm số lần bị chặn từ `nhat_ky_goi_bi_chan` | QT-BC-05 |
 | Bảng công tháng (F1.6.9) | Σ `gio_cong_phut`, số ca, số lần `di_muon_phut > 0`, số lần `la_bo_sung` theo nhân viên | YC-NV-03 |
 | Khách hàng thân thiết (F1.8.10) | Thành viên theo hạng; điểm phát và tiêu từ `giao_dich_diem`; voucher phát và dùng, Σ `tien_giam_thuc_te`; doanh thu hóa đơn có tài khoản | YC-KQ-08 |
@@ -2715,7 +2757,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 | 12 | Quản lý ca kiêm thu ngân tự đề nghị giảm giá | CHECK chặn tự duyệt, đề nghị phải chuyển chủ quán | README §7 câu hỏi xác minh |
 | 13 | Phiếu điều chỉnh sửa chứng từ kho (F1.4.15) có cần duyệt không. BFD chỉ ghi người dùng là thủ kho | Không bắt duyệt; cột `nguoi_duyet_id` để trống được với loại sửa chứng từ | F1.4.15, QT-KH-01 |
 | 14 | Sửa đơn giá nhập khi một phần lô đã bán: giá vốn của phần đã bán có tính lại không | Không tính lại; phần chênh dồn vào giá vốn của hàng đang tồn | QT-KH-01, báo cáo giá vốn |
-| 15 | "Gửi đăng ký ca trước thứ Năm": hạn là 00:00 hay hết ngày thứ Năm, và gửi muộn có bị chặn không | Hạn 00:00 thứ Năm của tuần trước; gửi muộn vẫn nhận nhưng gắn cờ `dung_han = 0` | F1.6.10 |
+| 15 | "Gửi đăng ký ca trước thứ Năm": hạn là 00:00 hay hết ngày thứ Năm, và gửi muộn có bị chặn không | Hạn 00:00 thứ Năm của tuần trước; gửi muộn vẫn nhận nhưng gắn cờ `v_dang_ky_ca.dung_han = 0` | F1.6.10 |
 | 16 | Mô hình tài khoản máy và người trực (QT-NV-07), đặt bàn không cần tài khoản, mật khẩu thành viên (QT-KQ-01, 07), món bán chạy (QT-BC-06, QT-KQ-09) mới có trên nhánh `docs/giao-dien-he-thong`, chưa vào `main` | Thiết kế đã theo mô hình mới. Nếu nhóm không chốt các quy tắc này thì phải bỏ các bảng `thiet_bi`, `vi_tri_nhan_may`, `luot_truc_may`, `ma_xac_nhan_sms`, `ds_ban_chay`, `dong_ds_ban_chay` | README §5, NV04, NV05 |
 | 17 | Ca B có hai thu ngân (phụ trách bàn, thanh toán) dùng chung một máy thu ngân rồi đổi người trực, hay mỗi người một máy. Ví dụ QT-NV-07 cho thấy dùng chung | Cho phép cả hai: lượt trực gắn với thiết bị, nên một máy dùng chung thì đổi người trực; hai máy thì là hai thiết bị cùng tài khoản máy thu ngân, mỗi thiết bị một người trực | QT-NV-07, QT-BG-01 |
 | 18 | Mã xác nhận SMS lưu trong cơ sở dữ liệu hay giao hẳn cho dịch vụ SMS | Lưu bảng `ma_xac_nhan_sms` (mã đã băm, hạn, số lần thử), vì hủy đặt bàn cần gắn mã với đúng đặt bàn | QT-KQ-01, 07 |
@@ -2733,3 +2775,52 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 2. Vẽ ERD chính thức từ mục 2 và 3.
 3. Viết script `CREATE TABLE` đầy đủ kèm dữ liệu mẫu ở mục 10 để chạy thử các truy vấn ở mục 9.
 4. Cập nhật README §8.5 để trỏ sang tài liệu này.
+
+## 12. Chuẩn hóa BCNF
+
+### 12.1. Tiêu chí
+
+Một bảng đạt BCNF khi với mọi phụ thuộc hàm không tầm thường X → Y trong bảng, X là siêu khóa. Mỗi bảng được rà theo ba dạng phụ thuộc hay gặp:
+
+1. **Cột tính từ cột khác trong cùng dòng**, ví dụ `thanh_tien = so_luong × don_gia`: {`so_luong`, `don_gia`} → `thanh_tien` mà {`so_luong`, `don_gia`} không là khóa.
+2. **Khóa ngoại kéo theo thuộc tính của dòng được tham chiếu**, ví dụ `dong_xuat` vừa có `lo_hang_id` vừa có `nguyen_lieu_id`: `lo_hang_id → nguyen_lieu_id`.
+3. **Cột suy ra từ một cột không phải khóa**, ví dụ `phan_ca.ngay` → lịch ca tuần.
+
+Khóa ngoại chỉ trỏ tới cột UNIQUE thì không phải vi phạm: cột UNIQUE là khóa ứng viên. Ràng buộc liên bảng (giá trị ở bảng này phải khớp bảng khác) không thuộc phạm vi BCNF; chúng được giữ bằng trigger (mục 6.3).
+
+### 12.2. Các vi phạm đã sửa
+
+| Bảng | Phụ thuộc vi phạm | Cách sửa |
+| --- | --- | --- |
+| 12 bảng có cột tính: `dong_nhap`, `dong_xuat`, `dong_kiem_ke`, `giu_ton`, `giao_dich_kho`, `dong_order`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `phieu_chot_ca`, `dong_chot_ca`, `bao_cao_ngay`, cùng `phieu_dang_ky_ca`, `ca_lam_viec`, `dong_dieu_chinh` | Cột tính → từ cột khác trong dòng (`so_luong_tinh`, `luong_con_giu`, `chenh_lech`, `tong_cong`, `tong_phai_tra`, `thanh_tien`, `tien_thua`, `doanh_thu_thuan`, `dung_han`, `qua_nua_dem`, `thay_doi_ton`…) | Bỏ cột, tính trong view `v_<tên bảng>` (mục 9). CHECK viết lại bằng biểu thức trên cột gốc |
+| `dong_hoa_don` | `dong_order_id → don_gia` (đơn giá bằng giá lúc gọi, QT-TD-01) | Bỏ `don_gia`; `v_dong_hoa_don` lấy `dong_order.gia_luc_goi` |
+| `hoa_don` | `don_goi_mon_id → ban_id`; `voucher_id → tai_khoan_khach_id` | Bỏ `ban_id` (lấy từ order) và `voucher_id` (liên kết một chiều ở `voucher.hoa_don_id`, UQ) |
+| `gia_ban` | `phieu_ban_hanh_gia_id → hieu_luc_tu` | Bỏ `hieu_luc_tu` ở dòng giá; UQ (`phieu_ban_hanh_gia_id`, `mon_id`); `phieu_ban_hanh_gia.hieu_luc_tu` UQ |
+| `phan_ca` | `ngay → lich_ca_tuan_id` | Bỏ `lich_ca_tuan_id`; trigger kiểm tra lịch tuần đã lập; `v_phan_ca` nối lại |
+| `luot_truc_may` | `phan_ca_id → nhan_vien_id` | Thay `phan_ca_id`, `danh_sach_dong_quan_id` bằng `can_cu`; trigger kiểm tra căn cứ |
+| `phieu_doi_ca` | `phan_ca_nhan_id → nguoi_nhan_id` | Hai cột loại trừ nhau: đổi qua lại ghi ca của người nhận, nhận không đổi lại ghi người nhận |
+| `tai_khoan` | `loai_may → vai_tro_id, phut_tu_khoa` | `loai_may` UQ (mỗi loại máy một tài khoản), thành khóa ứng viên |
+| `lo_hang`, `dong_xuat`, `dong_kiem_ke`, `giao_dich_kho` | `lo_hang_id → nguyen_lieu_id` | Lô dùng khóa tự nhiên (`nguyen_lieu_id`, `ma_lo`); các bảng tham chiếu lô bằng khóa ngoại kép thay cho `lo_hang_id` |
+| `lo_hang` | `dong_nhap_id → nguyen_lieu_id, so_luong_nhap` | `dong_nhap_id` UQ (mỗi dòng nhập một lô), thành khóa ứng viên |
+| `dong_nhap` | Lặp mã lô, hạn sử dụng của `lo_hang` | Bỏ `ma_lo`, `han_su_dung`, `ngay_san_xuat` ở dòng nhập |
+| `dong_dieu_chinh` | `dong_nhap_id → nguyen_lieu_id`, `dong_xuat_id → nguyen_lieu_id, lô` | Bỏ `nguyen_lieu_id`, `lo_hang_id`; lấy từ chứng từ gốc. Chỉ giữ `ma_lo` cho dòng điều chỉnh kiểm kê khi dòng kiểm kê đếm cả nguyên liệu |
+| `giao_dich_kho` | `dong_nhap_id`, `dong_xuat_id`, `dong_dieu_chinh_id` → `nguyen_lieu_id`, lô | Ba cột UQ: mỗi dòng nguồn sinh đúng một giao dịch (dòng điều chỉnh sửa số lượng hoặc đơn giá, không cả hai), nên là khóa ứng viên |
+| `giao_dich_diem` | `hoa_don_id`, `phieu_hoan_tien_id`, `voucher_id` → `tai_khoan_khach_id` | Ba cột UQ: mỗi chứng từ một dòng sổ điểm |
+| `dong_order` | `tach_tu_dong_id → mon_id, gia_luc_goi, thoi_diem_goi` | Tách thành bảng `dong_order_tach` (`dong_order_id` PK, `tach_tu_dong_id`) |
+| `voucher` | `dot_phat_voucher_id → mau_voucher_id` | Bỏ `dot_phat_voucher_id`; đợt ghi ở `dong_dot_phat.voucher_id` (UQ) |
+| `lich_su_hang` | `ky_xet → chinh_sach_diem_id` | Bỏ `chinh_sach_diem_id`; `v_lich_su_hang` tìm chính sách theo `ky_xet` |
+
+Số liệu kịch bản không đổi sau khi sửa: hóa đơn B05 vẫn 1.050.000 − 32.000 = 1.018.000, hóa đơn P02 4.927.000, doanh thu thuần 14/11 48.650.000, chênh lệch chốt ca B −20.000; tồn kho, thẻ kho, giá vốn, món bán chạy trùng khớp với bản trước.
+
+### 12.3. Các cột giữ lại và lý do không vi phạm
+
+| Nhóm | Ví dụ | Vì sao vẫn đạt BCNF |
+| --- | --- | --- |
+| Cột cache | `nguyen_lieu.ton_so_sach`, `lo_hang.ton_lo`, `hoa_don.tam_tinh`, `tai_khoan_khach.diem_hien_co`, `phieu_nhap.tong_tien` | Phụ thuộc vào khóa của chính bảng (tính từ dòng ở bảng khác). Đây là dư thừa giữa các bảng, giữ vì yêu cầu tốc độ (NFR-06, mục 6.4) và do trigger cập nhật trong cùng giao dịch |
+| Giá trị chụp lúc ghi | `dong_order.gia_luc_goi`, `voucher.loai_giam…`, `dong_nhap.he_so_quy_doi`, `dong_kiem_ke.ton_so_sach`, `gia_tri_chenh_lech`, `de_xuat_thoi_gian_chuan.phut_hien_tai`, `yc_decor_phu_kien.gia_luc_dat`, `dong_ds_ban_chay.loai_nhom` | Nguồn có thể đổi sau đó (giá, mẫu voucher, quy đổi, định mức), nên giá trị lưu là sự kiện tại thời điểm ghi, không phải hàm của khóa ngoại |
+| Ngày kinh doanh | `ngay_kd` của chứng từ | Ghi theo mốc `MOC_NGAY_KD` lúc phát sinh; mốc là tham số đổi được, nên `thoi_diem → ngay_kd` không phải phụ thuộc cố định |
+| Giá trị theo tham số | `de_nghi_giam_gia.cap_duyet`, `dong_kiem_ke.vuot_nguong`, `yeu_cau_decor.tien_coc`, `gio_phai_xong`, `cham_cong.di_muon_phut` | Tính theo ngưỡng trong `tham_so` hoặc giờ ca lúc ghi; ngưỡng đổi thì bản ghi cũ giữ kết quả đã duyệt |
+| Cột phân loại | `hoa_don.loai_uu_dai`, `giao_dich_kho.loai`, `tai_khoan.loai` | Cho biết dòng thuộc loại nào; CHECK buộc cột khóa ngoại tương ứng có hoặc trống. Không có hai dòng cùng giá trị khóa ngoại mà khác loại |
+| Khóa ứng viên phụ | `yeu_cau_decor.dat_ban_id`, `cham_cong.phan_ca_id`, `phieu_chot_ca.phan_ca_id`, `dong_dot_phat.voucher_id`, `voucher.hoa_don_id` | UQ, nên phụ thuộc từ các cột này hợp lệ |
+
+Kết luận: sau các thay đổi ở 12.2, 101 bảng của bản thiết kế đều đạt BCNF. Bản SQLite không còn cột sinh tự động; mọi giá trị dẫn xuất đọc qua view.
