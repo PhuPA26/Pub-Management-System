@@ -101,13 +101,12 @@ CREATE TABLE ca_lam_viec (
     ma              TEXT NOT NULL UNIQUE,                      -- A, B, KHO, BEP_TRUONG
     ten             TEXT NOT NULL,
     gio_bat_dau     TEXT NOT NULL,                             -- 'HH:MM'
-    gio_ket_thuc    TEXT NOT NULL,                             -- ca B: '00:00' và qua_nua_dem = 1
-    qua_nua_dem     INTEGER NOT NULL DEFAULT 0 CHECK (qua_nua_dem IN (0, 1)),
+    gio_ket_thuc    TEXT NOT NULL,                             -- ca B: '00:00'; giờ kết thúc ≤ giờ bắt đầu là ca qua nửa đêm
     vi_tri_id       INTEGER REFERENCES vi_tri(id),             -- NULL: ca áp dụng mọi vị trí
     tao_boi INTEGER REFERENCES nhan_vien(id), tao_luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     sua_boi INTEGER REFERENCES nhan_vien(id), sua_luc TEXT,
     CHECK (gio_bat_dau GLOB '[0-2][0-9]:[0-5][0-9]' AND gio_ket_thuc GLOB '[0-2][0-9]:[0-5][0-9]'),
-    CHECK (qua_nua_dem = 1 OR gio_ket_thuc > gio_bat_dau)
+    CHECK (gio_ket_thuc <> gio_bat_dau)
 ) STRICT;
 
 CREATE TABLE dinh_bien (                                       -- QT-NV-02
@@ -189,7 +188,9 @@ CREATE TABLE tai_khoan (                                      -- QT-NV-01, 07: c
     ten_dang_nhap       TEXT NOT NULL UNIQUE,
     mat_khau_bam        TEXT NOT NULL,                         -- bcrypt hoặc argon2 (NFR-02)
     ma_pin_bam          TEXT,                                  -- chỉ tài khoản cá nhân: PIN nhận máy, mở khóa màn hình
-    loai_may            TEXT CHECK (loai_may IN ('Thu ngân', 'Phục vụ', 'Bếp', 'Quầy bar', 'Kho', 'Chấm công')),
+    -- Mỗi loại máy đúng một tài khoản máy, nhiều thiết bị dùng chung (thiet_bi). UNIQUE làm loai_may
+    -- thành khóa ứng viên, nên loai_may → vai_tro_id, phut_tu_khoa không vi phạm BCNF.
+    loai_may            TEXT UNIQUE CHECK (loai_may IN ('Thu ngân', 'Phục vụ', 'Bếp', 'Quầy bar', 'Kho', 'Chấm công')),
     vai_tro_id          INTEGER REFERENCES vai_tro(id),        -- chức năng của máy
     phut_tu_khoa        INTEGER CHECK (phut_tu_khoa > 0),      -- NULL: không tự khóa (máy bếp, quầy bar)
     trang_thai          TEXT NOT NULL DEFAULT 'Hoạt động' CHECK (trang_thai IN ('Hoạt động', 'Đã khóa')),
@@ -242,11 +243,11 @@ CREATE TABLE luot_truc_may (                                   -- n–n thiết 
     id                      INTEGER PRIMARY KEY,
     thiet_bi_id             INTEGER NOT NULL REFERENCES thiet_bi(id),   -- máy cụ thể; tài khoản máy lấy qua thiết bị
     nhan_vien_id            INTEGER NOT NULL REFERENCES nhan_vien(id),
-    phan_ca_id              INTEGER REFERENCES phan_ca(id),
-    danh_sach_dong_quan_id  INTEGER REFERENCES danh_sach_dong_quan(id),
+    -- Căn cứ nhận máy. Dòng lịch ca, dòng danh sách đóng quán cụ thể suy ra từ nhân viên và
+    -- ngày kinh doanh của gio_nhan (không lưu phan_ca_id vì phan_ca_id → nhan_vien_id).
+    can_cu                  TEXT NOT NULL CHECK (can_cu IN ('Lịch ca', 'Danh sách đóng quán')),
     gio_nhan                TEXT NOT NULL,
     gio_giao                TEXT,                              -- NULL: đang trực
-    CHECK ((phan_ca_id IS NULL) <> (danh_sach_dong_quan_id IS NULL)),
     CHECK (gio_giao IS NULL OR gio_giao > gio_nhan)
 ) STRICT;
 
@@ -259,10 +260,7 @@ CREATE TABLE phieu_dang_ky_ca (                              -- F1.6.10 đăng k
     nhan_vien_id        INTEGER NOT NULL REFERENCES nhan_vien(id),
     tuan_bat_dau        TEXT NOT NULL CHECK (strftime('%w', tuan_bat_dau) = '1'),     -- thứ Hai
     trang_thai          TEXT NOT NULL DEFAULT 'Nháp' CHECK (trang_thai IN ('Nháp', 'Đã gửi')),
-    thoi_diem_gui       TEXT,
-    -- Gửi trước 00:00 thứ Năm của tuần trước tuần đăng ký (giả định cách hiểu "gửi trước thứ Năm")
-    dung_han            INTEGER GENERATED ALWAYS AS
-                            (coalesce(thoi_diem_gui < date(tuan_bat_dau, '-4 days'), 0)) STORED,
+    thoi_diem_gui       TEXT,                                  -- đúng hạn: xem v_dang_ky_ca.dung_han
     ghi_chu             TEXT,
     UNIQUE (nhan_vien_id, tuan_bat_dau),
     CHECK (trang_thai = 'Nháp' OR thoi_diem_gui IS NOT NULL)
@@ -288,9 +286,10 @@ CREATE TABLE lich_ca_tuan (
 
 CREATE TABLE phan_ca (                                         -- n–n nhân viên – ca (QT-NV-06)
     id                  INTEGER PRIMARY KEY,
-    lich_ca_tuan_id     INTEGER NOT NULL REFERENCES lich_ca_tuan(id),
     nhan_vien_id        INTEGER NOT NULL REFERENCES nhan_vien(id),
-    ngay                TEXT NOT NULL,                         -- ngày bắt đầu ca
+    -- Ngày bắt đầu ca. Lịch ca tuần của dòng là lịch có tuan_bat_dau = thứ Hai của tuần chứa ngày
+    -- (không lưu lich_ca_tuan_id vì ngay → lich_ca_tuan_id); trigger kiểm tra lịch tuần đã có.
+    ngay                TEXT NOT NULL,
     ca_lam_viec_id      INTEGER NOT NULL REFERENCES ca_lam_viec(id),
     vi_tri_id           INTEGER NOT NULL REFERENCES vi_tri(id),
     vai_thu_ngan        TEXT CHECK (vai_thu_ngan IN ('Phụ trách bàn', 'Thanh toán', 'Cả hai')),
@@ -319,13 +318,16 @@ CREATE TABLE phieu_doi_ca (                                    -- QT-NV-05
     id                  INTEGER PRIMARY KEY,
     so_phieu            TEXT NOT NULL UNIQUE,                  -- DOICA-20261114-01
     phan_ca_xin_id      INTEGER NOT NULL REFERENCES phan_ca(id),
-    nguoi_nhan_id       INTEGER NOT NULL REFERENCES nhan_vien(id),
+    -- Đổi qua lại: ghi ca của người nhận, người nhận là chủ dòng ca đó.
+    -- Nhận ca không đổi lại: ghi người nhận. Hai cột loại trừ nhau vì phan_ca_nhan_id → người nhận.
     phan_ca_nhan_id     INTEGER REFERENCES phan_ca(id),
+    nguoi_nhan_id       INTEGER REFERENCES nhan_vien(id),
     ly_do               TEXT NOT NULL,
     trang_thai          TEXT NOT NULL DEFAULT 'Chờ duyệt' CHECK (trang_thai IN ('Chờ duyệt', 'Đã duyệt', 'Từ chối')),
     thoi_diem_lap       TEXT NOT NULL,
     nguoi_duyet_id      INTEGER REFERENCES nhan_vien(id),
-    thoi_diem_duyet     TEXT
+    thoi_diem_duyet     TEXT,
+    CHECK ((phan_ca_nhan_id IS NULL) <> (nguoi_nhan_id IS NULL))
 ) STRICT;
 
 CREATE TABLE danh_sach_dong_quan (                             -- QT-NV-04
@@ -402,19 +404,19 @@ CREATE TABLE mon (
 CREATE TABLE phieu_ban_hanh_gia (
     id              INTEGER PRIMARY KEY,
     so_phieu        TEXT NOT NULL UNIQUE,                      -- BHG-... (đề xuất)
-    hieu_luc_tu     TEXT NOT NULL,
+    hieu_luc_tu     TEXT NOT NULL UNIQUE,                      -- mỗi mốc hiệu lực một phiếu
     nguoi_lap_id    INTEGER NOT NULL REFERENCES nhan_vien(id), -- chủ quán lập và ban hành (README §6)
     trang_thai      TEXT NOT NULL DEFAULT 'Nháp' CHECK (trang_thai IN ('Nháp', 'Đã ban hành')),
     ghi_chu         TEXT
 ) STRICT;
 
+-- n–n phiếu ban hành giá – món. Ngày hiệu lực lấy từ phiếu (phieu_ban_hanh_gia_id → hieu_luc_tu).
 CREATE TABLE gia_ban (                                         -- QT-TD-01
     id                      INTEGER PRIMARY KEY,
     phieu_ban_hanh_gia_id   INTEGER NOT NULL REFERENCES phieu_ban_hanh_gia(id),
     mon_id                  INTEGER NOT NULL REFERENCES mon(id),
     gia                     INTEGER NOT NULL CHECK (gia >= 0),
-    hieu_luc_tu             TEXT NOT NULL,
-    UNIQUE (mon_id, hieu_luc_tu)
+    UNIQUE (phieu_ban_hanh_gia_id, mon_id)
 ) STRICT;
 
 CREATE TABLE dinh_muc (                                        -- n–n món – nguyên liệu (QT-TD-02)
@@ -517,18 +519,19 @@ CREATE TABLE ncc_nguyen_lieu (
     PRIMARY KEY (nha_cung_cap_id, nguyen_lieu_id)
 ) STRICT;
 
+-- Lô xác định bằng khóa tự nhiên (nguyen_lieu_id, ma_lo). Các bảng khác tham chiếu lô bằng
+-- cặp này, nên không có phụ thuộc lô → nguyên liệu nằm ngoài khóa (BCNF).
 CREATE TABLE lo_hang (                                         -- QT-KH-07..10
-    id              INTEGER PRIMARY KEY,
     nguyen_lieu_id  INTEGER NOT NULL REFERENCES nguyen_lieu(id),
     ma_lo           TEXT NOT NULL,
-    dong_nhap_id    INTEGER REFERENCES dong_nhap(id),          -- NULL: lô tồn đầu kỳ
+    dong_nhap_id    INTEGER UNIQUE REFERENCES dong_nhap(id),   -- mỗi dòng nhập tạo một lô; NULL: lô tồn đầu kỳ
     han_su_dung     TEXT NOT NULL,
     ngay_san_xuat   TEXT,
     so_luong_nhap   REAL NOT NULL CHECK (so_luong_nhap > 0),
     ton_lo          REAL NOT NULL DEFAULT 0 CHECK (ton_lo >= 0),   -- cache
     trang_thai      TEXT NOT NULL DEFAULT 'Bình thường'
                     CHECK (trang_thai IN ('Bình thường', 'Cận hạn', 'Hết hạn')),
-    UNIQUE (nguyen_lieu_id, ma_lo)
+    PRIMARY KEY (nguyen_lieu_id, ma_lo)
 ) STRICT;
 
 CREATE INDEX ix_lo_fefo ON lo_hang (nguyen_lieu_id, han_su_dung);   -- QT-KH-08
@@ -569,14 +572,10 @@ CREATE TABLE dong_nhap (                                       -- n–n phiếu 
     dvt_nhap            TEXT NOT NULL,
     so_luong_giao       REAL NOT NULL CHECK (so_luong_giao > 0),
     so_luong_tra_lai    REAL NOT NULL DEFAULT 0 CHECK (so_luong_tra_lai >= 0),   -- QT-KH-02
-    so_luong_nhap       REAL GENERATED ALWAYS AS (round(so_luong_giao - so_luong_tra_lai, 3)) STORED,
-    he_so_quy_doi       REAL NOT NULL DEFAULT 1 CHECK (he_so_quy_doi > 0),
-    so_luong_kho        REAL GENERATED ALWAYS AS (round((so_luong_giao - so_luong_tra_lai) * he_so_quy_doi, 3)) STORED,
+    he_so_quy_doi       REAL NOT NULL DEFAULT 1 CHECK (he_so_quy_doi > 0),   -- chép từ quy_doi_dvt lúc nhập
     don_gia             INTEGER NOT NULL CHECK (don_gia >= 0),            -- theo ĐVT nhập
-    thanh_tien          INTEGER GENERATED ALWAYS AS (CAST(round((so_luong_giao - so_luong_tra_lai) * don_gia) AS INTEGER)) STORED,
-    ma_lo               TEXT,
-    han_su_dung         TEXT,
-    ngay_san_xuat       TEXT,
+    -- Số lượng nhập, số lượng theo ĐVT kho, thành tiền: xem v_dong_nhap.
+    -- Mã lô, hạn sử dụng của hàng có hạn nằm ở lo_hang (lo_hang.dong_nhap_id).
     ghi_chu             TEXT,
     -- Bếp hoặc bar xác nhận đã nhận hàng của trạm mình trong ngày (F1.4.4, README §5.3).
     -- Chỉ là xác nhận, không đổi tồn: tồn đã ghi lúc thủ kho lưu phiếu.
@@ -611,12 +610,12 @@ CREATE TABLE dong_xuat (                                       -- n–n phiếu 
     id                  INTEGER PRIMARY KEY,
     phieu_xuat_id       INTEGER NOT NULL REFERENCES phieu_xuat(id),
     nguyen_lieu_id      INTEGER NOT NULL REFERENCES nguyen_lieu(id),
-    lo_hang_id          INTEGER REFERENCES lo_hang(id),
+    ma_lo               TEXT,                                  -- chỉ hàng có hạn sử dụng
     so_luong_de_xuat    REAL CHECK (so_luong_de_xuat >= 0),    -- theo danh mục vật tư decor
     so_luong            REAL NOT NULL CHECK (so_luong > 0),
     ly_do_chenh         TEXT,                                  -- QT-KH-12
-    gia_von             REAL NOT NULL CHECK (gia_von >= 0),
-    gia_tri             INTEGER GENERATED ALWAYS AS (CAST(round(so_luong * gia_von) AS INTEGER)) STORED,
+    gia_von             REAL NOT NULL CHECK (gia_von >= 0),    -- giá trị dòng: xem v_dong_xuat
+    FOREIGN KEY (nguyen_lieu_id, ma_lo) REFERENCES lo_hang(nguyen_lieu_id, ma_lo),
     CHECK (so_luong_de_xuat IS NULL OR so_luong <= so_luong_de_xuat OR ly_do_chenh IS NOT NULL)
 ) STRICT;
 
@@ -635,12 +634,11 @@ CREATE TABLE dong_kiem_ke (                                    -- n–n biên b�
     id                  INTEGER PRIMARY KEY,
     bien_ban_kiem_ke_id INTEGER NOT NULL REFERENCES bien_ban_kiem_ke(id),
     nguyen_lieu_id      INTEGER NOT NULL REFERENCES nguyen_lieu(id),
-    lo_hang_id          INTEGER REFERENCES lo_hang(id),
+    ma_lo               TEXT,                                  -- đếm theo lô thì ghi lô
     ton_so_sach         REAL NOT NULL,                         -- chụp lúc đếm
     luong_da_ra_mon     REAL NOT NULL DEFAULT 0 CHECK (luong_da_ra_mon >= 0),
-    so_thuc_te          REAL NOT NULL CHECK (so_thuc_te >= 0),
-    chenh_lech          REAL GENERATED ALWAYS AS (round(so_thuc_te - (ton_so_sach - luong_da_ra_mon), 3)) STORED,
-    gia_tri_chenh_lech  INTEGER NOT NULL DEFAULT 0,
+    so_thuc_te          REAL NOT NULL CHECK (so_thuc_te >= 0),   -- chênh lệch: xem v_dong_kiem_ke
+    gia_tri_chenh_lech  INTEGER NOT NULL DEFAULT 0,            -- theo giá vốn bình quân lúc đếm
     vuot_nguong         INTEGER NOT NULL DEFAULT 0 CHECK (vuot_nguong IN (0, 1)),
     ly_do               TEXT,
     nguoi_dem_id        INTEGER NOT NULL REFERENCES nhan_vien(id),
@@ -648,8 +646,9 @@ CREATE TABLE dong_kiem_ke (                                    -- n–n biên b�
     trang_thai          TEXT CHECK (trang_thai IN ('Chờ duyệt', 'Đã duyệt')),   -- NULL khi không lệch
     nguoi_duyet_id      INTEGER REFERENCES nhan_vien(id),
     thoi_diem_duyet     TEXT,
+    FOREIGN KEY (nguyen_lieu_id, ma_lo) REFERENCES lo_hang(nguyen_lieu_id, ma_lo),
     CHECK (nguoi_duyet_id IS NULL OR nguoi_duyet_id <> nguoi_dem_id),
-    CHECK (chenh_lech = 0 OR (ly_do IS NOT NULL AND trang_thai IS NOT NULL)),
+    CHECK (round(so_thuc_te - (ton_so_sach - luong_da_ra_mon), 3) = 0 OR (ly_do IS NOT NULL AND trang_thai IS NOT NULL)),
     CHECK (trang_thai IS NOT 'Đã duyệt' OR nguoi_duyet_id IS NOT NULL)
 ) STRICT;
 
@@ -671,22 +670,26 @@ CREATE TABLE phieu_dieu_chinh (                              -- F1.4.15, phần 
     CHECK (loai <> 'Kiểm kê' OR nguoi_duyet_id IS NOT NULL)
 ) STRICT;
 
-CREATE TABLE dong_dieu_chinh (                                 -- n–n phiếu điều chỉnh – nguyên liệu
+-- Nguyên liệu và lô của dòng suy ra từ chứng từ gốc: dòng nhập (lô qua lo_hang.dong_nhap_id),
+-- dòng xuất, hoặc dòng kiểm kê của phiếu. Không lưu lại để tránh dong_nhap_id → nguyen_lieu_id.
+-- Thay đổi tồn = sau − trước (nhập, kiểm kê) hoặc trước − sau (xuất): xem v_dong_dieu_chinh.
+CREATE TABLE dong_dieu_chinh (                                 -- n–n phiếu điều chỉnh – dòng chứng từ gốc
     id                  INTEGER PRIMARY KEY,
     phieu_dieu_chinh_id INTEGER NOT NULL REFERENCES phieu_dieu_chinh(id),
-    nguyen_lieu_id      INTEGER NOT NULL REFERENCES nguyen_lieu(id),
-    lo_hang_id          INTEGER REFERENCES lo_hang(id),
     dong_nhap_id        INTEGER REFERENCES dong_nhap(id),      -- dòng gốc khi sửa phiếu nhập
     dong_xuat_id        INTEGER REFERENCES dong_xuat(id),      -- dòng gốc khi sửa phiếu xuất
+    -- Chỉ phiếu Kiểm kê, khi dòng kiểm kê đếm cả nguyên liệu (không ghi lô): lô được điều chỉnh
+    ma_lo               TEXT,
     so_luong_truoc      REAL NOT NULL,                         -- số trên chứng từ gốc; kiểm kê: tồn sổ sách
     so_luong_sau        REAL NOT NULL CHECK (so_luong_sau >= 0),
-    thay_doi_ton        REAL NOT NULL,                         -- ảnh hưởng tồn sổ sách, có dấu
     don_gia_truoc       REAL,                                  -- theo ĐVT kho, chỉ khi sửa đơn giá nhập
     don_gia_sau         REAL CHECK (don_gia_sau >= 0),
     ly_do               TEXT,
-    CHECK (thay_doi_ton <> 0 OR don_gia_sau IS NOT NULL),
+    -- Mỗi dòng sửa đúng một thứ: số lượng hoặc đơn giá, để mỗi dòng sinh đúng một giao dịch kho
+    CHECK ((round(so_luong_sau - so_luong_truoc, 3) <> 0) <> (don_gia_sau IS NOT NULL)),
     CHECK ((don_gia_truoc IS NULL) = (don_gia_sau IS NULL)),
-    CHECK (dong_nhap_id IS NULL OR dong_xuat_id IS NULL)
+    CHECK (dong_nhap_id IS NULL OR dong_xuat_id IS NULL),
+    CHECK (ma_lo IS NULL OR (dong_nhap_id IS NULL AND dong_xuat_id IS NULL))
 ) STRICT;
 
 CREATE TABLE giu_ton (                                         -- n–n dòng order – nguyên liệu (QT-KH-06)
@@ -695,11 +698,10 @@ CREATE TABLE giu_ton (                                         -- n–n dòng or
     luong_moi_don_vi    REAL NOT NULL CHECK (luong_moi_don_vi > 0),   -- định mức chép lúc gửi món
     luong_giu           REAL NOT NULL CHECK (luong_giu > 0),
     luong_da_tra        REAL NOT NULL DEFAULT 0 CHECK (luong_da_tra >= 0),
-    luong_da_xuat       REAL NOT NULL DEFAULT 0 CHECK (luong_da_xuat >= 0),
-    luong_con_giu       REAL GENERATED ALWAYS AS (round(luong_giu - luong_da_tra - luong_da_xuat, 3)) STORED,
+    luong_da_xuat       REAL NOT NULL DEFAULT 0 CHECK (luong_da_xuat >= 0),   -- lượng còn giữ: xem v_giu_ton
     thoi_diem_giu       TEXT NOT NULL,
     PRIMARY KEY (dong_order_id, nguyen_lieu_id),
-    CHECK (luong_con_giu >= 0)
+    CHECK (round(luong_giu - luong_da_tra - luong_da_xuat, 3) >= 0)
 ) STRICT;
 
 CREATE INDEX ix_giu_ton_nguyen_lieu ON giu_ton (nguyen_lieu_id);
@@ -709,20 +711,22 @@ CREATE TABLE giao_dich_kho (                                   -- sổ cái kho,
     thoi_diem           TEXT NOT NULL,
     ngay_kd             TEXT NOT NULL,
     nguyen_lieu_id      INTEGER NOT NULL REFERENCES nguyen_lieu(id),
-    lo_hang_id          INTEGER REFERENCES lo_hang(id),
+    ma_lo               TEXT,                                  -- chỉ hàng có hạn sử dụng
     loai                TEXT NOT NULL CHECK (loai IN ('Tồn đầu kỳ', 'Nhập', 'Xuất bán', 'Xuất hao hụt',
                             'Xuất hủy', 'Trả NCC', 'Xuất decor', 'Điều chỉnh', 'Điều chỉnh giá', 'Hoàn nhập')),
     so_luong            REAL NOT NULL,                         -- nhập dương, xuất âm; Điều chỉnh giá: 0
-    gia_von             REAL NOT NULL CHECK (gia_von >= 0),    -- đơn giá vốn theo ĐVT kho
-    gia_tri             INTEGER GENERATED ALWAYS AS (CAST(round(so_luong * gia_von) AS INTEGER)) STORED,
+    gia_von             REAL NOT NULL CHECK (gia_von >= 0),    -- đơn giá vốn theo ĐVT kho; giá trị: xem v_the_kho
     gia_tri_dieu_chinh  INTEGER NOT NULL DEFAULT 0,            -- chỉ loại Điều chỉnh giá (F1.4.15)
-    dong_nhap_id        INTEGER REFERENCES dong_nhap(id),
-    dong_xuat_id        INTEGER REFERENCES dong_xuat(id),
-    dong_dieu_chinh_id  INTEGER REFERENCES dong_dieu_chinh(id),
-    dong_hoa_don_id     INTEGER REFERENCES dong_hoa_don(id),
+    -- Dòng nhập, dòng xuất, dòng điều chỉnh mỗi dòng sinh đúng một giao dịch (UNIQUE), nên là
+    -- khóa ứng viên: phụ thuộc dòng nguồn → nguyên liệu, lô không vi phạm BCNF.
+    dong_nhap_id        INTEGER UNIQUE REFERENCES dong_nhap(id),
+    dong_xuat_id        INTEGER UNIQUE REFERENCES dong_xuat(id),
+    dong_dieu_chinh_id  INTEGER UNIQUE REFERENCES dong_dieu_chinh(id),
+    dong_hoa_don_id     INTEGER REFERENCES dong_hoa_don(id),   -- một dòng hóa đơn trừ nhiều nguyên liệu, nhiều lô
     huy_mon_id          INTEGER REFERENCES huy_mon(id),
     dong_hoan_id        INTEGER REFERENCES dong_hoan(id),
     nhan_vien_id        INTEGER REFERENCES nhan_vien(id),
+    FOREIGN KEY (nguyen_lieu_id, ma_lo) REFERENCES lo_hang(nguyen_lieu_id, ma_lo),
     -- Dấu của số lượng đúng với loại giao dịch
     CHECK ((loai IN ('Tồn đầu kỳ', 'Nhập', 'Hoàn nhập') AND so_luong > 0)
         OR (loai IN ('Xuất bán', 'Xuất hao hụt', 'Xuất hủy', 'Trả NCC', 'Xuất decor') AND so_luong < 0)
@@ -742,7 +746,7 @@ CREATE TABLE giao_dich_kho (                                   -- sổ cái kho,
 ) STRICT;
 
 CREATE INDEX ix_gdk_the_kho ON giao_dich_kho (nguyen_lieu_id, ngay_kd, id);
-CREATE INDEX ix_gdk_lo ON giao_dich_kho (lo_hang_id);
+CREATE INDEX ix_gdk_lo ON giao_dich_kho (nguyen_lieu_id, ma_lo);
 
 CREATE TABLE nhat_ky_het_ton (                                 -- F1.4.14, QT-KH-05
     id                  INTEGER PRIMARY KEY,
@@ -968,8 +972,7 @@ CREATE TABLE dong_order (                                      -- n–n order �
     mon_id              INTEGER NOT NULL REFERENCES mon(id),
     so_luong_goi        INTEGER NOT NULL CHECK (so_luong_goi > 0),
     so_luong_tra_lai    INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_tra_lai >= 0),
-    so_luong_huy        INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_huy >= 0),
-    so_luong_tinh       INTEGER GENERATED ALWAYS AS (so_luong_goi - so_luong_tra_lai - so_luong_huy) STORED,
+    so_luong_huy        INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_huy >= 0),   -- số lượng tính tiền: xem v_dong_order
     gia_luc_goi         INTEGER NOT NULL CHECK (gia_luc_goi >= 0),   -- QT-TD-01
     ghi_chu             TEXT,
     nguon               TEXT NOT NULL DEFAULT 'Phục vụ' CHECK (nguon IN ('Phục vụ', 'QR')),
@@ -985,16 +988,23 @@ CREATE TABLE dong_order (                                      -- n–n order �
     nguoi_phuc_vu_id    INTEGER REFERENCES nhan_vien(id),      -- phục vụ xác nhận Đã phục vụ (F1.2.2)
     trang_thai          TEXT NOT NULL CHECK (trang_thai IN ('Chờ xác nhận', 'Chờ làm', 'Đang làm',
                             'Đã xong', 'Đã phục vụ', 'Đã hủy', 'Hủy sau chế biến')),
-    tach_tu_dong_id     INTEGER REFERENCES dong_order(id),
-    CHECK (so_luong_tinh >= 0),
+    CHECK (so_luong_goi - so_luong_tra_lai - so_luong_huy >= 0),
     CHECK (nguon <> 'Phục vụ' OR nguoi_goi_id IS NOT NULL),
     CHECK (trang_thai = 'Chờ xác nhận' OR trang_thai = 'Đã hủy' OR han_ra_mon IS NOT NULL),
-    CHECK (trang_thai NOT IN ('Đã hủy', 'Hủy sau chế biến') OR so_luong_tinh = 0),
+    CHECK (trang_thai NOT IN ('Đã hủy', 'Hủy sau chế biến') OR so_luong_goi - so_luong_tra_lai - so_luong_huy = 0),
     CHECK (trang_thai <> 'Đã phục vụ' OR thoi_diem_phuc_vu IS NOT NULL)
 ) STRICT;
 
 CREATE INDEX ix_dong_order_order ON dong_order (don_goi_mon_id);
 CREATE INDEX ix_dong_order_bep ON dong_order (trang_thai, thoi_diem_goi);
+
+-- Dòng order sinh ra khi tách một dòng sang bàn khác (QT-BG-05, F1.1.4). Tách riêng khỏi
+-- dong_order vì dòng gốc quyết định món, giá lúc gọi, giờ gọi của dòng mới.
+CREATE TABLE dong_order_tach (
+    dong_order_id       INTEGER PRIMARY KEY REFERENCES dong_order(id),
+    tach_tu_dong_id     INTEGER NOT NULL REFERENCES dong_order(id),
+    CHECK (dong_order_id <> tach_tu_dong_id)
+) STRICT;
 
 CREATE TABLE huy_mon (                                         -- nhật ký hủy món (QT-BG-04)
     id                  INTEGER PRIMARY KEY,
@@ -1101,25 +1111,22 @@ CREATE TABLE hoa_don (                                         -- F1.5.1..F1.5.3
     don_goi_mon_id              INTEGER NOT NULL REFERENCES don_goi_mon(id),
     thu_tu_tach                 INTEGER NOT NULL DEFAULT 1 CHECK (thu_tu_tach >= 1),
     ngay_kd                     TEXT NOT NULL,                 -- ghi lại khi thanh toán
-    ban_id                      INTEGER NOT NULL REFERENCES ban(id),
+    -- Bàn lấy từ order (don_goi_mon_id → ban_id): xem v_hoa_don
     so_khach                    INTEGER NOT NULL CHECK (so_khach > 0),
     trang_thai                  TEXT NOT NULL DEFAULT 'Tạm' CHECK (trang_thai IN ('Tạm', 'Đã hủy', 'Đã thanh toán')),
     so_lan_in                   INTEGER NOT NULL DEFAULT 0,
     tam_tinh                    INTEGER NOT NULL DEFAULT 0,    -- cache: Σ dong_hoa_don.thanh_tien
     loai_uu_dai                 TEXT NOT NULL DEFAULT 'Không' CHECK (loai_uu_dai IN ('Không', 'Chương trình', 'Voucher')),
     chuong_trinh_giam_gia_id    INTEGER REFERENCES chuong_trinh_giam_gia(id),
-    voucher_id                  INTEGER REFERENCES voucher(id),
+    -- Voucher áp lên hóa đơn ghi một chiều ở voucher.hoa_don_id (không lưu voucher_id ở đây,
+    -- vì voucher_id → tai_khoan_khach_id)
     tien_giam_uu_dai            INTEGER NOT NULL DEFAULT 0 CHECK (tien_giam_uu_dai >= 0),
     tien_giam_ngoai_ct          INTEGER NOT NULL DEFAULT 0 CHECK (tien_giam_ngoai_ct >= 0),
     phu_thu_phong_rieng         INTEGER NOT NULL DEFAULT 0 CHECK (phu_thu_phong_rieng >= 0),
     phu_thu_ngay_le             INTEGER NOT NULL DEFAULT 0 CHECK (phu_thu_ngay_le >= 0),
     yeu_cau_decor_id            INTEGER REFERENCES yeu_cau_decor(id),
     phi_decor                   INTEGER NOT NULL DEFAULT 0 CHECK (phi_decor >= 0),
-    tong_cong                   INTEGER GENERATED ALWAYS AS (tam_tinh - tien_giam_uu_dai - tien_giam_ngoai_ct
-                                    + phu_thu_phong_rieng + phu_thu_ngay_le + phi_decor) STORED,
-    tru_coc                     INTEGER NOT NULL DEFAULT 0 CHECK (tru_coc >= 0),
-    tong_phai_tra               INTEGER GENERATED ALWAYS AS (tam_tinh - tien_giam_uu_dai - tien_giam_ngoai_ct
-                                    + phu_thu_phong_rieng + phu_thu_ngay_le + phi_decor - tru_coc) STORED,
+    tru_coc                     INTEGER NOT NULL DEFAULT 0 CHECK (tru_coc >= 0),   -- tổng cộng, tổng phải trả: xem v_hoa_don
     tai_khoan_khach_id          INTEGER REFERENCES tai_khoan_khach(id),
     cach_gan_tai_khoan          TEXT CHECK (cach_gan_tai_khoan IN ('QR', 'SĐT')),
     diem_cong                   INTEGER NOT NULL DEFAULT 0 CHECK (diem_cong >= 0),
@@ -1131,12 +1138,12 @@ CREATE TABLE hoa_don (                                         -- F1.5.1..F1.5.3
     ly_do_huy                   TEXT,
     thoi_diem_huy               TEXT,
     phien_ban                   INTEGER NOT NULL DEFAULT 0,       -- ứng dụng tăng mỗi lần sửa (NFR-05)
-    -- Một hóa đơn tối đa một ưu đãi; voucher không áp cùng giảm ngoài chương trình (QT-KQ-06)
-    CHECK ((loai_uu_dai = 'Không'        AND chuong_trinh_giam_gia_id IS NULL     AND voucher_id IS NULL     AND tien_giam_uu_dai = 0)
-        OR (loai_uu_dai = 'Chương trình' AND chuong_trinh_giam_gia_id IS NOT NULL AND voucher_id IS NULL)
-        OR (loai_uu_dai = 'Voucher'      AND chuong_trinh_giam_gia_id IS NULL     AND voucher_id IS NOT NULL
-            AND tien_giam_ngoai_ct = 0)),
-    CHECK (tong_cong >= 0 AND tong_phai_tra >= 0),
+    -- Một hóa đơn tối đa một ưu đãi; voucher không áp cùng giảm ngoài chương trình (QT-KQ-06).
+    -- Hóa đơn loại Voucher phải có voucher gắn vào lúc thanh toán (trigger trg_hoa_don_thanh_toan).
+    CHECK ((loai_uu_dai = 'Không'        AND chuong_trinh_giam_gia_id IS NULL     AND tien_giam_uu_dai = 0)
+        OR (loai_uu_dai = 'Chương trình' AND chuong_trinh_giam_gia_id IS NOT NULL)
+        OR (loai_uu_dai = 'Voucher'      AND chuong_trinh_giam_gia_id IS NULL     AND tien_giam_ngoai_ct = 0)),
+    CHECK (tam_tinh - tien_giam_uu_dai - tien_giam_ngoai_ct + phu_thu_phong_rieng + phu_thu_ngay_le + phi_decor - tru_coc >= 0),
     CHECK ((yeu_cau_decor_id IS NULL) <= (phi_decor = 0 AND tru_coc = 0)),
     CHECK ((tai_khoan_khach_id IS NULL) = (cach_gan_tai_khoan IS NULL) OR trang_thai = 'Đã thanh toán'),
     CHECK (trang_thai <> 'Đã thanh toán' OR (thoi_diem_thanh_toan IS NOT NULL AND phan_ca_id IS NOT NULL)),
@@ -1145,25 +1152,22 @@ CREATE TABLE hoa_don (                                         -- F1.5.1..F1.5.3
 
 -- Mỗi phần tách của order chỉ có một hóa đơn còn hiệu lực, chặn thanh toán trùng (YC-HD-05)
 CREATE UNIQUE INDEX ux_hoa_don_phan_tach ON hoa_don (don_goi_mon_id, thu_tu_tach) WHERE trang_thai <> 'Đã hủy';
--- Một voucher chỉ gắn với một hóa đơn còn hiệu lực
-CREATE UNIQUE INDEX ux_hoa_don_voucher ON hoa_don (voucher_id) WHERE voucher_id IS NOT NULL AND trang_thai <> 'Đã hủy';
 -- Phí decor chỉ vào một hóa đơn (QT-HD-10)
 CREATE UNIQUE INDEX ux_hoa_don_decor ON hoa_don (yeu_cau_decor_id) WHERE yeu_cau_decor_id IS NOT NULL AND trang_thai <> 'Đã hủy';
 CREATE INDEX ix_hoa_don_ngay ON hoa_don (ngay_kd, trang_thai);
 CREATE INDEX ix_hoa_don_khach ON hoa_don (tai_khoan_khach_id);
 
+-- Đơn giá là giá lúc gọi của dòng order (QT-TD-01), nên không lưu lại ở đây
+-- (dong_order_id → đơn giá). Đơn giá, thành tiền: xem v_dong_hoa_don.
 CREATE TABLE dong_hoa_don (                                    -- n–n hóa đơn – dòng order (QT-HD-10)
     id                  INTEGER PRIMARY KEY,
     hoa_don_id          INTEGER NOT NULL REFERENCES hoa_don(id),
     dong_order_id       INTEGER NOT NULL REFERENCES dong_order(id),
     so_luong            INTEGER NOT NULL CHECK (so_luong > 0),
-    don_gia             INTEGER NOT NULL CHECK (don_gia >= 0),
-    thanh_tien          INTEGER GENERATED ALWAYS AS (so_luong * don_gia) STORED,
     thuoc_dien_giam     INTEGER NOT NULL DEFAULT 0 CHECK (thuoc_dien_giam IN (0, 1)),
     giam_gia_phan_bo    INTEGER NOT NULL DEFAULT 0 CHECK (giam_gia_phan_bo >= 0),
     phu_thu_phan_bo     INTEGER NOT NULL DEFAULT 0 CHECK (phu_thu_phan_bo >= 0),
-    UNIQUE (hoa_don_id, dong_order_id),
-    CHECK (giam_gia_phan_bo <= so_luong * don_gia)
+    UNIQUE (hoa_don_id, dong_order_id)
 ) STRICT;
 
 CREATE INDEX ix_dong_hoa_don_dong_order ON dong_hoa_don (dong_order_id);
@@ -1173,8 +1177,7 @@ CREATE TABLE khoan_thanh_toan (                                -- n–n hóa đ�
     hoa_don_id          INTEGER NOT NULL REFERENCES hoa_don(id),
     phuong_thuc_tt_id   INTEGER NOT NULL REFERENCES phuong_thuc_tt(id),
     so_tien             INTEGER NOT NULL CHECK (so_tien > 0),
-    tien_khach_dua      INTEGER,
-    tien_thua           INTEGER GENERATED ALWAYS AS (tien_khach_dua - so_tien) STORED,
+    tien_khach_dua      INTEGER,                               -- tiền thừa: xem v_khoan_thanh_toan
     ma_giao_dich        TEXT,
     thoi_diem           TEXT NOT NULL,
     thu_ngan_id         INTEGER NOT NULL REFERENCES nhan_vien(id),
@@ -1284,15 +1287,14 @@ CREATE TABLE phieu_chot_ca (                                   -- F1.5.9, QT-HD-
     tien_dau_ca         INTEGER NOT NULL CHECK (tien_dau_ca >= 0),
     so_hoa_don          INTEGER NOT NULL CHECK (so_hoa_don >= 0),
     tien_mat_he_thong   INTEGER NOT NULL,
-    tien_mat_thuc_te    INTEGER NOT NULL CHECK (tien_mat_thuc_te >= 0),
-    chenh_lech          INTEGER GENERATED ALWAYS AS (tien_mat_thuc_te - tien_mat_he_thong) STORED,
+    tien_mat_thuc_te    INTEGER NOT NULL CHECK (tien_mat_thuc_te >= 0),   -- chênh lệch: xem v_phieu_chot_ca
     ly_do_chenh_lech    TEXT,
     da_bao_chu_quan     INTEGER NOT NULL DEFAULT 0 CHECK (da_bao_chu_quan IN (0, 1)),
     thoi_diem_chot      TEXT NOT NULL,
     nguoi_nhan_id       INTEGER REFERENCES nhan_vien(id),
     thoi_diem_nhan      TEXT,
     trang_thai          TEXT NOT NULL DEFAULT 'Chờ nhận' CHECK (trang_thai IN ('Chờ nhận', 'Đã nhận')),
-    CHECK (chenh_lech = 0 OR ly_do_chenh_lech IS NOT NULL),
+    CHECK (tien_mat_thuc_te = tien_mat_he_thong OR ly_do_chenh_lech IS NOT NULL),
     CHECK (trang_thai <> 'Đã nhận' OR nguoi_nhan_id IS NOT NULL)
 ) STRICT;
 
@@ -1304,8 +1306,7 @@ CREATE TABLE dong_chot_ca (                                    -- n–n phiếu 
     thu_coc             INTEGER NOT NULL DEFAULT 0,
     hoan_coc            INTEGER NOT NULL DEFAULT 0,
     so_he_thong         INTEGER NOT NULL,                      -- tiền mặt: cộng cả tiền đầu ca
-    so_thuc_te          INTEGER NOT NULL,
-    chenh_lech          INTEGER GENERATED ALWAYS AS (so_thuc_te - so_he_thong) STORED,
+    so_thuc_te          INTEGER NOT NULL,                      -- chênh lệch: xem v_dong_chot_ca
     PRIMARY KEY (phieu_chot_ca_id, phuong_thuc_tt_id)
 ) STRICT;
 
@@ -1380,8 +1381,9 @@ CREATE TABLE nguong_hang (
 CREATE TABLE lich_su_hang (
     id                  INTEGER PRIMARY KEY,
     tai_khoan_khach_id  INTEGER NOT NULL REFERENCES tai_khoan_khach(id),
+    -- Chính sách đã dùng là chính sách có hieu_luc_tu gần nhất ≤ ky_xet (ky_xet → chính sách),
+    -- nên không lưu chinh_sach_diem_id: xem v_lich_su_hang
     ky_xet              TEXT NOT NULL,
-    chinh_sach_diem_id  INTEGER NOT NULL REFERENCES chinh_sach_diem(id),   -- chính sách có hiệu lực ở kỳ xét
     chi_tieu_12_thang   INTEGER NOT NULL,
     hang_cu_id          INTEGER NOT NULL REFERENCES hang_thanh_vien(id),
     hang_moi_id         INTEGER NOT NULL REFERENCES hang_thanh_vien(id),
@@ -1397,9 +1399,10 @@ CREATE TABLE giao_dich_diem (                                  -- sổ điểm (
     so_diem             INTEGER NOT NULL CHECK (so_diem <> 0),
     han_diem            TEXT,                                  -- chỉ dòng Tích
     diem_con_lai        INTEGER,                               -- chỉ dòng Tích; tiêu theo hạn gần nhất trước
-    hoa_don_id          INTEGER REFERENCES hoa_don(id),
-    phieu_hoan_tien_id  INTEGER REFERENCES phieu_hoan_tien(id),
-    voucher_id          INTEGER REFERENCES voucher(id),
+    -- Mỗi chứng từ nguồn sinh đúng một dòng sổ điểm (UNIQUE), nên chứng từ → khách không vi phạm BCNF
+    hoa_don_id          INTEGER UNIQUE REFERENCES hoa_don(id),
+    phieu_hoan_tien_id  INTEGER UNIQUE REFERENCES phieu_hoan_tien(id),
+    voucher_id          INTEGER UNIQUE REFERENCES voucher(id),
     CHECK ((loai = 'Tích') = (so_diem > 0)),
     CHECK ((loai = 'Tích') = (han_diem IS NOT NULL AND diem_con_lai IS NOT NULL)),
     CHECK (diem_con_lai IS NULL OR diem_con_lai BETWEEN 0 AND so_diem),
@@ -1441,15 +1444,14 @@ CREATE TABLE voucher (                                         -- n–n tài kho
     hoa_don_toi_thieu       INTEGER NOT NULL,
     pham_vi                 TEXT NOT NULL CHECK (pham_vi IN ('Tất cả', 'Món ăn', 'Đồ uống')),
     nguon                   TEXT NOT NULL CHECK (nguon IN ('Đổi điểm', 'Sinh nhật', 'Lên hạng', 'Đợt phát')),
-    dot_phat_voucher_id     INTEGER REFERENCES dot_phat_voucher(id),
+    -- Voucher phát theo đợt: đợt ghi ở dong_dot_phat.voucher_id (không lưu đợt ở đây vì đợt → mẫu voucher)
     ngay_phat               TEXT NOT NULL,
     han_dung                TEXT NOT NULL,
     trang_thai              TEXT NOT NULL DEFAULT 'Còn hiệu lực'
                             CHECK (trang_thai IN ('Còn hiệu lực', 'Đang dùng', 'Đã dùng', 'Hết hạn')),
-    hoa_don_id              INTEGER REFERENCES hoa_don(id),
+    hoa_don_id              INTEGER UNIQUE REFERENCES hoa_don(id),   -- liên kết duy nhất voucher – hóa đơn
     tien_giam_thuc_te       INTEGER,
     CHECK (han_dung >= ngay_phat),
-    CHECK ((nguon = 'Đợt phát') = (dot_phat_voucher_id IS NOT NULL)),
     CHECK ((trang_thai IN ('Đang dùng', 'Đã dùng')) = (hoa_don_id IS NOT NULL)),
     CHECK ((trang_thai = 'Đã dùng') = (tien_giam_thuc_te IS NOT NULL))
 ) STRICT;
@@ -1506,8 +1508,7 @@ CREATE TABLE bao_cao_ngay (                                    -- F1.7.6, QT-BC-
     phu_thu                 INTEGER,
     phi_decor               INTEGER,
     hoan_tien               INTEGER,
-    coc_bi_giu              INTEGER,
-    doanh_thu_thuan         INTEGER,
+    coc_bi_giu              INTEGER,                       -- doanh thu thuần (QT-BC-01): xem v_bao_cao_ngay
     gia_tri_huy_mon         INTEGER,
     gia_tri_huy_kho         INTEGER,
     gia_tri_chenh_kiem_ke   INTEGER,
@@ -1515,9 +1516,8 @@ CREATE TABLE bao_cao_ngay (                                    -- F1.7.6, QT-BC-
     thoi_diem_chot          TEXT,
     nguoi_chot_id           INTEGER REFERENCES nhan_vien(id),     -- không có bước chủ quán duyệt (README §6)
     CHECK (trang_thai <> 'Đã chốt' OR (thoi_diem_chot IS NOT NULL AND nguoi_chot_id IS NOT NULL
-           AND doanh_thu_thuan IS NOT NULL)),
-    CHECK (doanh_thu_thuan IS NULL OR doanh_thu_thuan =
-           tam_tinh - giam_gia + phu_thu + phi_decor - hoan_tien + coc_bi_giu)   -- QT-BC-01
+           AND tam_tinh IS NOT NULL AND giam_gia IS NOT NULL AND phu_thu IS NOT NULL
+           AND phi_decor IS NOT NULL AND hoan_tien IS NOT NULL AND coc_bi_giu IS NOT NULL))
 ) STRICT;
 
 CREATE TABLE bao_cao_ngay_pttt (
@@ -1585,30 +1585,50 @@ JOIN vai_tro vt    ON vt.id = pq.vai_tro_id
 WHERE tk.loai = 'Cá nhân' AND tk.trang_thai = 'Hoạt động';
 
 -- Người đang trực từng máy (QT-NV-07). Thủ tục nghiệp vụ trên tài khoản máy lấy người trực từ đây.
+-- Dòng lịch ca của lượt trực là ca hiệu lực của người trực trong ngày kinh doanh, ở vị trí được nhận máy.
 CREATE VIEW v_nguoi_truc_hien_tai AS
 SELECT tb.id AS thiet_bi_id, tb.ten AS thiet_bi, tk.id AS tai_khoan_id, tk.loai_may, l.nhan_vien_id, nv.ho_ten,
-       l.gio_nhan, l.phan_ca_id, l.danh_sach_dong_quan_id
+       l.gio_nhan, l.can_cu,
+       (SELECT p.id FROM phan_ca p
+          JOIN vi_tri_nhan_may v ON v.vi_tri_id = p.vi_tri_id AND v.tai_khoan_id = tk.id
+         WHERE l.can_cu = 'Lịch ca' AND p.nhan_vien_id = l.nhan_vien_id AND p.trang_thai = 'Hiệu lực'
+           AND p.ngay = date(l.gio_nhan, '-6 hours')
+         ORDER BY p.id DESC LIMIT 1) AS phan_ca_id
 FROM luot_truc_may l
 JOIN thiet_bi tb  ON tb.id = l.thiet_bi_id
 JOIN tai_khoan tk ON tk.id = tb.tai_khoan_id
 JOIN nhan_vien nv ON nv.id = l.nhan_vien_id
 WHERE l.gio_giao IS NULL;
 
+-- Ca qua nửa đêm khi giờ kết thúc ≤ giờ bắt đầu (ca B kết thúc 00:00)
+CREATE VIEW v_ca_lam_viec AS
+SELECT c.*, (c.gio_ket_thuc <= c.gio_bat_dau) AS qua_nua_dem
+FROM ca_lam_viec c;
+
+-- Dòng lịch ca kèm lịch ca tuần (thứ Hai của tuần chứa ngày)
+CREATE VIEW v_phan_ca AS
+SELECT p.*, l.id AS lich_ca_tuan_id, l.trang_thai AS trang_thai_lich
+FROM phan_ca p
+LEFT JOIN lich_ca_tuan l ON l.tuan_bat_dau = date(p.ngay, '-6 days', 'weekday 1');
+
 -- Khung giờ thực của từng dòng lịch ca, dùng kiểm tra ca đang hiệu lực (QT-NV-04).
 -- Ứng dụng: ... WHERE nhan_vien_id = ? AND ? >= bat_dau AND ? < ket_thuc AND da_cham_vao = 1
 CREATE VIEW v_phan_ca_khung_gio AS
 SELECT p.id AS phan_ca_id, p.nhan_vien_id, p.ngay, c.ma AS ca, p.vi_tri_id, p.vai_thu_ngan, p.khu_vuc_id,
        datetime(p.ngay || ' ' || c.gio_bat_dau) AS bat_dau,
-       datetime(p.ngay || ' ' || c.gio_ket_thuc, CASE c.qua_nua_dem WHEN 1 THEN '+1 day' ELSE '+0 day' END) AS ket_thuc,
+       datetime(p.ngay || ' ' || c.gio_ket_thuc,
+                CASE WHEN c.gio_ket_thuc <= c.gio_bat_dau THEN '+1 day' ELSE '+0 day' END) AS ket_thuc,
        (cc.gio_vao IS NOT NULL) AS da_cham_vao
 FROM phan_ca p
 JOIN ca_lam_viec c ON c.id = p.ca_lam_viec_id
 LEFT JOIN cham_cong cc ON cc.phan_ca_id = p.id
 WHERE p.trang_thai = 'Hiệu lực';
 
--- Đăng ký ca đã gửi, kèm cờ đã được xếp vào lịch chưa (F1.6.10 → F1.6.2)
+-- Đăng ký ca đã gửi, kèm cờ đã được xếp vào lịch chưa (F1.6.10 → F1.6.2).
+-- Đúng hạn: gửi trước 00:00 thứ Năm của tuần trước tuần đăng ký (giả định cách hiểu "gửi trước thứ Năm").
 CREATE VIEW v_dang_ky_ca AS
-SELECT p.tuan_bat_dau, p.nhan_vien_id, nv.ho_ten, d.ngay, c.ma AS ca, d.ghi_chu, p.dung_han,
+SELECT p.tuan_bat_dau, p.nhan_vien_id, nv.ho_ten, d.ngay, c.ma AS ca, d.ghi_chu,
+       coalesce(p.thoi_diem_gui < date(p.tuan_bat_dau, '-4 days'), 0) AS dung_han,
        EXISTS (SELECT 1 FROM phan_ca pc
                 WHERE pc.nhan_vien_id = p.nhan_vien_id AND pc.ngay = d.ngay
                   AND pc.ca_lam_viec_id = d.ca_lam_viec_id AND pc.trang_thai = 'Hiệu lực') AS da_xep
@@ -1640,11 +1660,18 @@ SELECT h.nguoi_de_nghi_id, date(h.thoi_diem_de_nghi, '-6 hours'), 'Hủy món sa
   FROM huy_mon h JOIN dong_order d ON d.id = h.dong_order_id JOIN mon m ON m.id = d.mon_id
  WHERE h.giai_doan = 'Sau chế biến' AND h.trang_thai = 'Đã duyệt';
 
+-- Giá bán kèm ngày hiệu lực của phiếu đã ban hành
+CREATE VIEW v_gia_ban AS
+SELECT g.*, p.hieu_luc_tu
+FROM gia_ban g
+JOIN phieu_ban_hanh_gia p ON p.id = g.phieu_ban_hanh_gia_id
+WHERE p.trang_thai = 'Đã ban hành';
+
 -- Giá hiện hành (QT-TD-01)
 CREATE VIEW v_gia_hien_hanh AS
 SELECT g.mon_id, g.gia, g.hieu_luc_tu
-FROM gia_ban g
-WHERE g.hieu_luc_tu = (SELECT max(g2.hieu_luc_tu) FROM gia_ban g2
+FROM v_gia_ban g
+WHERE g.hieu_luc_tu = (SELECT max(g2.hieu_luc_tu) FROM v_gia_ban g2
                        WHERE g2.mon_id = g.mon_id
                          AND g2.hieu_luc_tu <= datetime('now', 'localtime'));
 
@@ -1690,16 +1717,15 @@ WHERE m.trang_thai <> 'Ngừng kinh doanh';
 
 -- Thẻ kho: mỗi giao dịch kèm tồn sau giao dịch (F1.4.12, YC-KH-05)
 CREATE VIEW v_the_kho AS
-SELECT g.id, g.thoi_diem, g.ngay_kd, g.nguyen_lieu_id, nl.ten AS nguyen_lieu, l.ma_lo, g.loai,
-       g.so_luong, g.gia_von, g.gia_tri + g.gia_tri_dieu_chinh AS gia_tri,
+SELECT g.id, g.thoi_diem, g.ngay_kd, g.nguyen_lieu_id, nl.ten AS nguyen_lieu, g.ma_lo, g.loai,
+       g.so_luong, g.gia_von, CAST(round(g.so_luong * g.gia_von) AS INTEGER) + g.gia_tri_dieu_chinh AS gia_tri,
        round(sum(g.so_luong) OVER (PARTITION BY g.nguyen_lieu_id ORDER BY g.id), 3) AS ton_sau
 FROM giao_dich_kho g
-JOIN nguyen_lieu nl ON nl.id = g.nguyen_lieu_id
-LEFT JOIN lo_hang l ON l.id = g.lo_hang_id;
+JOIN nguyen_lieu nl ON nl.id = g.nguyen_lieu_id;
 
 -- Lô hàng và số ngày còn lại tính theo ngày kinh doanh hiện tại (QT-KH-09)
 CREATE VIEW v_lo_hang_con_han AS
-SELECT l.id AS lo_hang_id, l.ma_lo, nl.ten AS nguyen_lieu, l.ton_lo, l.han_su_dung, l.trang_thai,
+SELECT l.nguyen_lieu_id, l.ma_lo, nl.ten AS nguyen_lieu, l.ton_lo, l.han_su_dung, l.trang_thai,
        CAST(julianday(l.han_su_dung) - julianday(date('now', 'localtime', '-6 hours')) AS INTEGER) AS so_ngay_con_lai,
        nl.nguong_can_han_ngay
 FROM lo_hang l
@@ -1740,7 +1766,7 @@ LEFT JOIN coc ON coc.ngay_kd = n.ngay_kd;
 CREATE VIEW v_mon_ban_chay AS
 SELECT h.ngay_kd, m.id AS mon_id, m.ma, m.ten, nm.loai AS loai_nhom,
        sum(dh.so_luong) AS so_luong,
-       sum(dh.thanh_tien - dh.giam_gia_phan_bo)
+       sum(dh.so_luong * d.gia_luc_goi - dh.giam_gia_phan_bo)
          - coalesce(sum((SELECT sum(dho.so_tien) FROM dong_hoan dho
                           JOIN phieu_hoan_tien p ON p.id = dho.phieu_hoan_tien_id
                          WHERE dho.dong_hoa_don_id = dh.id AND p.trang_thai = 'Đã duyệt')), 0) AS doanh_thu
@@ -1763,6 +1789,91 @@ FROM dong_order d
 JOIN don_goi_mon o ON o.id = d.don_goi_mon_id
 JOIN mon m ON m.id = d.mon_id
 WHERE d.thoi_diem_xong IS NOT NULL AND d.trang_thai <> 'Đã hủy';
+
+-- =====================================================================
+-- VIEW THUỘC TÍNH DẪN XUẤT (thiết kế mục 12, BCNF)
+-- Giá trị tính được từ các cột khác (thành tiền, chênh lệch, tổng phải trả...) không lưu
+-- trong bảng để bảng đạt BCNF; ứng dụng đọc qua view v_<tên bảng> dưới đây.
+-- =====================================================================
+
+CREATE VIEW v_dong_nhap AS
+SELECT d.*,
+       round(d.so_luong_giao - d.so_luong_tra_lai, 3)                                  AS so_luong_nhap,
+       round((d.so_luong_giao - d.so_luong_tra_lai) * d.he_so_quy_doi, 3)              AS so_luong_kho,
+       CAST(round((d.so_luong_giao - d.so_luong_tra_lai) * d.don_gia) AS INTEGER)      AS thanh_tien,
+       l.ma_lo, l.han_su_dung, l.ngay_san_xuat
+FROM dong_nhap d
+LEFT JOIN lo_hang l ON l.dong_nhap_id = d.id;
+
+CREATE VIEW v_dong_xuat AS
+SELECT d.*, CAST(round(d.so_luong * d.gia_von) AS INTEGER) AS gia_tri
+FROM dong_xuat d;
+
+CREATE VIEW v_dong_kiem_ke AS
+SELECT d.*, round(d.so_thuc_te - (d.ton_so_sach - d.luong_da_ra_mon), 3) AS chenh_lech
+FROM dong_kiem_ke d;
+
+-- Nguyên liệu, lô của dòng điều chỉnh lấy từ chứng từ gốc; thay đổi tồn có dấu
+CREATE VIEW v_dong_dieu_chinh AS
+SELECT d.*, p.loai AS loai_phieu,
+       coalesce(dn.nguyen_lieu_id, dx.nguyen_lieu_id, kk.nguyen_lieu_id) AS nguyen_lieu_id,
+       coalesce(ln.ma_lo, dx.ma_lo, kk.ma_lo, d.ma_lo)                    AS ma_lo_hieu_luc,
+       round(CASE WHEN d.dong_xuat_id IS NOT NULL THEN d.so_luong_truoc - d.so_luong_sau
+                  ELSE d.so_luong_sau - d.so_luong_truoc END, 3)           AS thay_doi_ton
+FROM dong_dieu_chinh d
+JOIN phieu_dieu_chinh p   ON p.id = d.phieu_dieu_chinh_id
+LEFT JOIN dong_nhap dn    ON dn.id = d.dong_nhap_id
+LEFT JOIN lo_hang ln      ON ln.dong_nhap_id = d.dong_nhap_id
+LEFT JOIN dong_xuat dx    ON dx.id = d.dong_xuat_id
+LEFT JOIN dong_kiem_ke kk ON kk.id = p.dong_kiem_ke_id;
+
+CREATE VIEW v_giu_ton AS
+SELECT g.*, round(g.luong_giu - g.luong_da_tra - g.luong_da_xuat, 3) AS luong_con_giu
+FROM giu_ton g;
+
+CREATE VIEW v_dong_order AS
+SELECT d.*, d.so_luong_goi - d.so_luong_tra_lai - d.so_luong_huy AS so_luong_tinh,
+       t.tach_tu_dong_id
+FROM dong_order d
+LEFT JOIN dong_order_tach t ON t.dong_order_id = d.id;
+
+CREATE VIEW v_hoa_don AS
+SELECT h.*, o.ban_id, v.id AS voucher_id,
+       h.tam_tinh - h.tien_giam_uu_dai - h.tien_giam_ngoai_ct
+         + h.phu_thu_phong_rieng + h.phu_thu_ngay_le + h.phi_decor             AS tong_cong,
+       h.tam_tinh - h.tien_giam_uu_dai - h.tien_giam_ngoai_ct
+         + h.phu_thu_phong_rieng + h.phu_thu_ngay_le + h.phi_decor - h.tru_coc AS tong_phai_tra
+FROM hoa_don h
+JOIN don_goi_mon o ON o.id = h.don_goi_mon_id
+LEFT JOIN voucher v ON v.hoa_don_id = h.id;
+
+CREATE VIEW v_dong_hoa_don AS
+SELECT dh.*, d.gia_luc_goi AS don_gia, dh.so_luong * d.gia_luc_goi AS thanh_tien
+FROM dong_hoa_don dh
+JOIN dong_order d ON d.id = dh.dong_order_id;
+
+CREATE VIEW v_khoan_thanh_toan AS
+SELECT k.*, k.tien_khach_dua - k.so_tien AS tien_thua
+FROM khoan_thanh_toan k;
+
+CREATE VIEW v_phieu_chot_ca AS
+SELECT p.*, p.tien_mat_thuc_te - p.tien_mat_he_thong AS chenh_lech
+FROM phieu_chot_ca p;
+
+CREATE VIEW v_dong_chot_ca AS
+SELECT d.*, d.so_thuc_te - d.so_he_thong AS chenh_lech
+FROM dong_chot_ca d;
+
+-- Doanh thu thuần của báo cáo đã chốt (QT-BC-01)
+CREATE VIEW v_bao_cao_ngay AS
+SELECT b.*, b.tam_tinh - b.giam_gia + b.phu_thu + b.phi_decor - b.hoan_tien + b.coc_bi_giu AS doanh_thu_thuan
+FROM bao_cao_ngay b;
+
+-- Kết quả xét hạng kèm chính sách đã dùng
+CREATE VIEW v_lich_su_hang AS
+SELECT l.*, (SELECT c.id FROM chinh_sach_diem c WHERE c.hieu_luc_tu <= l.ky_xet
+              ORDER BY c.hieu_luc_tu DESC LIMIT 1) AS chinh_sach_diem_id
+FROM lich_su_hang l;
 
 -- =====================================================================
 -- TRIGGER: CẬP NHẬT CỘT CACHE (mục 6.4 của thiết kế)
@@ -1790,36 +1901,39 @@ BEGIN
                ELSE gia_von_binh_quan END,
            ton_so_sach = round(ton_so_sach + NEW.so_luong, 3)
      WHERE id = NEW.nguyen_lieu_id;
-    UPDATE lo_hang SET ton_lo = round(ton_lo + NEW.so_luong, 3) WHERE id = NEW.lo_hang_id;
+    UPDATE lo_hang SET ton_lo = round(ton_lo + NEW.so_luong, 3)
+     WHERE nguyen_lieu_id = NEW.nguyen_lieu_id AND ma_lo = NEW.ma_lo;
 END;
 
--- Giữ tồn → lượng đang giữ của nguyên liệu
+-- Giữ tồn → lượng đang giữ của nguyên liệu (lượng còn giữ = giữ − đã trả − đã xuất)
 CREATE TRIGGER trg_giu_ton_them AFTER INSERT ON giu_ton
 BEGIN
-    UPDATE nguyen_lieu SET luong_dang_giu = round(luong_dang_giu + NEW.luong_con_giu, 3)
+    UPDATE nguyen_lieu SET luong_dang_giu = round(luong_dang_giu + NEW.luong_giu - NEW.luong_da_tra - NEW.luong_da_xuat, 3)
      WHERE id = NEW.nguyen_lieu_id;
 END;
 
 CREATE TRIGGER trg_giu_ton_sua AFTER UPDATE ON giu_ton
 BEGIN
-    UPDATE nguyen_lieu SET luong_dang_giu = round(luong_dang_giu - OLD.luong_con_giu, 3)
+    UPDATE nguyen_lieu SET luong_dang_giu = round(luong_dang_giu - (OLD.luong_giu - OLD.luong_da_tra - OLD.luong_da_xuat), 3)
      WHERE id = OLD.nguyen_lieu_id;
-    UPDATE nguyen_lieu SET luong_dang_giu = round(luong_dang_giu + NEW.luong_con_giu, 3)
+    UPDATE nguyen_lieu SET luong_dang_giu = round(luong_dang_giu + NEW.luong_giu - NEW.luong_da_tra - NEW.luong_da_xuat, 3)
      WHERE id = NEW.nguyen_lieu_id;
 END;
 
--- Dòng hóa đơn → tạm tính
+-- Dòng hóa đơn → tạm tính (số lượng × giá lúc gọi của dòng order)
 CREATE TRIGGER trg_dhd_tam_tinh_them AFTER INSERT ON dong_hoa_don
 BEGIN
-    UPDATE hoa_don SET tam_tinh = (SELECT coalesce(sum(thanh_tien), 0) FROM dong_hoa_don
-                                    WHERE hoa_don_id = NEW.hoa_don_id)
+    UPDATE hoa_don SET tam_tinh = (SELECT coalesce(sum(dh.so_luong * d.gia_luc_goi), 0)
+                                     FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id
+                                    WHERE dh.hoa_don_id = NEW.hoa_don_id)
      WHERE id = NEW.hoa_don_id;
 END;
 
-CREATE TRIGGER trg_dhd_tam_tinh_sua AFTER UPDATE OF so_luong, don_gia ON dong_hoa_don
+CREATE TRIGGER trg_dhd_tam_tinh_sua AFTER UPDATE OF so_luong ON dong_hoa_don
 BEGIN
-    UPDATE hoa_don SET tam_tinh = (SELECT coalesce(sum(thanh_tien), 0) FROM dong_hoa_don
-                                    WHERE hoa_don_id = NEW.hoa_don_id)
+    UPDATE hoa_don SET tam_tinh = (SELECT coalesce(sum(dh.so_luong * d.gia_luc_goi), 0)
+                                     FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id
+                                    WHERE dh.hoa_don_id = NEW.hoa_don_id)
      WHERE id = NEW.hoa_don_id;
 END;
 
@@ -1833,12 +1947,15 @@ END;
 -- Tổng tiền phiếu nhập, tổng giá trị phiếu xuất, số khách nhận voucher
 CREATE TRIGGER trg_dong_nhap_tong AFTER INSERT ON dong_nhap
 BEGIN
-    UPDATE phieu_nhap SET tong_tien = tong_tien + NEW.thanh_tien WHERE id = NEW.phieu_nhap_id;
+    UPDATE phieu_nhap SET tong_tien = tong_tien
+           + CAST(round((NEW.so_luong_giao - NEW.so_luong_tra_lai) * NEW.don_gia) AS INTEGER)
+     WHERE id = NEW.phieu_nhap_id;
 END;
 
 CREATE TRIGGER trg_dong_xuat_tong AFTER INSERT ON dong_xuat
 BEGIN
-    UPDATE phieu_xuat SET tong_gia_tri = tong_gia_tri + NEW.gia_tri WHERE id = NEW.phieu_xuat_id;
+    UPDATE phieu_xuat SET tong_gia_tri = tong_gia_tri + CAST(round(NEW.so_luong * NEW.gia_von) AS INTEGER)
+     WHERE id = NEW.phieu_xuat_id;
 END;
 
 CREATE TRIGGER trg_dong_dot_phat_dem AFTER INSERT ON dong_dot_phat
@@ -1852,9 +1969,12 @@ END;
 
 -- Loại nguyên liệu (QT-KH-07, 12)
 CREATE TRIGGER trg_lo_hang_chi_hsd BEFORE INSERT ON lo_hang
-WHEN (SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) <> 'Có hạn sử dụng'
 BEGIN
-    SELECT RAISE(ABORT, 'QT-KH-07: chỉ hàng có hạn sử dụng mới quản lý theo lô');
+    SELECT RAISE(ABORT, 'QT-KH-07: chỉ hàng có hạn sử dụng mới quản lý theo lô')
+     WHERE (SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) <> 'Có hạn sử dụng';
+    SELECT RAISE(ABORT, 'QT-KH-07: lô phải cùng nguyên liệu với dòng nhập tạo ra lô')
+     WHERE NEW.dong_nhap_id IS NOT NULL
+       AND (SELECT nguyen_lieu_id FROM dong_nhap WHERE id = NEW.dong_nhap_id) <> NEW.nguyen_lieu_id;
 END;
 
 CREATE TRIGGER trg_dinh_muc_khong_vat_tu BEFORE INSERT ON dinh_muc
@@ -1876,51 +1996,39 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-KH-12: vật tư kèm phụ kiện decor phải là nguyên liệu loại Vật tư');
 END;
 
--- Phiếu nhập hàng có hạn sử dụng phải có mã lô và hạn (QT-KH-07)
-CREATE TRIGGER trg_dong_nhap_hsd BEFORE INSERT ON dong_nhap
-WHEN (SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) = 'Có hạn sử dụng'
- AND (NEW.ma_lo IS NULL OR NEW.han_su_dung IS NULL)
-BEGIN
-    SELECT RAISE(ABORT, 'QT-KH-07: hàng có hạn sử dụng phải nhập mã lô và hạn sử dụng');
-END;
-
-CREATE TRIGGER trg_dong_nhap_khong_hsd BEFORE INSERT ON dong_nhap
-WHEN (SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) <> 'Có hạn sử dụng'
- AND (NEW.ma_lo IS NOT NULL OR NEW.han_su_dung IS NOT NULL)
-BEGIN
-    SELECT RAISE(ABORT, 'QT-KH-07: hàng tươi và vật tư không quản lý theo lô, hạn sử dụng');
-END;
-
--- Lô trên giao dịch kho, dòng xuất, dòng kiểm kê phải khớp loại hàng và đúng nguyên liệu
+-- Lô trên giao dịch kho, dòng xuất phải khớp loại hàng (QT-KH-07). Lô thuộc đúng nguyên liệu
+-- do khóa ngoại (nguyen_lieu_id, ma_lo) → lo_hang bảo đảm.
 CREATE TRIGGER trg_gdk_lo BEFORE INSERT ON giao_dich_kho
 BEGIN
     SELECT RAISE(ABORT, 'QT-KH-07: giao dịch hàng có hạn sử dụng phải ghi lô; hàng khác không có lô')
      WHERE ((SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) = 'Có hạn sử dụng')
-           <> (NEW.lo_hang_id IS NOT NULL);
-    SELECT RAISE(ABORT, 'Lô không thuộc nguyên liệu của giao dịch')
-     WHERE NEW.lo_hang_id IS NOT NULL
-       AND (SELECT nguyen_lieu_id FROM lo_hang WHERE id = NEW.lo_hang_id) <> NEW.nguyen_lieu_id;
+           <> (NEW.ma_lo IS NOT NULL);
     -- QT-KH-10: lô hết hạn không được xuất bán, xuất hao hụt, xuất decor (chỉ được hủy)
     SELECT RAISE(ABORT, 'QT-KH-10: lô đã hết hạn chỉ được xuất hủy')
      WHERE NEW.loai IN ('Xuất bán', 'Xuất hao hụt', 'Xuất decor')
-       AND (SELECT trang_thai FROM lo_hang WHERE id = NEW.lo_hang_id) = 'Hết hạn';
+       AND (SELECT trang_thai FROM lo_hang WHERE nguyen_lieu_id = NEW.nguyen_lieu_id AND ma_lo = NEW.ma_lo) = 'Hết hạn';
+    -- Giao dịch khớp nguyên liệu, lô, số lượng của dòng nguồn (dòng nguồn là khóa ứng viên của sổ cái)
+    SELECT RAISE(ABORT, 'YC-KH-05: giao dịch nhập khác nguyên liệu, lô hoặc số lượng của dòng nhập')
+     WHERE NEW.dong_nhap_id IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM v_dong_nhap d WHERE d.id = NEW.dong_nhap_id
+                        AND d.nguyen_lieu_id = NEW.nguyen_lieu_id AND d.ma_lo IS NEW.ma_lo
+                        AND round(d.so_luong_kho, 3) = round(NEW.so_luong, 3));
+    SELECT RAISE(ABORT, 'YC-KH-05: giao dịch xuất khác nguyên liệu, lô hoặc số lượng của dòng xuất')
+     WHERE NEW.dong_xuat_id IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM dong_xuat d WHERE d.id = NEW.dong_xuat_id
+                        AND d.nguyen_lieu_id = NEW.nguyen_lieu_id AND d.ma_lo IS NEW.ma_lo
+                        AND round(d.so_luong, 3) = round(-NEW.so_luong, 3));
+    SELECT RAISE(ABORT, 'QT-KH-01: giao dịch điều chỉnh khác nguyên liệu, lô hoặc thay đổi tồn của dòng điều chỉnh')
+     WHERE NEW.dong_dieu_chinh_id IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM v_dong_dieu_chinh d WHERE d.id = NEW.dong_dieu_chinh_id
+                        AND d.nguyen_lieu_id = NEW.nguyen_lieu_id AND d.ma_lo_hieu_luc IS NEW.ma_lo
+                        AND d.thay_doi_ton = round(NEW.so_luong, 3));
 END;
 
 CREATE TRIGGER trg_dong_xuat_lo BEFORE INSERT ON dong_xuat
+WHEN ((SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) = 'Có hạn sử dụng') <> (NEW.ma_lo IS NOT NULL)
 BEGIN
-    SELECT RAISE(ABORT, 'QT-KH-08: dòng xuất hàng có hạn sử dụng phải ghi lô; hàng khác không có lô')
-     WHERE ((SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) = 'Có hạn sử dụng')
-           <> (NEW.lo_hang_id IS NOT NULL);
-    SELECT RAISE(ABORT, 'Lô không thuộc nguyên liệu của dòng xuất')
-     WHERE NEW.lo_hang_id IS NOT NULL
-       AND (SELECT nguyen_lieu_id FROM lo_hang WHERE id = NEW.lo_hang_id) <> NEW.nguyen_lieu_id;
-END;
-
-CREATE TRIGGER trg_dong_kiem_ke_lo BEFORE INSERT ON dong_kiem_ke
-WHEN NEW.lo_hang_id IS NOT NULL
- AND (SELECT nguyen_lieu_id FROM lo_hang WHERE id = NEW.lo_hang_id) <> NEW.nguyen_lieu_id
-BEGIN
-    SELECT RAISE(ABORT, 'Lô không thuộc nguyên liệu của dòng kiểm kê');
+    SELECT RAISE(ABORT, 'QT-KH-08: dòng xuất hàng có hạn sử dụng phải ghi lô; hàng khác không có lô');
 END;
 
 -- Duyệt chênh lệch kiểm kê: vượt ngưỡng, hoặc dòng do quản lý ca tự đếm, phải chủ quán duyệt (QT-KH-04)
@@ -2026,7 +2134,7 @@ BEGIN
                         AND trang_thai = 'Đã xác nhận' AND loai <> 'Xuất vật tư decor');
 END;
 
--- Dòng điều chỉnh khớp chứng từ gốc và loại phiếu; dấu của thay đổi tồn đúng chiều (QT-KH-01, 04)
+-- Dòng điều chỉnh khớp chứng từ gốc và loại phiếu (QT-KH-01, 04)
 CREATE TRIGGER trg_dong_dieu_chinh_them BEFORE INSERT ON dong_dieu_chinh
 BEGIN
     SELECT RAISE(ABORT, 'QT-KH-01: dòng điều chỉnh không khớp loại phiếu (dòng nhập, dòng xuất, đơn giá)')
@@ -2039,21 +2147,18 @@ BEGIN
                                      OR (SELECT phieu_xuat_id FROM dong_xuat WHERE id = NEW.dong_xuat_id)
                                         IS NOT (SELECT phieu_xuat_id FROM phieu_dieu_chinh WHERE id = NEW.phieu_dieu_chinh_id)
            END;
-    SELECT RAISE(ABORT, 'QT-KH-01: nguyên liệu của dòng điều chỉnh khác dòng gốc')
-     WHERE (NEW.dong_nhap_id IS NOT NULL AND (SELECT nguyen_lieu_id FROM dong_nhap WHERE id = NEW.dong_nhap_id) <> NEW.nguyen_lieu_id)
-        OR (NEW.dong_xuat_id IS NOT NULL AND (SELECT nguyen_lieu_id FROM dong_xuat WHERE id = NEW.dong_xuat_id) <> NEW.nguyen_lieu_id);
-    SELECT RAISE(ABORT, 'QT-KH-01: thay_doi_ton phải bằng sau − trước (nhập, kiểm kê) hoặc trước − sau (xuất)')
-     WHERE round(NEW.thay_doi_ton, 3) <> round(CASE WHEN NEW.dong_xuat_id IS NOT NULL
-                                                    THEN NEW.so_luong_truoc - NEW.so_luong_sau
-                                                    ELSE NEW.so_luong_sau - NEW.so_luong_truoc END, 3);
-    SELECT RAISE(ABORT, 'QT-KH-07: dòng điều chỉnh hàng có hạn sử dụng phải ghi lô; hàng khác không có lô')
-     WHERE ((SELECT loai FROM nguyen_lieu WHERE id = NEW.nguyen_lieu_id) = 'Có hạn sử dụng')
-           <> (NEW.lo_hang_id IS NOT NULL);
-    SELECT RAISE(ABORT, 'QT-KH-08: lô của dòng điều chỉnh khác lô của dòng gốc')
-     WHERE NEW.lo_hang_id IS NOT NULL
-       AND ((SELECT nguyen_lieu_id FROM lo_hang WHERE id = NEW.lo_hang_id) <> NEW.nguyen_lieu_id
-            OR (NEW.dong_nhap_id IS NOT NULL AND (SELECT dong_nhap_id FROM lo_hang WHERE id = NEW.lo_hang_id) IS NOT NEW.dong_nhap_id)
-            OR (NEW.dong_xuat_id IS NOT NULL AND (SELECT lo_hang_id FROM dong_xuat WHERE id = NEW.dong_xuat_id) IS NOT NEW.lo_hang_id));
+    -- Phiếu kiểm kê: dòng kiểm kê đã ghi lô thì lô lấy từ đó; đếm cả nguyên liệu hàng có hạn
+    -- thì dòng điều chỉnh ghi lô (đúng nguyên liệu); hàng khác không có lô (QT-KH-07)
+    SELECT RAISE(ABORT, 'QT-KH-07: lô của dòng điều chỉnh kiểm kê không hợp lệ')
+     WHERE (SELECT loai FROM phieu_dieu_chinh WHERE id = NEW.phieu_dieu_chinh_id) = 'Kiểm kê'
+       AND (SELECT CASE WHEN kk.ma_lo IS NOT NULL THEN NEW.ma_lo IS NOT NULL
+                        WHEN nl.loai = 'Có hạn sử dụng'
+                             THEN NOT EXISTS (SELECT 1 FROM lo_hang WHERE nguyen_lieu_id = kk.nguyen_lieu_id AND ma_lo = NEW.ma_lo)
+                        ELSE NEW.ma_lo IS NOT NULL END
+              FROM phieu_dieu_chinh p
+              JOIN dong_kiem_ke kk ON kk.id = p.dong_kiem_ke_id
+              JOIN nguyen_lieu nl  ON nl.id = kk.nguyen_lieu_id
+             WHERE p.id = NEW.phieu_dieu_chinh_id);
 END;
 
 -- Đăng ký ca: ngày phải thuộc tuần của phiếu (F1.6.10)
@@ -2147,17 +2252,17 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-NV-07: người trực phải có tài khoản cá nhân đang hoạt động')
      WHERE NOT EXISTS (SELECT 1 FROM tai_khoan WHERE nhan_vien_id = NEW.nhan_vien_id AND trang_thai = 'Hoạt động');
     SELECT RAISE(ABORT, 'QT-NV-07: người trực không có lịch ca trong ngày ở vị trí được nhận máy này')
-     WHERE NEW.phan_ca_id IS NOT NULL
+     WHERE NEW.can_cu = 'Lịch ca'
        AND NOT EXISTS (SELECT 1 FROM phan_ca p
                         JOIN vi_tri_nhan_may v ON v.vi_tri_id = p.vi_tri_id
                          AND v.tai_khoan_id = (SELECT tai_khoan_id FROM thiet_bi WHERE id = NEW.thiet_bi_id)
-                       WHERE p.id = NEW.phan_ca_id AND p.nhan_vien_id = NEW.nhan_vien_id
+                       WHERE p.nhan_vien_id = NEW.nhan_vien_id
                          AND p.trang_thai = 'Hiệu lực' AND p.ngay = date(NEW.gio_nhan, '-6 hours'));
     SELECT RAISE(ABORT, 'QT-NV-04: người trực không có tên trong danh sách đóng quán còn hiệu lực')
-     WHERE NEW.danh_sach_dong_quan_id IS NOT NULL
+     WHERE NEW.can_cu = 'Danh sách đóng quán'
        AND NOT EXISTS (SELECT 1 FROM danh_sach_dong_quan d
                         JOIN dong_dong_quan x ON x.danh_sach_dong_quan_id = d.id
-                       WHERE d.id = NEW.danh_sach_dong_quan_id AND x.nhan_vien_id = NEW.nhan_vien_id
+                       WHERE x.nhan_vien_id = NEW.nhan_vien_id
                          AND d.ngay_kd = date(NEW.gio_nhan, '-6 hours')
                          AND (d.thoi_diem_khoa IS NULL OR d.thoi_diem_khoa > NEW.gio_nhan)
                          AND NEW.gio_nhan < datetime(d.ngay_kd, '+1 day', '+2 hours'));
@@ -2179,10 +2284,12 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-NV-01: quyền bếp trưởng chỉ cấp kèm vai trò Bếp và bar');
 END;
 
--- Lịch ca: vai thu ngân, khu vực phục vụ đúng vị trí; không trùng giờ (QT-NV-02, 06)
+-- Lịch ca: thuộc một lịch ca tuần đã lập; vai thu ngân, khu vực phục vụ đúng vị trí; không trùng giờ (QT-NV-02, 06)
 CREATE TRIGGER trg_phan_ca_them BEFORE INSERT ON phan_ca
 WHEN NEW.trang_thai = 'Hiệu lực'
 BEGIN
+    SELECT RAISE(ABORT, 'F1.6.2: chưa lập lịch ca cho tuần chứa ngày này')
+     WHERE NOT EXISTS (SELECT 1 FROM lich_ca_tuan WHERE tuan_bat_dau = date(NEW.ngay, '-6 days', 'weekday 1'));
     SELECT RAISE(ABORT, 'QT-NV-06: vai trong ca chỉ ghi cho thu ngân, và thu ngân phải có vai')
      WHERE ((SELECT ma FROM vi_tri WHERE id = NEW.vi_tri_id) = 'THU_NGAN') <> (NEW.vai_thu_ngan IS NOT NULL);
     SELECT RAISE(ABORT, 'QT-NV-06: khu vực phụ trách chỉ ghi cho phục vụ, và phục vụ phải có khu vực')
@@ -2193,7 +2300,7 @@ BEGIN
          WHERE c.id = NEW.ca_lam_viec_id
            AND k.nhan_vien_id = NEW.nhan_vien_id
            AND k.bat_dau < datetime(NEW.ngay || ' ' || c.gio_ket_thuc,
-                                    CASE c.qua_nua_dem WHEN 1 THEN '+1 day' ELSE '+0 day' END)
+                                    CASE WHEN c.gio_ket_thuc <= c.gio_bat_dau THEN '+1 day' ELSE '+0 day' END)
            AND datetime(NEW.ngay || ' ' || c.gio_bat_dau) < k.ket_thuc);
 END;
 
@@ -2262,10 +2369,21 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-HD-01: dòng đang nằm trên hóa đơn; hủy hóa đơn tạm trước khi đổi số lượng')
      WHERE (SELECT coalesce(sum(dh.so_luong), 0) FROM dong_hoa_don dh
               JOIN hoa_don h ON h.id = dh.hoa_don_id AND h.trang_thai <> 'Đã hủy'
-             WHERE dh.dong_order_id = NEW.id) > NEW.so_luong_tinh;
+             WHERE dh.dong_order_id = NEW.id) > NEW.so_luong_goi - NEW.so_luong_tra_lai - NEW.so_luong_huy;
 END;
 
--- Dòng hóa đơn: chỉ thêm, sửa trên hóa đơn Tạm; đúng order; đúng giá lúc gọi (QT-HD-01)
+-- Dòng tách giữ món, giá lúc gọi, giờ gọi của dòng gốc (QT-BG-05)
+CREATE TRIGGER trg_dong_order_tach_them BEFORE INSERT ON dong_order_tach
+WHEN NOT EXISTS (SELECT 1 FROM dong_order m, dong_order g
+                  WHERE m.id = NEW.dong_order_id AND g.id = NEW.tach_tu_dong_id
+                    AND m.mon_id = g.mon_id AND m.gia_luc_goi = g.gia_luc_goi
+                    AND m.thoi_diem_goi = g.thoi_diem_goi)
+BEGIN
+    SELECT RAISE(ABORT, 'QT-BG-05: dòng tách phải cùng món, giá lúc gọi, giờ gọi với dòng gốc');
+END;
+
+-- Dòng hóa đơn: chỉ thêm, sửa trên hóa đơn Tạm; đúng order; giảm giá phân bổ không vượt thành tiền
+-- (đơn giá là giá lúc gọi, QT-HD-01, QT-TD-01)
 CREATE TRIGGER trg_dhd_them BEFORE INSERT ON dong_hoa_don
 BEGIN
     SELECT RAISE(ABORT, 'QT-HD-05: chỉ thêm dòng vào hóa đơn Tạm')
@@ -2273,14 +2391,16 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-HD-01: dòng order không thuộc order của hóa đơn')
      WHERE (SELECT don_goi_mon_id FROM dong_order WHERE id = NEW.dong_order_id)
         <> (SELECT don_goi_mon_id FROM hoa_don WHERE id = NEW.hoa_don_id);
-    SELECT RAISE(ABORT, 'QT-TD-01: đơn giá hóa đơn phải bằng giá lúc gọi')
-     WHERE NEW.don_gia <> (SELECT gia_luc_goi FROM dong_order WHERE id = NEW.dong_order_id);
+    SELECT RAISE(ABORT, 'QT-HD-02: giảm giá phân bổ vượt thành tiền của dòng')
+     WHERE NEW.giam_gia_phan_bo > NEW.so_luong * (SELECT gia_luc_goi FROM dong_order WHERE id = NEW.dong_order_id);
 END;
 
 CREATE TRIGGER trg_dhd_sua BEFORE UPDATE ON dong_hoa_don
-WHEN (SELECT trang_thai FROM hoa_don WHERE id = OLD.hoa_don_id) <> 'Tạm'
 BEGIN
-    SELECT RAISE(ABORT, 'QT-HD-05: không sửa dòng của hóa đơn đã thanh toán hoặc đã hủy');
+    SELECT RAISE(ABORT, 'QT-HD-05: không sửa dòng của hóa đơn đã thanh toán hoặc đã hủy')
+     WHERE (SELECT trang_thai FROM hoa_don WHERE id = OLD.hoa_don_id) <> 'Tạm';
+    SELECT RAISE(ABORT, 'QT-HD-02: giảm giá phân bổ vượt thành tiền của dòng')
+     WHERE NEW.giam_gia_phan_bo > NEW.so_luong * (SELECT gia_luc_goi FROM dong_order WHERE id = NEW.dong_order_id);
 END;
 
 -- Mỗi đơn vị món vào đúng một hóa đơn (QT-HD-10)
@@ -2290,7 +2410,7 @@ BEGIN
      WHERE (SELECT coalesce(sum(dh.so_luong), 0) FROM dong_hoa_don dh
               JOIN hoa_don h ON h.id = dh.hoa_don_id AND h.trang_thai <> 'Đã hủy'
              WHERE dh.dong_order_id = NEW.dong_order_id)
-         > (SELECT so_luong_tinh FROM dong_order WHERE id = NEW.dong_order_id);
+         > (SELECT so_luong_goi - so_luong_tra_lai - so_luong_huy FROM dong_order WHERE id = NEW.dong_order_id);
 END;
 
 CREATE TRIGGER trg_dhd_khong_vuot_sua AFTER UPDATE OF so_luong ON dong_hoa_don
@@ -2299,7 +2419,7 @@ BEGIN
      WHERE (SELECT coalesce(sum(dh.so_luong), 0) FROM dong_hoa_don dh
               JOIN hoa_don h ON h.id = dh.hoa_don_id AND h.trang_thai <> 'Đã hủy'
              WHERE dh.dong_order_id = NEW.dong_order_id)
-         > (SELECT so_luong_tinh FROM dong_order WHERE id = NEW.dong_order_id);
+         > (SELECT so_luong_goi - so_luong_tra_lai - so_luong_huy FROM dong_order WHERE id = NEW.dong_order_id);
 END;
 
 -- Khoản thanh toán: chỉ trên hóa đơn Tạm; mã giao dịch, tiền khách đưa theo phương thức (QT-HD-04)
@@ -2324,13 +2444,15 @@ BEGIN
      WHERE (SELECT coalesce(sum(so_tien), 0) FROM khoan_thanh_toan WHERE hoa_don_id = NEW.id)
         <> NEW.tam_tinh - NEW.tien_giam_uu_dai - NEW.tien_giam_ngoai_ct + NEW.phu_thu_phong_rieng
            + NEW.phu_thu_ngay_le + NEW.phi_decor - NEW.tru_coc;
+    SELECT RAISE(ABORT, 'QT-KQ-06: hóa đơn ưu đãi Voucher phải có voucher gắn vào')
+     WHERE NEW.loai_uu_dai = 'Voucher' AND NOT EXISTS (SELECT 1 FROM voucher WHERE hoa_don_id = NEW.id);
 END;
 
 -- Hóa đơn đã thanh toán hoặc đã hủy thì không sửa (QT-HD-05).
 -- Ngoại lệ: so_lan_in (in lại), phien_ban, và bỏ liên kết tài khoản khi khách xóa tài khoản.
 CREATE TRIGGER trg_hoa_don_khoa BEFORE UPDATE OF
-    so_hoa_don, don_goi_mon_id, thu_tu_tach, ngay_kd, ban_id, so_khach, trang_thai, tam_tinh,
-    loai_uu_dai, chuong_trinh_giam_gia_id, voucher_id, tien_giam_uu_dai, tien_giam_ngoai_ct,
+    so_hoa_don, don_goi_mon_id, thu_tu_tach, ngay_kd, so_khach, trang_thai, tam_tinh,
+    loai_uu_dai, chuong_trinh_giam_gia_id, tien_giam_uu_dai, tien_giam_ngoai_ct,
     phu_thu_phong_rieng, phu_thu_ngay_le, yeu_cau_decor_id, phi_decor, tru_coc,
     cach_gan_tai_khoan, diem_cong, phuc_vu_id, nguoi_lap_id, thoi_diem_lap,
     thoi_diem_thanh_toan, phan_ca_id, ly_do_huy, thoi_diem_huy ON hoa_don
@@ -2345,29 +2467,31 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-KQ-02: không gắn tài khoản khách sau khi hóa đơn đã thanh toán');
 END;
 
--- Voucher áp lên hóa đơn: đúng chủ, tài khoản đã kích hoạt, gắn bằng QR, còn hạn (QT-KQ-01, 02, 05)
-CREATE TRIGGER trg_hoa_don_voucher_them BEFORE INSERT ON hoa_don
-WHEN NEW.voucher_id IS NOT NULL
+-- Gắn voucher vào hóa đơn (voucher.hoa_don_id, trạng thái Đang dùng): hóa đơn Tạm loại Voucher,
+-- gắn tài khoản bằng QR, đúng chủ voucher, tài khoản đã kích hoạt, voucher còn hiệu lực và còn hạn
+-- (QT-KQ-01, 02, 05, 06)
+CREATE TRIGGER trg_voucher_gan_hoa_don BEFORE UPDATE OF hoa_don_id ON voucher
+WHEN NEW.hoa_don_id IS NOT NULL AND NEW.hoa_don_id IS NOT OLD.hoa_don_id
 BEGIN
+    SELECT RAISE(ABORT, 'QT-KQ-06: chỉ gắn voucher vào hóa đơn Tạm có loại ưu đãi Voucher')
+     WHERE NOT EXISTS (SELECT 1 FROM hoa_don WHERE id = NEW.hoa_don_id AND trang_thai = 'Tạm' AND loai_uu_dai = 'Voucher');
     SELECT RAISE(ABORT, 'QT-KQ-02: voucher chỉ dùng được khi gắn tài khoản bằng QR, đúng chủ voucher, tài khoản đã kích hoạt')
-     WHERE NOT EXISTS (SELECT 1 FROM voucher v JOIN tai_khoan_khach k ON k.id = v.tai_khoan_khach_id
-                        WHERE v.id = NEW.voucher_id AND k.id = NEW.tai_khoan_khach_id
-                          AND k.trang_thai = 'Hoạt động' AND NEW.cach_gan_tai_khoan = 'QR');
+     WHERE NOT EXISTS (SELECT 1 FROM hoa_don h JOIN tai_khoan_khach k ON k.id = h.tai_khoan_khach_id
+                        WHERE h.id = NEW.hoa_don_id AND k.id = NEW.tai_khoan_khach_id
+                          AND k.trang_thai = 'Hoạt động' AND h.cach_gan_tai_khoan = 'QR');
     SELECT RAISE(ABORT, 'QT-KQ-05: voucher đã dùng, hết hạn hoặc đang gắn hóa đơn khác')
-     WHERE NOT EXISTS (SELECT 1 FROM voucher WHERE id = NEW.voucher_id
-                        AND trang_thai = 'Còn hiệu lực' AND han_dung >= NEW.ngay_kd);
+     WHERE OLD.trang_thai <> 'Còn hiệu lực'
+        OR NEW.han_dung < (SELECT ngay_kd FROM hoa_don WHERE id = NEW.hoa_don_id);
 END;
 
-CREATE TRIGGER trg_hoa_don_voucher_sua BEFORE UPDATE OF voucher_id ON hoa_don
-WHEN NEW.voucher_id IS NOT NULL AND NEW.voucher_id IS NOT OLD.voucher_id
+-- Voucher phát theo đợt: đúng mẫu của đợt, đúng khách, nguồn Đợt phát (F1.8.9)
+CREATE TRIGGER trg_dong_dot_phat_them BEFORE INSERT ON dong_dot_phat
+WHEN NOT EXISTS (SELECT 1 FROM voucher v, dot_phat_voucher d
+                  WHERE v.id = NEW.voucher_id AND d.id = NEW.dot_phat_voucher_id
+                    AND v.mau_voucher_id = d.mau_voucher_id AND v.tai_khoan_khach_id = NEW.tai_khoan_khach_id
+                    AND v.nguon = 'Đợt phát')
 BEGIN
-    SELECT RAISE(ABORT, 'QT-KQ-02: voucher chỉ dùng được khi gắn tài khoản bằng QR, đúng chủ voucher, tài khoản đã kích hoạt')
-     WHERE NOT EXISTS (SELECT 1 FROM voucher v JOIN tai_khoan_khach k ON k.id = v.tai_khoan_khach_id
-                        WHERE v.id = NEW.voucher_id AND k.id = NEW.tai_khoan_khach_id
-                          AND k.trang_thai = 'Hoạt động' AND NEW.cach_gan_tai_khoan = 'QR');
-    SELECT RAISE(ABORT, 'QT-KQ-05: voucher đã dùng, hết hạn hoặc đang gắn hóa đơn khác')
-     WHERE NOT EXISTS (SELECT 1 FROM voucher WHERE id = NEW.voucher_id
-                        AND trang_thai = 'Còn hiệu lực' AND han_dung >= NEW.ngay_kd);
+    SELECT RAISE(ABORT, 'F1.8.9: voucher của đợt phát phải đúng mẫu, đúng khách và có nguồn Đợt phát');
 END;
 
 -- Người duyệt phải có thẩm quyền (QT-NV-01, QT-BG-04, QT-HD-02, 05, 11)
@@ -2435,7 +2559,7 @@ END;
 -- Báo cáo ngày đã chốt không sửa số liệu (QT-BC-04)
 CREATE TRIGGER trg_bao_cao_ngay_khoa BEFORE UPDATE OF
     trang_thai, so_hoa_don, luot_khach, tam_tinh, giam_gia, phu_thu, phi_decor, hoan_tien, coc_bi_giu,
-    doanh_thu_thuan, gia_tri_huy_mon, gia_tri_huy_kho, gia_tri_chenh_kiem_ke, chenh_lech_chot_ca,
+    gia_tri_huy_mon, gia_tri_huy_kho, gia_tri_chenh_kiem_ke, chenh_lech_chot_ca,
     thoi_diem_chot, nguoi_chot_id ON bao_cao_ngay
 WHEN OLD.trang_thai = 'Đã chốt'
 BEGIN
