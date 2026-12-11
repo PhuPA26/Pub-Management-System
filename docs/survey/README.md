@@ -128,7 +128,7 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 
 ## 5. Các hệ thống con và chức năng
 
-Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng. Chủ quán và quản lý ca dùng tài khoản cá nhân; các hệ thống con Thu ngân, Phục vụ, Bếp và quầy bar, Kho chạy trên tài khoản máy đặt tại quán, nhân viên trong ca chọn mình làm người trực máy (QT-NV-07). Tài khoản cá nhân của các nhân viên khác chỉ mở trang của mình: lịch ca, giờ công, lỗi (QT-NV-08). Khách đặt bàn và gọi món qua QR không cần tài khoản; khách muốn tích điểm dùng tài khoản thành viên (QT-KQ-01), không nằm trong sáu vai trò nhân viên.
+Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar; việc quản lý bếp của bếp trưởng làm trên tài khoản cá nhân (QT-NV-01). Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng. Chủ quán và quản lý ca dùng tài khoản cá nhân; các hệ thống con Thu ngân, Phục vụ, Bếp và quầy bar, Kho chạy trên tài khoản máy đặt tại quán, nhân viên trong ca chọn mình làm người trực máy (QT-NV-07). Tài khoản cá nhân của các nhân viên khác chỉ mở trang của mình: lịch ca, giờ công, lỗi (QT-NV-08). Khách đặt bàn và gọi món qua QR không cần tài khoản; khách muốn tích điểm dùng tài khoản thành viên (QT-KQ-01), không nằm trong sáu vai trò nhân viên.
 
 | Vai trò | Hệ thống con | Đăng nhập bằng |
 | --- | --- | --- |
@@ -136,7 +136,8 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Quản lý ca | Quản lý (trong ca, theo ngưỡng duyệt) | Tài khoản cá nhân |
 | Thu ngân | Thu ngân | Máy thu ngân, người trực là thu ngân trong ca |
 | Phục vụ | Phục vụ | Máy phục vụ (máy tính bảng), người trực là phục vụ trong ca |
-| Bếp và bar (kèm quyền Bếp trưởng nếu có) | Bếp và quầy bar | Máy bếp, máy quầy bar |
+| Bếp và bar | Bếp và quầy bar: chế biến, đề nghị nhập, xác nhận nhận hàng | Máy bếp, máy quầy bar |
+| Bếp và bar có quyền Bếp trưởng | Quản lý bếp: đề xuất thời gian chuẩn, lập định mức, tình trạng bán của món, hủy hàng tươi cuối ngày, báo cáo ra món | Tài khoản cá nhân |
 | Kho | Kho | Máy kho |
 | Mọi nhân viên | Trang cá nhân, đăng ký ca, xin đổi ca, chấm công (QT-NV-08) | Tài khoản cá nhân |
 | Khách hàng (không phải vai trò nhân viên) | Khách hàng | Không cần tài khoản khi đặt bàn, gọi món QR; tài khoản thành viên khi tích điểm (QT-KQ-01) |

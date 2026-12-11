@@ -8,10 +8,10 @@
 | --- | --- |
 | Một lá, một form | Mỗi chức năng lá ứng với đúng một màn hình có một đối tượng dữ liệu chính: một danh mục, một loại chứng từ, một màn thao tác, một hàng chờ duyệt, một màn tra cứu hoặc một báo cáo. Thêm, sửa, tìm, lọc, in trên cùng đối tượng nằm trong lá đó, không tách thành lá con. |
 | Không phân rã theo use case | Một use case thường đi qua nhiều form: thanh toán (UC-08) đi qua hóa đơn bàn F1.5.1, có thể tách hóa đơn F1.5.2, chờ duyệt giảm giá F1.5.4, rồi thanh toán F1.5.3. Ngược lại, một form có thể phục vụ nhiều use case: form order F1.2.2 dùng cho gọi món (UC-13) và hủy món (UC-04). Bảng đối chiếu ở mục 5.2. |
-| Duyệt trên form của chứng từ | Chứng từ, hoặc danh mục cần duyệt như định mức, có form riêng thì người duyệt mở đúng form đó và bấm duyệt theo quyền: định mức, biên bản kiểm kê, phiếu hủy, phiếu xuất vật tư decor, phiếu hoàn tiền, phiếu hoàn cọc, phiếu chốt ca, lịch ca tuần, phiếu đổi ca. |
+| Duyệt trên form của chứng từ | Chứng từ, hoặc danh mục cần duyệt như định mức, có form riêng thì người duyệt mở đúng form đó và bấm duyệt theo quyền: định mức, thời gian chuẩn của món, biên bản kiểm kê, phiếu hủy, phiếu xuất vật tư decor, phiếu hoàn tiền, phiếu hoàn cọc, phiếu chốt ca, lịch ca tuần, phiếu đổi ca. |
 | Hàng chờ duyệt riêng | Khi thứ cần duyệt chỉ là một dòng hoặc một khoản phát sinh rải rác trong các chứng từ đang vận hành của người khác (order, hóa đơn, yêu cầu decor), người duyệt có màn hàng chờ riêng gom từ mọi chứng từ đó: hủy món sau chế biến (F1.2.3), giảm giá ngoài chương trình (F1.5.4), phụ kiện decor ngoài bảng giá (F1.1.6). Biên bản kiểm kê lập theo đợt, nên chênh lệch được duyệt từng dòng ngay trên biên bản (F1.4.10), người duyệt lọc các dòng chờ mình theo ngưỡng (QT-KH-04). |
 | Tách theo thiết bị | Màn hình chạy trên thiết bị khác nhau là lá khác nhau dù cùng dữ liệu: app phục vụ trên máy tính bảng, màn hình bếp và bar cố định, máy quầy thu ngân, máy chấm công, web của quán cho khách trên điện thoại. |
-| Tài khoản theo người và theo máy | Vai trò (QT-NV-01) quyết định ai được làm gì; tài khoản quyết định đăng nhập ở đâu. Chủ quán, quản lý ca và từng nhân viên có **tài khoản cá nhân**. Máy đặt sẵn tại quán (thu ngân, phục vụ, bếp, quầy bar, kho) dùng **tài khoản máy**, nhân viên trong ca dùng chung và chọn **người trực máy** khi nhận máy; mọi thao tác ghi theo người trực (QT-NV-07). Tài khoản cá nhân của nhân viên mở trang lịch ca, công và lỗi của mình (QT-NV-08). Bảng tài khoản và form ở đầu mục 3. *(Đề xuất)* |
+| Tài khoản theo người và theo máy | Vai trò (QT-NV-01) quyết định ai được làm gì; tài khoản quyết định đăng nhập ở đâu. Chủ quán, quản lý ca và từng nhân viên có **tài khoản cá nhân**. Máy đặt sẵn tại quán (thu ngân, phục vụ, bếp, quầy bar, kho) dùng **tài khoản máy**, nhân viên trong ca dùng chung và chọn **người trực máy** khi nhận máy; mọi thao tác ghi theo người trực (QT-NV-07). Bếp trưởng làm các việc quản lý bếp (đề xuất thời gian chuẩn, lập định mức, tình trạng bán của món, hủy hàng tươi cuối ngày, báo cáo ra món) bằng tài khoản cá nhân, còn khi đứng bếp thì trực máy bếp như các đầu bếp khác (QT-NV-01). Tài khoản cá nhân của nhân viên mở trang lịch ca, công và lỗi của mình (QT-NV-08). Bảng tài khoản và form ở đầu mục 3. *(Đề xuất)* |
 | Xử lý tự động không thành lá | Các bước hệ thống tự làm, không có form (giữ tồn, trừ kho khi thanh toán, nhả bàn quá hạn, khóa lô hết hạn…), được ghi ở mục 4 cùng form kích hoạt. |
 | Danh mục theo nghiệp vụ | Danh mục dùng chung (khu vực, bàn, ca, phương thức thanh toán, tham số) ở F1.0. Danh mục gắn với một nghiệp vụ nằm ở nhánh nghiệp vụ đó: món ở F1.3, nguyên liệu ở F1.4, gói decor ở F1.1, chương trình giảm giá ở F1.5, chính sách điểm và mẫu voucher ở F1.8. |
 
@@ -54,10 +54,11 @@ Cột **Người dùng** ghi vai trò theo QT-NV-01 và vai trong ca theo QT-NV-
 | --- | --- | --- | --- |
 | Cá nhân | Chủ quán | Chủ quán | F1.0.2–F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1–F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.9, F1.7.1–F1.7.6, F1.8.6–F1.8.10 |
 | Cá nhân | Quản lý ca | Hai quản lý ca | F1.1.1 (phòng VIP), F1.1.3, F1.1.5, F1.1.7, F1.2.3, F1.2.5, F1.3.1, F1.3.2, F1.3.5, F1.4.6–F1.4.11, F1.4.13, F1.5.4, F1.5.5, F1.5.6, F1.5.8, F1.5.9 (xác nhận), F1.6.2–F1.6.5, F1.6.7–F1.6.10, F1.7.1, F1.7.2, F1.7.5, F1.7.6, F1.8.6 |
+| Cá nhân | Bếp trưởng | Bếp trưởng | F1.3.2 (đề xuất thời gian chuẩn), F1.3.4 (lập định mức), F1.3.5, F1.4.3, F1.4.8, F1.7.5; cùng các form của nhân viên ở dòng dưới |
 | Cá nhân | Nhân viên | Mỗi nhân viên một tài khoản | F1.6.5 (đề nghị), F1.6.8, F1.6.10; chấm công F1.6.6 bằng tài khoản này |
 | Máy | Máy thu ngân | Thu ngân trực quầy | F1.1.1–F1.1.4, F1.5.1–F1.5.3, F1.5.5–F1.5.9 |
 | Máy | Máy phục vụ | Phục vụ trực khu vực (máy tính bảng) | F1.1.8, F1.2.1, F1.2.2 |
-| Máy | Máy bếp | Bếp, bếp trưởng | F1.2.4 (trạm bếp), F1.3.2 (đề xuất thời gian chuẩn), F1.3.4, F1.3.5, F1.4.3, F1.4.4 (xác nhận nhận hàng), F1.4.8, F1.7.5 |
+| Máy | Máy bếp | Bếp (cả bếp trưởng khi đứng bếp) | F1.2.4 (trạm bếp), F1.4.3, F1.4.4 (xác nhận nhận hàng) |
 | Máy | Máy quầy bar | Pha chế | F1.2.4 (trạm bar), F1.4.3, F1.4.4 (xác nhận nhận hàng), F1.4.10 (nhập số đếm), F1.4.13 |
 | Máy | Máy kho | Thủ kho | F1.4.1–F1.4.7, F1.4.10–F1.4.15, F1.7.3, F1.7.5 (phần món bị chặn) |
 | Máy | Máy chấm công | Mọi nhân viên, chấm bằng tài khoản cá nhân | F1.6.6 |
@@ -153,7 +154,7 @@ flowchart LR
 | Mã | Form | Loại | Người dùng | Nội dung chính trên form | Quy tắc, yêu cầu |
 | --- | --- | --- | --- | --- | --- |
 | F1.3.1 | Nhóm món | Danh mục | Chủ quán; quản lý ca cập nhật theo quyết định của chủ quán | Nhóm món ăn, đồ uống, thứ tự hiện trên app gọi món. | QT-NV-01, YC-TD-01 |
-| F1.3.2 | Món | Danh mục | Chủ quán; quản lý ca cập nhật theo quyết định của chủ quán; bếp trưởng đề xuất thời gian chuẩn | Tên món, nhóm, đơn vị bán, trạm chế biến (bếp hoặc bar), thời gian chế biến chuẩn, ngừng kinh doanh (ẩn, không xóa), ẩn khỏi danh sách món bán chạy hiển thị (chỉ chủ quán). | QT-TD-03, QT-BG-09, QT-BC-06, YC-TD-01 |
+| F1.3.2 | Món | Danh mục | Chủ quán; quản lý ca cập nhật theo quyết định của chủ quán; bếp trưởng đề xuất thời gian chuẩn | Tên món, nhóm, đơn vị bán, trạm chế biến (bếp hoặc bar), thời gian chế biến chuẩn, ngừng kinh doanh (ẩn, không xóa), ẩn khỏi danh sách món bán chạy hiển thị (chỉ chủ quán). Bếp trưởng gửi đề xuất thời gian chuẩn kèm lý do, rút lại được khi còn chờ; chủ quán duyệt hoặc từ chối ngay trên form món. | QT-TD-03, QT-BG-09, QT-BC-06, YC-TD-01 |
 | F1.3.3 | Phiếu ban hành giá bán | Chứng từ MD | Chủ quán | Phiếu ban hành (ngày giờ hiệu lực, lý do) – các dòng món và giá mới. Không sửa giá cũ. | QT-TD-01, YC-TD-01 |
 | F1.3.4 | Định mức món | Danh mục MD | Bếp trưởng lập, chủ quán duyệt | Món – các nguyên liệu và lượng dùng cho một đơn vị món. Định mức mới có hiệu lực sau khi duyệt. | QT-TD-02, YC-TD-01 |
 | F1.3.5 | Tình trạng bán của món | Thao tác | Quản lý ca, bếp trưởng | Danh sách món `Đang bán`, `Tạm ngưng` kèm số phần còn bán và lý do tạm ngưng (hết tồn, bếp báo hết, lô hết hạn, quản lý ca tạm ngưng); quản lý ca tạm ngưng món trong ca có lý do; mở bán lại món do bếp báo hết hoặc do quản lý ca tạm ngưng; in thực đơn đang bán (nhóm, món, giá hiện hành). | QT-TD-03, QT-KH-06, YC-TD-02, YC-KH-06 |
@@ -332,6 +333,7 @@ Các xử lý dưới đây không có màn hình riêng nên không phải ch�
 | Hủy hóa đơn tạm khi order thay đổi | Gọi thêm, hủy, trả món trên F1.2.2 khi bàn `Chờ thanh toán` | QT-BG-07, QT-HD-01 |
 | Giao dịch thanh toán: hóa đơn `Đã thanh toán`, đóng order, xuất bán theo định mức và theo lô hết hạn trước, bàn `Chờ dọn`, phiếu cọc `Đã trừ vào hóa đơn` | Xác nhận trên F1.5.3 | QT-HD-06, 09, QT-KH-03, 08, QT-BG-07, YC-KH-03 |
 | Hoàn nhập kho món chưa phục vụ | Duyệt trên F1.5.6 | QT-HD-06 |
+| Ghi thời gian chuẩn mới cho món; dòng order đã gửi giữ hạn ra món cũ | Chủ quán duyệt đề xuất của bếp trưởng trên F1.3.2 | QT-BG-09 |
 | Tính giá vốn bình quân, mở bán lại món | Lưu phiếu trên F1.4.4; phiếu điều chỉnh đơn giá trên F1.4.15 | QT-KH-01, QT-TD-03 |
 | Lập phiếu điều chỉnh tồn | Duyệt dòng chênh lệch trên F1.4.10 | QT-KH-04 |
 | Lập phiếu xuất vật tư decor chờ xác nhận | Đánh dấu bắt đầu trên F1.1.8 | QT-KH-12 |
