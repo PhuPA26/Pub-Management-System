@@ -798,4 +798,11 @@ INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, s
 (3, 'DP-20261120-01', 'Đặt trước', 'Web', 'VIP', 'Chị Thảo (giả định)', '0944000022', 10, 3,
     2, '2026-11-22 19:00:00', 'Chờ xác nhận', '2026-11-20 11:00:00', 'Sinh nhật mẹ, chữ HAPPY BIRTHDAY MẸ');
 
+-- ---------------------------------------------------------------------
+-- 2.9. Bếp trưởng đề xuất thời gian chuẩn (F1.3.2), chờ chủ quán duyệt.
+-- Gà rang muối trễ hạn giờ cao điểm 14/11 (B05 là một lần); số lần trễ là giả định.
+-- ---------------------------------------------------------------------
+INSERT INTO de_xuat_thoi_gian_chuan (id, mon_id, phut_hien_tai, phut_de_xuat, ly_do, nguoi_de_xuat_id, thoi_diem_de_xuat) VALUES
+(1, 4, 20, 22, 'Giờ cao điểm 14/11 trễ 6 lần (19:30–20:30); rang mẻ đầy chảo cần thêm 2 phút', 11, '2026-11-14 23:10:00');
+
 COMMIT;

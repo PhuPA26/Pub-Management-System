@@ -445,6 +445,28 @@ CREATE TABLE nhat_ky_trang_thai_mon (
     CHECK (nguyen_nhan <> 'Quản lý ca tạm ngưng' OR (ly_do IS NOT NULL AND nhan_vien_id IS NOT NULL))
 ) STRICT;
 
+-- Bếp trưởng đề xuất thời gian chế biến chuẩn, chủ quán duyệt (F1.3.2, README §5.3, QT-BG-09).
+-- Duyệt thì trigger ghi số phút mới vào mon.thoi_gian_chuan_phut trong cùng giao dịch.
+CREATE TABLE de_xuat_thoi_gian_chuan (
+    id                  INTEGER PRIMARY KEY,
+    mon_id              INTEGER NOT NULL REFERENCES mon(id),
+    phut_hien_tai       INTEGER NOT NULL CHECK (phut_hien_tai > 0),   -- chép từ mon lúc đề xuất
+    phut_de_xuat        INTEGER NOT NULL CHECK (phut_de_xuat > 0),
+    ly_do               TEXT NOT NULL,                             -- căn cứ, ví dụ số dòng trễ hạn (F1.7.5)
+    nguoi_de_xuat_id    INTEGER NOT NULL REFERENCES nhan_vien(id), -- bếp trưởng, người trực máy bếp
+    thoi_diem_de_xuat   TEXT NOT NULL,
+    trang_thai          TEXT NOT NULL DEFAULT 'Chờ duyệt'
+                        CHECK (trang_thai IN ('Chờ duyệt', 'Đã duyệt', 'Từ chối', 'Đã rút')),
+    nguoi_duyet_id      INTEGER REFERENCES nhan_vien(id),          -- chủ quán
+    thoi_diem_duyet     TEXT,
+    ly_do_tu_choi       TEXT,
+    CHECK (phut_de_xuat <> phut_hien_tai),
+    CHECK ((trang_thai IN ('Đã duyệt', 'Từ chối')) = (nguoi_duyet_id IS NOT NULL AND thoi_diem_duyet IS NOT NULL)),
+    CHECK (nguoi_duyet_id IS NULL OR nguoi_duyet_id <> nguoi_de_xuat_id)
+) STRICT;
+-- Mỗi món tối đa một đề xuất đang chờ duyệt
+CREATE UNIQUE INDEX ux_de_xuat_tgc_cho ON de_xuat_thoi_gian_chuan (mon_id) WHERE trang_thai = 'Chờ duyệt';
+
 -- =====================================================================
 -- 3.4. KHO (TV1, BFD F1.4)
 -- =====================================================================
@@ -1886,6 +1908,39 @@ BEGIN
                         AND vai_tro IN ('QUAN_LY_CA', 'CHU_QUAN'));
 END;
 
+-- Đề xuất thời gian chuẩn (F1.3.2): chỉ người có quyền bếp trưởng đề xuất, món còn kinh doanh,
+-- số phút hiện tại phải đúng số đang dùng
+CREATE TRIGGER trg_de_xuat_tgc_them BEFORE INSERT ON de_xuat_thoi_gian_chuan
+BEGIN
+    SELECT RAISE(ABORT, 'F1.3.2: chỉ bếp trưởng được đề xuất thời gian chuẩn')
+     WHERE NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.nguoi_de_xuat_id
+                        AND vai_tro = 'BEP_BAR' AND quyen_bep_truong = 1);
+    SELECT RAISE(ABORT, 'F1.3.2: món đã ngừng kinh doanh')
+     WHERE (SELECT trang_thai FROM mon WHERE id = NEW.mon_id) = 'Ngừng kinh doanh';
+    SELECT RAISE(ABORT, 'F1.3.2: thời gian hiện tại không khớp với món')
+     WHERE (SELECT thoi_gian_chuan_phut FROM mon WHERE id = NEW.mon_id) <> NEW.phut_hien_tai;
+END;
+
+-- Chỉ xử lý đề xuất đang chờ; duyệt hoặc từ chối phải là chủ quán; rút lại không có người duyệt
+CREATE TRIGGER trg_de_xuat_tgc_doi BEFORE UPDATE ON de_xuat_thoi_gian_chuan
+BEGIN
+    SELECT RAISE(ABORT, 'F1.3.2: đề xuất đã được xử lý, không sửa được')
+     WHERE OLD.trang_thai <> 'Chờ duyệt';
+    SELECT RAISE(ABORT, 'F1.3.2: chỉ chủ quán duyệt hoặc từ chối thời gian chuẩn')
+     WHERE NEW.trang_thai IN ('Đã duyệt', 'Từ chối')
+       AND NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.nguoi_duyet_id AND vai_tro = 'CHU_QUAN');
+    SELECT RAISE(ABORT, 'F1.3.2: rút lại đề xuất không có người duyệt')
+     WHERE NEW.trang_thai = 'Đã rút' AND NEW.nguoi_duyet_id IS NOT NULL;
+END;
+
+-- Duyệt: áp số phút mới cho món. Dòng order đã gửi giữ han_ra_mon cũ.
+CREATE TRIGGER trg_de_xuat_tgc_duyet AFTER UPDATE OF trang_thai ON de_xuat_thoi_gian_chuan
+WHEN NEW.trang_thai = 'Đã duyệt'
+BEGIN
+    UPDATE mon SET thoi_gian_chuan_phut = NEW.phut_de_xuat, sua_boi = NEW.nguoi_duyet_id, sua_luc = NEW.thoi_diem_duyet
+     WHERE id = NEW.mon_id;
+END;
+
 -- Phiếu điều chỉnh (F1.4.15): phiếu xuất gốc phải là phiếu trả NCC hoặc phiếu hủy đã xác nhận
 CREATE TRIGGER trg_phieu_dieu_chinh_them BEFORE INSERT ON phieu_dieu_chinh
 WHEN NEW.phieu_xuat_id IS NOT NULL
@@ -2368,6 +2423,7 @@ CREATE TRIGGER trg_xoa_bao_cao_ngay       BEFORE DELETE ON bao_cao_ngay       BE
 CREATE TRIGGER trg_xoa_gia_ban            BEFORE DELETE ON gia_ban            BEGIN SELECT RAISE(ABORT, 'QT-TD-01: không xóa giá cũ; ban hành giá mới'); END;
 CREATE TRIGGER trg_xoa_dinh_muc           BEFORE DELETE ON dinh_muc           BEGIN SELECT RAISE(ABORT, 'QT-TD-02: không xóa định mức; ghi hieu_luc_den'); END;
 CREATE TRIGGER trg_xoa_mon                BEFORE DELETE ON mon                BEGIN SELECT RAISE(ABORT, 'QT-TD-03: không xóa món; chuyển Ngừng kinh doanh'); END;
+CREATE TRIGGER trg_xoa_de_xuat_tgc        BEFORE DELETE ON de_xuat_thoi_gian_chuan BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa đề xuất thời gian chuẩn; chuyển Đã rút'); END;
 CREATE TRIGGER trg_xoa_nguyen_lieu        BEFORE DELETE ON nguyen_lieu        BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa nguyên liệu; đặt dang_dung = 0'); END;
 CREATE TRIGGER trg_xoa_nhan_vien          BEFORE DELETE ON nhan_vien          BEGIN SELECT RAISE(ABORT, 'QT-NV-01: không xóa nhân viên; chuyển Đã nghỉ'); END;
 CREATE TRIGGER trg_xoa_tai_khoan          BEFORE DELETE ON tai_khoan          BEGIN SELECT RAISE(ABORT, 'QT-NV-01: không xóa tài khoản; khóa tài khoản'); END;
