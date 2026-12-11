@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thực đơn – Quán nhậu Sông Quê</title>
-<link rel="stylesheet" href="assets/components.css?v=7">
-<script src="assets/bfd.js?v=7"></script>
-<script src="assets/shell.js?v=7" defer></script>
+<link rel="stylesheet" href="assets/components.css?v=9">
+<script src="assets/bfd.js?v=9"></script>
+<script src="assets/shell.js?v=9" defer></script>
 <style>
   .menu-tabs { position: sticky; top: 76px; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); }
   .menu-tabs .site-in { display: flex; gap: 8px; overflow-x: auto; padding-top: 14px; padding-bottom: 14px; }
@@ -27,7 +27,8 @@
   .item .tag { margin-left: 6px; }
   .item.out .nm, .item.out .pr { color: var(--text-muted); }
   .note-bar { margin: 40px 0 72px; }
-  @media (max-width: 900px) { .best { grid-template-columns: 1fr 1fr; } .items { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .best { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .best { grid-template-columns: 1fr 1fr; gap: 12px; } .items { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body data-frame="site" data-root="">

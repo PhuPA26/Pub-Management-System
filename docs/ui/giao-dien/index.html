@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quán nhậu Sông Quê – Bia tươi mát lạnh, mồi ngon đậm vị quê</title>
-<link rel="stylesheet" href="assets/components.css?v=7">
-<script src="assets/bfd.js?v=7"></script>
-<script src="assets/shell.js?v=7" defer></script>
+<link rel="stylesheet" href="assets/components.css?v=9">
+<script src="assets/bfd.js?v=9"></script>
+<script src="assets/shell.js?v=9" defer></script>
 <style>
   .hero { position: relative; min-height: calc(100vh - 76px); max-height: 860px; display: flex; align-items: center; color: #fff; overflow: hidden;
     background: #0D2416 url("https://images.unsplash.com/photo-1575037614876-c38a4d44f5b8?w=2000&q=70&auto=format&fit=crop") center / cover; }
@@ -48,7 +48,8 @@
   .club-card .lv { font-family: "Lobster", var(--font); font-size: 34px; color: var(--accent-500); }
   .book { background: var(--accent-500); border-radius: 24px; padding: 36px 40px; display: grid; grid-template-columns: 1fr 2fr; gap: 32px; align-items: center; }
   .book h2 { font-size: 30px; font-weight: 800; color: var(--brand-700); line-height: 1.2; text-transform: uppercase; }
-  .book-form { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
+  .book-form { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(100px, .8fr) minmax(120px, 1fr) minmax(130px, 1fr) auto; gap: 12px; align-items: end; }
+  @media (max-width: 1240px) { .book { grid-template-columns: 1fr; gap: 20px; } }
   .book-form label { font-size: 13px; font-weight: 700; color: var(--brand-700); }
   .book-form .input, .book-form .select { border: 0; height: 50px; border-radius: 10px; }
   .book-form .btn { height: 50px; background: var(--brand-700); color: #fff; }

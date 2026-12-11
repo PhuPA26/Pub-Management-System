@@ -79,12 +79,20 @@
     });
 
     var ctx = (who.shift || "") + (body.dataset.area ? " · Khu " + body.dataset.area : "");
+    /* Nút quay lại: mọi màn trừ màn làm việc chính của tài khoản */
+    var backTo = null;
+    if (code !== r.home) {
+      var par = (window.PARENT || {})[code];
+      backTo = file(par && r.leaves.indexOf(par) >= 0 && par !== code ? par : r.home);
+    }
     var bar = document.createElement("header");
     bar.className = "topbar";
     bar.innerHTML =
       '<button class="tb-btn" id="open-menu" aria-label="Mở menu"><i data-lucide="menu"></i></button>' +
       '<a class="tb-logo" href="' + file(r.home) + '">' + logo + '</a>' +
-      '<span class="tb-sep"></span><span class="tb-page">' + esc(s.n) + '</span>' +
+      '<span class="tb-sep"></span>' +
+      (backTo ? '<a class="tb-btn tb-back" href="' + backTo + '" data-back title="Quay lại" aria-label="Quay lại"><i data-lucide="arrow-left"></i></a>' : '') +
+      '<span class="tb-page">' + esc(s.n) + '</span>' +
       '<span class="grow"></span>' +
       (ctx ? '<span class="tb-ctx"><i data-lucide="clock-3"></i>' + esc(ctx) + '</span>' : '') +
       '<span class="tb-time">' + esc(day) + ' · <b>' + esc(time) + '</b></span>' +
@@ -174,7 +182,7 @@
     var head = document.createElement("header");
     head.className = "site-h" + (frame === "qr" ? " is-qr" : "");
     if (frame === "qr") {
-      head.innerHTML = '<div class="site-in"><a class="site-logo" href="' + root + 'index.html">' + logo + '</a><span class="grow"></span>' +
+      head.innerHTML = '<div class="site-in"><a class="tb-btn" href="' + root + 'index.html" data-back title="Quay lại" aria-label="Quay lại"><i data-lucide="arrow-left"></i></a><a class="site-logo" href="' + root + 'index.html">' + logo + '</a><span class="grow"></span>' +
         '<span class="qr-table"><i data-lucide="armchair"></i>' + esc(body.dataset.table || "Bàn") + '</span></div>';
     } else {
       head.innerHTML =
@@ -197,7 +205,25 @@
           '<a href="' + scr + 'F1-8-1.html">Thành viên</a><a href="' + scr + 'F1-0-1.html">Nhân viên đăng nhập</a></nav>';
     }
     slot.className = "site-main";
-    body.prepend(slot); body.prepend(head);
+    body.prepend(slot);
+    /* Dải quay lại và vị trí trang, trừ trang chủ */
+    if (frame === "site" && here !== "index.html") {
+      var crumbs = {
+        "thuc-don.html": [["Thực đơn"]],
+        "F1-8-1.html": [["Thành viên"]],
+        "F1-8-2.html": [["Tài khoản của tôi"]],
+        "F1-8-3.html": [["Tài khoản của tôi", scr + "F1-8-2.html"], ["Ví voucher"]],
+        "F1-8-4.html": [["Đặt bàn"]]
+      }[here] || [[s ? s.n : document.title]];
+      var backFall = crumbs.length > 1 ? crumbs[crumbs.length - 2][1] : root + "index.html";
+      var bb = document.createElement("div");
+      bb.className = "site-back";
+      bb.innerHTML = '<div class="site-in"><a class="sb-back" href="' + backFall + '" data-back><i data-lucide="arrow-left"></i>Quay lại</a><span class="sb-sep"></span>' +
+        '<nav class="breadcrumb"><a href="' + root + 'index.html">Trang chủ</a>' +
+        crumbs.map(function (c, i) { return ' › ' + (c[1] && i < crumbs.length - 1 ? '<a href="' + c[1] + '">' + esc(c[0]) + '</a>' : '<b>' + esc(c[0]) + '</b>'); }).join("") + '</nav></div>';
+      body.prepend(bb);
+    }
+    body.prepend(head);
     if (frame === "site" && !body.dataset.nofoot) {
       var foot = document.createElement("footer");
       foot.className = "site-f";
@@ -232,13 +258,30 @@
   if (frame === "kiosk") {
     var kb = document.createElement("header");
     kb.className = "topbar";
-    kb.innerHTML = '<span class="tb-logo">' + logo + '</span><span class="tb-sep"></span><span class="tb-page">Máy chấm công · Quầy thu ngân</span><span class="grow"></span><span class="tb-time">' + esc(day) + ' · <b>' + esc(time) + '</b></span>';
+    kb.innerHTML = '<span class="tb-logo">' + logo + '</span><span class="tb-sep"></span><span class="tb-page">Máy chấm công · Quầy thu ngân</span><span class="grow"></span><span class="tb-time">' + esc(day) + ' · <b>' + esc(time) + '</b></span>' +
+      '<a class="tb-btn" href="' + scr + 'F1-0-1.html" title="Thoát máy chấm công" aria-label="Thoát máy chấm công"><i data-lucide="log-out"></i></a>';
     slot.className = "app-main tab-app";
     body.prepend(slot); body.prepend(kb);
     body.classList.add("is-app");
   }
 
   if (frame === "bare") { body.prepend(slot); }
+
+  /* Quay lại: về trang trước nếu vừa đi từ một trang trong cùng hệ thống, nếu không thì về màn cha trong href */
+  document.querySelectorAll("[data-back]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var ref = "";
+      try { ref = document.referrer && new URL(document.referrer).origin === location.origin ? document.referrer : ""; } catch (err) {}
+      if (ref && ref.split("#")[0] !== location.href.split("#")[0] && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  });
+
+  /* Hộp thoại: nút X và nút phụ ở chân hộp thoại đóng hộp thoại */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".modal-h [aria-label='Đóng'], .modal-h svg, .modal-f .btn-text");
+    if (!t) return;
+    var ov = t.closest(".overlay"); if (ov) ov.style.display = "none";
+  });
 
   /* Đăng xuất: xóa vai đang dùng */
   document.querySelectorAll("[data-logout]").forEach(function (a) { a.addEventListener("click", function () { store.del("sq-role"); }); });
