@@ -103,7 +103,7 @@ Hàm dùng chung: `ngay_kd(t) = CAST(DATEADD(hour, -6, t) AS date)`.
 
 ### 1.7. Bản cài đặt SQLite
 
-Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (97 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
+Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (98 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
 
 **Đổi kiểu dữ liệu**
 
@@ -137,13 +137,13 @@ Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.s
 
 ### 2.1. Danh sách bảng theo nhóm
 
-Tổng cộng 97 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
+Tổng cộng 98 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
 
 | Nhóm | Bảng | Số bảng | Thành viên | Làm chủ |
 | --- | --- | ---: | --- | --- |
 | 3.1 Danh mục và hệ thống | `tham_so`, `khu_vuc`, `ban`, `ban_lien_ke`, `ca_lam_viec`, `vi_tri`, `dinh_bien`, `phuong_thuc_tt`, `nhat_ky_thao_tac`, `thong_bao` | 10 | Chung | Quản lý |
 | 3.2 Nhân viên | `nhan_vien`, `tai_khoan`, `vai_tro`, `phan_quyen`, `thiet_bi`, `vi_tri_nhan_may`, `luot_truc_may`, `phieu_dang_ky_ca`, `dong_dang_ky_ca`, `lich_ca_tuan`, `phan_ca`, `dieu_chuyen_trong_ca`, `phieu_doi_ca`, `danh_sach_dong_quan`, `dong_dong_quan`, `cham_cong` | 16 | TV2 | Quản lý |
-| 3.3 Thực đơn | `nhom_mon`, `mon`, `phieu_ban_hanh_gia`, `gia_ban`, `dinh_muc`, `nhat_ky_trang_thai_mon` | 6 | TV1 | Quản lý |
+| 3.3 Thực đơn | `nhom_mon`, `mon`, `phieu_ban_hanh_gia`, `gia_ban`, `dinh_muc`, `nhat_ky_trang_thai_mon`, `de_xuat_thoi_gian_chuan` | 7 | TV1 | Quản lý |
 | 3.4 Kho | `nguyen_lieu`, `quy_doi_dvt`, `nha_cung_cap`, `ncc_nguyen_lieu`, `lo_hang`, `phieu_de_nghi_nhap`, `dong_de_nghi_nhap`, `phieu_nhap`, `dong_nhap`, `phieu_xuat`, `dong_xuat`, `bien_ban_kiem_ke`, `dong_kiem_ke`, `phieu_dieu_chinh`, `dong_dieu_chinh`, `giu_ton`, `giao_dich_kho`, `nhat_ky_het_ton` | 18 | TV1 | Kho |
 | 3.5 Bàn, đặt bàn và decor | `dat_ban`, `goi_decor`, `vat_tu_goi`, `hang_muc_goi_decor`, `phu_kien_decor`, `yeu_cau_decor`, `yc_decor_phu_kien`, `lich_su_doi_decor`, `viec_decor`, `phan_cong_decor`, `hang_muc_decor`, `anh_xac_nhan_decor` | 12 | TV1 | Thu ngân (bàn thường), Quản lý (phòng VIP, decor) |
 | 3.6 Gọi món | `don_goi_mon`, `lich_su_ban_order`, `dong_order`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 6 | TV1 | Phục vụ |
@@ -198,6 +198,7 @@ erDiagram
 ```mermaid
 erDiagram
     nhom_mon ||--o{ mon : ""
+    mon ||--o{ de_xuat_thoi_gian_chuan : ""
     mon ||--o{ gia_ban : ""
     phieu_ban_hanh_gia ||--|{ gia_ban : ""
     mon ||--o{ dinh_muc : ""
@@ -463,7 +464,7 @@ CK: đúng một trong hai cột `nhan_vien_id`, `tai_khoan_khach_id` có giá t
 
 Có hai loại tài khoản:
 
-- **Cá nhân:** mỗi nhân viên một tài khoản gắn với hồ sơ. Chủ quán và quản lý ca làm nghiệp vụ bằng tài khoản này. Nhân viên các vai trò khác chỉ dùng nó để mở trang cá nhân, đăng ký ca, xin đổi ca và chấm công (QT-NV-08).
+- **Cá nhân:** mỗi nhân viên một tài khoản gắn với hồ sơ. Chủ quán, quản lý ca và bếp trưởng làm nghiệp vụ bằng tài khoản này. Bếp trưởng dùng nó cho các việc quản lý bếp: đề xuất thời gian chuẩn, lập định mức, tình trạng bán của món, hủy hàng tươi cuối ngày, báo cáo ra món. Nhân viên các vai trò khác chỉ dùng nó để mở trang cá nhân, đăng ký ca, xin đổi ca và chấm công (QT-NV-08).
 - **Máy:** tài khoản của máy đặt tại quán (thu ngân, phục vụ, bếp, quầy bar, kho, chấm công). Không gắn với một nhân viên. Mỗi máy chỉ mở chức năng của một vai trò và chỉ đăng nhập được trên thiết bị đã gắn. Nhân viên trong ca nhận máy bằng cách chọn mình làm người trực và nhập mã PIN (QT-NV-07).
 
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
@@ -698,7 +699,7 @@ Ví dụ ở mẫu 04, Trần Văn Nam vào 16:12, ra 00:14, không làm thêm �
 | `nhom_mon_id` | `int` | FK → `nhom_mon`, NN | |
 | `don_vi_ban` | `nvarchar(20)` | NN | Đĩa, nồi, chai, lon |
 | `noi_che_bien` | `nvarchar(15)` | NN, CK `Bếp`, `Bếp nướng`, `Bar` | Quyết định phiếu chế biến hiện ở màn hình nào |
-| `thoi_gian_chuan_phut` | `smallint` | NN, CK > 0 | Bếp trưởng đề xuất. Dùng tính hạn ra món (QT-BG-09) |
+| `thoi_gian_chuan_phut` | `smallint` | NN, CK > 0 | Dùng tính hạn ra món (QT-BG-09). Chủ quán sửa trực tiếp, hoặc bếp trưởng đề xuất qua `de_xuat_thoi_gian_chuan` và có hiệu lực khi chủ quán duyệt |
 | `co_dinh_muc` | `bit` | NN | `0` với khăn lạnh, đá viên: không giữ tồn, không trừ kho |
 | `hinh_anh` | `varchar(255)` | | Đường dẫn ảnh |
 | `an_khoi_ban_chay` | `bit` | NN, mặc định 0 | Chủ quán ẩn món khỏi danh sách món bán chạy hiển thị (QT-BC-06). Chủ quán không được thêm tay món không đủ điều kiện |
@@ -759,6 +760,30 @@ UQ (`mon_id`, `nguyen_lieu_id`, `hieu_luc_tu`).
 | `ly_do` | `nvarchar(200)` | | Bắt buộc khi quản lý ca tạm ngưng tay |
 | `thoi_diem` | `datetime2(0)` | NN | Ví dụ M034 mực nướng sa tế tạm ngưng lúc 20:31 ngày 14/11 |
 | `nhan_vien_id` | `int` | FK → `nhan_vien` | Trống khi hệ thống tự chuyển |
+
+#### `de_xuat_thoi_gian_chuan`: đề xuất thời gian chế biến chuẩn (F1.3.2, README §5.3)
+
+Bếp trưởng đề xuất đổi thời gian chuẩn của món bằng tài khoản cá nhân, chủ quán duyệt trên form món. Thời gian chuẩn quyết định hạn ra món và số dòng trễ trong báo cáo QT-BC-05, nên người bị đo không tự đổi được.
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | PK | |
+| `mon_id` | `int` | FK → `mon`, NN | Món còn kinh doanh |
+| `phut_hien_tai` | `smallint` | NN | Chép `mon.thoi_gian_chuan_phut` lúc đề xuất. Gà rang muối: 20 |
+| `phut_de_xuat` | `smallint` | NN, CK > 0, CK ≠ `phut_hien_tai` | 22 |
+| `ly_do` | `nvarchar(300)` | NN | Căn cứ, thường lấy từ báo cáo thời gian ra món (F1.7.5): "giờ cao điểm 14/11 trễ 6 lần" |
+| `nguoi_de_xuat_id` | `int` | FK → `nhan_vien`, NN | Phải có vai trò `BEP_BAR` và `quyen_bep_truong = 1` |
+| `thoi_diem_de_xuat` | `datetime2(0)` | NN | |
+| `trang_thai` | `nvarchar(15)` | NN, CK `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã rút` | Bếp trưởng rút lại khi còn `Chờ duyệt` |
+| `nguoi_duyet_id` | `int` | FK → `nhan_vien`, CK ≠ `nguoi_de_xuat_id` | Chỉ chủ quán. Có khi và chỉ khi `Đã duyệt` hoặc `Từ chối` |
+| `thoi_diem_duyet` | `datetime2(0)` | | |
+| `ly_do_tu_choi` | `nvarchar(200)` | | Không bắt buộc, để bếp trưởng biết vì sao |
+
+Ràng buộc:
+
+- Mỗi món tối đa một đề xuất `Chờ duyệt` (chỉ mục duy nhất có điều kiện).
+- Đề xuất đã xử lý không sửa, không xóa.
+- Duyệt thì trigger ghi `phut_de_xuat` vào `mon.thoi_gian_chuan_phut` trong cùng giao dịch (7.19).
 
 ### 3.4. Kho (TV1, BFD F1.4)
 
@@ -1903,6 +1928,7 @@ Cột trạng thái lưu đúng tên trong tài liệu và có `CHECK` giới h�
 | Tài khoản cá nhân và tài khoản máy | `tai_khoan.trang_thai` | `Hoạt động`, `Đã khóa` |
 | Nhân viên | `nhan_vien.trang_thai` | `Đang làm`, `Đã nghỉ` |
 | Phiếu ban hành giá | `phieu_ban_hanh_gia.trang_thai` | `Nháp`, `Đã ban hành` |
+| Đề xuất thời gian chuẩn | `de_xuat_thoi_gian_chuan.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã rút` |
 | Phiếu đề nghị nhập | `phieu_de_nghi_nhap.trang_thai` | `Mới`, `Đã đặt hàng`, `Đã nhận`, `Hủy` |
 | Phiếu xuất | `phieu_xuat.trang_thai` | `Chờ xác nhận`, `Đã xác nhận`, `Đã hủy` |
 | Hủy món | `huy_mon.trang_thai` | `Đã hủy`, `Chờ duyệt`, `Đã duyệt`, `Từ chối` |
@@ -2353,6 +2379,16 @@ Ví dụ: PN-20261114-02 ghi 5 két bia nhưng thực nhận 4 két. Phiếu đi
 
 Ví dụ QT-NV-07: Lê Thị Hoa (thu ngân thanh toán) đang trực máy thu ngân bấm xếp khách vào B03. Thủ tục xếp bàn kiểm tra vai trong ca của người trực (`Thanh toán`), nên từ chối. Đổi người trực sang Đặng Thu Hằng (`Phụ trách bàn`) thì xếp được.
 
+### 7.19. Đề xuất và duyệt thời gian chuẩn (F1.3.2, README §5.3)
+
+1. Bếp trưởng đăng nhập tài khoản cá nhân, mở món, nhập số phút đề xuất và lý do. Thêm `de_xuat_thoi_gian_chuan` `Chờ duyệt`, `phut_hien_tai` chép từ `mon`. Trigger kiểm tra quyền bếp trưởng, món còn kinh doanh, món chưa có đề xuất đang chờ.
+2. Chủ quán thấy đề xuất ngay trên form món:
+   - **Duyệt:** đề xuất → `Đã duyệt`. Trigger ghi số phút mới vào `mon.thoi_gian_chuan_phut`. Dòng order gửi sau đó dùng thời gian mới; dòng đã gửi giữ `han_ra_mon` cũ.
+   - **Từ chối:** đề xuất → `Từ chối`, có thể ghi lý do. Món giữ thời gian cũ.
+3. Khi còn `Chờ duyệt`, bếp trưởng rút lại được: đề xuất → `Đã rút`.
+
+Ví dụ: bếp trưởng đề xuất Gà rang muối từ 20 lên 22 phút lúc 23:10 ngày 14/11, chủ quán duyệt sáng 15/11.
+
 ## 8. Xử lý theo giờ
 
 | Xử lý | Chạy lúc | Thay đổi dữ liệu | Quy tắc |
@@ -2624,6 +2660,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 - Lượt trực ngày 14/11 trên máy thu ngân *(giả định cách giao máy, biểu mẫu không ghi)*: Vũ Thị Ngân 10:00–16:00; Đặng Thu Hằng 16:00–21:45, trong lượt này xếp B05 lúc 18:40; Lê Thị Hoa từ 21:45, trong lượt này lập hóa đơn, thu tiền B05 và chốt ca lúc 00:40.
 - Một đặt bàn online của khách không có tài khoản, theo ví dụ QT-KQ-07: sân 6 người ngày 21/11, xếp bàn S04.
 - Một yêu cầu phòng VIP từ web kèm gói Sinh nhật, 10 khách ngày 22/11, đang `Chờ xác nhận` *(giả định)*.
+- Một đề xuất thời gian chuẩn của bếp trưởng: Gà rang muối 20 → 22 phút, `Chờ duyệt` *(số lần trễ là giả định)*.
 - Phương thức chuyển khoản có tài khoản nhận để sinh QR *(giả định)*. Các dòng nhập sáng 14/11 có bếp trưởng (14:05) và pha chế (16:10) xác nhận đã nhận hàng khi vào ca *(giả định)*.
 - Chưa có danh sách bán chạy, vì seed mới có 1 ngày đã chốt, chưa đủ 7 ngày.
 
