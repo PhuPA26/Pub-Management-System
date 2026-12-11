@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký thành viên – Sông Quê</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+<style>
+  .join { display: grid; grid-template-columns: 1fr 480px; gap: 40px; align-items: center; padding-top: 48px; padding-bottom: 80px; }
+  .join-art { border-radius: 24px; min-height: 560px; position: relative; overflow: hidden; color: #fff; padding: 36px; display: flex; flex-direction: column; justify-content: flex-end;
+    background: url("https://images.unsplash.com/photo-1436076863939-06870fe779c2?w=1400&q=70&auto=format&fit=crop") center / cover; }
+  .join-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,24,14,.1), rgba(8,24,14,.9)); }
+  .join-art > * { position: relative; }
+  .join-art h1 { color: #fff; font-size: 38px; line-height: 1.15; font-weight: 800; }
+  .join-art h1 em { font-family: "Lobster", var(--font); font-style: normal; font-weight: 400; color: var(--accent-500); }
+  .join-art ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+  .join-art li { display: flex; gap: 10px; align-items: center; }
+  .join-art li svg { color: var(--accent-500); }
+  .steps { display: flex; gap: 8px; margin: 18px 0 22px; }
+  .steps span { flex: 1; height: 5px; border-radius: 99px; background: var(--border); }
+  .steps span.on { background: var(--brand-600); }
+  .seg-full { display: flex; width: 100%; } .seg-full span { flex: 1; text-align: center; cursor: pointer; }
+  .tab-login { display: none; } .is-login .tab-login { display: block; } .is-login .tab-reg { display: none; }
+  @media (max-width: 960px) { .join { grid-template-columns: 1fr; } .join-art { min-height: 300px; } }
+</style>
+</head>
+<body data-screen="F1.8.1" data-frame="site">
+<div id="screen">
+  <div class="site-in join">
+    <div class="join-art">
+      <div class="eyebrow" style="color:var(--accent-500)">Sông Quê Club</div>
+      <h1>Thành viên quán <em>ưu đãi mỗi lần ghé</em></h1>
+      <ul>
+        <li><i data-lucide="coins"></i>10.000 đ được 1 điểm, đổi voucher ngay trên điện thoại</li>
+        <li><i data-lucide="cake"></i>Voucher sinh nhật giảm 15% trong cả tháng sinh</li>
+        <li><i data-lucide="key-round"></i>Đăng ký bằng số điện thoại và mật khẩu, không cần tải ứng dụng</li>
+      </ul>
+    </div>
+
+    <div class="panel"><div class="panel-b" style="padding:32px">
+      <div class="seg seg-full" id="tabs"><span class="on" data-t="reg">Đăng ký</span><span data-t="login">Đăng nhập</span></div>
+
+      <div class="tab-reg">
+        <h2 class="mt-6">Tạo tài khoản thành viên</h2>
+        <p class="muted sm mt-2">Chỉ cần khi bạn muốn tích điểm và nhận voucher. Đặt bàn thì <a href="F1-8-4.html">không cần tài khoản</a>.</p>
+        <div class="stack mt-4">
+          <div class="field"><label>Số điện thoại <span class="req">*</span></label><div class="row"><div class="input grow">0987 654 321</div><button class="btn btn-secondary" type="button">Gửi mã</button></div><span class="hint">Mỗi số điện thoại chỉ có một tài khoản. Mã xác nhận gửi qua SMS.</span></div>
+          <div class="field"><label>Mã xác nhận <span class="req">*</span></label><div class="otp"><span>4</span><span>8</span><span>2</span><span>0</span><span>1</span><span class="focus"></span></div></div>
+          <div class="banner b-info"><i data-lucide="gift"></i><div class="grow">Số này đã được tích <b>58 điểm</b> khi bạn thanh toán ngày 07/11. Tạo tài khoản xong là dùng được ngay.</div></div>
+          <div class="form-grid">
+            <div class="field c7"><label>Họ tên <span class="req">*</span></label><div class="input">Trần Minh Đức</div></div>
+            <div class="field c5"><label>Ngày sinh</label><div class="input">05/09/1990</div></div>
+          </div>
+          <div class="field"><label>Mật khẩu <span class="req">*</span></label><div class="input">••••••••••</div><span class="hint">Ít nhất 8 ký tự, có cả chữ và số.</span></div>
+          <div class="field"><label>Nhập lại mật khẩu <span class="req">*</span></label><div class="input">••••••••••</div></div>
+          <span class="check on">Tôi đồng ý điều khoản thành viên và chính sách dữ liệu của quán</span>
+          <button class="btn btn-primary btn-block btn-lg" type="button" data-go>Tạo tài khoản</button>
+        </div>
+      </div>
+
+      <div class="tab-login" id="dang-nhap">
+        <h2 class="mt-6">Chào mừng bạn quay lại</h2>
+        <p class="muted sm mt-2">Đăng nhập bằng số điện thoại và mật khẩu đã đăng ký.</p>
+        <div class="stack mt-4">
+          <div class="field"><label>Số điện thoại</label><div class="input focus">0912 345 678</div></div>
+          <div class="field"><label>Mật khẩu</label><div class="input">••••••••</div></div>
+          <div class="row between sm"><span class="check on">Ghi nhớ đăng nhập</span><a href="#" id="forgot">Quên mật khẩu?</a></div>
+          <p class="hint" id="forgot-msg" style="display:none">Nhập số điện thoại, quán gửi mã xác nhận qua SMS để bạn đặt mật khẩu mới.</p>
+          <button class="btn btn-primary btn-block btn-lg" type="button" data-go>Đăng nhập</button>
+          <p class="hint center">Chưa có tài khoản? <a href="#" data-to="reg">Đăng ký thành viên</a> · Nhân viên quán? <a href="F1-0-1.html">Đăng nhập hệ thống</a></p>
+        </div>
+      </div>    </div></div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var tabs = document.getElementById("tabs");
+  var set = function (t) { document.body.classList.toggle("is-login", t === "login"); tabs.querySelectorAll("span").forEach(function (s) { s.classList.toggle("on", s.dataset.t === t); }); };
+  tabs.onclick = function (e) { var s = e.target.closest("span"); if (s) set(s.dataset.t); };
+  if (location.hash === "#dang-nhap") set("login");
+  document.getElementById("forgot").onclick = function (e) { e.preventDefault(); document.getElementById("forgot-msg").style.display = "block"; };
+  document.querySelectorAll("[data-to]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); set(a.dataset.to); }; });
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { try { localStorage.setItem("sq-member", "Anh Huy"); } catch (e) {} location.href = "F1-8-2.html"; }; });
+});
+</script>
+</body>
+</html>

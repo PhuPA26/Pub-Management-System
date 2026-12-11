@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.3.4</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.3.4" data-day="Chủ nhật 15/11/2026" data-time="09:40">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Định mức món</h1><p class="ctx">Lượng nguyên liệu cho một đơn vị món; dùng để giữ tồn khi gọi và trừ kho khi thanh toán</p></div>
+  </header>
+  <div class="toolbar">
+    <div class="search"><i data-lucide="search"></i><div class="input"><span class="ph-t">Tìm món</span></div></div>
+    <div class="chips"><span class="chip on">Tất cả</span><span class="chip">Chờ chủ quán duyệt <span class="n">1</span></span><span class="chip">Chưa có định mức <span class="n">0</span></span></div>
+  </div>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="li on"><div class="t1">M041 Lẩu thái hải sản <span class="tag s-warning">Chờ duyệt</span></div><div class="t2">Bản 3 đề xuất 15/11 · bản 2 đang hiệu lực</div></div>
+        <div class="li"><div class="t1">M034 Mực nướng sa tế <span class="tag s-success">Hiệu lực</span></div><div class="t2">Mực ống tươi 0,3 kg …</div></div>
+        <div class="li"><div class="t1">M015 Ngô chiên bơ <span class="tag s-success">Hiệu lực</span></div><div class="t2">Ngô ngọt hạt 0,1 kg …</div></div>
+        <div class="li"><div class="t1">M030 Ba chỉ nướng <span class="tag s-success">Hiệu lực</span></div><div class="t2">Thịt ba chỉ 0,2 kg …</div></div>
+        <div class="li"><div class="t1">D001 Bia Hà Nội chai <span class="tag s-success">Hiệu lực</span></div><div class="t2">Bia Hà Nội chai 1 chai</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>Lẩu thái hải sản · bản 3</h2><div class="muted sm">Đơn vị món: 1 nồi · bếp trưởng lập 15/11/2026 09:30</div></div><span class="tag s-warning">Chờ duyệt</span></div>
+        <div class="card-b">
+          <div class="banner b-warning"><i data-lucide="scale"></i><div class="grow">Kiểm kê 14/11 lệch tôm sú −0,6 kg (43%). Đề xuất tăng tôm từ 0,1 lên 0,12 kg / nồi theo cân thực tế 5 nồi.</div></div>
+          <div class="tbl-wrap mt-4"><table class="tbl">
+            <thead><tr><th>Nguyên liệu</th><th>Loại</th><th>ĐVT kho</th><th class="num">Bản 2 (hiệu lực)</th><th class="num">Bản 3 (đề xuất)</th><th></th></tr></thead>
+            <tbody>
+              <tr class="warn"><td class="b">Tôm sú đông lạnh</td><td><span class="tag s-neutral nodot">Có HSD</span></td><td>kg</td><td class="num">0,10</td><td class="num edit b">0,12</td><td class="num"><i data-lucide="x" class="ic-sm"></i></td></tr>
+              <tr><td class="b">Nghêu</td><td><span class="tag s-neutral nodot">Tươi</span></td><td>kg</td><td class="num">0,20</td><td class="num edit">0,20</td><td class="num"><i data-lucide="x" class="ic-sm"></i></td></tr>
+              <tr><td class="b">Nấm kim châm</td><td><span class="tag s-neutral nodot">Tươi</span></td><td>kg</td><td class="num">0,15</td><td class="num edit">0,15</td><td class="num"><i data-lucide="x" class="ic-sm"></i></td></tr>
+              <tr><td class="b">Cốt lẩu thái</td><td><span class="tag s-neutral nodot">Có HSD</span></td><td>gói</td><td class="num">1</td><td class="num edit">1</td><td class="num"><i data-lucide="x" class="ic-sm"></i></td></tr>
+              <tr><td class="b">Rau ăn lẩu</td><td><span class="tag s-neutral nodot">Tươi</span></td><td>kg</td><td class="num">0,30</td><td class="num edit">0,30</td><td class="num"><i data-lucide="x" class="ic-sm"></i></td></tr>
+            </tbody>
+          </table></div>
+          <button class="btn btn-text btn-sm mt-2"><i data-lucide="plus"></i>Thêm nguyên liệu</button>
+          <p class="hint mt-2">Bản mới chỉ có hiệu lực sau khi chủ quán duyệt; order đã gửi trước đó giữ định mức cũ.</p>
+        </div>
+        <div class="card-f"><span class="sm muted grow">Nút Duyệt và Từ chối chỉ hiện với tài khoản chủ quán.</span><button class="btn btn-text">Rút lại đề xuất</button><button class="btn btn-primary"><i data-lucide="send"></i>Gửi chủ quán duyệt</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.0.3</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.0.3" data-time="10:30">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Khu vực và bàn</h1><p class="ctx">3 khu vực · 30 bàn · mỗi bàn có một mã QR cố định cho khách gọi món</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="printer"></i>In mã QR khu đang chọn</button><button class="btn btn-secondary"><i data-lucide="plus"></i>Thêm khu vực</button></div>
+  </header>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="list-h">Khu vực</div>
+        <div class="li on"><div class="t1">Tầng 1 trong nhà <span class="muted sm">16 bàn</span></div><div class="t2">B01–B16 · 4–6 chỗ · có điều hòa</div></div>
+        <div class="li"><div class="t1">Sân trước <span class="muted sm">10 bàn</span></div><div class="t2">S01–S10 · 4–8 chỗ · chỉ mở khi không mưa</div></div>
+        <div class="li"><div class="t1">Tầng 2 phòng riêng <span class="muted sm">4 phòng</span></div><div class="t2">P01–P04 · 10–12 chỗ · phòng VIP, có phụ thu</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Tầng 1 trong nhà</h2><div class="row"><span class="lbl sm">Đang dùng</span><span class="toggle on"></span></div></div>
+        <div class="card-b">
+          <div class="form-grid">
+            <div class="field c4"><label>Tên khu vực <span class="req">*</span></label><div class="input">Tầng 1 trong nhà</div></div>
+            <div class="field c3"><label>Tiền tố mã bàn <span class="req">*</span></label><div class="input">B</div></div>
+            <div class="field c5"><label>Loại khu</label><div class="seg"><span class="on">Bàn thường</span><span>Phòng VIP</span></div><span class="hint">Phòng VIP chỉ quản lý ca xếp.</span></div>
+          </div>
+          <div class="row between mt-6"><div class="fs" style="margin:0"><div class="fs-t">Các bàn trong khu</div></div><button class="btn btn-secondary btn-sm"><i data-lucide="plus"></i>Thêm bàn</button></div>
+          <div class="tbl-wrap mt-3"><table class="tbl">
+            <thead><tr><th>Mã bàn</th><th class="num">Số chỗ tiêu chuẩn</th><th>Bàn liền kề ghép được</th><th>Mã QR gọi món</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="b">B04</td><td class="num">6</td><td>B05</td><td class="sm">QR-B04-7K2F</td><td><span class="tag s-success">Đang dùng</span></td><td class="num dots">⋯</td></tr>
+              <tr class="sel"><td class="b">B05</td><td class="num"><div class="input sm num" style="width:70px;margin-left:auto">6</div></td><td><div class="chips"><span class="chip on">B04 ✕</span><span class="chip on">B06 ✕</span><span class="chip">+ Thêm</span></div></td><td class="sm">QR-B05-9M3A <button class="btn btn-text btn-sm"><i data-lucide="printer"></i>In</button></td><td><span class="tag s-success">Đang dùng</span></td><td class="num dots">⋯</td></tr>
+              <tr><td class="b">B06</td><td class="num">6</td><td>B05</td><td class="sm">QR-B06-2P8C</td><td><span class="tag s-success">Đang dùng</span></td><td class="num dots">⋯</td></tr>
+              <tr><td class="b">B07</td><td class="num">4</td><td>B08</td><td class="sm">QR-B07-5T1Q</td><td><span class="tag s-success">Đang dùng</span></td><td class="num dots">⋯</td></tr>
+              <tr><td class="b">B08</td><td class="num">4</td><td>B07</td><td class="sm">QR-B08-8W4N</td><td><span class="tag s-success">Đang dùng</span></td><td class="num dots">⋯</td></tr>
+            </tbody>
+          </table><div class="pager"><span>5 / 16 bàn</span><span>Xem thêm</span></div></div>
+          <div class="banner mt-4"><i data-lucide="qr-code"></i><div class="grow">Mã QR của bàn cố định, in một lần để dán tại bàn. Chỉ tạo lại khi mã bị lộ; mã cũ hết hiệu lực ngay.</div><button class="btn btn-secondary btn-sm">Tạo lại mã B05</button></div>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Hủy thay đổi</button><button class="btn btn-primary">Lưu khu vực</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

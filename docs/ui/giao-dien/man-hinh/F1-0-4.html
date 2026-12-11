@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.0.4</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.0.4" data-time="10:40">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Ca làm việc và định biên</h1><p class="ctx">Ca dùng cho lịch ca tuần, chấm công và kiểm tra quyền thao tác theo ca</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="plus"></i>Thêm ca</button></div>
+  </header>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="list-h">Ca làm việc</div>
+        <div class="li"><div class="t1">Ca A <span class="muted sm">10:00–16:00</span></div><div class="t2">Ca ngày</div></div>
+        <div class="li on"><div class="t1">Ca B <span class="muted sm">16:00–24:00</span></div><div class="t2">Ca chính, cao điểm 18:00–21:30</div></div>
+        <div class="li"><div class="t1">Ca kho <span class="muted sm">07:00–15:00</span></div><div class="t2">Thủ kho nhận hàng</div></div>
+        <div class="li"><div class="t1">Ca bếp trưởng <span class="muted sm">09:00–22:00</span></div><div class="t2">Bếp trưởng</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Ca B</h2><span class="tag s-success">Đang dùng</span></div>
+        <div class="card-b">
+          <div class="form-grid">
+            <div class="field c4"><label>Tên ca <span class="req">*</span></label><div class="input">Ca B</div></div>
+            <div class="field c4"><label>Giờ bắt đầu <span class="req">*</span></label><div class="select">16:00</div></div>
+            <div class="field c4"><label>Giờ kết thúc <span class="req">*</span></label><div class="select">24:00</div></div>
+          </div>
+          <div class="row between mt-6"><div class="fs" style="margin:0"><div class="fs-t">Định biên tối thiểu theo vị trí</div></div><div class="seg"><span class="on">Thứ Hai – thứ Năm</span><span>Thứ Sáu – Chủ nhật</span><span>Ngày lễ</span></div></div>
+          <div class="tbl-wrap mt-3"><table class="tbl">
+            <thead><tr><th>Vị trí</th><th class="num">Ngày thường</th><th class="num">Thứ Sáu – Chủ nhật</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              <tr><td class="b">Quản lý ca</td><td class="num">1</td><td class="num">1</td><td class="sm muted"></td></tr>
+              <tr><td class="b">Thu ngân</td><td class="num">2</td><td class="num">2</td><td class="sm muted">Một phụ trách bàn, một thanh toán</td></tr>
+              <tr class="sel"><td class="b">Phục vụ</td><td class="num"><div class="input sm num" style="width:70px;margin-left:auto">5</div></td><td class="num"><div class="input sm num" style="width:70px;margin-left:auto">7</div></td><td class="sm muted">Chỗ thiếu bù bằng phục vụ bán thời gian</td></tr>
+              <tr><td class="b">Phụ bếp</td><td class="num">2</td><td class="num">2</td><td></td></tr>
+              <tr><td class="b">Pha chế</td><td class="num">1</td><td class="num">1</td><td></td></tr>
+            </tbody>
+          </table></div>
+          <div class="fs mt-6"><div class="fs-t">Đóng quán</div></div>
+          <div class="form-grid">
+            <div class="field c6"><label>Ca có danh sách đóng quán</label><div class="row"><span class="toggle on"></span><span class="sm">Có – quản lý ca B lập trên màn Danh sách đóng quán</span></div></div>
+            <div class="field c6"><label>Giờ khóa quyền tạm</label><div class="input">02:00</div><span class="hint">Lấy từ Tham số hệ thống.</span></div>
+          </div>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Hủy thay đổi</button><button class="btn btn-primary">Lưu ca</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

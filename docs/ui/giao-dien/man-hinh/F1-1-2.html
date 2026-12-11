@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.1.2</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.1.2" data-time="18:20">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Đặt bàn và danh sách chờ</h1><p class="ctx" data-ctx="Bàn thường tầng 1 và sân"></p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="plus"></i>Lập phiếu đặt bàn</button><button class="btn btn-secondary"><i data-lucide="user-round-plus"></i>Thêm vào danh sách chờ</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="tabs" style="border:0"><span class="tab on">Đặt bàn hôm nay <span class="n">6</span></span><span class="tab">Yêu cầu online <span class="badge">1</span></span><span class="tab">Danh sách chờ <span class="n">2</span></span><span class="tab">Ngày khác</span></div>
+    <span class="grow"></span>
+    <div class="select">14/11/2026</div>
+  </div>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="list-h">Theo giờ hẹn</div>
+        <div class="li on"><div class="t1">20:00 · Chị Linh <span class="tag s-warning">Chờ xác nhận</span></div><div class="t2">6 khách · Tầng 1 · đặt online lúc 18:12</div></div>
+        <div class="li"><div class="t1">19:15 · Anh Quang <span class="tag s-info">Chờ đến</span></div><div class="t2">6 khách · giữ B09 · gọi điện</div></div>
+        <div class="li"><div class="t1">19:30 · Chị Thảo <span class="tag s-info">Chờ đến</span></div><div class="t2">8 khách · giữ S04 + S05 (ghép) · Zalo</div></div>
+        <div class="li"><div class="t1">20:30 · Anh Bình <span class="tag s-info">Chờ đến</span></div><div class="t2">4 khách · giữ B13 · tại quầy</div></div>
+        <div class="li"><div class="t1">18:00 · Anh Tú <span class="tag s-success">Đã nhận bàn</span></div><div class="t2">4 khách · B06</div></div>
+        <div class="li"><div class="t1 muted">17:30 · Chị Hà <span class="tag s-neutral red-t">Không đến</span></div><div class="t2">2 khách · nhả B03 lúc 17:45 (quá 15 phút)</div></div>
+        <div class="list-h">Danh sách chờ (hết bàn hợp số khách)</div>
+        <div class="li"><div class="t1">1 · Anh Khoa <span class="muted sm">chờ 12 phút</span></div><div class="t2">8 khách · sân · 09xx xxx 233</div></div>
+        <div class="li"><div class="t1">2 · Nhóm chị Vy <span class="muted sm">chờ 4 phút</span></div><div class="t2">5 khách · tầng 1 · 09xx xxx 871</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div><div class="breadcrumb">Đặt bàn › <b>DB-20261114-018</b></div><h2 class="mt-2">Yêu cầu đặt bàn online của chị Linh</h2></div><span class="tag s-warning">Chờ xác nhận</span></div>
+        <div class="card-b">
+          <div class="banner b-info"><i data-lucide="smartphone"></i><div class="grow">Khách gửi từ app lúc 18:12. Xác nhận hoặc từ chối thì khách nhận thông báo ngay trên app.</div></div>
+          <div class="form-grid mt-4">
+            <div class="field c4"><label>Tên khách <span class="req">*</span></label><div class="input">Nguyễn Thùy Linh</div></div>
+            <div class="field c4"><label>Số điện thoại <span class="req">*</span></label><div class="input">09xx xxx 406</div><span class="hint">Hiện che một phần để bảo vệ thông tin khách.</span></div>
+            <div class="field c4"><label>Nguồn</label><div class="seg"><span>Điện thoại</span><span>Zalo</span><span>Tại quầy</span><span class="on">App</span></div></div>
+            <div class="field c4"><label>Ngày hẹn <span class="req">*</span></label><div class="input">14/11/2026</div></div>
+            <div class="field c4"><label>Giờ hẹn <span class="req">*</span></label><div class="select">20:00</div></div>
+            <div class="field c4"><label>Số khách <span class="req">*</span></label><span class="stepper"><span>−</span><b>6</b><span>+</span></span></div>
+            <div class="field c12"><label>Ghi chú của khách</label><div class="textarea">Sinh nhật bạn, xin bàn gần điều hòa.</div></div>
+          </div>
+          <div class="fs mt-6"><div class="fs-t">Chọn bàn giữ cho khách</div></div>
+          <div class="tables">
+            <div class="tcard t-free sel"><div class="code">B14</div><div class="seat">6 chỗ</div><span class="tag s-success">Trống 19:00–22:00</span></div>
+            <div class="tcard t-free"><div class="code">B05</div><div class="seat">6 chỗ</div><span class="tag s-success">Trống</span><div class="meta muted">Gần cửa ra vào</div></div>
+            <div class="tcard t-booked dim"><div class="code">B09</div><div class="seat">6 chỗ</div><span class="tag s-info">Đã đặt 19:15</span><div class="meta danger-t">Trùng khung 2 giờ</div></div>
+          </div>
+          <p class="errmsg mt-2"><i data-lucide="ban"></i>B09 đã có đặt 19:15, trùng khung 2 giờ nên không chọn được.</p>
+          <div class="field mt-4"><label>Lý do từ chối <span class="opt">(bắt buộc khi từ chối)</span></label><div class="textarea"><span class="ph-t">Ví dụ: tầng 1 kín bàn 20:00, mời khách chọn sân</span></div></div>
+        </div>
+        <div class="card-f"><button class="btn btn-danger-o">Từ chối yêu cầu</button><span class="grow"></span><button class="btn btn-text">Hủy đặt bàn</button><button class="btn btn-primary"><i data-lucide="check"></i>Xác nhận và giữ bàn B14</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

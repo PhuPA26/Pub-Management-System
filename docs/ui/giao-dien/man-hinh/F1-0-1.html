@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập – Sông Quê</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+<style>
+  .login { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); min-height: 100vh; }
+  .login-art { position: relative; color: #fff; padding: 40px 56px; display: flex; flex-direction: column; justify-content: space-between;
+    background: url("https://images.unsplash.com/photo-1567696911980-2eed69a46042?w=1600&q=70&auto=format&fit=crop") center / cover; }
+  .login-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(10,28,17,.55), rgba(10,28,17,.92)); }
+  .login-art > * { position: relative; }
+  .login-art h2 { font-size: 44px; line-height: 1.15; font-weight: 800; color: #fff; max-width: 520px; }
+  .login-art h2 em { font-family: "Lobster", var(--font); font-style: normal; color: var(--accent-500); font-weight: 400; }
+  .login-art p { opacity: .85; max-width: 480px; margin-top: 14px; line-height: 1.7; }
+  .login-art .site-logo .logo-word { font-size: 34px; }
+  .login-side { display: flex; flex-direction: column; justify-content: center; padding: 40px clamp(24px, 6vw, 80px); background: var(--surface); }
+  .login-box { width: 100%; max-width: 440px; margin: 0 auto; }
+  .login-box h1 { font-size: 30px; }
+  .login-box .field input { height: 50px; width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 14px 0 44px; font: inherit; font-size: 16px; background: var(--surface); color: var(--text); }
+  .login-box .field select { height: 50px; width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 14px 0 44px; font: inherit; font-size: 15px; background: var(--surface); color: var(--text); }
+  .login-box .field input:focus { outline: none; border: 2px solid var(--brand-600); padding-left: 43px; }
+  .in-ic { position: relative; }
+  .in-ic > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 20px; height: 20px; }
+  .demo { margin-top: 28px; border-top: 1px dashed var(--border-strong); padding-top: 20px; }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .demo-grid button { display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; cursor: pointer; color: var(--text); }
+  .demo-grid button:hover { border-color: var(--brand-500); background: var(--brand-100); }
+  .demo-grid svg { width: 18px; height: 18px; color: var(--brand-600); flex: none; }
+  .demo-grid small { display: block; color: var(--text-muted); font-size: 12px; }
+  .pw-panel { display: none; }
+  .show-pw .pw-panel { display: block; } .show-pw .lg-panel { display: none; }
+  @media (max-width: 900px) { .login { grid-template-columns: 1fr; } .login-art { min-height: 260px; padding: 28px; } .login-art h2 { font-size: 30px; } }
+</style>
+</head>
+<body data-screen="F1.0.1" data-frame="bare">
+<div id="screen">
+  <div class="login">
+    <section class="login-art">
+      <a class="site-logo" href="../index.html"><span class="logo-mark"><i data-lucide="beer"></i></span><span class="logo-word">Sông Quê</span></a>
+      <div>
+        <h2>Hệ thống quản lý <em>quán nhậu</em> Sông Quê</h2>
+        <p>Xếp bàn, gọi món, bếp, kho, thu ngân, ca làm và báo cáo trên cùng một hệ thống. Máy đặt tại quầy, bếp, bar, kho dùng tài khoản của máy; chủ quán, quản lý ca và nhân viên dùng tài khoản riêng.</p>
+      </div>
+      <div class="row" style="gap:20px;opacity:.85;font-size:14px"><span class="row"><i data-lucide="map-pin"></i>Số 18 đường Ven Sông</span><span class="row"><i data-lucide="clock-3"></i>10:00 – 24:00</span></div>
+    </section>
+
+    <section class="login-side">
+      <div class="login-box">
+        <a href="../index.html" class="row sm" style="text-decoration:none;color:var(--text-muted)"><i data-lucide="arrow-left"></i>Về trang chủ</a>
+
+        <div class="lg-panel">
+          <h1 class="mt-4">Đăng nhập</h1>
+          <p class="muted mt-2">Dành cho nhân viên quán. Khách hàng thành viên vui lòng <a href="F1-8-1.html#dang-nhap">đăng nhập tại đây</a>.</p>
+          <div class="seg seg-full mt-4" id="kind-tabs"><span class="on" data-k="personal"><i data-lucide="user-round" class="ic-xs"></i>Tài khoản cá nhân</span><span data-k="station"><i data-lucide="monitor" class="ic-xs"></i>Máy của quán</span></div>
+
+          <form id="lg-personal" class="stack mt-4" autocomplete="off">
+            <p class="sm muted">Chủ quán, quản lý ca và từng nhân viên có tài khoản riêng. Nhân viên đăng nhập để xem lịch làm, công, lỗi và lương của mình.</p>
+            <div class="field"><label for="u">Tên đăng nhập</label><div class="in-ic"><i data-lucide="user-round"></i><input id="u" placeholder="Ví dụ: nam.tv"></div></div>
+            <div class="field"><label for="p">Mật khẩu</label><div class="in-ic"><i data-lucide="lock-keyhole"></i><input id="p" type="password" placeholder="••••••••"></div></div>
+            <div class="errmsg" id="lg-err" style="display:none"><i data-lucide="alert-circle"></i><span>Sai tên đăng nhập hoặc mật khẩu.</span></div>
+            <div class="row between sm"><span class="check on">Ghi nhớ đăng nhập</span><a href="#" id="forgot">Quên mật khẩu?</a></div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Đăng nhập</button>
+            <p class="hint" id="forgot-msg" style="display:none">Liên hệ chủ quán để cấp lại mật khẩu.</p>
+          </form>
+
+          <form id="lg-station" class="stack mt-4" autocomplete="off" style="display:none">
+            <p class="sm muted">Máy đặt tại quán đăng nhập một lần bằng tài khoản của máy. Mỗi ca, người nhận máy chọn tên mình để hệ thống ghi đúng người thao tác.</p>
+            <div class="field"><label for="st">Máy</label><div class="in-ic"><i data-lucide="monitor"></i><select id="st"></select></div></div>
+            <div class="field"><label for="sp">Mật khẩu của máy</label><div class="in-ic"><i data-lucide="lock-keyhole"></i><input id="sp" type="password" value="••••••••"></div><span class="hint">Do chủ quán cấp cho từng máy.</span></div>
+            <div class="field"><label for="sd">Người trực máy</label><div class="in-ic"><i data-lucide="user-check"></i><select id="sd"></select></div><span class="hint">Lấy theo lịch ca hôm nay; đổi được ngay trên máy khi giao ca.</span></div>
+            <div class="row sm"><span class="check on">Giữ đăng nhập trên máy này</span></div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Mở máy</button>
+          </form>
+
+          <div class="demo">
+            <div class="row between"><b class="sm" id="demo-t">Tài khoản dùng thử</b><span class="cap muted">Bấm để vào ngay</span></div>
+            <div class="demo-grid" id="demo"></div>
+          </div>
+          <a href="F1-6-6.html" class="row sm mt-4" style="text-decoration:none"><i data-lucide="fingerprint"></i>Mở máy chấm công tại quầy</a>
+        </div>
+
+        <div class="pw-panel" id="doi-mat-khau">
+          <h1 class="mt-4">Đổi mật khẩu</h1>
+          <p class="muted mt-2">Lần đầu đăng nhập bằng mật khẩu chủ quán cấp, bạn cần đổi sang mật khẩu riêng.</p>
+          <form class="stack mt-6" autocomplete="off" id="pw-form">
+            <div class="field"><label>Mật khẩu hiện tại</label><div class="in-ic"><i data-lucide="lock-keyhole"></i><input type="password" value="12345678"></div></div>
+            <div class="field"><label>Mật khẩu mới</label><div class="in-ic"><i data-lucide="key-round"></i><input type="password" value="songque2026"></div><span class="hint">Ít nhất 8 ký tự, có cả chữ và số, khác mật khẩu cũ.</span></div>
+            <div class="field"><label>Nhập lại mật khẩu mới</label><div class="in-ic"><i data-lucide="key-round"></i><input type="password" value="songque2026"></div></div>
+            <div class="row" style="gap:10px"><a class="btn btn-secondary" href="#" id="pw-back">Hủy</a><button class="btn btn-primary grow" type="submit">Lưu mật khẩu mới</button></div>
+            <div class="banner b-success" id="pw-ok" style="display:none"><i data-lucide="check-circle-2"></i><div class="grow">Đã đổi mật khẩu. Lần sau đăng nhập bằng mật khẩu mới.</div></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var R = window.ROLES, demo = document.getElementById("demo");
+  var keys = function (kind) { return Object.keys(R).filter(function (k) { return R[k].kind === kind; }); };
+  var store = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var go = function (k, duty) { store("sq-role", k); if (duty) store("sq-duty-" + k, duty); location.href = window.bfdFile(R[k].home); };
+  var kind = "personal";
+  var st = document.getElementById("st"), sd = document.getElementById("sd");
+  keys("station").forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = R[k].label + " (" + R[k].user + ")"; st.appendChild(o); });
+  var fillCrew = function () { sd.innerHTML = ""; (R[st.value].crew || []).forEach(function (c) { var p = c.split("|"), o = document.createElement("option"); o.value = p[0]; o.textContent = p[0] + " · " + p[1]; sd.appendChild(o); }); };
+  st.onchange = fillCrew; fillCrew();
+  var render = function () {
+    demo.innerHTML = "";
+    document.getElementById("lg-personal").style.display = kind === "personal" ? "" : "none";
+    document.getElementById("lg-station").style.display = kind === "station" ? "" : "none";
+    document.getElementById("demo-t").textContent = kind === "personal" ? "Tài khoản cá nhân dùng thử" : "Máy của quán dùng thử";
+    keys(kind).forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      var sub = kind === "personal" ? R[k].user + " · " + R[k].who.name : "Người trực: " + R[k].who.name;
+      b.innerHTML = '<i data-lucide="' + R[k].icon + '"></i><span>' + R[k].label + '<small>' + sub + '</small></span>';
+      b.onclick = function () { go(k); };
+      demo.appendChild(b);
+    });
+    window.lucide && window.lucide.createIcons();
+  };
+  document.getElementById("kind-tabs").onclick = function (e) {
+    var s = e.target.closest("span"); if (!s) return;
+    kind = s.dataset.k;
+    this.querySelectorAll("span").forEach(function (x) { x.classList.toggle("on", x === s); });
+    render();
+  };
+  render();
+  document.getElementById("lg-personal").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = document.getElementById("u").value.trim().toLowerCase();
+    var k = keys("personal").find(function (x) { return R[x].user === u; });
+    if (k && document.getElementById("p").value) go(k); else document.getElementById("lg-err").style.display = "flex";
+  });
+  document.getElementById("lg-station").addEventListener("submit", function (e) { e.preventDefault(); go(st.value, sd.value); });
+  document.getElementById("forgot").onclick = function (e) { e.preventDefault(); document.getElementById("forgot-msg").style.display = "block"; };
+  var sync = function () { document.body.classList.toggle("show-pw", location.hash === "#doi-mat-khau"); };
+  window.addEventListener("hashchange", sync); sync();
+  document.getElementById("pw-back").onclick = function (e) { e.preventDefault(); history.back(); };
+  document.getElementById("pw-form").addEventListener("submit", function (e) { e.preventDefault(); document.getElementById("pw-ok").style.display = "flex"; });
+});
+</script>
+</body>
+</html>

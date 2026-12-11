@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.2.4</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.2.4" data-time="19:05">
+<div id="screen">
+  <div class="kds">
+    <div class="kds-top">
+      <span class="st">BẾP NÓNG</span><span>19:05</span><span class="muted">·</span><span>9 phiếu</span><span class="tag s-danger">1 quá hạn</span><span class="tag s-warning">1 sắp trễ</span>
+      <span class="grow"></span>
+      <div class="chips"><span class="chip on">Bếp nóng</span><span class="chip">Bếp nướng</span><span class="chip">Bar</span></div>
+      
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 300px;gap:0">
+      <div class="kds-cols" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="kds-col"><h4><span>Quá hạn</span><span>1</span></h4>
+          <div class="ticket k-late">
+            <div class="hd"><b>B05</b><span>gọi 18:45 · hạn 19:05</span></div>
+            <div class="it"><span class="q">1</span>Gà rang muối (nửa con)</div>
+            <div class="timer t-late"><div class="bar"><i></i></div><div class="lbl"><span class="tag s-danger">Quá hạn</span><span style="color:var(--danger-line)">−0:30</span></div></div>
+            <button class="btn btn-primary btn-block mt-3">Đã xong</button>
+          </div>
+        </div>
+        <div class="kds-col"><h4><span>Sắp trễ</span><span>1</span></h4>
+          <div class="ticket k-warn">
+            <div class="hd"><b>B06</b><span>gọi 18:55 · hạn 19:07</span></div>
+            <div class="it"><span class="q">1</span>Lẩu thái hải sản</div>
+            <div class="note"><i data-lucide="alert-triangle"></i>Không hành</div>
+            <div class="timer t-warn"><div class="bar"><i style="width:84%"></i></div><div class="lbl"><span class="tag s-warning">Sắp trễ</span><span>còn 2 phút</span></div></div>
+            <button class="btn btn-secondary btn-block mt-3">Đã xong</button>
+          </div>
+        </div>
+        <div class="kds-col"><h4><span>Đang làm</span><span>3</span></h4>
+          <div class="ticket k-doing">
+            <div class="hd"><b>S03</b><span>gọi 18:58 · hạn 19:08</span></div>
+            <div class="it"><span class="q">2</span>Nem chua rán</div>
+            <div class="timer"><div class="bar"><i style="width:70%"></i></div><div class="lbl"><span class="muted">Đang làm</span><span>còn 3 phút</span></div></div>
+          </div>
+          <div class="ticket k-doing">
+            <div class="hd"><b>B01</b><span>gọi 19:00 · hạn 19:08</span></div>
+            <div class="it"><span class="q">1</span>Ngô chiên bơ</div>
+            <div class="timer"><div class="bar"><i style="width:62%"></i></div><div class="lbl"><span class="muted">Đang làm</span><span>còn 3 phút</span></div></div>
+          </div>
+          <div class="ticket k-doing">
+            <div class="hd"><b>P01</b><span>gọi 18:52 · hạn 19:12</span></div>
+            <div class="it"><span class="q">2</span>Gà rang muối (nửa con)</div>
+            <div class="timer"><div class="bar"><i style="width:65%"></i></div><div class="lbl"><span class="muted">Đang làm</span><span>còn 7 phút</span></div></div>
+          </div>
+        </div>
+        <div class="kds-col"><h4><span>Chờ làm</span><span>4</span></h4>
+          <div class="ticket">
+            <div class="hd"><b>B14</b><span>gọi 19:04 · hạn 19:16</span></div>
+            <div class="it"><span class="q">1</span>Lẩu thái hải sản</div>
+            <div class="note"><i data-lucide="alert-triangle"></i>Ít cay</div>
+            <div class="timer"><div class="bar"><i style="width:8%"></i></div><div class="lbl"><span class="muted">Chạm để bắt đầu</span><span>còn 11 phút</span></div></div>
+          </div>
+          <div class="ticket">
+            <div class="hd"><b>B14</b><span>gọi 19:04 · hạn 19:14</span></div>
+            <div class="it"><span class="q">3</span>Nem chua rán</div>
+          </div>
+          <div class="ticket">
+            <div class="hd"><b>B10</b><span>gọi 19:05 · hạn 19:13</span></div>
+            <div class="it"><span class="q">1</span>Ngô chiên bơ</div>
+          </div>
+          <div class="ticket">
+            <div class="hd"><b>S07</b><span>gọi 19:05 · hạn 19:25</span></div>
+            <div class="it"><span class="q">1</span>Gà rang muối (nửa con)</div>
+          </div>
+        </div>
+      </div>
+      <div style="border-left:1px solid var(--border);padding:16px">
+        <h3>Báo hết món</h3>
+        <p class="sm muted mt-2">Chạm một lần để báo hết hoặc mở bán lại món do bếp nóng đã báo hết.</p>
+        <div class="checklist mt-3">
+          <div class="ci"><span class="grow b">Nem chua rán</span><span class="tag s-success nodot">Đang bán</span></div>
+          <div class="ci"><span class="grow b">Ngô chiên bơ</span><span class="tag s-success nodot">Đang bán</span></div>
+          <div class="ci"><span class="grow b">Gà rang muối</span><span class="tag s-success nodot">Đang bán</span></div>
+          <div class="ci"><span class="grow b">Lẩu thái hải sản</span><span class="tag s-success nodot">Đang bán</span></div>
+          <div class="ci"><span class="grow b">Rau muống xào tỏi</span><span class="tag s-danger nodot">Bếp báo hết</span></div>
+        </div>
+        <button class="btn btn-secondary btn-block mt-3">Mở bán lại Rau muống xào tỏi</button>
+        <h3 class="mt-6">Đã xong 5 phút qua</h3>
+        <div class="checklist mt-2 sm">
+          <div class="ci"><span class="grow">B04 · Ba chỉ nướng × 1</span><span class="muted">19:03</span></div>
+          <div class="ci"><span class="grow">B08 · Nem chua rán × 2</span><span class="muted">19:01</span></div>
+        </div>
+        <p class="hint mt-3">Màn bếp không hiện giá bán. Đã xong thì phục vụ khu vực được báo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

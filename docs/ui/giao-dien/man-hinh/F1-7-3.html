@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.7.3</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.7.3" data-day="Chủ nhật 15/11/2026" data-time="09:20">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Tồn kho tổng hợp và giá trị tồn</h1><p class="ctx">Giá trị theo giá vốn bình quân; chênh lệch chờ duyệt hiện riêng, chưa trừ vào tồn</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="file-spreadsheet"></i>Xuất Excel</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="select">Ngày 14/11/2026</div>
+    <div class="chips"><span class="chip on">Tất cả <span class="n">64</span></span><span class="chip">Dưới mức tối thiểu <span class="n">3</span></span><span class="chip">Có lô cận hạn <span class="n">1</span></span><span class="chip">Chờ duyệt chênh lệch <span class="n">1</span></span></div>
+    <div class="search"><i data-lucide="search"></i><div class="input"><span class="ph-t">Tìm nguyên liệu</span></div></div>
+  </div>
+  <div class="content stack-lg">
+    <div class="grid g4">
+      <div class="card kpi"><div class="k">Giá trị tồn cuối</div><div class="v">38.412.000</div><div class="d muted">64 nguyên liệu</div></div>
+      <div class="card kpi"><div class="k">Dưới mức tối thiểu</div><div class="v warning-t">3</div><div class="d muted">Không xét hàng tươi</div></div>
+      <div class="card kpi"><div class="k">Lô cận hạn</div><div class="v warning-t">1</div><div class="d muted">19 lon Coca-Cola</div></div>
+      <div class="card kpi"><div class="k">Chênh lệch chờ duyệt</div><div class="v danger-t">−228.000</div><div class="d muted">Tôm sú −0,6 kg</div></div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Nguyên liệu</th><th class="num">Tồn đầu</th><th class="num">Nhập</th><th class="num">Xuất bán</th><th class="num">Xuất hủy</th><th class="num">Điều chỉnh đã duyệt</th><th class="num">Tồn cuối</th><th class="num">Giá trị (đ)</th><th>Cảnh báo</th></tr></thead>
+      <tbody>
+        <tr><td class="b">Bia Hà Nội chai</td><td class="num">240</td><td class="num">120</td><td class="num">186</td><td class="num">0</td><td class="num">−2</td><td class="num b">172 chai</td><td class="num">2.102.184</td><td></td></tr>
+        <tr class="warn"><td class="b">Coca-Cola lon</td><td class="num">60</td><td class="num">48</td><td class="num">41</td><td class="num">0</td><td class="num">0</td><td class="num b">67 lon</td><td class="num">614.167</td><td class="sm"><span class="tag s-warning">Cận hạn</span> 19 lon lô COC-261020 hạn 05/12, bán trước</td></tr>
+        <tr><td class="b">Mực ống tươi <span class="tag s-info nodot">Hàng tươi</span></td><td class="num">0</td><td class="num">2,1</td><td class="num">2,1</td><td class="num">0</td><td class="num">0</td><td class="num b">0 kg</td><td class="num">0</td><td class="sm muted">Hết tồn khả dụng 20:31; hàng tươi không xét tồn tối thiểu cuối ngày</td></tr>
+        <tr class="bad"><td class="b">Tôm sú đông lạnh</td><td class="num">0,6</td><td class="num">3,0</td><td class="num">2,2</td><td class="num">0</td><td class="num">0<span class="sub">Chờ duyệt −0,6</span></td><td class="num b">1,4 kg</td><td class="num">532.000</td><td class="sm"><span class="tag s-danger">Chờ chủ quán duyệt</span> chưa trừ vào tồn</td></tr>
+        <tr><td class="b">Đậu phộng rang túi 500 g</td><td class="num">12</td><td class="num">0</td><td class="num">4</td><td class="num">2</td><td class="num">0</td><td class="num b">6 túi</td><td class="num">210.000</td><td class="sm muted">Đã hủy 2 túi hết hạn (HH-20261114-01)</td></tr>
+        <tr><td class="b">Thịt ba chỉ <span class="tag s-info nodot">Hàng tươi</span></td><td class="num">0</td><td class="num">5,0</td><td class="num">4,6</td><td class="num">0,4</td><td class="num">0</td><td class="num b">0 kg</td><td class="num">0</td><td class="sm muted">Hủy cuối ngày 0,4 kg (HC-20261114-01)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card"><div class="card-h"><h3>Lô cận hạn và hết hạn</h3><span class="tag s-neutral">Hàng có hạn sử dụng</span></div><div class="card-b">
+      <div class="tbl-wrap"><table class="tbl compact">
+        <thead><tr><th>Lô</th><th>Nguyên liệu</th><th class="num">Còn</th><th>Hạn dùng</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr class="warn"><td>COC-261020</td><td>Coca-Cola lon</td><td class="num">19 lon</td><td>05/12/2026</td><td><span class="tag s-warning">Cận hạn · xuất trước</span></td></tr>
+          <tr class="off"><td>DP-260813</td><td>Đậu phộng rang túi 500 g</td><td class="num">0 túi</td><td>13/11/2026</td><td><span class="tag s-neutral">Đã khóa, đã hủy 2 túi</span></td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.8.6</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.8.6" data-day="Chủ nhật 15/11/2026" data-time="10:00">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Hồ sơ khách hàng</h1><p class="ctx">Chủ quán thao tác; quản lý ca chỉ xem</p></div>
+  </header>
+  <div class="toolbar">
+    <div class="search"><i data-lucide="search"></i><div class="input">0912</div></div>
+    <div class="chips"><span class="chip on">Mọi hạng</span><span class="chip">Thành viên</span><span class="chip">Bạc</span><span class="chip">Vàng</span><span class="chip">Chưa kích hoạt</span></div>
+  </div>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="list-h">3 khách khớp "0912"</div>
+        <div class="li on"><div class="t1">Nguyễn Quang Huy <span class="tag s-brand">Bạc</span></div><div class="t2">0912 345 678 · ghé 14/11</div></div>
+        <div class="li"><div class="t1">Phạm Thị Thu <span class="tag s-neutral">Thành viên</span></div><div class="t2">0912 008 315 · ghé 02/11</div></div>
+        <div class="li"><div class="t1">0912 771 204 <span class="tag s-warning">Chưa kích hoạt</span></div><div class="t2">Thu ngân tạo nhanh 13/11 · 31 điểm</div></div>
+      </div>
+      <div class="stack-lg">
+        <div class="card">
+          <div class="card-h"><div><h2>Nguyễn Quang Huy</h2><div class="sm muted">0912 345 678 · sinh 22/03/1994 · đăng ký 15/03/2026</div></div><div class="row"><span class="tag s-success">Đang hoạt động</span><button class="btn btn-danger-o btn-sm"><i data-lucide="lock"></i>Khóa tài khoản</button></div></div>
+          <div class="card-b grid g4">
+            <div class="kpi" style="padding:0"><div class="k">Hạng</div><div class="v">Bạc</div><div class="d muted">từ 01/11/2026</div></div>
+            <div class="kpi" style="padding:0"><div class="k">Chi tiêu 12 tháng</div><div class="v">7.850.000</div><div class="d muted">Vàng từ 20.000.000</div></div>
+            <div class="kpi" style="padding:0"><div class="k">Điểm</div><div class="v">270</div><div class="d muted">40 hết hạn 30/11</div></div>
+            <div class="kpi" style="padding:0"><div class="k">Lần ghé · gần nhất</div><div class="v">9</div><div class="d muted">14/11/2026</div></div>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="card-h"><h3>Sổ điểm</h3></div><div class="card-b">
+            <div class="tbl-wrap"><table class="tbl compact">
+              <thead><tr><th>Ngày</th><th>Nội dung</th><th class="num">Điểm</th></tr></thead>
+              <tbody>
+                <tr><td>14/11</td><td>HD-20261114-0012</td><td class="num success-t">+64</td></tr>
+                <tr><td>10/11</td><td>Đổi voucher 50.000 đ</td><td class="num danger-t">−100</td></tr>
+                <tr><td>07/11</td><td>HD-20261107-0031</td><td class="num success-t">+103</td></tr>
+                <tr><td>24/10</td><td>HD-20261024-0018</td><td class="num success-t">+163</td></tr>
+              </tbody>
+            </table></div>
+          </div></div>
+          <div class="card"><div class="card-h"><h3>Voucher</h3></div><div class="card-b">
+            <div class="tbl-wrap"><table class="tbl compact">
+              <thead><tr><th style="min-width:170px">Voucher</th><th>Nguồn</th><th>Hạn</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                <tr><td>Giảm 50.000 đ</td><td>Đổi điểm</td><td>10/12</td><td><span class="tag s-success">Còn hiệu lực</span></td></tr>
+                <tr><td>Giảm 10% tối đa 100.000</td><td>Đợt phát</td><td>30/11</td><td><span class="tag s-success">Còn hiệu lực</span></td></tr>
+                <tr><td>Tặng 1 Nem chua rán</td><td>Lên hạng</td><td>31/12</td><td><span class="tag s-success">Còn hiệu lực</span></td></tr>
+                <tr class="off"><td>Giảm 50.000 đ</td><td>Đổi điểm</td><td>—</td><td><span class="tag s-neutral">Đã dùng 24/10</span></td></tr>
+              </tbody>
+            </table></div>
+          </div></div>
+        </div>
+        <p class="hint">Khóa tài khoản vi phạm cần nhập lý do; tài khoản bị khóa không tích, không dùng điểm và voucher.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

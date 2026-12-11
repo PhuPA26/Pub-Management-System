@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.2.5</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.2.5" data-time="20:40">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Theo dõi ra món trong ca</h1><p class="ctx" data-ctx="Tự cập nhật"></p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="refresh-cw"></i>Làm mới</button></div>
+  </header>
+  <div class="content stack-lg">
+    <div class="grid g4">
+      <div class="card kpi"><div class="k">Dòng quá hạn</div><div class="v danger-t">2</div><div class="d muted">bếp nướng 1 · bếp nóng 1</div></div>
+      <div class="card kpi"><div class="k">Dòng sắp trễ</div><div class="v warning-t">3</div><div class="d muted">đã dùng ≥ 80% thời gian chuẩn</div></div>
+      <div class="card kpi"><div class="k">QR chờ quá 5 phút</div><div class="v">1</div><div class="d muted">S06 · 7 phút</div></div>
+      <div class="card kpi"><div class="k">Món đang bị chặn</div><div class="v">1</div><div class="d muted">Mực nướng sa tế · từ 20:31</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start">
+      <div>
+        <h3>Dòng đỏ và vàng của mọi bàn</h3>
+        <div class="tbl-wrap mt-2"><table class="tbl">
+          <thead><tr><th>Bàn</th><th>Món</th><th>Trạm</th><th>Gọi</th><th>Hạn ra món</th><th>Trạng thái dòng</th><th class="num">Còn / trễ</th></tr></thead>
+          <tbody>
+            <tr class="bad"><td class="b">S02</td><td>Mực nướng sa tế × 1</td><td>Bếp nướng</td><td>20:31</td><td>20:39</td><td><span class="tag s-info">Đang làm</span> <span class="tag s-danger">Quá hạn</span></td><td class="num danger-t b">−1 phút</td></tr>
+            <tr class="bad"><td class="b">B10</td><td>Gà rang muối × 1</td><td>Bếp nóng</td><td>20:19</td><td>20:39</td><td><span class="tag s-info">Đang làm</span> <span class="tag s-danger">Quá hạn</span></td><td class="num danger-t b">−1 phút</td></tr>
+            <tr class="warn"><td class="b">P02</td><td>Lẩu thái hải sản × 2</td><td>Bếp nóng</td><td>20:29</td><td>20:41</td><td><span class="tag s-info">Đang làm</span> <span class="tag s-warning">Sắp trễ</span></td><td class="num">1 phút</td></tr>
+            <tr class="warn"><td class="b">S05</td><td>Ba chỉ nướng × 2</td><td>Bếp nướng</td><td>20:28</td><td>20:42</td><td><span class="tag s-neutral">Chờ làm</span> <span class="tag s-warning">Sắp trễ</span></td><td class="num">2 phút</td></tr>
+            <tr class="warn"><td class="b">B15</td><td>Nem chua rán × 2</td><td>Bếp nóng</td><td>20:32</td><td>20:42</td><td><span class="tag s-info">Đang làm</span> <span class="tag s-warning">Sắp trễ</span></td><td class="num">2 phút</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="stack-lg">
+        <div class="card"><div class="card-h"><h3>Dòng QR chờ xác nhận quá 5 phút</h3></div><div class="card-b">
+          <div class="checklist"><div class="ci"><div class="grow"><b>S06 · Bia hơi × 6, Lạc rang tỏi × 1</b><div class="cap muted">Gửi 20:33 · phục vụ sân Nguyễn Thị Mai</div></div><span class="tag s-warning">Chờ xác nhận</span></div></div>
+          <button class="btn btn-secondary btn-sm mt-2"><i data-lucide="bell-ring"></i>Nhắc phục vụ sân</button>
+        </div></div>
+        <div class="card"><div class="card-h"><h3>Món đang bị chặn do hết tồn</h3></div><div class="card-b">
+          <div class="checklist"><div class="ci"><div class="grow"><b>Mực nướng sa tế</b><div class="cap muted">Tạm ngưng từ 20:31 · 3 lần gọi bị chặn trong ca</div></div><span class="tag s-danger">Tạm ngưng</span></div></div>
+          <p class="hint mt-2">Báo phục vụ để nói với khách ngay khi gọi. <a href="F1-3-5.html">Xem tình trạng bán của món</a>.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

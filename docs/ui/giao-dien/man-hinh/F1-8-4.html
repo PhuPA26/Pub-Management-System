@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặt bàn – Sông Quê</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+<style>
+  .bk { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; margin-top: -48px; position: relative; padding-bottom: 80px; }
+  .opt-card { display: flex; gap: 12px; align-items: center; border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 14px 16px; cursor: pointer; background: var(--surface); }
+  .opt-card svg { width: 26px; height: 26px; color: var(--brand-600); }
+  .opt-card b { display: block; } .opt-card small { color: var(--text-muted); font-size: 13px; }
+  .opt-card.on { border-color: var(--brand-600); background: var(--brand-100); box-shadow: inset 0 0 0 1px var(--brand-600); }
+  .pk { border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 14px; cursor: pointer; background: var(--surface); }
+  .pk.on { border-color: var(--accent-600); background: var(--accent-100); }
+  .pk b { display: block; } .pk .p { font-weight: 800; color: var(--brand-600); margin-top: 4px; } .pk small { color: var(--text-muted); font-size: 12.5px; }
+  .vip-only { display: none; } .is-vip .vip-only { display: block; }
+  .bk h2.sec-h { font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .bk h2.sec-h span { width: 28px; height: 28px; border-radius: 50%; background: var(--brand-700); color: #fff; font-size: 14px; display: inline-grid; place-items: center; }
+  @media (max-width: 960px) { .bk { grid-template-columns: 1fr; margin-top: 16px; } }
+</style>
+</head>
+<body data-screen="F1.8.4" data-frame="site">
+<div id="screen">
+  <section class="page-hero" style="background-image:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&q=70&auto=format&fit=crop')">
+    <div class="site-in" style="padding-bottom:96px">
+      <div class="eyebrow" style="color:var(--accent-500)">Đặt bàn</div>
+      <h1>Giữ chỗ trước, đến là có bàn</h1>
+      <p>Không cần đăng nhập. Quán xác nhận qua điện thoại trong 15 phút trong giờ mở cửa; yêu cầu gửi ngoài giờ được xử lý lúc 10:00 hôm sau.</p>
+    </div>
+  </section>
+
+  <div class="site-in bk is-vip" id="bk">
+    <div class="panel"><div class="panel-b" style="padding:28px">
+      <div class="banner b-info" id="who-guest"><i data-lucide="user-round"></i><div class="grow">Bạn đang đặt bàn với tư cách <b>khách</b>. <a href="F1-8-1.html#dang-nhap">Đăng nhập thành viên</a> để tự điền thông tin và tích điểm khi thanh toán.</div></div>
+      <div class="banner b-success" id="who-member" style="display:none"><i data-lucide="badge-check"></i><div class="grow">Đặt bằng tài khoản <b>Nguyễn Quang Huy</b> · Hạng Bạc. Thông tin liên hệ đã được điền sẵn.</div></div>
+
+      <h2 class="sec-h mt-6"><span>1</span>Chọn loại chỗ</h2>
+      <div class="grid g2 mt-3" id="kind">
+        <div class="opt-card" data-k="thuong"><i data-lucide="armchair"></i><div><b>Bàn thường</b><small>Tầng 1 hoặc sân vườn, 2–12 khách</small></div></div>
+        <div class="opt-card on" data-k="vip"><i data-lucide="door-open"></i><div><b>Phòng VIP tầng 2</b><small>10–20 khách, nhận trang trí tiệc</small></div></div>
+      </div>
+
+      <h2 class="sec-h mt-6"><span>2</span>Thời gian và số khách</h2>
+      <div class="form-grid mt-3">
+        <div class="field c4"><label>Ngày <span class="req">*</span></label><div class="select">Thứ Bảy 28/11/2026</div></div>
+        <div class="field c4"><label>Giờ đến <span class="req">*</span></label><div class="select">19:00</div></div>
+        <div class="field c4"><label>Số khách <span class="req">*</span></label><span class="stepper" style="width:100%;justify-content:space-between"><span>−</span><b>10</b><span>+</span></span></div>
+        <div class="field c12" id="zone"><label>Khu vực mong muốn</label><div class="opt-row"><span class="chip">Tầng 1</span><span class="chip">Sân vườn</span><span class="chip on">Phòng VIP</span><span class="chip">Quán xếp giúp</span></div><span class="hint">Quán chọn bàn cụ thể khi xác nhận. Giờ đến phải sau lúc gửi ít nhất 1 giờ.</span></div>
+      </div>
+
+      <div class="vip-only">
+        <h2 class="sec-h mt-6"><span>3</span>Trang trí phòng <span class="cap muted" style="background:none;color:var(--text-muted);width:auto;font-weight:500">không bắt buộc</span></h2>
+        <div class="grid g3 mt-3" id="pk">
+          <div class="pk"><b>Cơ bản</b><div class="p">300.000 đ</div><small>Đặt trước ít nhất 4 giờ</small></div>
+          <div class="pk on"><b>Sinh nhật</b><div class="p">800.000 đ</div><small>Bóng, chữ, bàn bánh · đặt trước 24 giờ</small></div>
+          <div class="pk"><b>Sự kiện</b><div class="p">1.500.000 đ</div><small>Backdrop, âm thanh · đặt trước 48 giờ</small></div>
+        </div>
+        <div class="field mt-3"><label>Yêu cầu trang trí</label><div class="textarea">Chữ "Happy Birthday Linh", bóng màu hồng và trắng</div></div>
+        <div class="banner b-warning mt-3"><i data-lucide="wallet"></i><div class="grow">Đặt cọc <b>400.000 đ</b> (50% phí trang trí) tại quầy hoặc chuyển khoản sau khi quán xác nhận. Hủy trước giờ hẹn từ 24 giờ được hoàn đủ cọc; hủy muộn hơn hoặc không đến thì quán giữ cọc.</div></div>
+      </div>
+
+      <h2 class="sec-h mt-6"><span id="n4">4</span>Thông tin liên hệ</h2>
+      <div class="form-grid mt-3">
+        <div class="field c6"><label>Họ tên <span class="req">*</span></label><div class="input">Nguyễn Quang Huy</div></div>
+        <div class="field c6"><label>Số điện thoại <span class="req">*</span></label><div class="input">0912 345 678</div></div>
+        <div class="field c12"><label>Ghi chú cho quán</label><div class="textarea"><span class="ph-t">Ví dụ: có người già, cần chỗ để xe ô tô</span></div></div>
+      </div>
+      <button class="btn btn-primary btn-block btn-xl mt-6"><i data-lucide="send"></i>Gửi yêu cầu đặt bàn</button>
+      <p class="hint center mt-2">Bấm gửi là bạn đồng ý để quán gọi điện xác nhận theo số điện thoại trên.</p>
+    </div></div>
+
+    <aside class="stack-lg">
+      <div class="panel"><div class="panel-b">
+        <h3>Đặt bàn của bạn</h3>
+        <p class="sm muted mt-2">Nhập số điện thoại đã dùng khi đặt để xem trạng thái. Hủy cần mã xác nhận gửi về số đó.</p>
+        <div class="row mt-3"><div class="input grow">0912 345 678</div><button class="btn btn-secondary">Tra cứu</button></div>
+        <div class="list mt-4">
+          <div class="li"><div class="t1"><span>28/11 · 19:00 · 10 khách</span><span class="tag s-warning">Chờ xác nhận</span></div><div class="t2">Phòng VIP · trang trí Sinh nhật · <a href="#">Hủy yêu cầu</a></div></div>
+          <div class="li"><div class="t1"><span>21/11 · 19:30 · 6 khách</span><span class="tag s-success">Đã xác nhận</span></div><div class="t2">Sân vườn · bàn S04 · <a href="#">Hủy đặt</a></div></div>
+          <div class="li"><div class="t1 muted"><span>07/11 · 18:30 · 4 khách</span><span class="tag s-neutral">Đã đến</span></div><div class="t2">Tầng 1</div></div>
+        </div>
+      </div></div>
+      <div class="panel"><div class="panel-b stack">
+        <div class="row"><i data-lucide="clock-3" class="success-t"></i><div><b>Mở cửa 10:00 – 24:00</b><div class="sm muted">Tất cả các ngày trong tuần</div></div></div>
+        <div class="row"><i data-lucide="phone-call" class="success-t"></i><div><b>0123 456 789</b><div class="sm muted">Gọi đặt bàn gấp trong vòng 1 giờ</div></div></div>
+        <div class="row"><i data-lucide="hourglass" class="success-t"></i><div><b>Giữ bàn 15 phút</b><div class="sm muted">Quá giờ hẹn 15 phút bàn được nhường cho khách khác</div></div></div>
+      </div></div>
+    </aside>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var bk = document.getElementById("bk");
+  var member = null; try { member = localStorage.getItem("sq-member"); } catch (e) {}
+  if (member) { document.getElementById("who-guest").style.display = "none"; document.getElementById("who-member").style.display = "flex"; }
+  document.getElementById("kind").onclick = function (e) {
+    var c = e.target.closest(".opt-card"); if (!c) return;
+    this.querySelectorAll(".opt-card").forEach(function (x) { x.classList.toggle("on", x === c); });
+    bk.classList.toggle("is-vip", c.dataset.k === "vip");
+    document.getElementById("n4").textContent = c.dataset.k === "vip" ? "4" : "3";
+  };
+  document.getElementById("pk").onclick = function (e) { var c = e.target.closest(".pk"); if (!c) return; this.querySelectorAll(".pk").forEach(function (x) { x.classList.toggle("on", x === c); }); };
+});
+</script>
+</body>
+</html>

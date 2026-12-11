@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.4.11</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.4.11" data-persona="qlB" data-time="18:44">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Tồn kho hiện tại</h1><p class="ctx" data-ctx="Tồn khả dụng = tồn sổ sách − lượng đang giữ cho order chưa thanh toán"></p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="file-spreadsheet"></i>Xuất Excel</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="search"><i data-lucide="search"></i><div class="input"><span class="ph-t">Tìm nguyên liệu</span></div></div>
+    <div class="chips"><span class="chip on">Tất cả</span><span class="chip">Dưới tối thiểu <span class="n">1</span></span><span class="chip">Hàng tươi</span><span class="chip">Có hạn sử dụng</span><span class="chip">Vật tư</span></div>
+  </div>
+  <div class="content stack-lg">
+    <div class="banner b-warning"><i data-lucide="party-popper"></i><div class="grow"><b>Thiếu vật tư cho tiệc đã xác nhận:</b> P02 ngày 15/11 cần 30 bóng bay xanh dương, tồn khả dụng 24. Nhập thêm trước 17:30 15/11.</div><button class="btn btn-secondary btn-sm">Lập đề nghị nhập</button></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Nguyên liệu</th><th>Lô · hạn dùng</th><th class="num">Tồn sổ sách</th><th class="num">Đang giữ</th><th class="num">Tồn khả dụng</th><th class="num">Tối thiểu</th><th>Cảnh báo</th></tr></thead>
+      <tbody>
+        <tr><td class="b">Bia Hà Nội chai 450 ml</td><td class="sm">BHN-260926 · 20/03/2027 · 214<br>BHN-261114 · 05/10/2027 · 120</td><td class="num">334 chai</td><td class="num">66</td><td class="num b">268 chai</td><td class="num">120</td><td></td></tr>
+        <tr><td class="b">Coca-Cola lon</td><td class="sm">COC-261020 · 05/12/2026 · 52<br>COC-261114 · 20/06/2027 · 48</td><td class="num">100 lon</td><td class="num">6</td><td class="num b">94 lon</td><td class="num">48</td><td><span class="tag s-warning">Cận hạn 1 lô</span></td></tr>
+        <tr><td class="b">Mực ống tươi</td><td class="sm muted">Hàng tươi</td><td class="num">2,1 kg</td><td class="num">0,6</td><td class="num b">1,5 kg</td><td class="num muted">—</td><td></td></tr>
+        <tr><td class="b">Thịt ba chỉ</td><td class="sm muted">Hàng tươi</td><td class="num">5,0 kg</td><td class="num">0,8</td><td class="num b">4,2 kg</td><td class="num muted">—</td><td></td></tr>
+        <tr><td class="b">Tôm sú đông lạnh</td><td class="sm">TOM-261110 · 10/12/2026 · 0,6<br>TOM-261114 · 14/02/2027 · 3,0</td><td class="num">3,6 kg</td><td class="num">0,3</td><td class="num b">3,3 kg</td><td class="num">2</td><td></td></tr>
+        <tr class="warn"><td class="b">Đậu phộng rang túi 500 g</td><td class="sm">DP-261101 · 10/02/2027 · 10</td><td class="num">10 túi</td><td class="num">1</td><td class="num b">9 túi</td><td class="num">12</td><td><span class="tag s-warning">Dưới tối thiểu</span></td></tr>
+        <tr><td class="b">Bóng bay xanh dương</td><td class="sm muted">Vật tư</td><td class="num">24 cái</td><td class="num">0</td><td class="num b">24 cái</td><td class="num">50</td><td><span class="tag s-danger">Thiếu cho tiệc</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">Số liệu bia lúc 18:44 khớp mẫu 01: 240 tồn đầu + 120 nhập − 26 đã trừ theo hóa đơn = 334; các bàn đang giữ 66.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.6.3</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.6.3" data-time="20:10">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Điều chuyển vai và khu vực trong ca</h1><p class="ctx" data-ctx="Chỉ ca đang diễn ra"></p></div>
+  </header>
+  <div class="content">
+    <div class="split-r">
+      <div class="stack-lg">
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Nhân viên</th><th>Vị trí</th><th>Vai trong ca / khu vực hiện tại</th><th>Từ</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="b">Đặng Thu Hằng</td><td>Thu ngân</td><td><span class="tag s-brand nodot">Phụ trách bàn</span></td><td>16:00</td><td class="num"><button class="btn btn-text btn-sm">Điều chuyển</button></td></tr>
+            <tr><td class="b">Lê Thị Hoa</td><td>Thu ngân</td><td><span class="tag s-brand nodot">Thanh toán</span></td><td>16:00</td><td class="num"><button class="btn btn-text btn-sm">Điều chuyển</button></td></tr>
+            <tr><td class="b">Trần Văn Nam</td><td>Phục vụ</td><td>Tầng 1</td><td>16:00</td><td class="num"><button class="btn btn-text btn-sm">Điều chuyển</button></td></tr>
+            <tr><td class="b">Phạm Thu Trang</td><td>Phục vụ</td><td>Tầng 1</td><td>16:00</td><td class="num"><button class="btn btn-text btn-sm">Điều chuyển</button></td></tr>
+            <tr><td class="b">Nguyễn Thị Mai</td><td>Phục vụ</td><td>Sân</td><td>16:00</td><td class="num"><button class="btn btn-text btn-sm">Điều chuyển</button></td></tr>
+            <tr class="sel"><td class="b">Đinh Thu Hà<span class="sub">bán thời gian</span></td><td>Phục vụ</td><td>Tầng 2</td><td>16:00</td><td class="num"><span class="tag s-warning">Đang sửa</span></td></tr>
+            <tr class="off"><td colspan="5" class="center sm">… 3 phục vụ ca B khác</td></tr>
+          </tbody>
+        </table></div>
+        <div class="card"><div class="card-h"><h3>Đã điều chuyển trong ca</h3></div><div class="card-b">
+          <div class="empty" style="padding:16px"><p>Chưa có điều chuyển nào trong ca B.</p></div>
+        </div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Đinh Thu Hà · phục vụ</h3></div>
+        <div class="card-b stack">
+          <div class="field"><label>Khu vực hiện tại</label><div class="input" style="background:var(--bg)">Tầng 2</div></div>
+          <div class="field"><label>Khu vực mới <span class="req">*</span></label><div class="seg"><span>Tầng 1</span><span class="on">Sân</span><span>Tầng 2</span></div></div>
+          <div class="field"><label>Hiệu lực từ <span class="req">*</span></label><div class="select">20:15</div></div>
+          <div class="field"><label>Lý do <span class="req">*</span></label><div class="textarea">Tầng 2 chỉ còn 1 phòng có khách, sân đang đông</div></div>
+          <p class="hint">Từ 20:15, app của Hà chỉ hiện bàn khu Sân và nhận thông báo của sân. Phòng tầng 2 còn khách cần giao cho người khác bằng một lần điều chuyển nữa, ví dụ thêm Tầng 2 cho Phạm Thu Trang.</p>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Hủy</button><button class="btn btn-primary">Lưu điều chuyển</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

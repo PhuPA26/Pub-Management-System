@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.0.2</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+<style> .pane { display: none; } .pane.on { display: block; } .tabs .tab { cursor: pointer; } </style>
+</head>
+<body data-screen="F1.0.2" data-time="10:20">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Tài khoản và phân quyền</h1><p class="ctx">23 tài khoản cá nhân · 5 tài khoản máy của quán</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="user-plus"></i>Tạo tài khoản cá nhân</button><button class="btn btn-secondary"><i data-lucide="monitor-smartphone"></i>Thêm máy</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="tabs" id="tabs" style="border:0"><span class="tab" data-p="ca-nhan">Tài khoản cá nhân <span class="n">23</span></span><span class="tab on" data-p="may">Máy của quán <span class="n">5</span></span></div>
+  </div>
+  <div class="content">
+
+    <section class="pane on" id="p-may">
+      <div class="split">
+        <div class="list">
+          <div class="list-h">Máy đặt tại quán</div>
+          <div class="li on"><div class="t1"><span><i data-lucide="monitor" class="ic-sm"></i> Máy thu ngân</span><span class="tag s-success">Đang mở</span></div><div class="t2">may.thungan · 2 máy tại quầy · trực: Lê Thị Hoa</div></div>
+          <div class="li"><div class="t1"><span><i data-lucide="tablet-smartphone" class="ic-sm"></i> Máy phục vụ</span><span class="tag s-success">Đang mở</span></div><div class="t2">may.phucvu · 6 máy tính bảng</div></div>
+          <div class="li"><div class="t1"><span><i data-lucide="chef-hat" class="ic-sm"></i> Máy bếp</span><span class="tag s-success">Đang mở</span></div><div class="t2">may.bep · màn bếp nóng, bếp nướng</div></div>
+          <div class="li"><div class="t1"><span><i data-lucide="beer" class="ic-sm"></i> Máy quầy bar</span><span class="tag s-success">Đang mở</span></div><div class="t2">may.bar · 1 màn tại quầy bar</div></div>
+          <div class="li"><div class="t1"><span><i data-lucide="package" class="ic-sm"></i> Máy kho</span><span class="tag s-neutral">Đã khóa máy</span></div><div class="t2">may.kho · máy tính phòng kho</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div><h2>Máy thu ngân</h2><div class="muted sm">Tài khoản máy may.thungan · dùng chung cho thu ngân trong ca</div></div><span class="tag s-success">Đang mở</span></div>
+          <div class="card-b">
+            <div class="fs"><div class="fs-t">Thiết bị được đăng nhập</div></div>
+            <div class="tbl-wrap"><table class="tbl compact">
+              <thead><tr><th>Thiết bị</th><th>Vị trí</th><th>Đăng nhập gần nhất</th><th></th></tr></thead>
+              <tbody>
+                <tr><td class="b">QUAY-01</td><td>Quầy thu ngân, xếp bàn</td><td>14/11 15:52 · Đặng Thu Hằng</td><td class="right"><button class="btn btn-text btn-sm">Gỡ máy</button></td></tr>
+                <tr><td class="b">QUAY-02</td><td>Quầy thu ngân, thanh toán</td><td>14/11 15:50 · Lê Thị Hoa</td><td class="right"><button class="btn btn-text btn-sm">Gỡ máy</button></td></tr>
+              </tbody>
+            </table></div>
+            <p class="hint mt-2">Tài khoản máy chỉ đăng nhập được trên thiết bị đã gắn ở đây. Máy lạ cần chủ quán gắn thêm.</p>
+
+            <div class="fs mt-6"><div class="fs-t">Chức năng của máy</div></div>
+            <div class="row wrap" style="gap:8px">
+              <span class="chip">Sơ đồ bàn và xếp bàn</span><span class="chip">Đặt bàn và danh sách chờ</span><span class="chip">Chuyển, gộp, tách bàn</span><span class="chip">Hóa đơn và thanh toán</span><span class="chip">Tách hóa đơn</span><span class="chip">Tra cứu, in lại hóa đơn</span><span class="chip">Hoàn tiền</span><span class="chip">Thu và hoàn cọc decor</span><span class="chip">Chốt ca thu ngân</span>
+            </div>
+
+            <div class="fs mt-6"><div class="fs-t">Người được trực máy</div></div>
+            <div class="form-grid">
+              <div class="field c6"><label>Vị trí được nhận máy <span class="req">*</span></label><div class="select">Thu ngân</div><span class="hint">Chỉ người có lịch ca vị trí này trong ngày mới chọn được tên khi nhận máy.</span></div>
+              <div class="field c6"><label>Khi đổi người trực</label><div class="select">Nhập mã PIN cá nhân 4 số</div><span class="hint">Mỗi thao tác ghi theo người đang trực máy.</span></div>
+              <div class="field c6"><label>Tự khóa màn hình khi không thao tác</label><div class="row"><div class="input num" style="width:90px">15</div><span class="sm muted">phút</span></div></div>
+              <div class="field c6"><label>Mật khẩu của máy</label><div class="row"><div class="input grow">••••••••</div><button class="btn btn-secondary"><i data-lucide="key-round"></i>Đặt lại</button></div></div>
+            </div>
+            <p class="hint mt-3">Trong ca B, người phụ trách bàn và người thanh toán là hai người khác nhau theo lịch ca; quyền xếp bàn đi theo người trực có vai phụ trách bàn.</p>
+          </div>
+          <div class="card-f"><button class="btn btn-danger-o"><i data-lucide="lock"></i>Khóa máy</button><span class="grow"></span><button class="btn btn-text">Hủy thay đổi</button><button class="btn btn-primary">Lưu</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-ca-nhan">
+      <div class="split">
+        <div class="list">
+          <div class="list-h">Tài khoản cá nhân</div>
+          <div class="li"><div class="t1">Phạm Quốc Hưng <span class="tag s-brand">Chủ quán</span></div><div class="t2">hung.pq</div></div>
+          <div class="li"><div class="t1">Đỗ Minh Tuấn <span class="tag s-info">Quản lý ca</span></div><div class="t2">tuan.dm</div></div>
+          <div class="li"><div class="t1">Bùi Thanh Sơn <span class="tag s-info">Quản lý ca</span></div><div class="t2">son.bt</div></div>
+          <div class="li on"><div class="t1">Trần Văn Nam <span class="tag s-neutral">Nhân viên</span></div><div class="t2">nam.tv · Phục vụ</div></div>
+          <div class="li"><div class="t1">Lê Thị Hoa <span class="tag s-neutral">Nhân viên</span></div><div class="t2">hoa.lt · Thu ngân</div></div>
+          <div class="li"><div class="t1">Hoàng Văn Bình <span class="tag s-neutral">Nhân viên</span></div><div class="t2">binh.hv · Bếp trưởng</div></div>
+          <div class="li"><div class="t1 muted">Phạm Văn Đức <span class="tag s-danger">Đã khóa</span></div><div class="t2">duc.pv · nghỉ việc từ 31/10/2026</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div><h2>Trần Văn Nam</h2><div class="muted sm">Hồ sơ NV-011 · Phục vụ · vào làm 15/06/2024</div></div><span class="tag s-success">Hoạt động</span></div>
+          <div class="card-b">
+            <div class="form-grid">
+              <div class="field c4"><label>Tên đăng nhập <span class="req">*</span></label><div class="input">nam.tv</div></div>
+              <div class="field c4"><label>Loại tài khoản <span class="req">*</span></label><div class="seg"><span class="on">Nhân viên</span><span>Quản lý ca</span><span>Chủ quán</span></div></div>
+              <div class="field c4"><label>Mã PIN trực máy</label><div class="input">••••</div><span class="hint">Dùng khi nhận máy của quán</span></div>
+            </div>
+            <div class="fs mt-6"><div class="fs-t">Tài khoản nhân viên được xem</div></div>
+            <div class="checklist">
+              <div class="ci"><span class="check on"></span><span class="grow">Lịch làm đã công bố, xin đổi ca, đăng ký ca tuần sau</span></div>
+              <div class="ci"><span class="check on"></span><span class="grow">Giờ công, lỗi đang ghi nhận (đi muộn, về sớm, quên chấm, hủy món)</span></div>
+              <div class="ci"><span class="check on"></span><span class="grow">Lương tạm tính theo giờ công và lịch sử nhận lương</span></div>
+              <div class="ci"><span class="check on"></span><span class="grow">Chấm công trên máy chấm công tại quầy</span></div>
+            </div>
+            <div class="fs mt-6"><div class="fs-t">Máy của quán được nhận</div></div>
+            <div class="row wrap" style="gap:8px"><span class="chip on">Máy phục vụ</span><span class="chip">Máy thu ngân</span><span class="chip">Máy bếp</span><span class="chip">Máy quầy bar</span><span class="chip">Máy kho</span></div>
+            <p class="hint mt-2">Lấy theo vị trí trong hồ sơ; điều chuyển trong ca do quản lý ca làm trên lịch ca.</p>
+          </div>
+          <div class="card-f"><button class="btn btn-danger-o"><i data-lucide="lock"></i>Khóa tài khoản</button><button class="btn btn-secondary"><i data-lucide="key-round"></i>Đặt lại mật khẩu</button><span class="grow"></span><button class="btn btn-primary">Lưu tài khoản</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("tabs").onclick = function (e) {
+    var t = e.target.closest(".tab"); if (!t) return;
+    this.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+    document.querySelectorAll(".pane").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + t.dataset.p); });
+  };
+});
+</script>
+</body>
+</html>

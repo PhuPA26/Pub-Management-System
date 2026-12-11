@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trang cá nhân – Sông Quê</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+<style>
+  .me-hero { display: flex; gap: 18px; align-items: center; }
+  .me-hero .avatar { width: 64px; height: 64px; font-size: 22px; background: var(--brand-700); color: var(--accent-500); }
+  .next-shift { background: linear-gradient(135deg, #2A6B45, #143D25); color: #fff; border: 0; }
+  .next-shift .k { color: rgba(255,255,255,.75) !important; } .next-shift .v { color: var(--accent-500) !important; }
+  .pane { display: none; } .pane.on { display: block; }
+  .tabs .tab { cursor: pointer; }
+</style>
+</head>
+<body data-screen="F1.6.8" data-time="15:40">
+<div id="screen">
+  <header class="ph">
+    <div class="me-hero"><span class="avatar">TN</span><div><h1>Trần Văn Nam</h1><p class="ctx">NV-011 · Phục vụ chính thức · khu Tầng 1 · vào làm 15/06/2024</p></div></div>
+    <div class="acts"><a class="btn btn-secondary" href="F1-6-5.html"><i data-lucide="arrow-left-right"></i>Xin đổi ca</a><a class="btn btn-primary" href="F1-6-10.html"><i data-lucide="calendar-plus"></i>Đăng ký ca tuần sau</a></div>
+  </header>
+  <div class="content stack-lg">
+    <div class="grid g4">
+      <div class="card kpi next-shift"><div class="k">Ca tiếp theo</div><div class="v">16:00 hôm nay</div><div class="d">Ca B · Tầng 1 · bắt đầu sau 20 phút</div></div>
+      <div class="card kpi"><div class="k">Giờ công tháng 11</div><div class="v">86 giờ 30</div><div class="d muted">11 ca, tính đến 13/11</div></div>
+      <div class="card kpi"><div class="k">Lỗi tháng này</div><div class="v warning-t">2</div><div class="d muted">1 đi muộn · 1 hủy món</div></div>
+      <div class="card kpi"><div class="k">Lương tạm tính</div><div class="v">2.162.500 đ</div><div class="d muted">Chốt và trả ngày 05/12</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h" style="padding-bottom:0"><div class="tabs" id="tabs" style="border:0;width:100%"><span class="tab on" data-p="lich">Lịch làm</span><span class="tab" data-p="cong">Công và lỗi</span><span class="tab" data-p="luong">Lương</span></div></div>
+      <div class="card-b">
+
+        <section class="pane on" id="p-lich">
+          <div class="row between"><h3>Tuần 09/11 – 15/11/2026</h3><div class="seg"><span>‹</span><span class="on">Tuần này</span><span>Tuần sau ›</span></div></div>
+          <div class="cal mt-3" style="grid-template-columns:repeat(7,1fr)">
+            <div class="ch">T2 09/11</div><div class="ch">T3 10/11</div><div class="ch">T4 11/11</div><div class="ch">T5 12/11</div><div class="ch">T6 13/11</div><div class="ch" style="background:var(--accent-100)">T7 14/11 · hôm nay</div><div class="ch">CN 15/11</div>
+            <div><span class="cell-pill">Ca B · Tầng 1</span><span class="cap muted">16:00–24:00</span></div>
+            <div><span class="cell-pill">Ca B · Tầng 1</span><span class="cap muted">16:00–24:00</span></div>
+            <div><span class="cell-pill off">Nghỉ</span></div>
+            <div><span class="cell-pill">Ca B · Tầng 1</span><span class="cap muted">16:00–24:00</span></div>
+            <div><span class="cell-pill">Ca B · Tầng 1</span><span class="cap muted">16:00–24:00</span></div>
+            <div style="background:var(--accent-100)"><span class="cell-pill">Ca B · Tầng 1</span><span class="cap b">Bắt đầu sau 20 phút</span></div>
+            <div><span class="cell-pill">Ca B · Tầng 1</span><span class="cap muted">16:00–24:00</span></div>
+          </div>
+          <p class="hint mt-3">Chỉ hiện lịch đã được chủ quán công bố. Muốn đổi ca, gửi phiếu xin đổi ca để quản lý ca duyệt.</p>
+        </section>
+
+        <section class="pane" id="p-cong">
+          <h3>Lỗi đang ghi nhận trong tháng 11</h3>
+          <div class="tbl-wrap mt-3"><table class="tbl">
+            <thead><tr><th>Ngày</th><th>Lỗi</th><th>Chi tiết</th><th>Ảnh hưởng</th><th>Người ghi nhận</th></tr></thead>
+            <tbody>
+              <tr class="warn"><td>10/11</td><td><span class="tag s-warning">Đi muộn</span></td><td>Chấm vào 16:05, ca bắt đầu 16:00</td><td>Trừ 5 phút công</td><td class="sm">Hệ thống chấm công</td></tr>
+              <tr><td>06/11</td><td><span class="tag s-danger">Hủy món sau chế biến</span></td><td>Gọi trùng 1 Ngô chiên bơ bàn B07</td><td>Ghi nhận, không trừ công</td><td class="sm">Đỗ Minh Tuấn duyệt</td></tr>
+            </tbody>
+          </table></div>
+          <h3 class="mt-6">Chấm công gần đây</h3>
+          <div class="tbl-wrap mt-3"><table class="tbl">
+            <thead><tr><th>Ngày</th><th>Ca</th><th>Vào</th><th>Ra</th><th class="num">Giờ công</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              <tr><td>13/11</td><td>B · Tầng 1</td><td>15:57</td><td>00:03</td><td class="num">8 giờ 00</td><td></td></tr>
+              <tr><td>12/11</td><td>B · Tầng 1</td><td>16:00</td><td>23:58</td><td class="num">7 giờ 58</td><td></td></tr>
+              <tr class="warn"><td>10/11</td><td>B · Tầng 1</td><td>16:05</td><td>00:01</td><td class="num">7 giờ 55</td><td><span class="tag s-warning">Đi muộn 5 phút</span></td></tr>
+              <tr><td>09/11</td><td>B · Tầng 1</td><td>15:58</td><td>00:00</td><td class="num">8 giờ 00</td><td></td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint mt-3">Thấy sai giờ chấm hoặc quên chấm? Báo quản lý ca để bổ sung kèm lý do.</p>
+        </section>
+
+        <section class="pane" id="p-luong">
+          <div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
+            <div>
+              <h3>Lương tạm tính tháng 11/2026</h3>
+              <div class="totals mt-3" style="font-size:15px">
+                <div class="ln"><span>Giờ công đã chấm (11 ca, đến 13/11)</span><b>86 giờ 30 phút</b></div>
+                <div class="ln"><span>Lương theo giờ</span><b>25.000 đ</b></div>
+                <div class="ln"><span>Giờ làm thêm đã được xác nhận</span><b>0</b></div>
+                <div class="ln"><span>Phút đi muộn</span><span class="muted">đã trừ vào giờ công</span></div>
+                <div class="ln sum"><span>Tạm tính</span><span>2.162.500 đ</span></div>
+              </div>
+              <div class="banner mt-4"><i data-lucide="info"></i><div class="grow">Số tạm tính tăng dần theo giờ chấm công. Chủ quán chốt bảng công cuối tháng và trả lương ngày 05 tháng sau.</div></div>
+            </div>
+            <div>
+              <h3>Các tháng trước</h3>
+              <div class="tbl-wrap mt-3"><table class="tbl">
+                <thead><tr><th>Tháng</th><th class="num">Giờ công</th><th class="num">Thực nhận</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                  <tr><td>10/2026</td><td class="num">204 giờ</td><td class="num">5.100.000 đ</td><td><span class="tag s-success">Đã trả 05/11</span></td></tr>
+                  <tr><td>09/2026</td><td class="num">198 giờ</td><td class="num">4.950.000 đ</td><td><span class="tag s-success">Đã trả 05/10</span></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("tabs").onclick = function (e) {
+    var t = e.target.closest(".tab"); if (!t) return;
+    this.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+    document.querySelectorAll(".pane").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + t.dataset.p); });
+  };
+  if (location.hash) { var t = document.querySelector('.tab[data-p="' + location.hash.slice(1) + '"]'); t && t.click(); }
+});
+</script>
+</body>
+</html>

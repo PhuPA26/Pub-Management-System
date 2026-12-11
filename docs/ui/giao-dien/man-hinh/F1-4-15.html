@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.4.15</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.4.15" data-day="Thứ Hai 16/11/2026" data-time="09:00">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Phiếu điều chỉnh kho</h1><p class="ctx">Sửa sai của chứng từ gốc bằng phiếu mới; không sửa, không xóa chứng từ gốc</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="plus"></i>Lập phiếu điều chỉnh</button></div>
+  </header>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="list-h">Phiếu điều chỉnh</div>
+        <div class="li on"><div class="t1">ĐC-20261116-01 <span class="tag s-warning">Nháp</span></div><div class="t2">Đơn giá PN-20261114-03 · tôm sú</div></div>
+        <div class="li"><div class="t1">ĐC-20261114-01 <span class="tag s-success">Đã ghi sổ</span></div><div class="t2">Từ kiểm kê KK-20261114-01 · bia −2 chai · tự lập</div></div>
+        <div class="li"><div class="t1">ĐC-20261109-01 <span class="tag s-success">Đã ghi sổ</span></div><div class="t2">Số lượng PN-20261108-01 · thịt ba chỉ</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>ĐC-20261116-01</h2><div class="muted sm">Lập bởi Vũ Văn Hải · 16/11/2026 09:00</div></div><span class="tag s-warning">Nháp</span></div>
+        <div class="card-b">
+          <div class="form-grid">
+            <div class="field c6"><label>Chứng từ gốc bị ghi sai <span class="req">*</span></label><div class="select">PN-20261114-03 · Kho đông lạnh Hải Hà</div><span class="hint">Chọn phiếu nhập, phiếu trả nhà cung cấp hoặc phiếu hủy.</span></div>
+            <div class="field c6"><label>Loại điều chỉnh <span class="req">*</span></label><div class="seg"><span>Số lượng</span><span class="on">Đơn giá</span></div></div>
+            <div class="field c12"><label>Lý do <span class="req">*</span></label><div class="input">Nhà cung cấp xuất hóa đơn 370.000 đ/kg, phiếu nhập ghi nhầm 380.000 đ/kg</div></div>
+          </div>
+          <div class="tbl-wrap mt-4"><table class="tbl">
+            <thead><tr><th>Nguyên liệu</th><th>Lô</th><th class="num">Trên chứng từ gốc</th><th class="num">Đúng</th><th class="num">Chênh</th><th class="num">Giá trị chênh</th></tr></thead>
+            <tbody>
+              <tr><td class="b">Tôm sú đông lạnh</td><td>TOM-261114</td><td class="num">380.000 đ/kg × 3,0</td><td class="num edit b">370.000 đ/kg</td><td class="num">−10.000 đ/kg</td><td class="num">−30.000 đ</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint mt-2">Ghi sổ phiếu điều chỉnh đơn giá thì giá vốn bình quân của tôm sú được tính lại.</p>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Xóa nháp</button><button class="btn btn-primary"><i data-lucide="save"></i>Lưu phiếu điều chỉnh</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.4.6</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.4.6" data-day="Thứ Hai 16/11/2026" data-time="11:05">
+<div id="screen">
+  <header class="ph">
+    <div><div class="breadcrumb">Phiếu xuất hủy › <b>HU-20261116-01</b></div><h1 class="mt-2">Phiếu xuất hủy hàng hỏng</h1><p class="ctx">Hàng hỏng, đổ vỡ phát sinh trong ngày · thủ kho lập, quản lý ca xác nhận</p></div>
+    <div class="acts"><span class="tag s-warning">Chờ xác nhận</span></div>
+  </header>
+  <div class="content">
+    <div class="split-r">
+      <div class="card">
+        <div class="doc-meta">
+          <div><div class="k">Số phiếu</div><div class="v">HU-20261116-01</div></div>
+          <div><div class="k">Lập lúc</div><div class="v">16/11/2026 10:55</div></div>
+          <div><div class="k">Người lập</div><div class="v">Vũ Văn Hải</div></div>
+          <div><div class="k">Người xác nhận</div><div class="v muted">Quản lý ca A</div></div>
+        </div>
+        <div class="card-b" style="padding-top:0">
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>Nguyên liệu</th><th>Lô</th><th class="num">Tồn sổ sách</th><th class="num">Đang giữ</th><th class="num">SL hủy</th><th>Lý do</th><th class="num">Giá trị (giá vốn)</th></tr></thead>
+            <tbody>
+              <tr><td class="b">Bia Hà Nội chai 450 ml</td><td>BHN-260926</td><td class="num">52</td><td class="num">0</td><td class="num edit b">3</td><td>Rơi két khi chuyển ra quầy bar</td><td class="num">36.666 đ</td></tr>
+              <tr class="bad"><td class="b">Coca-Cola lon</td><td>COC-261114</td><td class="num">48</td><td class="num">46</td><td class="num"><div class="input sm num err">4</div></td><td>Móp lon</td><td class="num">36.668 đ</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="6">Tổng giá trị hủy</td><td class="num">73.334 đ</td></tr></tfoot>
+          </table></div>
+          <p class="errmsg mt-2"><i data-lucide="alert-circle"></i>Coca-Cola lon chỉ hủy được tối đa 2 lon: tồn sổ sách 48 − đang giữ 46. Chờ các bàn thanh toán hoặc giảm số lượng.</p>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Trả lại thủ kho sửa</button><button class="btn btn-primary"><i data-lucide="check"></i>Xác nhận hủy</button></div>
+      </div>
+      <div class="card"><div class="card-b">
+        <h3>Ảnh hưởng khi xác nhận</h3>
+        <ul class="sm mt-2" style="padding-left:18px;line-height:24px;margin:8px 0 0">
+          <li>Trừ tồn sổ sách theo lô đã chọn.</li>
+          <li>Món dùng nguyên liệu này tự tạm ngưng nếu số phần còn bán về 0.</li>
+          <li>Báo thủ kho khi tồn dưới mức tối thiểu.</li>
+          <li>Ghi vào báo cáo kiểm soát thất thoát.</li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

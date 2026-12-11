@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.1.3</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.1.3" data-time="19:40">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Chuyển và gộp bàn</h1><p class="ctx" data-ctx="Bạn được chuyển, gộp bàn thường tầng 1 và sân"></p></div>
+  </header>
+  <div class="content">
+    <div class="row between">
+      <div class="seg"><span>Chuyển bàn</span><span class="on">Gộp bàn</span></div>
+      <span class="hint">Chuyển: bàn đích phải <b>Trống</b>. Gộp: bàn đích đang phục vụ. Chuyển giữa bàn thường và phòng VIP chỉ quản lý ca làm.</span>
+    </div>
+    <div class="grid mt-4" style="grid-template-columns:1fr 80px 1fr;align-items:start">
+      <div class="card">
+        <div class="card-h"><h3>Bàn nguồn</h3><span class="tag s-brand">Đang phục vụ</span></div>
+        <div class="card-b">
+          <div class="row"><span style="font-size:36px;font-weight:800;color:var(--brand-700)">B07</span><span class="muted sm">4 chỗ · 3 khách · vào 19:02<br>Order OD-20261114-044 · 4 dòng · tạm tính 412.000 đ</span></div>
+          <div class="tbl-wrap mt-3"><table class="tbl compact"><tbody>
+            <tr><td>Bia Hà Nội chai</td><td class="num">8</td><td><span class="tag s-neutral">Đã phục vụ</span></td></tr>
+            <tr><td>Nem chua rán</td><td class="num">1</td><td><span class="tag s-neutral">Đã phục vụ</span></td></tr>
+            <tr><td>Ba chỉ nướng</td><td class="num">1</td><td><span class="tag s-info">Đang làm</span></td></tr>
+            <tr><td>Lạc rang tỏi</td><td class="num">1</td><td><span class="tag s-neutral">Chờ làm</span></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div style="display:grid;place-items:center;height:240px"><span class="btn-icon" style="width:56px;height:56px"><i data-lucide="arrow-right"></i></span></div>
+      <div class="card">
+        <div class="card-h"><h3>Bàn đích</h3><span class="muted sm">Chọn một bàn đang phục vụ</span></div>
+        <div class="card-b">
+          <div class="tables">
+            <div class="tcard t-serving sel"><div class="code">B08</div><div class="seat">4 chỗ · 2 khách</div><span class="tag s-brand">Đang phục vụ</span><div class="meta muted">Cùng nhóm bạn</div></div>
+            <div class="tcard t-serving"><div class="code">B06</div><div class="seat">6 chỗ · 5 khách</div><span class="tag s-brand">Đang phục vụ</span></div>
+            <div class="tcard t-pay dim"><div class="code">B04</div><div class="seat">6 chỗ</div><span class="tag s-warning">Chờ thanh toán</span></div>
+            <div class="tcard t-serving dim"><div class="code">P02</div><div class="seat">Phòng VIP</div><span class="tag s-brand">Đang phục vụ</span><div class="meta muted">Chỉ quản lý ca</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-4"><div class="card-b">
+      <h3>Sau khi gộp B07 vào B08</h3>
+      <ul class="sm mt-2" style="margin:8px 0 0;padding-left:20px;line-height:26px">
+        <li>4 dòng order của B07 chuyển sang order OD-20261114-041 của B08; số bàn trên phiếu bếp và bar đổi thành <b>B08</b>.</li>
+        <li>B07 chuyển <span class="tag s-neutral">Chờ dọn</span>, B08 có 5 khách.</li>
+        <li>Hóa đơn tạm đã in của B08 (nếu có) bị hủy, thu ngân in lại khi khách thanh toán.</li>
+      </ul>
+    </div>
+    <div class="card-f"><button class="btn btn-text">Hủy</button><button class="btn btn-primary"><i data-lucide="git-merge"></i>Gộp B07 vào B08</button></div></div>
+  </div>
+</div>
+</body>
+</html>

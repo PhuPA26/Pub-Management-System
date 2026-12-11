@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài khoản của tôi – Sông Quê</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.8.2" data-frame="site" data-member="Anh Huy">
+<div id="screen">
+  <div class="site-in acc">
+    <aside class="acc-side">
+      <div class="member">
+        <div class="row between"><span class="logo-word" style="font-size:20px">Sông Quê Club</span><i data-lucide="qr-code"></i></div>
+        <div class="lv mt-4">Hạng Bạc</div>
+        <div class="sm" style="opacity:.85">Nguyễn Quang Huy · 0912 345 678</div>
+        <div class="qr mt-4" style="width:120px;height:120px;border-width:6px"></div>
+        <div class="cap mt-2" style="opacity:.8">Đưa mã này cho thu ngân để tích điểm và dùng voucher</div>
+      </div>
+      <nav class="acc-nav">
+        <a class="on" href="F1-8-2.html"><i data-lucide="id-card"></i>Tài khoản của tôi</a>
+        <a href="F1-8-3.html"><i data-lucide="ticket"></i>Ví voucher và đổi điểm</a>
+        <a href="F1-8-4.html"><i data-lucide="calendar-check"></i>Đặt bàn của tôi</a>
+        <a href="#"><i data-lucide="key-round"></i>Đổi mật khẩu</a>
+        <a href="#" id="del-acc" style="color:var(--danger)"><i data-lucide="user-x"></i>Xóa tài khoản</a>
+      </nav>
+    </aside>
+
+    <div>
+      <div class="acc-h"><div><div class="eyebrow">Xin chào, anh Huy</div><h1>Tài khoản của tôi</h1></div><a class="btn btn-primary" href="F1-8-4.html"><i data-lucide="calendar-check"></i>Đặt bàn</a></div>
+
+      <div class="grid g3">
+        <div class="card kpi"><div class="k">Điểm hiện có</div><div class="v">270</div><div class="d warning-t">40 điểm hết hạn ngày 30/11</div></div>
+        <div class="card kpi"><div class="k">Voucher còn hạn</div><div class="v">3</div><div class="d"><a href="F1-8-3.html">Xem ví voucher</a></div></div>
+        <div class="card kpi"><div class="k">Lần ghé</div><div class="v">9</div><div class="d muted">Gần nhất 14/11/2026</div></div>
+      </div>
+
+      <div class="card mt-4"><div class="card-b">
+        <div class="row between"><h3>Hạng thành viên</h3><span class="tag s-brand">Khách quen từ 01/11/2026</span></div>
+        <div class="row between sm mt-4"><span>Chi tiêu 12 tháng: <b>7.850.000 đ</b></span><span class="muted">Hạng Vàng từ 20.000.000 đ</span></div>
+        <div class="progress mt-2" style="height:10px"><i style="width:39%"></i></div>
+        <p class="sm muted mt-2">Còn <b style="color:var(--text)">12.150.000 đ</b> để lên Vàng. Hạng xét lại vào ngày 01 hằng tháng.</p>
+      </div></div>
+
+      <div class="card mt-4">
+        <div class="card-h"><div class="tabs" style="border:0"><span class="tab on">Sổ điểm</span><span class="tab">Hóa đơn</span></div></div>
+        <div class="card-b">
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>Ngày</th><th>Nội dung</th><th class="num">Số tiền</th><th class="num">Điểm</th></tr></thead>
+            <tbody>
+              <tr><td>14/11/2026</td><td>Hóa đơn HD-20261114-0012 · Sân</td><td class="num">642.000 đ</td><td class="num success-t b">+64</td></tr>
+              <tr><td>10/11/2026</td><td>Đổi voucher giảm 50.000 đ</td><td class="num muted">—</td><td class="num danger-t b">−100</td></tr>
+              <tr><td>07/11/2026</td><td>Hóa đơn HD-20261107-0031 · Tầng 1</td><td class="num">1.036.000 đ</td><td class="num success-t b">+103</td></tr>
+              <tr><td>24/10/2026</td><td>Hóa đơn HD-20261024-0018 · Phòng P03 <span class="cap muted">(không tính phí trang trí)</span></td><td class="num">1.630.000 đ</td><td class="num success-t b">+163</td></tr>
+            </tbody>
+          </table></div>
+          <div class="center mt-3"><a href="#">Xem toàn bộ sổ điểm 12 tháng</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("del-acc").onclick = function (e) { e.preventDefault(); alert("Xóa tài khoản sẽ hủy toàn bộ điểm và voucher. Hóa đơn cũ được giữ nhưng không còn gắn với số điện thoại của bạn. Nhập mật khẩu để xác nhận."); };
+});
+</script>
+</body>
+</html>

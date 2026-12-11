@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.4.1</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.4.1" data-time="09:15">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Nguyên liệu và vật tư</h1><p class="ctx">Loại hàng quyết định cách theo dõi: hàng tươi về 0 cuối ngày, hàng có hạn sử dụng theo lô</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="plus"></i>Thêm nguyên liệu</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="search"><i data-lucide="search"></i><div class="input"><span class="ph-t">Tìm nguyên liệu</span></div></div>
+    <div class="chips"><span class="chip on">Tất cả <span class="n">64</span></span><span class="chip">Tươi trong ngày <span class="n">18</span></span><span class="chip">Có hạn sử dụng <span class="n">31</span></span><span class="chip">Vật tư <span class="n">15</span></span></div>
+  </div>
+  <div class="content">
+    <div class="split-r">
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Nguyên liệu</th><th>Loại</th><th>ĐVT kho</th><th>Quy đổi</th><th class="num">Tồn tối thiểu</th><th class="num">Cảnh báo cận hạn</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td class="b">Bia Hà Nội chai 450 ml</td><td><span class="tag s-info nodot">Có HSD</span></td><td>chai</td><td class="sm">1 két = 24 chai</td><td class="num">120 chai</td><td class="num">30 ngày</td></tr>
+          <tr><td class="b">Coca-Cola lon</td><td><span class="tag s-info nodot">Có HSD</span></td><td>lon</td><td class="sm">1 thùng = 24 lon</td><td class="num">48 lon</td><td class="num">30 ngày</td></tr>
+          <tr><td class="b">Tôm sú đông lạnh</td><td><span class="tag s-info nodot">Có HSD</span></td><td>kg</td><td class="sm">—</td><td class="num">2 kg</td><td class="num">7 ngày</td></tr>
+          <tr><td class="b">Ngô ngọt hạt đông lạnh</td><td><span class="tag s-info nodot">Có HSD</span></td><td>kg</td><td class="sm">—</td><td class="num">2 kg</td><td class="num">7 ngày</td></tr>
+          <tr><td class="b">Đậu phộng rang túi 500 g</td><td><span class="tag s-info nodot">Có HSD</span></td><td>túi</td><td class="sm">1 thùng = 20 túi</td><td class="num">12 túi</td><td class="num">15 ngày</td></tr>
+          <tr><td class="b">Mực ống tươi</td><td><span class="tag s-warning nodot">Tươi trong ngày</span></td><td>kg</td><td class="sm">—</td><td class="num muted">—</td><td class="num muted">—</td></tr>
+          <tr><td class="b">Thịt ba chỉ</td><td><span class="tag s-warning nodot">Tươi trong ngày</span></td><td>kg</td><td class="sm">—</td><td class="num muted">—</td><td class="num muted">—</td></tr>
+          <tr><td class="b">Bóng bay</td><td><span class="tag s-neutral nodot">Vật tư</span></td><td>cái</td><td class="sm">1 túi = 50 cái</td><td class="num">100 cái</td><td class="num muted">—</td></tr>
+          <tr><td class="b">Nến bàn</td><td><span class="tag s-neutral nodot">Vật tư</span></td><td>cái</td><td class="sm">1 hộp = 12 cái</td><td class="num">24 cái</td><td class="num muted">—</td></tr>
+        </tbody>
+      </table></div>
+      <div class="card">
+        <div class="card-h"><h3>Bia Hà Nội chai 450 ml</h3><span class="tag s-success">Đang dùng</span></div>
+        <div class="card-b stack">
+          <div class="field"><label>Tên <span class="req">*</span></label><div class="input">Bia Hà Nội chai 450 ml</div></div>
+          <div class="field"><label>Loại <span class="req">*</span></label><div class="seg"><span>Tươi trong ngày</span><span class="on">Có hạn sử dụng</span><span>Vật tư</span></div><span class="hint">Có hạn sử dụng: nhập theo lô, bắt buộc hạn dùng, xuất lô hết hạn trước.</span></div>
+          <div class="form-grid">
+            <div class="field c6"><label>ĐVT kho <span class="req">*</span></label><div class="select">chai</div></div>
+            <div class="field c6"><label>ĐVT nhập</label><div class="select">két</div></div>
+            <div class="field c12"><label>Quy đổi <span class="req">*</span></label><div class="row"><span class="sm">1 két =</span><div class="input num" style="width:90px">24</div><span class="sm">chai</span></div></div>
+            <div class="field c6"><label>Tồn tối thiểu</label><div class="input num">120</div></div>
+            <div class="field c6"><label>Ngưỡng cận hạn</label><div class="row"><div class="input num">30</div><span class="sm muted">ngày</span></div></div>
+          </div>
+          <p class="hint">Hàng tươi trong ngày không có mức tồn tối thiểu cuối ngày và không theo dõi hạn dùng.</p>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Hủy</button><button class="btn btn-primary">Lưu nguyên liệu</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

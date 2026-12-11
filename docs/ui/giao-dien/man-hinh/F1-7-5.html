@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.7.5</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.7.5" data-day="Chủ nhật 15/11/2026" data-time="09:30">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Thời gian ra món và món bị chặn</h1><p class="ctx">Thời gian tính từ lúc gửi (hoặc phục vụ xác nhận dòng QR) đến lúc báo xong</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="file-spreadsheet"></i>Xuất Excel</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="select">Ngày 14/11/2026</div>
+    <div class="chips"><span class="chip on">Tất cả trạm</span><span class="chip">Bếp</span><span class="chip">Bếp nướng</span><span class="chip">Bar</span></div>
+    <div class="select">Khung giờ: cả ngày</div>
+  </div>
+  <div class="content stack-lg">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Nơi làm</th><th class="num">Số món</th><th class="num">Thời gian trung bình</th><th class="num">Trễ hạn</th><th class="num">Tỷ lệ trễ</th><th>Trễ nhiều nhất</th></tr></thead>
+      <tbody>
+        <tr class="warn"><td class="b">Bếp</td><td class="num">214</td><td class="num">11 phút 40 giây</td><td class="num b">17</td><td class="num">7,9%</td><td>Gà rang muối, 19:30–20:30 (6 lần)</td></tr>
+        <tr><td class="b">Bếp nướng</td><td class="num">86</td><td class="num">13 phút 05 giây</td><td class="num b">5</td><td class="num">5,8%</td><td>Mực nướng sa tế</td></tr>
+        <tr><td class="b">Bar</td><td class="num">512</td><td class="num">2 phút 10 giây</td><td class="num b">4</td><td class="num">0,8%</td><td class="muted">—</td></tr>
+      </tbody>
+      <tfoot><tr><td>Cả quán</td><td class="num">812</td><td class="num"></td><td class="num">26</td><td class="num">3,2%</td><td></td></tr></tfoot>
+    </table></div>
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><h3>Dòng trễ hạn theo khung giờ · Bếp</h3></div><div class="card-b">
+        <div class="bars" style="height:140px">
+          <div class="b" style="height:6%"></div><div class="b" style="height:12%"></div><div class="b" style="height:30%"></div><div class="b hi" style="height:100%"></div><div class="b" style="height:42%"></div><div class="b" style="height:18%"></div>
+        </div>
+        <div class="bars-x"><span>16–18</span><span>18–19</span><span>19–19:30</span><span>19:30–20:30</span><span>20:30–22</span><span>22–24</span></div>
+        <p class="hint mt-3">Mốc vàng ở 80% thời gian chế biến chuẩn, đỏ khi quá hạn ra món.</p>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>Món bị chặn do hết tồn</h3><span class="tag s-neutral">Thủ kho xem được phần này</span></div><div class="card-b">
+        <div class="tbl-wrap"><table class="tbl compact">
+          <thead><tr><th>Món</th><th class="num">Lần gọi bị chặn</th><th>Từ lúc</th><th>Nguyên liệu thiếu</th></tr></thead>
+          <tbody><tr class="bad"><td class="b">Mực nướng sa tế</td><td class="num b">9</td><td>20:31</td><td>Mực ống tươi</td></tr></tbody>
+        </table></div>
+        <p class="hint mt-3">Gồm cả lượt gọi trên app phục vụ và qua QR.</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

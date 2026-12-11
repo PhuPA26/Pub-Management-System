@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.6.7</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.6.7" data-day="15/11/2026 (ngày KD 14/11)" data-time="00:58">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Bổ sung chấm công và xác nhận làm thêm</h1><p class="ctx">Ca B · 14/11/2026 · mọi sửa đổi ghi lý do và người sửa</p></div>
+  </header>
+  <div class="toolbar"><div class="chips"><span class="chip on">Cần xử lý <span class="n">2</span></span><span class="chip">Tất cả ca B <span class="n">21</span></span></div></div>
+  <div class="content">
+    <div class="split-r">
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Nhân viên</th><th>Vào</th><th>Ra</th><th>Giờ công tính</th><th>Cần xử lý</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td class="b">Nguyễn Thị Mai</td><td class="danger-t b">—</td><td>00:02</td><td class="muted">Chưa tính</td><td><span class="tag s-danger">Thiếu giờ vào</span></td></tr>
+          <tr class="warn"><td class="b">Trần Văn Nam</td><td>16:12</td><td>00:14</td><td>7 giờ 48 phút</td><td><span class="tag s-warning">14 phút sau 24:00</span></td></tr>
+          <tr><td class="b">Lê Thị Hoa</td><td>15:50</td><td>00:45</td><td>8 giờ 40 phút</td><td><span class="tag s-success">Làm thêm đến 00:40 · đóng quán</span></td></tr>
+          <tr><td class="b">Phạm Thu Trang</td><td>15:55</td><td>00:05</td><td>8 giờ 00 phút</td><td class="muted sm">—</td></tr>
+        </tbody>
+      </table></div>
+      <div class="stack-lg">
+        <div class="card">
+          <div class="card-h"><h3>Bổ sung giờ vào · Nguyễn Thị Mai</h3></div>
+          <div class="card-b stack">
+            <div class="field"><label>Giờ vào bổ sung <span class="req">*</span></label><div class="select">16:00</div></div>
+            <div class="field"><label>Lý do <span class="req">*</span></label><div class="textarea">Có mặt từ đầu ca, có camera</div></div>
+            <p class="hint">Lưu lại người sửa (Đỗ Minh Tuấn) và giờ sửa; bảng công tháng đếm 1 lần bổ sung.</p>
+          </div>
+          <div class="card-f"><button class="btn btn-primary">Lưu bổ sung</button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Làm thêm · Trần Văn Nam</h3></div>
+          <div class="card-b stack">
+            <p class="sm">Chấm ra 00:14, sau giờ kết thúc ca 14 phút. Không có tên trong danh sách đóng quán.</p>
+            <div class="opt-row"><span class="radio on">Không tính làm thêm</span><span class="radio">Xác nhận làm thêm 14 phút</span></div>
+            <div class="field"><label>Ghi chú</label><div class="input"><span class="ph-t">Ví dụ: ở lại dọn bàn theo yêu cầu</span></div></div>
+          </div>
+          <div class="card-f"><button class="btn btn-secondary">Lưu quyết định</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

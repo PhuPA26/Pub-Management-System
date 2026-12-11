@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.3.2</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.3.2" data-time="11:30">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Món</h1><p class="ctx">58 món · 55 đang kinh doanh · giá bán sửa qua phiếu ban hành giá</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="plus"></i>Thêm món</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="search"><i data-lucide="search"></i><div class="input"><span class="ph-t">Tìm tên hoặc mã món</span></div></div>
+    <div class="chips"><span class="chip on">Tất cả</span><span class="chip">Bia &amp; đồ uống</span><span class="chip">Mồi nhậu</span><span class="chip">Nướng</span><span class="chip">Lẩu</span><span class="chip">Hải sản</span><span class="chip">Rau – cơm</span><span class="chip">Ngừng kinh doanh <span class="n">3</span></span></div>
+  </div>
+  <div class="content">
+    <div class="split">
+      <div class="list">
+        <div class="li"><div class="t1">M012 Nem chua rán <span class="sm">65.000 đ</span></div><div class="t2">Mồi nhậu · bếp · 10 phút</div></div>
+        <div class="li"><div class="t1">M015 Ngô chiên bơ <span class="sm">50.000 đ</span></div><div class="t2">Mồi nhậu · bếp · 8 phút</div></div>
+        <div class="li on"><div class="t1">M021 Gà rang muối (nửa con) <span class="sm">180.000 đ</span></div><div class="t2">Mồi nhậu · bếp · 20 phút</div></div>
+        <div class="li"><div class="t1">M030 Ba chỉ nướng <span class="sm">120.000 đ</span></div><div class="t2">Nướng · bếp nướng · 14 phút</div></div>
+        <div class="li"><div class="t1">M034 Mực nướng sa tế <span class="sm">150.000 đ</span></div><div class="t2">Nướng · bếp nướng · 8 phút</div></div>
+        <div class="li"><div class="t1">M041 Lẩu thái hải sản <span class="sm">280.000 đ</span></div><div class="t2">Lẩu · bếp · 12 phút</div></div>
+        <div class="li"><div class="t1">D001 Bia Hà Nội chai 450 ml <span class="sm">18.000 đ</span></div><div class="t2">Bia &amp; đồ uống · bar · 3 phút</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>Gà rang muối (nửa con)</h2><div class="muted sm">M021 · tạo 05/01/2025</div></div><span class="tag s-success nodot">Đang kinh doanh</span></div>
+        <div class="card-b">
+          <div class="banner b-info"><i data-lucide="chef-hat"></i><div class="grow"><b>Bếp trưởng đề xuất</b> thời gian chuẩn 22 phút (hiện 20 phút): giờ cao điểm trễ 6 lần ngày 14/11.</div><button class="btn btn-secondary btn-sm">Áp dụng 22 phút</button><button class="btn btn-text btn-sm">Bỏ qua</button></div>
+          <div class="form-grid mt-4">
+            <div class="field c6"><label>Tên món <span class="req">*</span></label><div class="input">Gà rang muối (nửa con)</div></div>
+            <div class="field c3"><label>Mã món <span class="req">*</span></label><div class="input">M021</div></div>
+            <div class="field c3"><label>Nhóm món <span class="req">*</span></label><div class="select">Mồi nhậu</div></div>
+            <div class="field c3"><label>Đơn vị bán <span class="req">*</span></label><div class="select">Đĩa</div></div>
+            <div class="field c3"><label>Trạm chế biến <span class="req">*</span></label><div class="seg"><span class="on">Bếp</span><span>Bếp nướng</span><span>Bar</span></div></div>
+            <div class="field c3"><label>Thời gian chế biến chuẩn <span class="req">*</span></label><div class="row"><div class="input num">20</div><span class="sm muted">phút</span></div><span class="hint">Hạn ra món = giờ gọi + thời gian chuẩn.</span></div>
+            <div class="field c3"><label>Giá bán hiện hành</label><div class="input num" style="background:var(--bg)">180.000 đ</div><a class="cap" href="F1-3-3.html">Đổi giá qua phiếu ban hành giá →</a></div>
+            <div class="field c12"><label>Mô tả cho khách <span class="opt">(không bắt buộc)</span></label><div class="textarea">Gà ta chặt miếng, rang muối hạt và lá chanh, giòn da, chấm muối tiêu chanh.</div></div>
+            <div class="field c4"><label>Ảnh món</label><div class="row"><span class="thumb"><i data-lucide="image"></i></span><button class="btn btn-text btn-sm">Đổi ảnh</button></div></div>
+            <div class="field c4"><label>Ngừng kinh doanh</label><div class="row"><span class="toggle"></span><span class="sm muted">Ẩn khỏi thực đơn, không xóa</span></div></div>
+            <div class="field c4"><label>Ẩn khỏi danh sách Bán chạy</label><div class="row"><span class="toggle"></span><span class="sm muted">Chỉ chủ quán</span></div></div>
+          </div>
+          <p class="hint mt-3">Định mức nguyên liệu của món sửa ở màn <a href="F1-3-4.html">Định mức món</a> (bếp trưởng lập, chủ quán duyệt).</p>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Hủy thay đổi</button><button class="btn btn-primary">Lưu món</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

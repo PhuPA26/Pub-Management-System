@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quán nhậu Sông Quê – Bia tươi mát lạnh, mồi ngon đậm vị quê</title>
+<link rel="stylesheet" href="assets/components.css?v=5">
+<script src="assets/bfd.js?v=5"></script>
+<script src="assets/shell.js?v=5" defer></script>
+<style>
+  .hero { position: relative; min-height: calc(100vh - 76px); max-height: 860px; display: flex; align-items: center; color: #fff; overflow: hidden;
+    background: #0D2416 url("https://images.unsplash.com/photo-1575037614876-c38a4d44f5b8?w=2000&q=70&auto=format&fit=crop") center / cover; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,24,14,.93) 0%, rgba(8,24,14,.72) 45%, rgba(8,24,14,.15) 100%); }
+  .hero .site-in { position: relative; width: 100%; padding-top: 72px; padding-bottom: 140px; }
+  .hero-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-500); border: 1px solid rgba(255,182,39,.45); padding: 6px 14px; border-radius: 999px; }
+  .hero h1 { color: #fff; font-size: clamp(40px, 6vw, 72px); line-height: 1.05; font-weight: 800; margin-top: 20px; max-width: 760px; text-transform: uppercase; letter-spacing: -.01em; }
+  .hero h1 em { display: block; font-family: "Lobster", var(--font); font-style: normal; font-weight: 400; text-transform: none; color: var(--accent-500); font-size: 1.05em; margin-top: 6px; letter-spacing: 0; }
+  .hero p { font-size: 19px; line-height: 1.7; max-width: 560px; margin-top: 18px; opacity: .9; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
+  .hero-info { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(8,24,14,.72); backdrop-filter: blur(4px); border-top: 1px solid rgba(255,255,255,.1); }
+  .hero-info .site-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+  .hi { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .hi svg { width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: rgba(255,182,39,.15); color: var(--accent-500); flex: none; }
+  .hi b { display: block; font-size: 16px; color: #fff; } .hi span { opacity: .75; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .about-pics { position: relative; height: 520px; }
+  .about-pics .photo:first-child { position: absolute; left: 0; top: 0; width: 72%; height: 82%; }
+  .about-pics .photo:last-child { position: absolute; right: 0; bottom: 0; width: 52%; height: 56%; border: 8px solid #F6F1E4; }
+  .about-badge { position: absolute; left: 24px; bottom: 32px; background: var(--accent-500); color: var(--brand-700); border-radius: 16px; padding: 14px 18px; font-weight: 800; box-shadow: var(--shadow-float); }
+  .about-badge b { display: block; font-size: 30px; line-height: 1; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .stats div { border-left: 3px solid var(--accent-500); padding-left: 14px; }
+  .stats b { display: block; font-size: 30px; font-weight: 800; color: var(--brand-700); }
+  .stats span { font-size: 14px; color: var(--text-muted); }
+  .foods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 44px; }
+  .spaces { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; margin-top: 44px; }
+  .space { position: relative; min-height: 380px; border-radius: 20px; overflow: hidden; color: #fff; display: flex; align-items: flex-end; background: center / cover; }
+  .space::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(6,18,11,.88)); }
+  .space > div { position: relative; padding: 24px; }
+  .space h3 { color: #fff; font-size: 24px; } .space p { opacity: .85; font-size: 14px; margin-top: 6px; line-height: 1.6; }
+  .space .tag { background: var(--accent-500); color: var(--brand-700); margin-bottom: 10px; }
+  .club { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .perks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+  .perk { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 18px; }
+  .perk svg { width: 26px; height: 26px; color: var(--accent-500); }
+  .perk b { display: block; margin-top: 10px; font-size: 16px; } .perk span { font-size: 14px; opacity: .75; }
+  .club-card { background: linear-gradient(135deg, #2A6B45, #143D25); border-radius: 22px; padding: 28px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.35); max-width: 420px; margin-left: auto; }
+  .club-card .lv { font-family: "Lobster", var(--font); font-size: 34px; color: var(--accent-500); }
+  .book { background: var(--accent-500); border-radius: 24px; padding: 36px 40px; display: grid; grid-template-columns: 1fr 2fr; gap: 32px; align-items: center; }
+  .book h2 { font-size: 30px; font-weight: 800; color: var(--brand-700); line-height: 1.2; text-transform: uppercase; }
+  .book-form { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
+  .book-form label { font-size: 13px; font-weight: 700; color: var(--brand-700); }
+  .book-form .input, .book-form .select { border: 0; height: 50px; border-radius: 10px; }
+  .book-form .btn { height: 50px; background: var(--brand-700); color: #fff; }
+  .float-call { position: fixed; left: 20px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--brand-700); color: #fff; text-decoration: none; padding: 8px 18px 8px 8px; border-radius: 999px; box-shadow: var(--shadow-float); font-weight: 700; }
+  .float-call svg { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--accent-500); color: var(--brand-700); }
+  @media (max-width: 980px) {
+    .about, .club, .book { grid-template-columns: 1fr; }
+    .about-pics { height: 380px; }
+    .foods { grid-template-columns: 1fr 1fr; }
+    .spaces { grid-template-columns: 1fr; }
+    .hero-info .site-in { grid-template-columns: 1fr 1fr; }
+    .book-form { grid-template-columns: 1fr 1fr; }
+    .club-card { margin-left: 0; }
+  }
+  @media (max-width: 600px) {
+    .foods, .perks, .book-form, .hero-info .site-in { grid-template-columns: 1fr; }
+    .hero-info { position: static; }
+    .hero .site-in { padding-bottom: 48px; }
+    .hero { display: block; max-height: none; }
+    .book { padding: 24px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body data-frame="site" data-root="">
+<div id="screen">
+
+  <section class="hero">
+    <div class="site-in">
+      <span class="hero-kicker"><i data-lucide="sparkles"></i>Quán nhậu bia tươi · Từ 2016</span>
+      <h1>Bia tươi mát lạnh <em>mồi ngon đậm vị quê</em></h1>
+      <p>Cốc bia hơi vàng óng, bọt trắng mịn, đĩa nem chua rán vừa ra lò và những câu chuyện chẳng muốn dứt. Sông Quê là chỗ anh em tan ca ghé lại.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-xl" href="man-hinh/F1-8-4.html"><i data-lucide="calendar-check"></i>Đặt bàn ngay</a>
+        <a class="btn btn-ghost-w btn-xl" href="thuc-don.html"><i data-lucide="book-open"></i>Xem thực đơn</a>
+      </div>
+    </div>
+    <div class="hero-info">
+      <div class="site-in">
+        <div class="hi"><i data-lucide="clock-3"></i><div><b>10:00 – 24:00</b><span>Mở cửa tất cả các ngày</span></div></div>
+        <div class="hi"><i data-lucide="map-pin"></i><div><b>Số 18 đường Ven Sông</b><span>Phường Bến Quê</span></div></div>
+        <div class="hi"><i data-lucide="armchair"></i><div><b>150 chỗ ngồi</b><span>Tầng 1, sân vườn, 4 phòng VIP</span></div></div>
+        <div class="hi"><i data-lucide="phone-call"></i><div><b>0123 456 789</b><span>Hotline đặt bàn</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-cream" id="gioi-thieu">
+    <div class="site-in about">
+      <div class="about-pics">
+        <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=1000&q=70&auto=format&fit=crop')"></div>
+        <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1608270586620-248524c67de9?w=800&q=70&auto=format&fit=crop')"></div>
+        <div class="about-badge"><b>10 năm</b>giữ vị bia tươi</div>
+      </div>
+      <div>
+        <div class="eyebrow">Về Sông Quê</div>
+        <h2 class="sec-title">Chất lượng làm nên thương hiệu</h2>
+        <p class="sec-lead">Bia tươi nhập trong ngày, giữ lạnh đúng độ, rót cốc nào ra cốc đó. Mồi nhậu nấu từ nguyên liệu chợ sáng: thịt, mực, hải sản tươi chỉ bán trong ngày, hết là báo hết chứ không để qua đêm.</p>
+        <p class="sec-lead">Không gian mộc mạc, rộng rãi, có sân vườn thoáng cho nhóm bạn và phòng riêng tầng 2 cho tiệc sinh nhật, liên hoan công ty.</p>
+        <div class="stats">
+          <div><b>30</b><span>bàn và phòng</span></div>
+          <div><b>58</b><span>món trên thực đơn</span></div>
+          <div><b>12'</b><span>món ra trung bình</span></div>
+        </div>
+        <div class="row mt-6" style="gap:12px"><a class="btn btn-primary btn-lg" href="man-hinh/F1-8-4.html">Đặt bàn</a><a class="btn btn-secondary btn-lg" href="#khong-gian">Xem không gian</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="mon-dac-trung">
+    <div class="site-in">
+      <div class="center-h">
+        <div class="eyebrow">Món nhậu làm nên tên tuổi</div>
+        <h2 class="sec-title">Bán chạy nhất 30 ngày qua</h2>
+        <p class="sec-lead">Những món khách gọi nhiều nhất, xếp theo số phần bán ra trong 30 ngày gần nhất.</p>
+      </div>
+      <div class="foods">
+        <article class="food-card">
+          <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=800&q=70&auto=format&fit=crop')"><span class="tag nodot">Top 1 món ăn</span></div>
+          <div class="fc-b"><h3>Nem chua rán</h3><p>Nem chua Thanh Hóa chiên giòn vàng, chấm tương ớt, ăn kèm dưa chuột. Món gọi đầu tiên của mọi cuộc nhậu.</p><div class="fc-f"><span class="price">65.000 đ</span><span class="muted sm">/ đĩa</span></div></div>
+        </article>
+        <article class="food-card">
+          <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=800&q=70&auto=format&fit=crop')"><span class="tag nodot">Bán chạy nhất nhóm Lẩu</span></div>
+          <div class="fc-b"><h3>Lẩu thái hải sản</h3><p>Nước lẩu chua cay sả ớt, tôm, mực, nghêu tươi, nấm và rau ăn kèm. Nồi đủ cho 4 người.</p><div class="fc-f"><span class="price">280.000 đ</span><span class="muted sm">/ nồi</span></div></div>
+        </article>
+        <article class="food-card">
+          <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=800&q=70&auto=format&fit=crop')"><span class="tag nodot">Cứ 10 bàn có 3 bàn gọi</span></div>
+          <div class="fc-b"><h3>Gà rang muối</h3><p>Nửa con gà ta rang muối lá chanh, da giòn, thịt chắc, đậm vị. Gọi kèm bia hơi là hết sảy.</p><div class="fc-f"><span class="price">180.000 đ</span><span class="muted sm">/ nửa con</span></div></div>
+        </article>
+        <article class="food-card">
+          <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1558030006-450675393462?w=800&q=70&auto=format&fit=crop')"><span class="tag nodot">Top 3 món ăn</span></div>
+          <div class="fc-b"><h3>Ba chỉ nướng</h3><p>Ba chỉ ướp mắc khén nướng than hoa, cháy cạnh thơm lừng, cuốn rau rừng chấm chẳm chéo.</p><div class="fc-f"><span class="price">120.000 đ</span><span class="muted sm">/ đĩa</span></div></div>
+        </article>
+        <article class="food-card">
+          <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=70&auto=format&fit=crop')"><span class="tag nodot">Cứ 10 bàn có 2 bàn gọi</span></div>
+          <div class="fc-b"><h3>Mực nướng sa tế</h3><p>Mực ống tươi trong ngày, phết sa tế nướng lửa lớn. Mỗi ngày chỉ nhập có hạn, hết là hết.</p><div class="fc-f"><span class="price">150.000 đ</span><span class="muted sm">/ đĩa</span></div></div>
+        </article>
+        <article class="food-card">
+          <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1600788886242-5c96aabe3757?w=800&q=70&auto=format&fit=crop')"><span class="tag nodot">Top 1 đồ uống</span></div>
+          <div class="fc-b"><h3>Bia hơi tươi</h3><p>Bia hơi nhập mỗi sáng, giữ lạnh 2–4 độ, rót cốc vại bọt mịn. Bán theo cốc hoặc tháp 3 lít.</p><div class="fc-f"><span class="price">15.000 đ</span><span class="muted sm">/ cốc</span></div></div>
+        </article>
+      </div>
+      <div class="center-h mt-6"><a class="btn btn-secondary btn-lg" href="thuc-don.html">Xem toàn bộ thực đơn<i data-lucide="arrow-right"></i></a></div>
+    </div>
+  </section>
+
+  <section class="sec sec-cream" id="khong-gian">
+    <div class="site-in">
+      <div class="eyebrow">Không gian</div>
+      <h2 class="sec-title">Ba khu, đủ kiểu cuộc vui</h2>
+      <div class="spaces">
+        <div class="space" style="background-image:url('https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&q=70&auto=format&fit=crop')"><div><span class="tag nodot">10 bàn</span><h3>Sân vườn</h3><p>Ngồi ngoài trời mát mẻ, hợp nhóm bạn đông, xem bóng đá màn hình lớn mỗi cuối tuần.</p></div></div>
+        <div class="space" style="background-image:url('https://images.unsplash.com/photo-1552566626-52f8b828add9?w=900&q=70&auto=format&fit=crop')"><div><span class="tag nodot">16 bàn</span><h3>Tầng 1</h3><p>Sảnh chung có điều hòa, gần quầy bia, phục vụ nhanh.</p></div></div>
+        <div class="space" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=70&auto=format&fit=crop')"><div><span class="tag nodot">4 phòng VIP</span><h3>Phòng riêng tầng 2</h3><p>10–20 khách mỗi phòng. Nhận trang trí sinh nhật, sự kiện theo gói.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-dark" id="thanh-vien">
+    <div class="site-in club">
+      <div>
+        <div class="eyebrow">Sông Quê Club</div>
+        <h2 class="sec-title">Ghé càng nhiều, ưu đãi càng lớn</h2>
+        <p class="sec-lead">Muốn tích điểm thì đăng ký thành viên bằng số điện thoại và mật khẩu, rồi đưa mã QR cho thu ngân mỗi lần thanh toán để tích điểm và dùng voucher.</p>
+        <div class="perks">
+          <div class="perk"><i data-lucide="coins"></i><b>Tích điểm mọi hóa đơn</b><span>10.000 đ được 1 điểm, 100 điểm đổi voucher 50.000 đ</span></div>
+          <div class="perk"><i data-lucide="cake"></i><b>Quà tháng sinh nhật</b><span>Voucher giảm 15% dùng trong cả tháng sinh</span></div>
+          <div class="perk"><i data-lucide="award"></i><b>Hạng Bạc, Vàng</b><span>Lên hạng nhận quà, có ưu đãi riêng cho khách quen</span></div>
+          <div class="perk"><i data-lucide="qr-code"></i><b>Gọi món tại bàn</b><span>Quét mã QR trên bàn để gọi thêm món, gọi thanh toán</span></div>
+        </div>
+        <div class="row mt-6" style="gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="man-hinh/F1-8-1.html">Đăng ký thành viên</a><a class="btn btn-ghost-w btn-lg" href="man-hinh/F1-8-1.html#dang-nhap">Tôi đã có tài khoản</a></div>
+      </div>
+      <div class="club-card">
+        <div class="row between"><span class="logo-word">Sông Quê</span><span class="tag nodot" style="background:var(--accent-500);color:var(--brand-700)">Club</span></div>
+        <div class="lv mt-6">Hạng Bạc</div>
+        <div class="sm" style="opacity:.8">Nguyễn Quang Huy · 0912 ••• 678</div>
+        <div class="row between mt-4 sm"><span>Chi tiêu 12 tháng</span><b>7.850.000 đ</b></div>
+        <div class="progress mt-2" style="background:rgba(255,255,255,.15)"><i style="width:39%;background:var(--accent-500)"></i></div>
+        <div class="row between mt-4"><div><div class="cap" style="opacity:.7">Điểm</div><b style="font-size:24px">270</b></div><div><div class="cap" style="opacity:.7">Voucher</div><b style="font-size:24px">3</b></div><div class="qr" style="width:74px;height:74px;border-width:5px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="site-in">
+      <div class="book">
+        <div><h2>Đặt bàn trước, khỏi phải chờ</h2><p class="mt-2" style="color:var(--brand-700)">Không cần đăng nhập. Quán gọi lại xác nhận trong 15 phút.</p></div>
+        <form class="book-form" action="man-hinh/F1-8-4.html">
+          <div class="field"><label>Ngày</label><div class="select">Thứ Bảy 21/11</div></div>
+          <div class="field"><label>Giờ</label><div class="select">19:00</div></div>
+          <div class="field"><label>Số khách</label><div class="select">6 người</div></div>
+          <div class="field"><label>Khu vực</label><div class="select">Sân vườn</div></div>
+          <button class="btn btn-lg" type="submit">Tiếp tục<i data-lucide="arrow-right"></i></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <a class="float-call" href="tel:0123456789"><i data-lucide="phone-call"></i>0123 456 789</a>
+</div>
+</body>
+</html>

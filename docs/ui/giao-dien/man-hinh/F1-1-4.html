@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.1.4</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.1.4" data-time="20:05">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Tách bàn B06</h1><p class="ctx">Order OD-20261114-039 · 5 khách · 2 khách chuyển sang bàn khác và tính riêng</p></div>
+  </header>
+  <div class="content">
+    <div class="split-r">
+      <div class="card">
+        <div class="card-h"><h3>Chọn dòng hoặc một phần số lượng để chuyển</h3></div>
+        <div class="card-b">
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>Món</th><th>Trạng thái</th><th class="num">SL ở B06</th><th class="num">Chuyển sang B12</th><th class="num">Còn lại ở B06</th></tr></thead>
+            <tbody>
+              <tr class="sel"><td class="b">Bia Hà Nội chai</td><td><span class="tag s-neutral">Đã phục vụ</span></td><td class="num">12</td><td class="num"><span class="stepper sm"><span>−</span><b>4</b><span>+</span></span></td><td class="num">8</td></tr>
+              <tr class="sel"><td class="b">Lẩu thái hải sản</td><td><span class="tag s-neutral">Đã phục vụ</span></td><td class="num">1</td><td class="num"><span class="stepper sm"><span>−</span><b>1</b><span>+</span></span></td><td class="num">0</td></tr>
+              <tr><td class="b">Gà rang muối (nửa con)</td><td><span class="tag s-info">Đang làm</span></td><td class="num">1</td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td class="num">1</td></tr>
+              <tr><td class="b">Ngô chiên bơ</td><td><span class="tag s-success">Đã xong</span></td><td class="num">2</td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td class="num">2</td></tr>
+              <tr><td class="b">Khăn lạnh</td><td><span class="tag s-neutral">Đã phục vụ</span></td><td class="num">5</td><td class="num"><span class="stepper sm"><span>−</span><b>2</b><span>+</span></span></td><td class="num">3</td></tr>
+            </tbody>
+          </table></div>
+          <div class="banner b-success mt-3"><i data-lucide="check-circle-2"></i><div class="grow">Order nguồn B06 còn 4 dòng. Không chuyển hết được mọi dòng: phải còn ít nhất một dòng ở bàn nguồn.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Bàn đích</h3></div>
+        <div class="card-b stack">
+          <div class="field"><label>Bàn Trống <span class="req">*</span></label><div class="select">B12 · 4 chỗ · Tầng 1</div><span class="hint">Chỉ hiện bàn Trống mà bạn có quyền xếp.</span></div>
+          <div class="field"><label>Số khách ở bàn đích <span class="req">*</span></label><span class="stepper"><span>−</span><b>2</b><span>+</span></span></div>
+          <div class="divider"></div>
+          <dl class="kv"><dt>Chuyển</dt><dd>3 dòng · 7 phần</dd><dt>Tạm tính B12</dt><dd>358.000 đ</dd><dt>Tạm tính còn ở B06</dt><dd>584.000 đ</dd></dl>
+          <p class="hint">Phiếu bếp của dòng đã chuyển đổi số bàn thành B12. Hóa đơn tạm đã in của B06 bị hủy.</p>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Hủy</button><button class="btn btn-primary"><i data-lucide="split"></i>Tách sang B12</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

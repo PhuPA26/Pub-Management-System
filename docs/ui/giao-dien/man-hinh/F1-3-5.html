@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.3.5</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.3.5" data-time="20:45">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Tình trạng bán của món</h1><p class="ctx" data-ctx="52 đang bán · 3 tạm ngưng"></p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="printer"></i>In thực đơn đang bán</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="search"><i data-lucide="search"></i><div class="input"><span class="ph-t">Tìm món</span></div></div>
+    <div class="chips"><span class="chip">Tất cả <span class="n">55</span></span><span class="chip on">Tạm ngưng <span class="n">3</span></span><span class="chip">Sắp hết (≤ 5 phần) <span class="n">4</span></span></div>
+  </div>
+  <div class="content has-overlay" style="min-height:720px">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Món</th><th>Trạm</th><th class="num">Số phần còn bán</th><th>Tình trạng</th><th>Lý do tạm ngưng</th><th>Từ</th><th></th></tr></thead>
+      <tbody>
+        <tr class="bad"><td class="b">Mực nướng sa tế</td><td>Bếp nướng</td><td class="num">0</td><td><span class="tag s-danger">Tạm ngưng</span></td><td>Hết tồn · tự mở bán khi nhập thêm mực</td><td>20:31</td><td class="num sm muted">Tự động</td></tr>
+        <tr><td class="b">Rau muống xào tỏi</td><td>Bếp</td><td class="num">9</td><td><span class="tag s-danger">Tạm ngưng</span></td><td>Bếp báo hết · rau dập</td><td>19:40</td><td class="num"><button class="btn btn-secondary btn-sm">Mở bán lại</button></td></tr>
+        <tr><td class="b">Lẩu riêu cua</td><td>Bếp</td><td class="num">6</td><td><span class="tag s-danger">Tạm ngưng</span></td><td>Quản lý ca tạm ngưng · hỏng 1 bếp lẩu</td><td>20:05</td><td class="num"><button class="btn btn-secondary btn-sm">Mở bán lại</button></td></tr>
+        <tr><td class="b">Gà rang muối (nửa con)</td><td>Bếp</td><td class="num warning-t b">3</td><td><span class="tag s-success nodot">Đang bán</span></td><td class="muted">—</td><td></td><td class="num"><button class="btn btn-text btn-sm">Tạm ngưng</button></td></tr>
+        <tr><td class="b">Lẩu thái hải sản</td><td>Bếp</td><td class="num warning-t b">4</td><td><span class="tag s-success nodot">Đang bán</span></td><td class="muted">—</td><td></td><td class="num"><button class="btn btn-text btn-sm">Tạm ngưng</button></td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint mt-3">Số phần còn bán = tồn khả dụng ÷ định mức. Món tạm ngưng do hết tồn hoặc lô hết hạn không mở bán tay được.</p>
+
+    <div class="overlay">
+      <div class="modal">
+        <div class="modal-h"><h3>Tạm ngưng Gà rang muối trong ca?</h3><i data-lucide="x" aria-label="Đóng"></i></div>
+        <div class="modal-b stack">
+          <p class="sm">Phục vụ và khách sẽ thấy nhãn HẾT ngay. Các dòng đã gửi vẫn được làm tiếp.</p>
+          <div class="field"><label>Lý do <span class="req">*</span></label><div class="textarea err"><span class="ph-t">Ví dụ: bếp quá tải giờ cao điểm</span></div><span class="errmsg"><i data-lucide="alert-circle"></i>Nhập lý do để phục vụ báo khách.</span></div>
+        </div>
+        <div class="modal-f"><button class="btn btn-text">Giữ bán</button><button class="btn btn-danger">Tạm ngưng món</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

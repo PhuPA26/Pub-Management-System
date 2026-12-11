@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.7.4</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.7.4" data-day="Chủ nhật 15/11/2026" data-time="09:25">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Kiểm soát thất thoát</h1><p class="ctx">Mọi khoản giảm, hủy, hoàn và chênh lệch trong kỳ, theo người thực hiện và người duyệt</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="file-spreadsheet"></i>Xuất Excel</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="select">Ngày 14/11/2026</div>
+    <div class="select">Người duyệt: Tất cả</div>
+    <div class="select">Người thực hiện: Tất cả</div>
+  </div>
+  <div class="content">
+    <div class="split-r">
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Khoản</th><th class="num">Số lần</th><th class="num">Giá trị (đ)</th><th>Chứng từ, chi tiết</th></tr></thead>
+        <tbody>
+          <tr><td class="b">Hủy hàng hết hạn</td><td class="num">1 phiếu</td><td class="num">70.000<span class="sub">giá vốn</span></td><td class="sm">HH-20261114-01 · 2 túi đậu phộng rang</td></tr>
+          <tr><td class="b">Hủy hàng tươi cuối ngày</td><td class="num">1 phiếu</td><td class="num">56.000<span class="sub">giá vốn</span></td><td class="sm">HC-20261114-01 · 0,4 kg thịt ba chỉ</td></tr>
+          <tr class="sel"><td class="b">Hủy món sau chế biến</td><td class="num">6</td><td class="num">410.000<span class="sub">giá bán</span></td><td class="sm">Gồm 1 ngô chiên bơ bàn B05 · đều do Đỗ Minh Tuấn duyệt</td></tr>
+          <tr><td class="b">Giảm giá theo chương trình</td><td class="num">19 hóa đơn</td><td class="num">820.000</td><td class="sm">KM-11</td></tr>
+          <tr><td class="b">Giảm giá ngoài chương trình</td><td class="num">3 hóa đơn</td><td class="num">420.000</td><td class="sm">S08 150.000 · B11 120.000 · S01 150.000 · quản lý ca duyệt</td></tr>
+          <tr><td class="b">Hoàn tiền</td><td class="num">1</td><td class="num">150.000</td><td class="sm">HT-20261114-01 · bàn S07</td></tr>
+          <tr class="warn"><td class="b">Chênh lệch chốt ca</td><td class="num">1</td><td class="num">−20.000</td><td class="sm">Ca B · Lê Thị Hoa, Đỗ Minh Tuấn xác nhận</td></tr>
+          <tr><td class="b">Chênh lệch kiểm kê</td><td class="num">2</td><td class="num">−252.444<span class="sub">giá vốn</span></td><td class="sm">Bia −2 chai đã duyệt (−24.444) · tôm sú −0,6 kg chờ duyệt (−228.000)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="card">
+        <div class="card-h"><h3>Hủy món sau chế biến · 6 lần</h3></div>
+        <div class="card-b">
+          <div class="tbl-wrap"><table class="tbl compact">
+            <thead><tr><th>Giờ</th><th>Bàn · món</th><th>Đề nghị</th><th class="num">Giá trị</th></tr></thead>
+            <tbody>
+              <tr><td>19:42</td><td>B05 · Ngô chiên bơ</td><td>Trần Văn Nam</td><td class="num">50.000</td></tr>
+              <tr><td>19:58</td><td>S03 · Gà rang muối</td><td>Nguyễn Thị Mai</td><td class="num">180.000</td></tr>
+              <tr><td>20:20</td><td>B09 · Nem chua rán</td><td>Phạm Thu Trang</td><td class="num">65.000</td></tr>
+              <tr class="off"><td colspan="4" class="center sm">… 3 lần khác, tổng 115.000</td></tr>
+            </tbody>
+          </table></div>
+          <h4 class="mt-4">Theo người duyệt</h4>
+          <div class="hbar"><span>Đỗ Minh Tuấn</span><span class="tr"><i style="width:100%"></i></span><span class="right b">6 lần</span></div>
+          <p class="hint mt-2">Bấm một khoản ở bảng trái để xem từng chứng từ.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.4.14</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.4.14" data-day="Chủ nhật 15/11/2026" data-time="08:00">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Hủy hàng tươi và giờ hết tồn</h1><p class="ctx">Dùng để chỉnh lượng nhập hàng tươi theo ngày trong tuần</p></div>
+    <div class="acts"><button class="btn btn-primary"><i data-lucide="file-spreadsheet"></i>Xuất Excel</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="select">08/11/2026 – 14/11/2026</div>
+    <div class="chips"><span class="chip on">Mực ống tươi</span><span class="chip">Thịt ba chỉ</span><span class="chip">Nghêu</span><span class="chip">Rau ăn lẩu</span></div>
+  </div>
+  <div class="content stack-lg">
+    <div class="grid g3">
+      <div class="card kpi"><div class="k">Số ngày hết tồn trước 22:00</div><div class="v">3 / 7</div><div class="d muted">Thứ Sáu, thứ Bảy, Chủ nhật</div></div>
+      <div class="card kpi"><div class="k">Hủy cuối ngày cả tuần</div><div class="v">0,2 kg</div><div class="d muted">mực ống tươi</div></div>
+      <div class="card kpi"><div class="k">Gọi bị chặn sau giờ hết tồn</div><div class="v danger-t">17</div><div class="d muted">lần, 3 ngày</div></div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ngày</th><th class="num">Nhập</th><th class="num">Xuất bán</th><th class="num">Hủy cuối ngày</th><th>Giờ hết tồn khả dụng</th><th class="num">Lần gọi bị chặn</th></tr></thead>
+      <tbody>
+        <tr><td>CN 08/11</td><td class="num">2,1 kg</td><td class="num">2,1 kg</td><td class="num">0</td><td class="danger-t b">21:15</td><td class="num">5</td></tr>
+        <tr><td>T2 09/11</td><td class="num">1,5 kg</td><td class="num">1,5 kg</td><td class="num">0</td><td>Không hết</td><td class="num">0</td></tr>
+        <tr><td>T3 10/11</td><td class="num">1,5 kg</td><td class="num">1,2 kg</td><td class="num">0,3 kg</td><td>Không hết</td><td class="num">0</td></tr>
+        <tr><td>T4 11/11</td><td class="num">1,5 kg</td><td class="num">1,5 kg</td><td class="num">0</td><td>Không hết</td><td class="num">0</td></tr>
+        <tr><td>T5 12/11</td><td class="num">1,5 kg</td><td class="num">1,3 kg</td><td class="num">0,2 kg</td><td>Không hết</td><td class="num">0</td></tr>
+        <tr><td>T6 13/11</td><td class="num">2,1 kg</td><td class="num">2,1 kg</td><td class="num">0</td><td class="danger-t b">21:40</td><td class="num">3</td></tr>
+        <tr class="warn"><td class="b">T7 14/11</td><td class="num">2,1 kg</td><td class="num">2,1 kg</td><td class="num">0</td><td class="danger-t b">20:31</td><td class="num">9</td></tr>
+      </tbody>
+    </table></div>
+    <div class="banner"><i data-lucide="lightbulb"></i><div class="grow">Ghi chú quản lý ca 14/11: tăng lượng nhập mực thứ Bảy lên 3,5 kg; giảm thịt ba chỉ thứ Bảy xuống 4,7 kg (thừa 0,4 kg phải hủy).</div></div>
+  </div>
+</div>
+</body>
+</html>

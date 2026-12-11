@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.5.2</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.5.2" data-time="21:48">
+<div id="screen">
+  <header class="ph">
+    <div><div class="breadcrumb">Hóa đơn B05 › <b>Tách hóa đơn</b></div><h1 class="mt-2">Tách hóa đơn bàn B05</h1><p class="ctx">Khách B05 xin trả riêng làm 2 hóa đơn</p></div>
+    <div class="acts"><button class="btn btn-secondary btn-sm"><i data-lucide="plus"></i>Thêm hóa đơn</button></div>
+  </header>
+  <div class="content stack-lg">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Món</th><th class="num">SL tính tiền</th><th class="num">Thành tiền</th><th class="num">Hóa đơn 1</th><th class="num">Hóa đơn 2</th><th>Kiểm tra</th></tr></thead>
+      <tbody>
+        <tr><td class="b">Lẩu thái hải sản</td><td class="num">1</td><td class="num">280.000</td><td class="num"><span class="stepper sm"><span>−</span><b>1</b><span>+</span></span></td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td><i data-lucide="check" class="success-t"></i></td></tr>
+        <tr><td class="b">Gà rang muối (nửa con)</td><td class="num">1</td><td class="num">180.000</td><td class="num"><span class="stepper sm"><span>−</span><b>1</b><span>+</span></span></td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td><i data-lucide="check" class="success-t"></i></td></tr>
+        <tr><td class="b">Nem chua rán</td><td class="num">2</td><td class="num">130.000</td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td class="num"><span class="stepper sm"><span>−</span><b>2</b><span>+</span></span></td><td><i data-lucide="check" class="success-t"></i></td></tr>
+        <tr><td class="b">Ngô chiên bơ</td><td class="num">1</td><td class="num">50.000</td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td class="num"><span class="stepper sm"><span>−</span><b>1</b><span>+</span></span></td><td><i data-lucide="check" class="success-t"></i></td></tr>
+        <tr><td class="b">Bia Hà Nội chai 450 ml</td><td class="num">21</td><td class="num">378.000</td><td class="num"><span class="stepper sm"><span>−</span><b>0</b><span>+</span></span></td><td class="num"><span class="stepper sm"><span>−</span><b>21</b><span>+</span></span></td><td><i data-lucide="check" class="success-t"></i></td></tr>
+        <tr><td class="b">Khăn lạnh · Đá viên</td><td class="num">4 · 2</td><td class="num">32.000</td><td class="num">0 · 0</td><td class="num">4 · 2</td><td><i data-lucide="check" class="success-t"></i></td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">Mỗi đơn vị món vào đúng một hóa đơn; tổng số lượng các hóa đơn bằng số lượng tính tiền của order.</p>
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><h3>Hóa đơn 1</h3><span class="tag s-warning">Tạm</span></div><div class="card-b totals">
+        <div class="ln"><span>Tiền món (món ăn 460.000)</span><span>460.000 đ</span></div>
+        <div class="ln"><span>KM-11 phân bổ theo món ăn</span><span>−23.000 đ</span></div>
+        <div class="ln"><span>Phụ thu</span><span>0 đ</span></div>
+        <div class="ln"><span>Nhận phí decor và trừ cọc</span><span class="muted">Bàn không có decor</span></div>
+        <div class="ln sum"><span>Tổng phải trả</span><span>437.000 đ</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>Hóa đơn 2</h3><span class="tag s-warning">Tạm</span></div><div class="card-b totals">
+        <div class="ln"><span>Tiền món (món ăn 180.000)</span><span>590.000 đ</span></div>
+        <div class="ln"><span>KM-11 phân bổ · nhận phần lẻ làm tròn</span><span>−9.000 đ</span></div>
+        <div class="ln"><span>Phụ thu</span><span>0 đ</span></div>
+        <div class="ln"><span>Nhận phí decor và trừ cọc</span><span class="muted">—</span></div>
+        <div class="ln sum"><span>Tổng phải trả</span><span>581.000 đ</span></div>
+      </div></div>
+    </div>
+    <div class="banner b-success"><i data-lucide="check-circle-2"></i><div class="grow"><b>437.000 + 581.000 = 1.018.000 đ</b>, bằng hóa đơn không tách. Điều kiện KM-11 xét trên cả order 1.050.000 đ. Order chỉ đóng khi cả hai hóa đơn đã thanh toán.</div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-text">Hủy tách</button><button class="btn btn-primary"><i data-lucide="split"></i>Tách thành 2 hóa đơn</button></div>
+  </div>
+</div>
+</body>
+</html>

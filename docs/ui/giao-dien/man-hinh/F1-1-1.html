@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.1.1</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.1.1" data-time="18:40">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Sơ đồ bàn</h1><p class="ctx" data-ctx="Còn 9/30 bàn trống"></p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="list-checks"></i>Danh sách chờ (2)</button><button class="btn btn-secondary"><i data-lucide="git-merge"></i>Chuyển, gộp bàn</button></div>
+  </header>
+  <div class="toolbar">
+    <div class="chips">
+      <span class="chip on">Tầng 1 <span class="n">· 5 trống</span></span>
+      <span class="chip">Sân <span class="n">· 3 trống</span></span>
+      <span class="chip">Phòng VIP <span class="n">· 1 trống</span></span>
+    </div>
+    <span class="grow"></span>
+    <span class="lbl sm">Số khách</span>
+    <span class="stepper sm"><span>−</span><b>4</b><span>+</span></span>
+    <span class="chip on"><i data-lucide="filter"></i>Chỉ bàn hợp 4 khách</span>
+  </div>
+  <div class="content">
+    <div class="split-r">
+      <div class="stack">
+        <div class="row wrap">
+          <span class="tag s-success">Trống 5</span><span class="tag s-info">Đã đặt 2</span><span class="tag s-brand">Đang phục vụ 7</span><span class="tag s-warning">Chờ thanh toán 1</span><span class="tag s-neutral">Chờ dọn 1</span>
+        </div>
+        <div class="tables">
+          <div class="tcard t-serving"><div class="code">B01</div><div class="seat">4 chỗ</div><span class="tag s-brand">Đang phục vụ</span><div class="meta muted">Vào 17:55 · 3 khách</div></div>
+          <div class="tcard t-free"><div class="code">B02</div><div class="seat">4 chỗ</div><span class="tag s-success">Trống</span></div>
+          <div class="tcard t-serving dim"><div class="code">B03</div><div class="seat">2 chỗ</div><span class="tag s-brand">Đang phục vụ</span></div>
+          <div class="tcard t-pay"><div class="code">B04</div><div class="seat">6 chỗ</div><span class="tag s-warning">Chờ thanh toán</span><div class="meta muted">Vào 17:02</div></div>
+          <div class="tcard t-free sel"><div class="code">B05</div><div class="seat">6 chỗ</div><span class="tag s-success">Trống</span><div class="meta muted">Ghép được với B06</div></div>
+          <div class="tcard t-serving"><div class="code">B06</div><div class="seat">6 chỗ</div><span class="tag s-brand">Đang phục vụ</span><div class="meta muted">Vào 18:20 · 5 khách</div></div>
+          <div class="tcard t-clean"><div class="code">B07</div><div class="seat">4 chỗ</div><span class="tag s-neutral">Chờ dọn</span></div>
+          <div class="tcard t-serving"><div class="code">B08</div><div class="seat">4 chỗ</div><span class="tag s-brand">Đang phục vụ</span></div>
+          <div class="tcard t-booked"><i class="soon" data-lucide="alarm-clock"></i><div class="code">B09</div><div class="seat">6 chỗ</div><span class="tag s-info">Đã đặt</span><div class="meta info-t b">Khách hẹn 19:15</div></div>
+          <div class="tcard t-serving"><div class="code">B10</div><div class="seat">4 chỗ</div><span class="tag s-brand">Đang phục vụ</span></div>
+          <div class="tcard t-serving dim"><div class="code">B11</div><div class="seat">2 chỗ</div><span class="tag s-brand">Đang phục vụ</span></div>
+          <div class="tcard t-free"><div class="code">B12</div><div class="seat">4 chỗ</div><span class="tag s-success">Trống</span></div>
+          <div class="tcard t-booked"><div class="code">B13</div><div class="seat">4 chỗ</div><span class="tag s-info">Đã đặt</span><div class="meta muted">Hẹn 20:30</div></div>
+          <div class="tcard t-free"><div class="code">B14</div><div class="seat">6 chỗ</div><span class="tag s-success">Trống</span></div>
+          <div class="tcard t-serving"><div class="code">B15</div><div class="seat">4 chỗ</div><span class="tag s-brand">Đang phục vụ</span></div>
+          <div class="tcard t-free dim"><div class="code">B16</div><div class="seat">2 chỗ</div><span class="tag s-success">Trống</span></div>
+        </div>
+        <div class="banner b-info"><i data-lucide="alarm-clock"></i><div class="grow"><b>B09 có khách đặt lúc 19:15.</b> Xếp khách vãng lai vào B09 sẽ bị cảnh báo vì chỉ còn dưới 60 phút.</div></div>
+        <div class="banner"><i data-lucide="crown"></i><div class="grow">Phòng VIP P01–P04 chỉ quản lý ca xếp. Yêu cầu phòng VIP từ quầy được chuyển cho <b>Đỗ Minh Tuấn</b>.</div><button class="btn btn-secondary btn-sm">Chuyển yêu cầu VIP</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div><h2>B05</h2><div class="muted sm">Tầng 1 · 6 chỗ tiêu chuẩn</div></div><span class="tag s-success">Trống</span></div>
+        <div class="card-b stack">
+          <div class="field"><label>Số khách <span class="req">*</span></label><span class="stepper"><span>−</span><b>4</b><span>+</span></span></div>
+          <div class="field"><label>Khách đặt trước <span class="opt">(không bắt buộc)</span></label><div class="select"><span class="ph-t">Khách vãng lai</span></div></div>
+          <div class="field"><label>Ghép bàn liền kề <span class="opt">(khi nhóm đông hơn số chỗ)</span></label>
+            <div class="opt-row"><span class="check">B06 (6 chỗ, đang phục vụ – không ghép được)</span></div>
+            <span class="hint">Chỉ ghép bàn đang Trống và có trong danh sách liền kề ở danh mục Khu vực và bàn.</span></div>
+          <dl class="kv"><dt>Phục vụ khu vực</dt><dd>Trần Văn Nam, Phạm Thu Trang</dd><dt>Đặt trước kế tiếp</dt><dd>Không có trong 60 phút</dd></dl>
+        </div>
+        <div class="card-f"><button class="btn btn-text">Bỏ chọn</button><button class="btn btn-primary"><i data-lucide="check"></i>Xếp 4 khách vào B05 và mở order</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

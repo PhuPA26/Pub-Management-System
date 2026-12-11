@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1.0.6</title>
+<link rel="stylesheet" href="../assets/components.css?v=5">
+<script src="../assets/bfd.js?v=5"></script>
+<script src="../assets/shell.js?v=5" defer></script>
+</head>
+<body data-screen="F1.0.6" data-time="10:50">
+<div id="screen">
+  <header class="ph">
+    <div><h1>Tham số hệ thống</h1><p class="ctx">Thay đổi có hiệu lực từ ngày kinh doanh kế tiếp; mỗi lần sửa được ghi nhật ký</p></div>
+    <div class="acts"><button class="btn btn-secondary"><i data-lucide="history"></i>Nhật ký thay đổi</button><button class="btn btn-primary">Lưu tham số</button></div>
+  </header>
+  <div class="content">
+    <div class="grid g2">
+      <div class="card"><div class="card-b">
+        <div class="fs"><div class="fs-t">Giờ hoạt động</div></div>
+        <div class="form-grid">
+          <div class="field c6"><label>Giờ mở cửa <span class="req">*</span></label><div class="select">10:00</div></div>
+          <div class="field c6"><label>Giờ đóng bếp <span class="req">*</span></label><div class="select">23:00</div></div>
+          <div class="field c6"><label>Mốc bắt đầu ngày kinh doanh <span class="req">*</span></label><div class="select">06:00</div><span class="hint">Ngày 14/11 tính từ 06:00 14/11 đến 05:59 15/11.</span></div>
+          <div class="field c6"><label>Giờ khóa danh sách đóng quán <span class="req">*</span></label><div class="select">02:00</div><span class="hint">Sau giờ này, quyền tạm của danh sách đóng quán tự khóa nếu chưa chốt báo cáo ngày.</span></div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-b">
+        <div class="fs"><div class="fs-t">Đặt bàn</div></div>
+        <div class="form-grid">
+          <div class="field c6"><label>Thời gian giữ bàn sau giờ hẹn <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">15</div><span class="sm muted">phút</span></div><span class="hint">Quá hạn thì tự nhả bàn.</span></div>
+          <div class="field c6"><label>Giữ phòng VIP có cọc <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">60</div><span class="sm muted">phút</span></div><span class="hint">Sau mốc này báo quản lý ca, không tự nhả.</span></div>
+          <div class="field c6"><label>Cảnh báo bàn có đặt trước trong <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">60</div><span class="sm muted">phút</span></div></div>
+          <div class="field c6"><label>Khung chặn đặt trùng bàn <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">2</div><span class="sm muted">giờ</span></div></div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-b">
+        <div class="fs"><div class="fs-t">Ngưỡng duyệt</div></div>
+        <div class="form-grid">
+          <div class="field c6"><label>Quản lý ca duyệt giảm giá đến <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">20</div><span class="sm muted">% hóa đơn</span></div><span class="hint">Trên mức này chủ quán duyệt.</span></div>
+          <div class="field c6"><label>Ngưỡng chênh lệch chốt ca <span class="req">*</span></label><div class="row"><div class="input num" style="width:120px">50.000</div><span class="sm muted">đ</span></div><span class="hint">Vượt thì báo chủ quán.</span></div>
+          <div class="field c12"><label>Ngưỡng chênh lệch kiểm kê cần chủ quán duyệt <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">2</div><span class="sm muted">% hoặc</span><div class="input num" style="width:120px">200.000</div><span class="sm muted">đ giá vốn</span></div><span class="hint">Dưới ngưỡng thì quản lý ca duyệt.</span></div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-b">
+        <div class="fs"><div class="fs-t">Phiên làm việc</div></div>
+        <div class="form-grid">
+          <div class="field c6"><label>Tự đăng xuất trên máy dùng chung <span class="req">*</span></label><div class="row"><div class="input num" style="width:90px">15</div><span class="sm muted">phút</span></div><span class="hint">Không áp dụng màn bếp và bar.</span></div>
+          <div class="field c6"><label>Ngưỡng QR chờ xác nhận báo quản lý ca</label><div class="row"><div class="input num" style="width:90px">5</div><span class="sm muted">phút</span></div><span class="hint">Món khách gọi qua QR chờ quá thời gian này thì báo quản lý ca.</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
