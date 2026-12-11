@@ -11,7 +11,7 @@
 | Duyệt trên form của chứng từ | Chứng từ, hoặc danh mục cần duyệt như định mức, có form riêng thì người duyệt mở đúng form đó và bấm duyệt theo quyền: định mức, biên bản kiểm kê, phiếu hủy, phiếu xuất vật tư decor, phiếu hoàn tiền, phiếu hoàn cọc, phiếu chốt ca, lịch ca tuần, phiếu đổi ca. |
 | Hàng chờ duyệt riêng | Khi thứ cần duyệt chỉ là một dòng hoặc một khoản phát sinh rải rác trong các chứng từ đang vận hành của người khác (order, hóa đơn, yêu cầu decor), người duyệt có màn hàng chờ riêng gom từ mọi chứng từ đó: hủy món sau chế biến (F1.2.3), giảm giá ngoài chương trình (F1.5.4), phụ kiện decor ngoài bảng giá (F1.1.6). Biên bản kiểm kê lập theo đợt, nên chênh lệch được duyệt từng dòng ngay trên biên bản (F1.4.10), người duyệt lọc các dòng chờ mình theo ngưỡng (QT-KH-04). |
 | Tách theo thiết bị | Màn hình chạy trên thiết bị khác nhau là lá khác nhau dù cùng dữ liệu: app phục vụ trên máy tính bảng, màn hình bếp và bar cố định, máy quầy thu ngân, máy chấm công, web của quán cho khách trên điện thoại. |
-| Tài khoản theo người và theo máy | Vai trò (QT-NV-01) quyết định ai được làm gì; tài khoản quyết định đăng nhập ở đâu. Chủ quán, quản lý ca và từng nhân viên có **tài khoản cá nhân**. Máy đặt sẵn tại quán (thu ngân, phục vụ, bếp, quầy bar, kho) dùng **tài khoản máy**, nhân viên trong ca dùng chung và chọn **người trực máy** khi nhận máy; mọi thao tác ghi theo người trực (QT-NV-07). Tài khoản cá nhân của nhân viên mở trang lịch ca, công, lỗi và lương của mình (QT-NV-08). Bảng tài khoản và form ở đầu mục 3. *(Đề xuất)* |
+| Tài khoản theo người và theo máy | Vai trò (QT-NV-01) quyết định ai được làm gì; tài khoản quyết định đăng nhập ở đâu. Chủ quán, quản lý ca và từng nhân viên có **tài khoản cá nhân**. Máy đặt sẵn tại quán (thu ngân, phục vụ, bếp, quầy bar, kho) dùng **tài khoản máy**, nhân viên trong ca dùng chung và chọn **người trực máy** khi nhận máy; mọi thao tác ghi theo người trực (QT-NV-07). Tài khoản cá nhân của nhân viên mở trang lịch ca, công và lỗi của mình (QT-NV-08). Bảng tài khoản và form ở đầu mục 3. *(Đề xuất)* |
 | Xử lý tự động không thành lá | Các bước hệ thống tự làm, không có form (giữ tồn, trừ kho khi thanh toán, nhả bàn quá hạn, khóa lô hết hạn…), được ghi ở mục 4 cùng form kích hoạt. |
 | Danh mục theo nghiệp vụ | Danh mục dùng chung (khu vực, bàn, ca, phương thức thanh toán, tham số) ở F1.0. Danh mục gắn với một nghiệp vụ nằm ở nhánh nghiệp vụ đó: món ở F1.3, nguyên liệu ở F1.4, gói decor ở F1.1, chương trình giảm giá ở F1.5, chính sách điểm và mẫu voucher ở F1.8. |
 
@@ -46,7 +46,7 @@ flowchart TD
 
 ## 3. Phân rã từng nhánh
 
-Cột **Người dùng** ghi vai trò theo QT-NV-01 và vai trong ca theo QT-NV-06. Form nghiệp vụ của vai trò (xếp bàn, gọi món, thu tiền, nhập kho, kiểm kê…) chỉ cho thao tác khi người dùng, hoặc người trực máy nếu dùng tài khoản máy, có ca đang hiệu lực và đã chấm công vào, hoặc có tên trong danh sách đóng quán với đúng việc được giao (QT-NV-04); chủ quán không bị giới hạn ca. Đăng nhập (F1.0.1), chấm công (F1.6.6), đăng ký ca (F1.6.10), xin đổi ca (F1.6.5) và trang lịch ca, công, lương của mình (F1.6.8) không kiểm tra ca. Khách đặt bàn (F1.8.4) và gọi món qua QR (F1.8.5) không cần tài khoản; tài khoản thành viên (F1.8.1–F1.8.3) chỉ dành cho khách muốn tích điểm (QT-KQ-01).
+Cột **Người dùng** ghi vai trò theo QT-NV-01 và vai trong ca theo QT-NV-06. Form nghiệp vụ của vai trò (xếp bàn, gọi món, thu tiền, nhập kho, kiểm kê…) chỉ cho thao tác khi người dùng, hoặc người trực máy nếu dùng tài khoản máy, có ca đang hiệu lực và đã chấm công vào, hoặc có tên trong danh sách đóng quán với đúng việc được giao (QT-NV-04); chủ quán không bị giới hạn ca. Đăng nhập (F1.0.1), chấm công (F1.6.6), đăng ký ca (F1.6.10), xin đổi ca (F1.6.5) và trang lịch ca, công của mình (F1.6.8) không kiểm tra ca. Khách đặt bàn (F1.8.4) và gọi món qua QR (F1.8.5) không cần tài khoản; tài khoản thành viên (F1.8.1–F1.8.3) chỉ dành cho khách muốn tích điểm (QT-KQ-01).
 
 **Tài khoản và form** *(đề xuất, QT-NV-01, 07, 08, QT-KQ-01)*. Mỗi tài khoản chỉ thấy các form trong cột phải; menu của hệ thống lọc theo bảng này.
 
@@ -242,22 +242,22 @@ flowchart LR
     F16 --> F165["F1.6.5 Phiếu đổi ca"]
     F16 --> F166["F1.6.6 Chấm công"]
     F16 --> F167["F1.6.7 Bổ sung chấm công và xác nhận làm thêm"]
-    F16 --> F168["F1.6.8 Lịch ca, công và lương của tôi"]
+    F16 --> F168["F1.6.8 Lịch ca và công của tôi"]
     F16 --> F169["F1.6.9 Bảng công tháng"]
     F16 --> F1610["F1.6.10 Đăng ký ca mong muốn"]
 ```
 
 | Mã | Form | Loại | Người dùng | Nội dung chính trên form | Quy tắc, yêu cầu |
 | --- | --- | --- | --- | --- | --- |
-| F1.6.1 | Hồ sơ nhân viên | Danh mục | Chủ quán | Họ tên, vị trí, hình thức (chính thức, bán thời gian), lương theo giờ, ngày vào làm, ngày nghỉ việc, liên hệ, số CCCD (chỉ chủ quán xem). | QT-NV-01, 08, YC-NV-01 |
+| F1.6.1 | Hồ sơ nhân viên | Danh mục | Chủ quán | Họ tên, vị trí, hình thức (chính thức, bán thời gian), ngày vào làm, ngày nghỉ việc, liên hệ, số CCCD (chỉ chủ quán xem). | QT-NV-01, YC-NV-01 |
 | F1.6.2 | Lịch ca tuần | Chứng từ MD | Quản lý ca lập, chủ quán duyệt và công bố | Lịch tuần – dòng phân ca: ngày, ca, nhân viên, vị trí, vai trong ca của thu ngân, khu vực của phục vụ. Xem các ca nhân viên đã đăng ký (F1.6.10) khi xếp. Cảnh báo thiếu định biên và trùng ca. | QT-NV-02, 06, YC-NV-02 |
 | F1.6.3 | Điều chuyển vai và khu vực trong ca | Thao tác | Quản lý ca | Đổi vai của thu ngân hoặc khu vực của phục vụ trong ca đang diễn ra, ghi giờ và lý do. | QT-NV-06, YC-NV-06 |
 | F1.6.4 | Danh sách đóng quán | Chứng từ MD | Quản lý ca B | Ngày kinh doanh – các nhân viên ở lại và việc được giao (thanh toán bàn cuối, chốt ca, kiểm kê, hủy hàng tươi), giờ xong việc. | QT-NV-04, YC-NV-06 |
 | F1.6.5 | Phiếu đổi ca | Chứng từ | Nhân viên đề nghị, quản lý ca duyệt | Ca xin đổi, người nhận cùng vị trí, kiểm tra trùng ca, lý do. | QT-NV-05, YC-NV-04 |
 | F1.6.6 | Chấm công | Thao tác | Mọi nhân viên (máy chấm công tại quầy) | Chấm vào, chấm ra bằng tài khoản cá nhân theo giờ hệ thống, tự ghi `Đi muộn`. | QT-NV-03, YC-NV-03 |
 | F1.6.7 | Bổ sung chấm công và xác nhận làm thêm | Thao tác | Quản lý ca | Bổ sung giờ vào, ra khi nhân viên quên chấm, có lý do; xác nhận giờ làm thêm sau ca. | QT-NV-03, YC-NV-03 |
-| F1.6.8 | Lịch ca, công và lương của tôi | Tra cứu | Nhân viên, quản lý ca (tài khoản cá nhân) | Trang cá nhân: ca tiếp theo; lịch ca đã công bố, vai và khu vực của mình; các lần chấm công và giờ công; lỗi đang ghi nhận (đi muộn, về sớm, quên chấm, hủy món sau chế biến do mình đề nghị); lương tạm tính tháng này và lương các tháng đã trả. | QT-NV-08, YC-NV-02, 03, 08 |
-| F1.6.9 | Bảng công tháng | Báo cáo | Quản lý ca, chủ quán | Theo nhân viên và ngày: giờ vào, giờ ra, số giờ, đi muộn, về sớm, bổ sung; tổng giờ công, số ca, số lần đi muộn, giờ làm thêm theo nhân viên trong tháng, xuất Excel. Chủ quán chốt bảng công tháng làm căn cứ trả lương, sau khi trả thì ghi lương thực nhận của từng người. | QT-NV-03, 08, YC-NV-03 |
+| F1.6.8 | Lịch ca và công của tôi | Tra cứu | Nhân viên, quản lý ca (tài khoản cá nhân) | Trang cá nhân: ca tiếp theo; lịch ca đã công bố, vai và khu vực của mình; các lần chấm công và giờ công; lỗi đang ghi nhận (đi muộn, về sớm, quên chấm, hủy món sau chế biến do mình đề nghị). | QT-NV-08, YC-NV-02, 03, 08 |
+| F1.6.9 | Bảng công tháng | Báo cáo | Quản lý ca, chủ quán | Theo nhân viên và ngày: giờ vào, giờ ra, số giờ, đi muộn, về sớm, bổ sung; tổng giờ công, số ca, số lần đi muộn, giờ làm thêm theo nhân viên trong tháng, xuất Excel. | QT-NV-03, YC-NV-03 |
 | F1.6.10 | Đăng ký ca mong muốn | Chứng từ MD | Mọi nhân viên | Phiếu đăng ký cho tuần sau (nhân viên, tuần) – các ca có thể làm: ngày, ca, ghi chú. Gửi trước thứ Năm để quản lý ca lập lịch tuần. | NV04 §2, §4, YC-NV-02 |
 
 ### 3.8. F1.7 Báo cáo (TV2)
@@ -354,7 +354,7 @@ Các xử lý dưới đây không có màn hình riêng nên không phải ch�
 | Hết hạn điểm và voucher | Hằng ngày | QT-KQ-03, 05 |
 | Báo khách kết quả xác nhận đặt bàn online (qua số điện thoại đã để lại; thành viên thấy thêm trên F1.8.4) | Xác nhận hoặc từ chối trên F1.1.2, F1.1.5 | QT-KQ-07 |
 | Ghi người thao tác là người trực máy trên mọi chứng từ và thao tác lập từ tài khoản máy; kiểm tra người trực có lịch ca cùng vị trí trong ngày | Mọi form mở bằng tài khoản máy; đổi người trực trên F1.0.1 | QT-NV-04, 06, 07, YC-NV-07 |
-| Tính lương tạm tính = giờ công đã chấm (gồm giờ làm thêm đã xác nhận) × lương theo giờ trong hồ sơ; ghi lỗi đi muộn, về sớm, quên chấm, hủy món sau chế biến vào trang của nhân viên | Chấm công F1.6.6, bổ sung F1.6.7, duyệt hủy F1.2.3; hiện ở F1.6.8 | QT-NV-03, 08, YC-NV-08 |
+| Ghi lỗi đi muộn, về sớm, quên chấm, hủy món sau chế biến vào trang của nhân viên | Chấm công F1.6.6, bổ sung F1.6.7, duyệt hủy F1.2.3; hiện ở F1.6.8 | QT-NV-03, 08, YC-NV-08 |
 
 ## 5. Tổng hợp
 

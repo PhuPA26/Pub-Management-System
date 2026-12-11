@@ -4,7 +4,7 @@
 
 ## 1. Mục đích nghiệp vụ
 
-**Nhân viên:** quản lý hồ sơ nhân viên, phân ca hằng tuần, chấm công vào và ra, cấp quyền sử dụng hệ thống theo vị trí. Tổng giờ công là căn cứ để chủ quán trả lương. Hệ thống chỉ hiện lương tạm tính theo giờ công để nhân viên tự xem (QT-NV-08); chốt và trả lương làm ngoài hệ thống.
+**Nhân viên:** quản lý hồ sơ nhân viên, phân ca hằng tuần, chấm công vào và ra, cấp quyền sử dụng hệ thống theo vị trí. Tổng giờ công là căn cứ để chủ quán trả lương (tính lương ngoài phạm vi).
 
 **Báo cáo:** tổng hợp doanh thu, món bán chạy, tồn kho và các khoản ảnh hưởng đến thất thoát (hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê, chênh lệch chốt ca) theo ngày kinh doanh, ca, tuần và tháng để chủ quán ra quyết định.
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | Chủ quán | Tuyển, cho nghỉ việc. Cấp và khóa tài khoản hệ thống *(đề xuất)*. Duyệt lịch ca tuần. Xem mọi báo cáo. |
 | Quản lý ca | Lập lịch ca, duyệt đổi ca, xác nhận chấm công bổ sung. Chốt báo cáo ngày trên hệ thống *(đề xuất)*. |
-| Mọi nhân viên | Đăng ký ca mong muốn, chấm công vào và ra, xin đổi ca. Trên tài khoản cá nhân xem lịch làm, giờ công, lỗi đang ghi nhận và lương tạm tính *(đề xuất)*. Nhận máy của quán trong ca bằng cách chọn mình làm người trực máy *(đề xuất)*. |
+| Mọi nhân viên | Đăng ký ca mong muốn, chấm công vào và ra, xin đổi ca. Trên tài khoản cá nhân xem lịch làm, giờ công và lỗi đang ghi nhận *(đề xuất)*. Nhận máy của quán trong ca bằng cách chọn mình làm người trực máy *(đề xuất)*. |
 | Thủ kho | Cung cấp số liệu kiểm kê cho báo cáo tồn kho (NV02). |
 | Thu ngân | Cung cấp số liệu chốt ca cho báo cáo doanh thu (NV03). |
 
@@ -82,7 +82,7 @@ flowchart LR
 
 | Nhóm dữ liệu | Trường cần khảo sát | Nguồn |
 | --- | --- | --- |
-| Hồ sơ nhân viên | Mã, họ tên, ngày sinh, số điện thoại, CCCD, vị trí, hình thức, lương theo giờ, ngày vào làm, ngày nghỉ việc, trạng thái | Chủ quán |
+| Hồ sơ nhân viên | Mã, họ tên, ngày sinh, số điện thoại, CCCD, vị trí, hình thức, ngày vào làm, ngày nghỉ việc, trạng thái | Chủ quán |
 | Tài khoản | Loại (cá nhân hoặc máy của quán), tên đăng nhập, trạng thái. Tài khoản cá nhân: nhân viên gắn với, vai trò, mã PIN trực máy. Tài khoản máy: vai trò của máy, thiết bị được gắn (QT-NV-07) | Chủ quán |
 | Người trực máy | Tài khoản máy, nhân viên trực, giờ nhận máy, giờ giao máy | Nhân viên nhận máy (QT-NV-07) |
 | Ca làm việc | Mã ca, giờ bắt đầu, giờ kết thúc, vị trí áp dụng (ca A và ca B cho mọi vị trí; ca kho 07:00–15:00 cho thủ kho; ca bếp trưởng 14:00–23:30), định biên tối thiểu theo vị trí | Chủ quán (F1.0) |
@@ -103,7 +103,7 @@ flowchart LR
 | Lịch ca tuần | Theo ngày, ca, vị trí, kèm cảnh báo thiếu định biên | Mọi nhân viên |
 | Bảng chấm công | Theo nhân viên, ngày: giờ vào, ra, số giờ, đi muộn, về sớm, bổ sung | Quản lý ca, chủ quán |
 | Tổng hợp công tháng | Tổng giờ, số ca, số lần muộn | Chủ quán tính lương |
-| Trang cá nhân của nhân viên | Lịch ca đã công bố, giờ công, lỗi đang ghi nhận, lương tạm tính tháng này, lương thực nhận các tháng trước (QT-NV-08) | Nhân viên đó |
+| Trang cá nhân của nhân viên | Lịch ca đã công bố, giờ công, lỗi đang ghi nhận (QT-NV-08) | Nhân viên đó |
 | Báo cáo doanh thu | Theo ngày kinh doanh, ca, khu vực, phương thức thanh toán: số hóa đơn, lượt khách, doanh thu trước giảm, giảm giá, phụ thu, hoàn tiền, doanh thu thuần | Chủ quán |
 | Thống kê món bán chạy | Top món theo số lượng và doanh thu, theo nhóm, theo kỳ | Chủ quán, bếp trưởng |
 | Danh sách món bán chạy hiển thị | Món ăn và đồ uống được chọn theo QT-BC-06: thứ hạng, số lượng 30 ngày, tỷ lệ order có món, hạng trong nhóm món, lý do hiển thị | App gọi món của khách (NV05), app gọi món của phục vụ (NV01) |
@@ -136,7 +136,7 @@ Biểu mẫu nhân sự dùng tiền tố `NS-` để không nhầm với mã ng
 | QT-NV-05 | Hiện trạng có bổ sung | Đổi ca cần người nhận cùng vị trí, không trùng ca khác, và quản lý ca duyệt. Lịch sử đổi ca được lưu. | Phục vụ A đổi ca B thứ Bảy cho phục vụ C đang làm ca A cùng ngày. |
 | QT-NV-06 | Đề xuất | Lịch ca ghi **vai trong ca** cho thu ngân và **khu vực phụ trách** cho phục vụ; quản lý ca gán khi lập lịch, chủ quán duyệt cùng lịch tuần. Thu ngân ca A một người giữ cả hai vai phụ trách bàn và thanh toán; ca B hai người, mỗi người đúng một vai (QT-BG-01). Mỗi phục vụ phụ trách một khu vực (tầng 1, sân, tầng 2); mỗi khu vực đang phục vụ khách có ít nhất một phục vụ. Trong ca, chỉ quản lý ca được đổi vai hoặc điều chuyển khu vực, có lưu người đổi, giờ và lý do; quyền xếp bàn và gọi món thay đổi ngay theo phân công mới (QT-BG-08). Đổi ca (QT-NV-05) thì người nhận nhận luôn vai hoặc khu vực của người xin. | Trời mưa lúc 19:00, sân ngừng phục vụ: quản lý ca điều chuyển hai phục vụ khu sân vào tầng 1, từ 19:00 họ gọi món được cho bàn tầng 1. |
 | QT-NV-07 | Đề xuất | Máy đặt tại quán dùng **tài khoản máy**: máy thu ngân, máy phục vụ (máy tính bảng), máy bếp, máy quầy bar, máy kho. Mỗi tài khoản máy chỉ mở chức năng của một vai trò (máy bếp gồm cả quyền bổ sung Bếp trưởng) và chỉ đăng nhập được trên thiết bị chủ quán đã gắn. Khi nhận máy, nhân viên chọn tên mình làm **người trực máy** và nhập mã PIN cá nhân; chỉ chọn được người có lịch ca cùng vị trí trong ngày hoặc có tên trong danh sách đóng quán với việc tương ứng (QT-NV-04). Mọi chứng từ và thao tác trên máy ghi người trực là người thực hiện (NFR-03); quyền theo ca, vai trong ca và khu vực (QT-NV-04, 06, QT-BG-01, 08) xét theo người trực. Giao ca thì đổi người trực, không đăng xuất máy. Máy thu ngân, máy phục vụ, máy kho tự khóa màn hình sau 15 phút không thao tác, mở lại bằng mã PIN của người trực; màn hình bếp và bar không tự khóa (NFR-02). | Lê Thị Hoa (thu ngân thanh toán) đang trực máy thu ngân bấm xếp khách vào B03: bị từ chối vì xếp bàn thường chỉ cho thu ngân phụ trách bàn; đổi người trực sang Đặng Thu Hằng thì xếp được. Thủ kho chọn mình làm người trực máy bếp: không có trong danh sách. Phục vụ ca A chưa giao máy lúc 16:05: máy đòi chọn người trực ca B. |
-| QT-NV-08 | Đề xuất | Tài khoản cá nhân của nhân viên mở **trang cá nhân**, chỉ xem dữ liệu của chính mình: lịch ca đã công bố, các lần chấm công và giờ công (QT-NV-03), **lỗi đang ghi nhận** trong tháng (đi muộn, về sớm, quên chấm đã được bổ sung, hủy món sau chế biến do mình đề nghị đã được duyệt), **lương tạm tính** = giờ công đã chấm, gồm làm thêm đã xác nhận, × lương theo giờ trong hồ sơ, và lương thực nhận các tháng trước. Lỗi chỉ để ghi nhận; ảnh hưởng duy nhất là phút đi muộn, về sớm không được tính giờ công. Hệ thống không tính thưởng, phạt, phụ cấp, bảo hiểm, thuế; chủ quán chốt bảng công tháng, trả lương ngoài hệ thống rồi ghi số thực nhận của từng người *(giả định)*. | Trần Văn Nam đến 13/11 có 86 giờ 30 phút công, lương theo giờ 25.000 đồng: tạm tính 2.162.500 đồng. Nam mở trang của Mai: bị từ chối. |
+| QT-NV-08 | Đề xuất | Tài khoản cá nhân của nhân viên mở **trang cá nhân**, chỉ xem dữ liệu của chính mình: lịch ca đã công bố, các lần chấm công và giờ công (QT-NV-03), **lỗi đang ghi nhận** trong tháng (đi muộn, về sớm, quên chấm đã được bổ sung, hủy món sau chế biến do mình đề nghị đã được duyệt). Lỗi chỉ để ghi nhận; ảnh hưởng duy nhất là phút đi muộn, về sớm không được tính giờ công. | Trần Văn Nam chấm vào 16:05 ngày 10/11: trang của Nam hiện lỗi đi muộn 5 phút, giờ công ngày đó 7 giờ 55 phút. Nam mở trang của Mai: bị từ chối. |
 | QT-BC-01 | Hiện trạng có bổ sung | Doanh thu chỉ tính hóa đơn `Đã thanh toán`, theo ngày kinh doanh (06:00 hôm nay đến 05:59 hôm sau). Doanh thu thuần = tạm tính − giảm giá + phụ thu + phí decor − hoàn tiền + cọc decor bị giữ. Hoàn tiền tính vào ngày của phiếu hoàn. Cọc decor đang giữ và cọc đã hoàn không phải doanh thu; cọc bị giữ khi hủy muộn hoặc khách không đến tính vào ngày hủy (QT-HD-09, QT-HD-11). | Hóa đơn thanh toán 00:30 ngày 15/11 thuộc ngày 14/11. |
 | QT-BC-02 | Đề xuất | Món bán chạy tính trên dòng hóa đơn đã thanh toán, không tính món hủy, đồ uống trả lại. Món đã phục vụ rồi hoàn tiền vẫn tính số lượng (nguyên liệu đã dùng) nhưng doanh thu của món trừ số tiền hoàn. Xếp hạng theo số lượng và theo doanh thu riêng. | Ngô chiên bơ hủy sau chế biến không vào thống kê. |
 | QT-BC-03 | Đề xuất | Báo cáo tồn kho: tồn cuối = tồn đầu + nhập − xuất bán − xuất hủy ± điều chỉnh kiểm kê đã duyệt. Giá trị tồn theo giá vốn bình quân (QT-KH-01). Chênh lệch kiểm kê chưa duyệt hiển thị riêng. | Kiểm kê tôm sú lệch 0,6 kg đang chờ chủ quán duyệt. |
@@ -163,7 +163,7 @@ Biểu mẫu nhân sự dùng tiền tố `NS-` để không nhầm với mã ng
 | YC-NV-04 | Đổi ca có duyệt theo QT-NV-05. |
 | YC-NV-05 | Kiểm tra ca khi thao tác nghiệp vụ theo QT-NV-04. |
 | YC-NV-07 | Tài khoản máy của quán gắn với thiết bị, chọn và đổi người trực bằng mã PIN, ghi người thực hiện theo người trực, tự khóa màn hình theo QT-NV-07. |
-| YC-NV-08 | Trang cá nhân của nhân viên: lịch ca, giờ công, lỗi đang ghi nhận, lương tạm tính và lương thực nhận theo QT-NV-08. |
+| YC-NV-08 | Trang cá nhân của nhân viên: lịch ca, giờ công và lỗi đang ghi nhận theo QT-NV-08. |
 | YC-BC-01 | Báo cáo doanh thu theo ngày, ca, khu vực, phương thức thanh toán, khoảng thời gian tùy chọn, có so sánh kỳ trước. |
 | YC-BC-02 | Thống kê món bán chạy theo số lượng, doanh thu, nhóm món, kỳ. |
 | YC-BC-03 | Báo cáo tồn kho và giá trị tồn, cảnh báo dưới mức tối thiểu. |

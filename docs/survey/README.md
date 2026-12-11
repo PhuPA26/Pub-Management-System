@@ -128,7 +128,7 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 
 ## 5. Các hệ thống con và chức năng
 
-Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng. Chủ quán và quản lý ca dùng tài khoản cá nhân; các hệ thống con Thu ngân, Phục vụ, Bếp và quầy bar, Kho chạy trên tài khoản máy đặt tại quán, nhân viên trong ca chọn mình làm người trực máy (QT-NV-07). Tài khoản cá nhân của các nhân viên khác chỉ mở trang của mình: lịch ca, giờ công, lỗi, lương tạm tính (QT-NV-08). Khách đặt bàn và gọi món qua QR không cần tài khoản; khách muốn tích điểm dùng tài khoản thành viên (QT-KQ-01), không nằm trong sáu vai trò nhân viên.
+Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng. Chủ quán và quản lý ca dùng tài khoản cá nhân; các hệ thống con Thu ngân, Phục vụ, Bếp và quầy bar, Kho chạy trên tài khoản máy đặt tại quán, nhân viên trong ca chọn mình làm người trực máy (QT-NV-07). Tài khoản cá nhân của các nhân viên khác chỉ mở trang của mình: lịch ca, giờ công, lỗi (QT-NV-08). Khách đặt bàn và gọi món qua QR không cần tài khoản; khách muốn tích điểm dùng tài khoản thành viên (QT-KQ-01), không nằm trong sáu vai trò nhân viên.
 
 | Vai trò | Hệ thống con | Đăng nhập bằng |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ Ký hiệu: **T** tạo và sửa, **D** duyệt, **X** chỉ xem hoặc nhận 
 - Quản lý ca có được kiêm thu ngân khi thiếu người không? Khi đó ai duyệt giảm giá do chính người đó đề nghị?
 - Khách gọi món qua mã QR tại bàn (đã đưa vào phạm vi, NV05): phục vụ có cần xác nhận từng lần gửi không, hay chỉ lần đầu của lượt khách?
 - Chủ quán muốn xem báo cáo trên điện thoại hằng ngày hay chỉ xem tại quán?
-- Có tính lương trong hệ thống không, hay chỉ cần tổng giờ công để kế toán ngoài tính lương? (Nhóm đã chốt: hệ thống chỉ hiện lương tạm tính cho nhân viên xem, chốt và trả lương ngoài hệ thống, QT-NV-08.)
+- Có tính lương trong hệ thống không, hay chỉ cần tổng giờ công để kế toán ngoài tính lương?
 
 ## 8. Đối chiếu với checklist (mục 1.1, 1.2, 3.1, 3.2 và 3.3)
 
@@ -308,7 +308,7 @@ BFD được phân rã theo hướng **mỗi chức năng lá là một form ri�
 | F1.3 Thực đơn | F1.3.1 Nhóm món. F1.3.2 Món. F1.3.3 Phiếu ban hành giá bán. F1.3.4 Định mức món. F1.3.5 Tình trạng bán của món. | Quản lý, Bếp và bar |
 | F1.4 Kho | F1.4.1 Nguyên liệu và vật tư. F1.4.2 Nhà cung cấp. F1.4.3 Phiếu đề nghị nhập hàng. F1.4.4 Phiếu nhập kho. F1.4.5 Phiếu trả nhà cung cấp. F1.4.6 Phiếu xuất hủy hàng hỏng. F1.4.7 Phiếu hủy lô hết hạn. F1.4.8 Phiếu hủy hàng tươi cuối ngày. F1.4.9 Phiếu xuất vật tư decor. F1.4.10 Biên bản kiểm kê. F1.4.11 Tồn kho hiện tại. F1.4.12 Thẻ kho. F1.4.13 Lô cận hạn và hết hạn. F1.4.14 Hủy hàng tươi và giờ hết tồn. F1.4.15 Phiếu điều chỉnh kho. | Kho, Bếp và bar, Quản lý xác nhận |
 | F1.5 Hóa đơn và thanh toán | F1.5.1 Hóa đơn bàn. F1.5.2 Tách hóa đơn. F1.5.3 Thanh toán hóa đơn. F1.5.4 Duyệt giảm giá ngoài chương trình. F1.5.5 Tra cứu và in lại hóa đơn. F1.5.6 Phiếu hoàn tiền. F1.5.7 Phiếu thu cọc decor. F1.5.8 Phiếu hoàn cọc decor. F1.5.9 Phiếu chốt ca thu ngân. F1.5.10 Chương trình giảm giá. F1.5.11 Phụ thu và ngày lễ. | Thu ngân, Quản lý duyệt |
-| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca, công và lương của tôi. F1.6.9 Bảng công tháng. F1.6.10 Đăng ký ca mong muốn. | Quản lý, mọi nhân viên (chấm công, xem lịch, công, lương, đăng ký ca) |
+| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca và công của tôi. F1.6.9 Bảng công tháng. F1.6.10 Đăng ký ca mong muốn. | Quản lý, mọi nhân viên (chấm công, xem lịch, công, lỗi, đăng ký ca) |
 | F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Món bán chạy. F1.7.3 Tồn kho tổng hợp và giá trị tồn. F1.7.4 Kiểm soát thất thoát. F1.7.5 Thời gian ra món và món bị chặn. F1.7.6 Chốt báo cáo ngày. | Quản lý, Kho (F1.7.3, phần món bị chặn của F1.7.5) |
 | F1.8 Khách hàng thân thiết | F1.8.1 Đăng ký và đăng nhập tài khoản khách. F1.8.2 Tài khoản của tôi. F1.8.3 Ví voucher và đổi điểm. F1.8.4 Đặt bàn online. F1.8.5 Gọi món qua QR tại bàn. F1.8.6 Hồ sơ khách hàng. F1.8.7 Chính sách điểm và hạng thành viên. F1.8.8 Mẫu voucher. F1.8.9 Đợt phát voucher khách quen. F1.8.10 Báo cáo khách hàng thân thiết. | Khách không cần tài khoản (F1.8.4, F1.8.5), thành viên (F1.8.1–F1.8.3), Quản lý |
 
@@ -443,7 +443,7 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 | Thanh toán trực tuyến trên app khách | Khách vẫn thanh toán tại quầy hoặc tại bàn qua thu ngân (NV03). |
 | Ứng dụng cài đặt trên kho ứng dụng, kết nối Zalo OA hoặc mạng xã hội | App khách là web chạy trên trình duyệt điện thoại (YC-KQ-01). |
 | Giao hàng, kết nối ứng dụng giao đồ ăn | Quán chỉ phục vụ tại chỗ trong kịch bản. |
-| Chốt và trả lương, thưởng phạt, phụ cấp, bảo hiểm, hợp đồng lao động | NV04 tổng hợp giờ công và hiện lương tạm tính = giờ công × lương theo giờ cho nhân viên xem (QT-NV-08); chủ quán chốt và trả lương ngoài hệ thống. |
+| Tính lương, bảo hiểm, hợp đồng lao động | NV04 chỉ tổng hợp giờ công làm căn cứ. |
 | Kế toán tài chính, sổ sách thuế, hóa đơn điện tử | Cần xác minh với chủ quán theo quy định hiện hành. Hệ thống chỉ in hóa đơn bán hàng nội bộ. |
 | Kết nối máy POS ngân hàng, cổng thanh toán | Thu ngân ghi nhận và đối chiếu thủ công theo mã hóa đơn. |
 | Nhiều chi nhánh | Quán có một cơ sở. |

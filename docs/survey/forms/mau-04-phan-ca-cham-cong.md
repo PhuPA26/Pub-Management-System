@@ -65,4 +65,4 @@ Ghi trên lịch ca theo QT-NV-06. Quyền xếp bàn của thu ngân và quyề
 | Phạm Thu Trang | 11 | 72 giờ 00 phút | 0 | 0 |
 | Nguyễn Thị Mai | 11 | 70 giờ 00 phút | 1 | 1 |
 
-Bảng tổng hợp là căn cứ để chủ quán tính lương. Hệ thống chỉ hiện lương tạm tính theo giờ công cho từng nhân viên xem (QT-NV-08); chốt và trả lương làm ngoài hệ thống.
+Bảng tổng hợp là căn cứ để chủ quán tính lương. Việc tính lương không thuộc phạm vi hệ thống.
