@@ -1047,7 +1047,7 @@ CREATE TABLE chuong_trinh_giam_gia (                           -- F1.5.10, QT-HD
     muc_giam            REAL NOT NULL CHECK (muc_giam > 0),
     giam_toi_da         INTEGER CHECK (giam_toi_da > 0),
     hoa_don_toi_thieu   INTEGER NOT NULL DEFAULT 0 CHECK (hoa_don_toi_thieu >= 0),   -- xét trên cả order
-    pham_vi             TEXT NOT NULL CHECK (pham_vi IN ('Toàn hóa đơn', 'Theo nhóm món')),
+    pham_vi             TEXT NOT NULL CHECK (pham_vi IN ('Toàn hóa đơn', 'Theo nhóm món', 'Theo món')),
     gio_tu              TEXT,
     gio_den             TEXT,
     thu_ap_dung         TEXT,                                  -- '2345678' (thứ Hai = 2, Chủ nhật = 8); NULL: mọi ngày
@@ -1066,6 +1066,13 @@ CREATE TABLE ctgg_nhom_mon (
     chuong_trinh_giam_gia_id    INTEGER NOT NULL REFERENCES chuong_trinh_giam_gia(id),
     nhom_mon_id                 INTEGER NOT NULL REFERENCES nhom_mon(id),
     PRIMARY KEY (chuong_trinh_giam_gia_id, nhom_mon_id)
+) STRICT;
+
+-- Phạm vi theo từng món (F1.5.10), ví dụ chỉ giảm lẩu thái và gà rang muối
+CREATE TABLE ctgg_mon (
+    chuong_trinh_giam_gia_id    INTEGER NOT NULL REFERENCES chuong_trinh_giam_gia(id),
+    mon_id                      INTEGER NOT NULL REFERENCES mon(id),
+    PRIMARY KEY (chuong_trinh_giam_gia_id, mon_id)
 ) STRICT;
 
 CREATE TABLE phu_thu (                                         -- F1.5.11, QT-HD-03
@@ -1348,22 +1355,33 @@ CREATE TABLE chinh_sach_diem (                                 -- F1.8.7
     nguoi_ban_hanh_id   INTEGER NOT NULL REFERENCES nhan_vien(id)
 ) STRICT;
 
-CREATE TABLE hang_thanh_vien (                                 -- QT-KQ-04
+CREATE TABLE hang_thanh_vien (                                 -- QT-KQ-04: danh mục hạng, ngưỡng nằm ở nguong_hang
     id                          INTEGER PRIMARY KEY,
     ma                          TEXT NOT NULL UNIQUE,
     ten                         TEXT NOT NULL,
-    chi_tieu_toi_thieu          INTEGER NOT NULL UNIQUE CHECK (chi_tieu_toi_thieu >= 0),
     la_khach_quen               INTEGER NOT NULL DEFAULT 0 CHECK (la_khach_quen IN (0, 1)),
-    thu_tu                      INTEGER NOT NULL UNIQUE,
-    mau_voucher_len_hang_id     INTEGER REFERENCES mau_voucher(id),
+    thu_tu                      INTEGER NOT NULL UNIQUE,       -- 1 là hạng thấp nhất
     tao_boi INTEGER REFERENCES nhan_vien(id), tao_luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     sua_boi INTEGER REFERENCES nhan_vien(id), sua_luc TEXT
+) STRICT;
+
+-- Chính sách điểm – hạng (n–n có thuộc tính, F1.8.7 dạng master-detail): mỗi chính sách
+-- ban hành một bộ ngưỡng chi tiêu và voucher lên hạng. Đổi ngưỡng là ban hành chính sách mới,
+-- kỳ xét hạng cũ vẫn đọc được ngưỡng đã dùng.
+CREATE TABLE nguong_hang (
+    chinh_sach_diem_id          INTEGER NOT NULL REFERENCES chinh_sach_diem(id),
+    hang_thanh_vien_id          INTEGER NOT NULL REFERENCES hang_thanh_vien(id),
+    chi_tieu_toi_thieu          INTEGER NOT NULL CHECK (chi_tieu_toi_thieu >= 0),   -- chi tiêu 12 tháng
+    mau_voucher_len_hang_id     INTEGER REFERENCES mau_voucher(id),               -- tự phát khi lên hạng này
+    PRIMARY KEY (chinh_sach_diem_id, hang_thanh_vien_id),
+    UNIQUE (chinh_sach_diem_id, chi_tieu_toi_thieu)
 ) STRICT;
 
 CREATE TABLE lich_su_hang (
     id                  INTEGER PRIMARY KEY,
     tai_khoan_khach_id  INTEGER NOT NULL REFERENCES tai_khoan_khach(id),
     ky_xet              TEXT NOT NULL,
+    chinh_sach_diem_id  INTEGER NOT NULL REFERENCES chinh_sach_diem(id),   -- chính sách có hiệu lực ở kỳ xét
     chi_tieu_12_thang   INTEGER NOT NULL,
     hang_cu_id          INTEGER NOT NULL REFERENCES hang_thanh_vien(id),
     hang_moi_id         INTEGER NOT NULL REFERENCES hang_thanh_vien(id),
@@ -1547,6 +1565,16 @@ CREATE TABLE dong_ds_ban_chay (                                -- n–n danh sá
 -- =====================================================================
 -- 9. VIEW
 -- =====================================================================
+
+-- Ngưỡng hạng của chính sách điểm đang có hiệu lực (F1.8.2 mức còn thiếu để lên hạng, xét hạng ngày 1)
+CREATE VIEW v_nguong_hang_hien_hanh AS
+SELECT h.id AS hang_thanh_vien_id, h.ma, h.ten, h.thu_tu, h.la_khach_quen,
+       n.chi_tieu_toi_thieu, n.mau_voucher_len_hang_id, n.chinh_sach_diem_id
+FROM nguong_hang n
+JOIN hang_thanh_vien h ON h.id = n.hang_thanh_vien_id
+WHERE n.chinh_sach_diem_id = (SELECT id FROM chinh_sach_diem
+                               WHERE hieu_luc_tu <= date('now', 'localtime')
+                               ORDER BY hieu_luc_tu DESC LIMIT 1);
 
 -- Vai trò của từng nhân viên, dùng cho kiểm tra quyền trong trigger và ứng dụng
 CREATE VIEW v_nhan_vien_vai_tro AS
@@ -1906,6 +1934,54 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-KH-04: người duyệt phải là quản lý ca hoặc chủ quán')
      WHERE NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.nguoi_duyet_id
                         AND vai_tro IN ('QUAN_LY_CA', 'CHU_QUAN'));
+END;
+
+-- Phạm vi chương trình giảm giá (F1.5.10): nhóm món chỉ cho 'Theo nhóm món', món chỉ cho 'Theo món'
+CREATE TRIGGER trg_ctgg_nhom_mon_them BEFORE INSERT ON ctgg_nhom_mon
+WHEN (SELECT pham_vi FROM chuong_trinh_giam_gia WHERE id = NEW.chuong_trinh_giam_gia_id) <> 'Theo nhóm món'
+BEGIN
+    SELECT RAISE(ABORT, 'F1.5.10: chương trình không có phạm vi theo nhóm món');
+END;
+
+CREATE TRIGGER trg_ctgg_mon_them BEFORE INSERT ON ctgg_mon
+WHEN (SELECT pham_vi FROM chuong_trinh_giam_gia WHERE id = NEW.chuong_trinh_giam_gia_id) <> 'Theo món'
+BEGIN
+    SELECT RAISE(ABORT, 'F1.5.10: chương trình không có phạm vi theo món');
+END;
+
+CREATE TRIGGER trg_ctgg_doi_pham_vi BEFORE UPDATE OF pham_vi ON chuong_trinh_giam_gia
+WHEN NEW.pham_vi <> OLD.pham_vi
+ AND (EXISTS (SELECT 1 FROM ctgg_nhom_mon WHERE chuong_trinh_giam_gia_id = NEW.id)
+      OR EXISTS (SELECT 1 FROM ctgg_mon WHERE chuong_trinh_giam_gia_id = NEW.id))
+BEGIN
+    SELECT RAISE(ABORT, 'F1.5.10: bỏ các dòng phạm vi cũ trước khi đổi phạm vi');
+END;
+
+-- Ngưỡng hạng (F1.8.7, QT-KQ-04): trong một chính sách, hạng thấp nhất ngưỡng 0,
+-- hạng cao hơn ngưỡng cao hơn; voucher lên hạng phải là mẫu nguồn 'Lên hạng'
+CREATE TRIGGER trg_nguong_hang_them BEFORE INSERT ON nguong_hang
+BEGIN
+    SELECT RAISE(ABORT, 'QT-KQ-04: hạng thấp nhất có ngưỡng chi tiêu 0')
+     WHERE (SELECT thu_tu FROM hang_thanh_vien WHERE id = NEW.hang_thanh_vien_id) = (SELECT min(thu_tu) FROM hang_thanh_vien)
+       AND NEW.chi_tieu_toi_thieu <> 0;
+    SELECT RAISE(ABORT, 'QT-KQ-04: hạng cao hơn phải có ngưỡng chi tiêu cao hơn')
+     WHERE EXISTS (SELECT 1 FROM nguong_hang n
+                     JOIN hang_thanh_vien h ON h.id = n.hang_thanh_vien_id
+                    WHERE n.chinh_sach_diem_id = NEW.chinh_sach_diem_id
+                      AND ((h.thu_tu < (SELECT thu_tu FROM hang_thanh_vien WHERE id = NEW.hang_thanh_vien_id)
+                            AND n.chi_tieu_toi_thieu >= NEW.chi_tieu_toi_thieu)
+                        OR (h.thu_tu > (SELECT thu_tu FROM hang_thanh_vien WHERE id = NEW.hang_thanh_vien_id)
+                            AND n.chi_tieu_toi_thieu <= NEW.chi_tieu_toi_thieu)));
+    SELECT RAISE(ABORT, 'QT-KQ-05: voucher lên hạng phải là mẫu có nguồn Lên hạng')
+     WHERE NEW.mau_voucher_len_hang_id IS NOT NULL
+       AND (SELECT nguon FROM mau_voucher WHERE id = NEW.mau_voucher_len_hang_id) <> 'Lên hạng';
+END;
+
+-- Chính sách đã có hiệu lực thì không sửa ngưỡng; muốn đổi thì ban hành chính sách mới
+CREATE TRIGGER trg_nguong_hang_khoa BEFORE UPDATE ON nguong_hang
+WHEN (SELECT hieu_luc_tu FROM chinh_sach_diem WHERE id = OLD.chinh_sach_diem_id) <= date('now', 'localtime')
+BEGIN
+    SELECT RAISE(ABORT, 'F1.8.7: chính sách đã có hiệu lực, ban hành chính sách mới để đổi ngưỡng');
 END;
 
 -- Đề xuất thời gian chuẩn (F1.3.2): chỉ người có quyền bếp trưởng đề xuất, món còn kinh doanh,

@@ -282,6 +282,12 @@ INSERT INTO chuong_trinh_giam_gia (id, ma, ten, loai_giam, muc_giam, hoa_don_toi
 INSERT INTO ctgg_nhom_mon (chuong_trinh_giam_gia_id, nhom_mon_id)
 SELECT 1, id FROM nhom_mon WHERE loai = 'Món ăn';
 
+-- Chương trình theo từng món (F1.5.10), áp từ 01/12 nên không ảnh hưởng kịch bản 14/11 (giả định)
+INSERT INTO chuong_trinh_giam_gia (id, ma, ten, loai_giam, muc_giam, hoa_don_toi_thieu, pham_vi, gio_tu, gio_den, thu_ap_dung, hieu_luc_tu, nguoi_ban_hanh_id) VALUES
+(2, 'KM-12', 'Giảm 10% lẩu thái và gà rang muối 14:00–17:00 ngày thường', '%', 10, 0, 'Theo món', '14:00', '17:00', '23456', '2026-12-01 00:00:00', 1);
+INSERT INTO ctgg_mon (chuong_trinh_giam_gia_id, mon_id)
+SELECT 2, id FROM mon WHERE ma IN ('M041', 'M021');
+
 INSERT INTO phu_thu (id, ma, ten, loai, cach_tinh, gia_tri) VALUES
 (1, 'PT01', 'Phụ thu phòng riêng', 'Phòng riêng', '%', 10),   -- (giả định)
 (2, 'PT02', 'Phụ thu ngày lễ',     'Ngày lễ',     '%', 10);   -- (giả định)
@@ -301,10 +307,16 @@ INSERT INTO mau_voucher (id, ma, ten, loai_giam, muc_giam, giam_toi_da, hoa_don_
 (4, 'MV04', 'Voucher lên hạng Vàng 100.000',        'Số tiền', 100000, NULL,   500000, 'Tất cả', 30, 'Lên hạng', NULL, 1),
 (5, 'MV05', 'Khách quen lâu chưa quay lại 50.000',  'Số tiền', 50000,  NULL,   300000, 'Tất cả', 14, 'Đợt phát', NULL, 1);
 
-INSERT INTO hang_thanh_vien (id, ma, ten, chi_tieu_toi_thieu, la_khach_quen, thu_tu, mau_voucher_len_hang_id) VALUES
-(1, 'TV',   'Thành viên', 0,        0, 1, NULL),
-(2, 'BAC',  'Bạc',        5000000,  1, 2, 3),
-(3, 'VANG', 'Vàng',       20000000, 1, 3, 4);
+INSERT INTO hang_thanh_vien (id, ma, ten, la_khach_quen, thu_tu) VALUES
+(1, 'TV',   'Thành viên', 0, 1),
+(2, 'BAC',  'Bạc',        1, 2),
+(3, 'VANG', 'Vàng',       1, 3);
+
+-- Ngưỡng hạng của chính sách 01/11/2026 (F1.8.7)
+INSERT INTO nguong_hang (chinh_sach_diem_id, hang_thanh_vien_id, chi_tieu_toi_thieu, mau_voucher_len_hang_id) VALUES
+(1, 1, 0,        NULL),
+(1, 2, 5000000,  3),
+(1, 3, 20000000, 4);
 
 -- Một tài khoản khách mẫu để thử chức năng (không có trong biểu mẫu)
 INSERT INTO tai_khoan_khach (id, ma_thanh_vien, sdt, ho_ten, mat_khau_bam, dong_y_dieu_khoan_luc, kenh_tao, ngay_dang_ky, trang_thai, hang_thanh_vien_id) VALUES
