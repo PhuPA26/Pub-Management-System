@@ -110,7 +110,7 @@ Gom các trạng thái đã dùng trong NV01–NV05 và biểu mẫu. Tên có n
 | Hóa đơn | `Tạm` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Đã thanh toán` | `Tạm` khi in hóa đơn tạm; → `Đã hủy` khi order thay đổi, chuyển, gộp hoặc tách bàn; → `Đã thanh toán` khi tổng các khoản thanh toán khớp tổng phải trả. Hóa đơn đã thanh toán không sửa, chỉ điều chỉnh bằng phiếu hoàn tiền. | QT-HD-01, 04, 05, 06, QT-BG-07 |
 | Lô hàng | `Bình thường`, `Cận hạn`, `Hết hạn` | `Bình thường` → `Cận hạn` khi số ngày còn lại ≤ ngưỡng cảnh báo; → `Hết hạn` từ ngày hết hạn, lô bị khóa và chờ phiếu hủy. | QT-KH-09, 10 |
 | Chênh lệch kiểm kê | `Chờ duyệt`, `Đã duyệt` *(tên đề xuất)* | `Chờ duyệt` → `Đã duyệt` khi quản lý ca (trong ngưỡng) hoặc chủ quán (vượt ngưỡng) duyệt, lập phiếu điều chỉnh. Chưa duyệt thì không trừ vào tồn. | QT-KH-04, QT-BC-03 |
-| Tài khoản khách | `Chưa kích hoạt` *(tên đề xuất)*, `Hoạt động` *(tên đề xuất)*, `Đã khóa` *(tên đề xuất)* | `Chưa kích hoạt` (thu ngân tạo nhanh) → `Hoạt động` khi khách xác thực OTP; tự đăng ký thì vào thẳng `Hoạt động`. → `Đã khóa` khi chủ quán khóa. Khách xóa tài khoản thì bỏ liên kết số điện thoại khỏi hóa đơn cũ. | QT-KQ-01 |
+| Tài khoản khách | `Chưa kích hoạt` *(tên đề xuất)*, `Hoạt động` *(tên đề xuất)*, `Đã khóa` *(tên đề xuất)* | `Chưa kích hoạt` (thu ngân tạo nhanh) → `Hoạt động` khi khách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu); tự đăng ký thì vào thẳng `Hoạt động`. → `Đã khóa` khi chủ quán khóa. Khách xóa tài khoản thì bỏ liên kết số điện thoại khỏi hóa đơn cũ. | QT-KQ-01 |
 | Voucher | `Còn hiệu lực` *(tên đề xuất)*, `Đang dùng` *(tên đề xuất)*, `Đã dùng` *(tên đề xuất)*, `Hết hạn` *(tên đề xuất)* | `Còn hiệu lực` → `Đang dùng` khi in hóa đơn tạm có voucher; → `Đã dùng` khi hóa đơn thanh toán; về `Còn hiệu lực` khi hóa đơn tạm bị hủy. `Còn hiệu lực` → `Hết hạn` qua hạn dùng. | QT-KQ-05, 06 |
 | Báo cáo ngày | `Chưa chốt` *(tên đề xuất)*, `Đã chốt` | `Chưa chốt` → `Đã chốt` khi quản lý ca chốt sau khi ca B chốt tiền. Phát sinh sau đó ghi vào ngày phát sinh. | QT-BC-04 |
 
@@ -128,17 +128,18 @@ Mỗi hệ thống con phục vụ **một bộ phận** và chỉ chứa nhữn
 
 ## 5. Các hệ thống con và chức năng
 
-Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng. Khách hàng dùng tài khoản khách (QT-KQ-01), không nằm trong sáu vai trò nhân viên.
+Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò Chủ quán và Quản lý ca cùng dùng hệ thống con Quản lý nhưng khác thẩm quyền như ghi ở 5.1. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ là phân công theo lịch ca (QT-NV-06), không phải vai trò riêng. Chủ quán và quản lý ca dùng tài khoản cá nhân; các hệ thống con Thu ngân, Phục vụ, Bếp và quầy bar, Kho chạy trên tài khoản máy đặt tại quán, nhân viên trong ca chọn mình làm người trực máy (QT-NV-07). Tài khoản cá nhân của các nhân viên khác chỉ mở trang của mình: lịch ca, giờ công, lỗi, lương tạm tính (QT-NV-08). Khách đặt bàn và gọi món qua QR không cần tài khoản; khách muốn tích điểm dùng tài khoản thành viên (QT-KQ-01), không nằm trong sáu vai trò nhân viên.
 
-| Vai trò | Hệ thống con |
-| --- | --- |
-| Chủ quán | Quản lý (toàn quyền, không giới hạn ca) |
-| Quản lý ca | Quản lý (trong ca, theo ngưỡng duyệt) |
-| Thu ngân | Thu ngân |
-| Phục vụ | Phục vụ |
-| Bếp và bar (kèm quyền Bếp trưởng nếu có) | Bếp và quầy bar |
-| Kho | Kho |
-| Khách hàng (tài khoản khách, không phải vai trò nhân viên, QT-KQ-01) | Khách hàng |
+| Vai trò | Hệ thống con | Đăng nhập bằng |
+| --- | --- | --- |
+| Chủ quán | Quản lý (toàn quyền, không giới hạn ca) | Tài khoản cá nhân |
+| Quản lý ca | Quản lý (trong ca, theo ngưỡng duyệt) | Tài khoản cá nhân |
+| Thu ngân | Thu ngân | Máy thu ngân, người trực là thu ngân trong ca |
+| Phục vụ | Phục vụ | Máy phục vụ (máy tính bảng), người trực là phục vụ trong ca |
+| Bếp và bar (kèm quyền Bếp trưởng nếu có) | Bếp và quầy bar | Máy bếp, máy quầy bar |
+| Kho | Kho | Máy kho |
+| Mọi nhân viên | Trang cá nhân, đăng ký ca, xin đổi ca, chấm công (QT-NV-08) | Tài khoản cá nhân |
+| Khách hàng (không phải vai trò nhân viên) | Khách hàng | Không cần tài khoản khi đặt bàn, gọi món QR; tài khoản thành viên khi tích điểm (QT-KQ-01) |
 
 ### 5.1. Hệ thống con Quản lý (chủ quán, quản lý ca)
 
@@ -203,6 +204,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Ví voucher, đổi điểm lấy voucher. | |
 | Gửi yêu cầu đặt bàn hoặc phòng VIP (kèm gói decor), theo dõi và hủy. | Chọn bàn cụ thể, xác nhận đặt bàn. |
 | Gọi món qua mã QR của bàn đang phục vụ, tự hủy dòng chưa được xác nhận, xem tạm tính, báo gọi thanh toán. | Gọi món cho bàn chưa được xếp, hủy dòng đã xác nhận, thanh toán trực tuyến. |
+| Xem nhóm món Bán chạy đứng đầu thực đơn, mỗi món kèm lý do có số liệu (QT-KQ-09). | Xem doanh thu, số liệu bán hàng chi tiết. |
 
 ### 5.7. Đối tượng ngoài hệ thống
 
@@ -274,7 +276,7 @@ Ký hiệu: **T** tạo và sửa, **D** duyệt, **X** chỉ xem hoặc nhận 
 - Quản lý ca có được kiêm thu ngân khi thiếu người không? Khi đó ai duyệt giảm giá do chính người đó đề nghị?
 - Khách gọi món qua mã QR tại bàn (đã đưa vào phạm vi, NV05): phục vụ có cần xác nhận từng lần gửi không, hay chỉ lần đầu của lượt khách?
 - Chủ quán muốn xem báo cáo trên điện thoại hằng ngày hay chỉ xem tại quán?
-- Có tính lương trong hệ thống không, hay chỉ cần tổng giờ công để kế toán ngoài tính lương?
+- Có tính lương trong hệ thống không, hay chỉ cần tổng giờ công để kế toán ngoài tính lương? (Nhóm đã chốt: hệ thống chỉ hiện lương tạm tính cho nhân viên xem, chốt và trả lương ngoài hệ thống, QT-NV-08.)
 
 ## 8. Đối chiếu với checklist (mục 1.1, 1.2, 3.1, 3.2 và 3.3)
 
@@ -300,15 +302,15 @@ BFD được phân rã theo hướng **mỗi chức năng lá là một form ri�
 
 | Nhánh cấp 2 | Chức năng lá (cấp 3, mỗi lá một form) | Hệ thống con |
 | --- | --- | --- |
-| F1.0 Quản trị hệ thống | F1.0.1 Đăng nhập và đổi mật khẩu. F1.0.2 Tài khoản và phân quyền. F1.0.3 Khu vực và bàn. F1.0.4 Ca làm việc và định biên. F1.0.5 Phương thức thanh toán. F1.0.6 Tham số hệ thống. | Quản lý, mọi nhân viên (đăng nhập) |
+| F1.0 Quản trị hệ thống | F1.0.1 Đăng nhập, đổi mật khẩu và người trực máy. F1.0.2 Tài khoản và phân quyền. F1.0.3 Khu vực và bàn. F1.0.4 Ca làm việc và định biên. F1.0.5 Phương thức thanh toán. F1.0.6 Tham số hệ thống. | Quản lý, mọi nhân viên (đăng nhập) |
 | F1.1 Quản lý bàn và đặt phòng VIP | F1.1.1 Sơ đồ bàn và xếp bàn. F1.1.2 Phiếu đặt bàn và danh sách chờ. F1.1.3 Chuyển và gộp bàn. F1.1.4 Tách bàn. F1.1.5 Phiếu đặt phòng VIP và yêu cầu decor. F1.1.6 Duyệt phụ kiện decor ngoài bảng giá. F1.1.7 Lịch decor và giao việc decor. F1.1.8 Thực hiện việc decor. F1.1.9 Gói decor và danh mục vật tư. F1.1.10 Bảng giá phụ kiện decor. | Thu ngân, Quản lý, Phục vụ (việc decor) |
 | F1.2 Gọi món và chế biến | F1.2.1 Bàn trong khu vực. F1.2.2 Order của bàn. F1.2.3 Duyệt hủy món sau chế biến. F1.2.4 Màn hình chế biến bếp và bar. F1.2.5 Theo dõi ra món trong ca. | Phục vụ, Bếp và bar, Quản lý |
 | F1.3 Thực đơn | F1.3.1 Nhóm món. F1.3.2 Món. F1.3.3 Phiếu ban hành giá bán. F1.3.4 Định mức món. F1.3.5 Tình trạng bán của món. | Quản lý, Bếp và bar |
 | F1.4 Kho | F1.4.1 Nguyên liệu và vật tư. F1.4.2 Nhà cung cấp. F1.4.3 Phiếu đề nghị nhập hàng. F1.4.4 Phiếu nhập kho. F1.4.5 Phiếu trả nhà cung cấp. F1.4.6 Phiếu xuất hủy hàng hỏng. F1.4.7 Phiếu hủy lô hết hạn. F1.4.8 Phiếu hủy hàng tươi cuối ngày. F1.4.9 Phiếu xuất vật tư decor. F1.4.10 Biên bản kiểm kê. F1.4.11 Tồn kho hiện tại. F1.4.12 Thẻ kho. F1.4.13 Lô cận hạn và hết hạn. F1.4.14 Hủy hàng tươi và giờ hết tồn. F1.4.15 Phiếu điều chỉnh kho. | Kho, Bếp và bar, Quản lý xác nhận |
 | F1.5 Hóa đơn và thanh toán | F1.5.1 Hóa đơn bàn. F1.5.2 Tách hóa đơn. F1.5.3 Thanh toán hóa đơn. F1.5.4 Duyệt giảm giá ngoài chương trình. F1.5.5 Tra cứu và in lại hóa đơn. F1.5.6 Phiếu hoàn tiền. F1.5.7 Phiếu thu cọc decor. F1.5.8 Phiếu hoàn cọc decor. F1.5.9 Phiếu chốt ca thu ngân. F1.5.10 Chương trình giảm giá. F1.5.11 Phụ thu và ngày lễ. | Thu ngân, Quản lý duyệt |
-| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca và công của tôi. F1.6.9 Bảng công tháng. F1.6.10 Đăng ký ca mong muốn. | Quản lý, mọi nhân viên (chấm công, xem lịch, đăng ký ca) |
+| F1.6 Nhân viên | F1.6.1 Hồ sơ nhân viên. F1.6.2 Lịch ca tuần. F1.6.3 Điều chuyển vai và khu vực trong ca. F1.6.4 Danh sách đóng quán. F1.6.5 Phiếu đổi ca. F1.6.6 Chấm công. F1.6.7 Bổ sung chấm công và xác nhận làm thêm. F1.6.8 Lịch ca, công và lương của tôi. F1.6.9 Bảng công tháng. F1.6.10 Đăng ký ca mong muốn. | Quản lý, mọi nhân viên (chấm công, xem lịch, công, lương, đăng ký ca) |
 | F1.7 Báo cáo | F1.7.1 Báo cáo doanh thu. F1.7.2 Món bán chạy. F1.7.3 Tồn kho tổng hợp và giá trị tồn. F1.7.4 Kiểm soát thất thoát. F1.7.5 Thời gian ra món và món bị chặn. F1.7.6 Chốt báo cáo ngày. | Quản lý, Kho (F1.7.3, phần món bị chặn của F1.7.5) |
-| F1.8 Khách hàng thân thiết | F1.8.1 Đăng ký và đăng nhập tài khoản khách. F1.8.2 Tài khoản của tôi. F1.8.3 Ví voucher và đổi điểm. F1.8.4 Đặt bàn online. F1.8.5 Gọi món qua QR tại bàn. F1.8.6 Hồ sơ khách hàng. F1.8.7 Chính sách điểm và hạng thành viên. F1.8.8 Mẫu voucher. F1.8.9 Đợt phát voucher khách quen. F1.8.10 Báo cáo khách hàng thân thiết. | Khách hàng (F1.8.1–F1.8.5), Quản lý |
+| F1.8 Khách hàng thân thiết | F1.8.1 Đăng ký và đăng nhập tài khoản khách. F1.8.2 Tài khoản của tôi. F1.8.3 Ví voucher và đổi điểm. F1.8.4 Đặt bàn online. F1.8.5 Gọi món qua QR tại bàn. F1.8.6 Hồ sơ khách hàng. F1.8.7 Chính sách điểm và hạng thành viên. F1.8.8 Mẫu voucher. F1.8.9 Đợt phát voucher khách quen. F1.8.10 Báo cáo khách hàng thân thiết. | Khách không cần tài khoản (F1.8.4, F1.8.5), thành viên (F1.8.1–F1.8.3), Quản lý |
 
 Checklist yêu cầu ≥6 nhánh cấp 2, mỗi thành viên ≥3. Bản đề xuất có 4 nhánh của TV1 (35 form) và 4 nhánh của TV2 (37 form), cùng 6 form quản trị dùng chung.
 
@@ -351,6 +353,7 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | QT-BG-09, QT-BC-05 | 04 Báo cáo | 01 Gọi món | Thời gian ra món của từng dòng được tổng hợp thành báo cáo món trễ hạn theo món, bếp và khung giờ. |
 | QT-NV-04, QT-NV-06 | 04 Nhân viên | 01 Bàn và gọi món, 02 Kho, 03 Thu ngân | Chỉ nhân viên có ca đang hiệu lực (ca A, ca B, ca kho, ca bếp trưởng hoặc danh sách đóng quán) và đã chấm công vào mới thao tác được. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ lấy từ lịch ca, quyết định ai được xếp bàn và gọi món cho bàn nào. |
 | QT-BC-02, QT-BC-03 | 04 Báo cáo | 01, 02 | Món bán chạy tính từ hóa đơn đã thanh toán theo danh mục món. Tồn kho báo cáo theo phiếu kho và kiểm kê đã duyệt. |
+| QT-BC-06, QT-KQ-09 | 04 Báo cáo, 05 Khách hàng | 01 Gọi món, 02 Thực đơn | Sau khi chốt báo cáo ngày, danh sách món bán chạy hiển thị được lập từ hóa đơn đã thanh toán, chỉ gồm món `Đang bán` trên thực đơn (chủ quán ẩn món trên form món F1.3.2), rồi hiện ở app khách (kèm dòng lý do) và app gọi món của phục vụ. |
 | QT-KQ-07, QT-BG-01, QT-BG-02 | 05 Khách hàng | 01 Bàn | Khách gửi yêu cầu đặt bàn online nhưng không chọn bàn; người có quyền xếp loại bàn đó xác nhận và chọn bàn như đặt bàn qua điện thoại. |
 | QT-KQ-08, QT-BG-03, QT-BG-08, QT-KH-06 | 05 Khách hàng | 01 Gọi món, 02 Kho | Dòng khách gọi qua QR được kiểm tra và giữ tồn khi gửi, chờ phục vụ khu vực xác nhận rồi mới lên bếp; từ chối thì trả tồn giữ. |
 
@@ -440,7 +443,7 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 | Thanh toán trực tuyến trên app khách | Khách vẫn thanh toán tại quầy hoặc tại bàn qua thu ngân (NV03). |
 | Ứng dụng cài đặt trên kho ứng dụng, kết nối Zalo OA hoặc mạng xã hội | App khách là web chạy trên trình duyệt điện thoại (YC-KQ-01). |
 | Giao hàng, kết nối ứng dụng giao đồ ăn | Quán chỉ phục vụ tại chỗ trong kịch bản. |
-| Tính lương, bảo hiểm, hợp đồng lao động | NV04 chỉ tổng hợp giờ công làm căn cứ. |
+| Chốt và trả lương, thưởng phạt, phụ cấp, bảo hiểm, hợp đồng lao động | NV04 tổng hợp giờ công và hiện lương tạm tính = giờ công × lương theo giờ cho nhân viên xem (QT-NV-08); chủ quán chốt và trả lương ngoài hệ thống. |
 | Kế toán tài chính, sổ sách thuế, hóa đơn điện tử | Cần xác minh với chủ quán theo quy định hiện hành. Hệ thống chỉ in hóa đơn bán hàng nội bộ. |
 | Kết nối máy POS ngân hàng, cổng thanh toán | Thu ngân ghi nhận và đối chiếu thủ công theo mã hóa đơn. |
 | Nhiều chi nhánh | Quán có một cơ sở. |
@@ -449,8 +452,8 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 
 | Mã | Nhóm | Yêu cầu |
 | --- | --- | --- |
-| NFR-01 | Phân quyền | Mỗi người dùng chỉ thấy và thao tác chức năng của vai trò được cấp, trong ca đang hiệu lực. Quyền kiểm tra ở tầng nghiệp vụ, không chỉ ẩn nút. Sáu vai trò theo QT-NV-01, phân biệt thẩm quyền chủ quán và quản lý ca; vai và khu vực trong ca theo QT-NV-06. |
-| NFR-02 | Bảo mật | Mật khẩu lưu dạng băm. Tài khoản khóa khi nhân viên nghỉ việc. Phiên tự đăng xuất sau 15 phút không thao tác trên máy dùng chung (máy quầy thu ngân, máy chấm công). Ngoại lệ: màn hình bếp và bar là thiết bị cố định, luôn bật trong giờ phục vụ, nên phiên của nhân viên bếp hoặc bar trên đó không tự đăng xuất khi không thao tác. Phiên chỉ mở chức năng của hệ thống con Bếp và quầy bar (mục 5.3) và tự đóng khi ca của người đăng nhập hết hiệu lực (QT-NV-04). Mọi thao tác vẫn ghi theo người đăng nhập (NFR-03). |
+| NFR-01 | Phân quyền | Mỗi người dùng chỉ thấy và thao tác chức năng của vai trò được cấp, trong ca đang hiệu lực. Tài khoản máy chỉ mở chức năng của máy, ca và vai trong ca xét theo người trực máy (QT-NV-07). Quyền kiểm tra ở tầng nghiệp vụ, không chỉ ẩn nút. Sáu vai trò theo QT-NV-01, phân biệt thẩm quyền chủ quán và quản lý ca; vai và khu vực trong ca theo QT-NV-06. |
+| NFR-02 | Bảo mật | Mật khẩu lưu dạng băm. Tài khoản khóa khi nhân viên nghỉ việc. Tài khoản máy chỉ đăng nhập được trên thiết bị chủ quán đã gắn. Máy dùng chung (máy thu ngân, máy phục vụ, máy kho) tự khóa màn hình sau 15 phút không thao tác, mở lại bằng mã PIN của người trực; máy chấm công tự quay về màn chấm công. Ngoại lệ: màn hình bếp và bar là thiết bị cố định, luôn bật trong giờ phục vụ, nên không tự khóa khi không thao tác; máy chỉ mở chức năng của hệ thống con Bếp và quầy bar (mục 5.3) và đòi chọn người trực mới khi ca của người trực hết hiệu lực (QT-NV-04). Mọi thao tác ghi theo người trực máy hoặc người đăng nhập tài khoản cá nhân (NFR-03, QT-NV-07). |
 | NFR-03 | Truy vết | Không xóa cứng order, hóa đơn, phiếu kho, chấm công. Mọi hủy, sửa, giảm giá, hoàn tiền lưu người làm, người duyệt, lý do, thời điểm. |
 | NFR-04 | Toàn vẹn giao dịch | Gọi nhiều món, chuyển/gộp bàn, thanh toán (hóa đơn + trừ kho + giải phóng bàn), nhập kho nhiều dòng, kiểm kê thành công trọn vẹn hoặc hoàn tác toàn bộ. |
 | NFR-05 | Đồng thời | Nhiều phục vụ thao tác cùng lúc. Hai người không thể mở cùng một bàn hoặc thanh toán cùng một order hai lần. |
@@ -459,4 +462,4 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 | NFR-08 | Định dạng | Tiền dạng `#,##0` đồng, ngày `dd/MM/yyyy`, giờ `HH:mm`. In hóa đơn khổ 80 mm không lỗi phông tiếng Việt. |
 | NFR-09 | Tính dễ dùng | Màn hình phục vụ dùng tốt trên máy tính bảng, thao tác gọi một món không quá 3 chạm. |
 | NFR-10 | Dữ liệu khách hàng | Chỉ lưu số điện thoại, họ tên, ngày sinh khi khách đồng ý điều khoản. Nhân viên chỉ thấy số điện thoại khách đã che một phần, trừ chủ quán. Khách xóa tài khoản thì xóa thông tin cá nhân, giữ hóa đơn không còn liên kết (QT-KQ-01). Cần xác minh với quy định bảo vệ dữ liệu cá nhân hiện hành. |
-| NFR-11 | App khách | App khách chạy trên trình duyệt điện thoại, không cần cài đặt, mở thực đơn qua QR trong ≤ 3 giây. Phiên gọi món qua QR chỉ thao tác được trên order đang mở của bàn (QT-KQ-08). |
+| NFR-11 | Web khách | Web của quán cho khách chạy trên trình duyệt, không cần cài đặt, đặt bàn và gọi món qua QR không cần tài khoản, mở thực đơn qua QR trong ≤ 3 giây. Phiên gọi món qua QR chỉ thao tác được trên order đang mở của bàn (QT-KQ-08). |
