@@ -103,7 +103,7 @@ Hàm dùng chung: `ngay_kd(t) = CAST(DATEADD(hour, -6, t) AS date)`.
 
 ### 1.7. Bản cài đặt SQLite
 
-Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (98 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
+Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (100 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
 
 **Đổi kiểu dữ liệu**
 
@@ -137,7 +137,7 @@ Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.s
 
 ### 2.1. Danh sách bảng theo nhóm
 
-Tổng cộng 98 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
+Tổng cộng 100 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
 
 | Nhóm | Bảng | Số bảng | Thành viên | Làm chủ |
 | --- | --- | ---: | --- | --- |
@@ -147,8 +147,8 @@ Tổng cộng 98 bảng. Cột "Làm chủ" là hệ thống con được tạo 
 | 3.4 Kho | `nguyen_lieu`, `quy_doi_dvt`, `nha_cung_cap`, `ncc_nguyen_lieu`, `lo_hang`, `phieu_de_nghi_nhap`, `dong_de_nghi_nhap`, `phieu_nhap`, `dong_nhap`, `phieu_xuat`, `dong_xuat`, `bien_ban_kiem_ke`, `dong_kiem_ke`, `phieu_dieu_chinh`, `dong_dieu_chinh`, `giu_ton`, `giao_dich_kho`, `nhat_ky_het_ton` | 18 | TV1 | Kho |
 | 3.5 Bàn, đặt bàn và decor | `dat_ban`, `goi_decor`, `vat_tu_goi`, `hang_muc_goi_decor`, `phu_kien_decor`, `yeu_cau_decor`, `yc_decor_phu_kien`, `lich_su_doi_decor`, `viec_decor`, `phan_cong_decor`, `hang_muc_decor`, `anh_xac_nhan_decor` | 12 | TV1 | Thu ngân (bàn thường), Quản lý (phòng VIP, decor) |
 | 3.6 Gọi món | `don_goi_mon`, `lich_su_ban_order`, `dong_order`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 6 | TV1 | Phục vụ |
-| 3.7 Hóa đơn và thanh toán | `chuong_trinh_giam_gia`, `ctgg_nhom_mon`, `phu_thu`, `ngay_le`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `de_nghi_giam_gia`, `phieu_hoan_tien`, `dong_hoan`, `phieu_thu_coc`, `phieu_hoan_coc`, `phieu_chot_ca`, `dong_chot_ca` | 14 | TV2 | Thu ngân |
-| 3.8 Khách hàng thân thiết | `tai_khoan_khach`, `chinh_sach_diem`, `hang_thanh_vien`, `lich_su_hang`, `giao_dich_diem`, `mau_voucher`, `voucher`, `dot_phat_voucher`, `dong_dot_phat`, `ma_xac_nhan_sms` | 10 | TV2 | Khách hàng, Quản lý |
+| 3.7 Hóa đơn và thanh toán | `chuong_trinh_giam_gia`, `ctgg_nhom_mon`, `ctgg_mon`, `phu_thu`, `ngay_le`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `de_nghi_giam_gia`, `phieu_hoan_tien`, `dong_hoan`, `phieu_thu_coc`, `phieu_hoan_coc`, `phieu_chot_ca`, `dong_chot_ca` | 15 | TV2 | Thu ngân |
+| 3.8 Khách hàng thân thiết | `tai_khoan_khach`, `chinh_sach_diem`, `hang_thanh_vien`, `nguong_hang`, `lich_su_hang`, `giao_dich_diem`, `mau_voucher`, `voucher`, `dot_phat_voucher`, `dong_dot_phat`, `ma_xac_nhan_sms` | 11 | TV2 | Khách hàng, Quản lý |
 | 3.9 Báo cáo | `bao_cao_ngay`, `bao_cao_ngay_pttt`, `ghi_chu_bao_cao`, `ds_ban_chay`, `dong_ds_ban_chay` | 5 | TV2 | Quản lý |
 
 **Thay đổi so với ứng viên thực thể ở README §8.5:**
@@ -264,6 +264,7 @@ erDiagram
     phuong_thuc_tt ||--o{ khoan_thanh_toan : ""
     chuong_trinh_giam_gia |o--o{ hoa_don : ""
     chuong_trinh_giam_gia ||--o{ ctgg_nhom_mon : ""
+    chuong_trinh_giam_gia ||--o{ ctgg_mon : ""
     don_goi_mon ||--o{ de_nghi_giam_gia : ""
     hoa_don ||--o{ phieu_hoan_tien : ""
     phieu_hoan_tien ||--|{ dong_hoan : ""
@@ -286,6 +287,8 @@ erDiagram
     phan_ca ||--o{ dieu_chuyen_trong_ca : ""
     danh_sach_dong_quan ||--|{ dong_dong_quan : ""
     tai_khoan_khach }o--|| hang_thanh_vien : ""
+    chinh_sach_diem ||--|{ nguong_hang : ""
+    hang_thanh_vien ||--o{ nguong_hang : ""
     tai_khoan_khach ||--o{ giao_dich_diem : ""
     mau_voucher ||--o{ voucher : ""
     dot_phat_voucher ||--|{ dong_dot_phat : ""
@@ -1383,7 +1386,7 @@ Không cần duyệt, không ghi hao hụt. Lượng giữ tương ứng đượ
 | `muc_giam` | `decimal(12,2)` | NN, CK > 0 | 5 (%), hoặc số tiền |
 | `giam_toi_da` | `decimal(12,0)` | | Trần số tiền giảm khi giảm theo % |
 | `hoa_don_toi_thieu` | `decimal(12,0)` | NN, mặc định 0 | Xét trên tạm tính của **cả order**, kể cả khi tách hóa đơn (QT-HD-10) |
-| `pham_vi` | `nvarchar(20)` | NN, CK `Toàn hóa đơn`, `Theo nhóm món` | Phạm vi theo nhóm món lấy từ `ctgg_nhom_mon` |
+| `pham_vi` | `nvarchar(20)` | NN, CK `Toàn hóa đơn`, `Theo nhóm món`, `Theo món` | Theo nhóm món lấy từ `ctgg_nhom_mon`, theo món lấy từ `ctgg_mon` |
 | `gio_tu`, `gio_den` | `time(0)` | | Khung giờ áp dụng, trống là cả ngày |
 | `thu_ap_dung` | `varchar(7)` | | Chuỗi các thứ áp dụng, ví dụ `234567` (thứ Hai = 2, Chủ nhật = 8 ghi là `8`) *(đề xuất)*; trống là mọi ngày |
 | `hieu_luc_tu`, `hieu_luc_den` | `datetime2(0)` | NN, (đến có thể trống) | |
@@ -1396,6 +1399,15 @@ Không cần duyệt, không ghi hao hụt. Lượng giữ tương ứng đượ
 | --- | --- | --- | --- |
 | `chuong_trinh_giam_gia_id` | `int` | PK, FK | |
 | `nhom_mon_id` | `int` | PK, FK | KM-11 gồm mọi nhóm có `loai = 'Món ăn'` |
+
+#### `ctgg_mon`: chương trình – món được giảm (F1.5.10)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `chuong_trinh_giam_gia_id` | `int` | PK, FK | |
+| `mon_id` | `int` | PK, FK → `mon` | Ví dụ KM-12 chỉ giảm lẩu thái hải sản và gà rang muối *(giả định)* |
+
+Trigger giữ phạm vi nhất quán: `ctgg_nhom_mon` chỉ nhận chương trình `Theo nhóm món`, `ctgg_mon` chỉ nhận chương trình `Theo món`; muốn đổi phạm vi thì bỏ các dòng phạm vi cũ trước. Khi lập hóa đơn, `dong_hoa_don.thuoc_dien_giam` = 1 nếu món thuộc nhóm (hoặc là món) trong phạm vi.
 
 #### `phu_thu`: phụ thu (F1.5.11, QT-HD-03)
 
@@ -1695,10 +1707,29 @@ Mã dùng khi khách đăng ký thành viên, đặt lại mật khẩu, và khi
 | `id` | `int` | PK | |
 | `ma` | `varchar(10)` | UQ, NN | |
 | `ten` | `nvarchar(30)` | NN | Thành viên, Bạc, Vàng |
-| `chi_tieu_toi_thieu` | `decimal(14,0)` | NN, UQ | 0, 5.000.000, 20.000.000 *(giả định)* |
 | `la_khach_quen` | `bit` | NN | `1` với Bạc và Vàng |
-| `thu_tu` | `tinyint` | NN | |
-| `mau_voucher_len_hang_id` | `int` | FK → `mau_voucher` | Voucher tự phát khi lên hạng này |
+| `thu_tu` | `tinyint` | NN, UQ | 1 là hạng thấp nhất |
+
+Bảng này chỉ là danh mục hạng. Ngưỡng chi tiêu và voucher lên hạng thay đổi theo chính sách nên nằm ở `nguong_hang`.
+
+#### `nguong_hang`: chính sách điểm – hạng (n–n có thuộc tính, F1.8.7, QT-KQ-04)
+
+F1.8.7 là form master-detail: chính sách (đầu) – các hạng với ngưỡng chi tiêu và voucher tặng khi lên hạng (dòng). Mỗi chính sách ban hành một bộ ngưỡng riêng.
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `chinh_sach_diem_id` | `int` | PK, FK → `chinh_sach_diem` | |
+| `hang_thanh_vien_id` | `int` | PK, FK → `hang_thanh_vien` | |
+| `chi_tieu_toi_thieu` | `decimal(14,0)` | NN, CK ≥ 0 | Chi tiêu 12 tháng để đạt hạng: 0, 5.000.000, 20.000.000 *(giả định)* |
+| `mau_voucher_len_hang_id` | `int` | FK → `mau_voucher` | Voucher tự phát khi lên hạng này. Mẫu phải có nguồn `Lên hạng` |
+
+Ràng buộc:
+
+- UQ (`chinh_sach_diem_id`, `chi_tieu_toi_thieu`).
+- Trong một chính sách, hạng thấp nhất có ngưỡng 0, hạng có `thu_tu` cao hơn có ngưỡng cao hơn (trigger).
+- Chính sách đã đến ngày hiệu lực thì không sửa ngưỡng. Muốn đổi thì ban hành chính sách mới; kỳ xét hạng cũ vẫn đọc được ngưỡng đã dùng qua `lich_su_hang.chinh_sach_diem_id`.
+
+Ngưỡng đang áp dụng đọc qua view `v_nguong_hang_hien_hanh` (F1.8.2 tính mức còn thiếu để lên hạng, xử lý xét hạng ngày 1).
 
 #### `lich_su_hang`: kết quả xét hạng hằng tháng
 
@@ -1707,6 +1738,7 @@ Mã dùng khi khách đăng ký thành viên, đặt lại mật khẩu, và khi
 | `id` | `int` | PK | |
 | `tai_khoan_khach_id` | `int` | FK, NN | |
 | `ky_xet` | `date` | NN | 01/12/2026 |
+| `chinh_sach_diem_id` | `int` | FK, NN | Chính sách có hiệu lực ở kỳ xét, để biết đã xét theo ngưỡng nào |
 | `chi_tieu_12_thang` | `decimal(14,0)` | NN | Tổng phải trả không tính phí decor, đã trừ hoàn tiền |
 | `hang_cu_id`, `hang_moi_id` | `int` | FK, NN | |
 
@@ -1864,7 +1896,7 @@ UQ (`ngay_kd`, `loai_nhom`, `thu_hang`). App đọc danh sách mới nhất qua 
 
 ## 4. Quan hệ n–n có thuộc tính
 
-Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả nhóm. Bản thiết kế giữ đủ 13 quan hệ của README §8.5 và thêm 9 quan hệ.
+Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả nhóm. Bản thiết kế giữ đủ 13 quan hệ của README §8.5 và thêm 10 quan hệ.
 
 | # | Quan hệ | Bảng liên kết | Thuộc tính của liên kết | Quy tắc | Thành viên |
 | ---: | --- | --- | --- | --- | --- |
@@ -1890,10 +1922,11 @@ Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả n
 | 20 | Phiếu đăng ký ca – Ca | `dong_dang_ky_ca` | Ngày, ghi chú | YC-NV-02 | TV2 |
 | 21 | Thiết bị của máy – Nhân viên | `luot_truc_may` | Giờ nhận, giờ giao, lịch ca hoặc danh sách đóng quán làm căn cứ | QT-NV-07 | TV2 |
 | 22 | Danh sách bán chạy – Món | `dong_ds_ban_chay` | Loại nhóm, thứ hạng, số lượng, tỷ lệ order, hạng trong nhóm, dòng lý do | QT-BC-06, QT-KQ-09 | TV2 |
+| 23 | Chính sách điểm – Hạng thành viên | `nguong_hang` | Ngưỡng chi tiêu, voucher lên hạng | QT-KQ-04, 05 | TV2 |
 
-TV1 có 10 quan hệ (số 1–6, 14–16, 19), TV2 có 11 (số 7–13, 17, 20–22). Như vậy vượt xa mức ≥3 của checklist.
+TV1 có 10 quan hệ (số 1–6, 14–16, 19), TV2 có 12 (số 7–13, 17, 20–23). Như vậy vượt xa mức ≥3 của checklist.
 
-Bảng `ctgg_nhom_mon`, `ban_lien_ke`, `phan_cong_decor`, `vi_tri_nhan_may` cũng là quan hệ n–n nhưng không có thuộc tính, nên không tính.
+Bảng `ctgg_nhom_mon`, `ctgg_mon`, `ban_lien_ke`, `phan_cong_decor`, `vi_tri_nhan_may` cũng là quan hệ n–n nhưng không có thuộc tính, nên không tính.
 
 ## 5. Tập trạng thái trong cơ sở dữ liệu
 
@@ -2407,7 +2440,7 @@ Ví dụ: bếp trưởng đề xuất Gà rang muối từ 20 lên 22 phút lú
 | Khóa quyền danh sách đóng quán | 02:00 | Nếu `thoi_diem_khoa` còn trống thì ghi 02:00 | QT-NV-04 |
 | Hết hạn điểm | Hằng ngày | Dòng `Tích` có `han_diem` < hôm nay và `diem_con_lai` > 0: thêm dòng `Hết hạn` với số âm, đưa `diem_con_lai` về 0 | QT-KQ-03 |
 | Hết hạn voucher | Hằng ngày | `Còn hiệu lực` có `han_dung` < hôm nay → `Hết hạn` | QT-KQ-05 |
-| Xét hạng, phát voucher lên hạng và sinh nhật | Ngày 1 hằng tháng | Tính chi tiêu 12 tháng, thêm `lich_su_hang`, đổi `hang_thanh_vien_id`. Lên hạng thì phát voucher theo `mau_voucher_len_hang_id`. Tài khoản `Hoạt động` có tháng sinh là tháng này thì nhận voucher sinh nhật | QT-KQ-04, 05 |
+| Xét hạng, phát voucher lên hạng và sinh nhật | Ngày 1 hằng tháng | Tính chi tiêu 12 tháng, thêm `lich_su_hang`, đổi `hang_thanh_vien_id`. Ngưỡng lấy từ `v_nguong_hang_hien_hanh`, ghi `lich_su_hang.chinh_sach_diem_id`. Lên hạng thì phát voucher theo `nguong_hang.mau_voucher_len_hang_id`. Tài khoản `Hoạt động` có tháng sinh là tháng này thì nhận voucher sinh nhật | QT-KQ-04, 05 |
 | Đối chiếu cache | Hằng đêm | So các cột cache với tổng sổ cái (6.4). Lệch thì ghi `nhat_ky_thao_tac` và báo chủ quán | NFR-03 |
 
 Chi tiêu 12 tháng của một khách = Σ (`tong_phai_tra − phi_decor + tru_coc`) trên các hóa đơn đã thanh toán trong 12 tháng − Σ tiền hoàn của các phiếu hoàn tiền đã duyệt của những hóa đơn đó (QT-KQ-04).
@@ -2690,7 +2723,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 
 **Đối chiếu checklist mục 3.2:**
 
-- Có 22 quan hệ n–n có thuộc tính: TV1 có 10, TV2 có 11 (mục 4).
+- Có 23 quan hệ n–n có thuộc tính: TV1 có 10, TV2 có 12 (mục 4).
 - Mọi thực thể ở README §8.5 đều có bảng tương ứng, có ghi chú khi gộp (mục 2.1).
 - Các thực thể nhiều trạng thái có cột trạng thái với tập giá trị cố định (mục 5), dùng được để vẽ sơ đồ trạng thái.
 
