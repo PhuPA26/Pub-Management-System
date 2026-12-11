@@ -102,7 +102,7 @@
                 return '<a class="pop-i' + (p[0] === who.name ? ' on' : '') + '" href="#" data-duty="' + esc(p[0]) + '"><span class="avatar">' + initials(p[0]) + '</span><span class="grow">' + esc(p[0]) + '<small>' + esc(p[1]) + '</small></span>' + (p[0] === who.name ? '<i data-lucide="check"></i>' : '') + '</a>';
               }).join("") +
               '<div class="pop-sep"></div><a class="pop-i" href="' + file("F1.0.1") + '" data-logout><i data-lucide="lock"></i>Khóa máy và đăng xuất</a>'
-            : (r.leaves.indexOf("F1.6.8") >= 0 ? '<a class="pop-i" href="' + file("F1.6.8") + '"><i data-lucide="id-card"></i>Trang cá nhân: lịch, công, lương</a>' : '') +
+            : (r.leaves.indexOf("F1.6.8") >= 0 ? '<a class="pop-i" href="' + file("F1.6.8") + '"><i data-lucide="id-card"></i>Trang cá nhân: lịch ca, công, lỗi</a>' : '') +
               '<a class="pop-i" href="' + file("F1.0.1") + '#doi-mat-khau"><i data-lucide="key-round"></i>Đổi mật khẩu</a>' +
               '<a class="pop-i" href="' + file("F1.0.1") + '" data-logout><i data-lucide="log-out"></i>Đăng xuất</a>') +
         '</div></div>';
@@ -242,6 +242,33 @@
 
   /* Đăng xuất: xóa vai đang dùng */
   document.querySelectorAll("[data-logout]").forEach(function (a) { a.addEventListener("click", function () { store.del("sq-role"); }); });
+
+  /* Bảng vừa khung: ô mặc định một dòng; bảng rộng hơn khung thì cho các cột chữ dài nhất xuống dòng, lần lượt tới khi vừa */
+  function fitTables() {
+    document.querySelectorAll(".tbl-wrap").forEach(function (tw) {
+      var t = tw.querySelector("table"); if (!t) return;
+      t.querySelectorAll(".autowrap").forEach(function (c) { c.classList.remove("autowrap"); });
+      if (tw.scrollWidth <= tw.clientWidth + 1) return;
+      var rows = [].slice.call(t.querySelectorAll("tbody tr")), cols = [];
+      var n = t.rows.length ? t.rows[0].cells.length : 0;
+      for (var i = 0; i < n; i++) {
+        var max = 0, num = false, key = i === 0;
+        rows.forEach(function (r) { var c = r.cells[i]; if (!c || c.colSpan > 1) return; if (c.classList.contains("num")) num = true; if (c.classList.contains("b")) key = true; max = Math.max(max, c.textContent.replace(/\s+/g, " ").trim().length); });
+        if (!num && !key && max > 12) cols.push({ i: i, max: max });
+      }
+      /* Chỉ cột mô tả được xuống dòng; cột tên, mã (cột đầu, chữ đậm) và cột số luôn một dòng.
+         Vẫn chưa vừa thì bảng cuộn ngang trong khung của nó. */
+      cols.sort(function (a, b) { return b.max - a.max; });
+      for (var k = 0; k < cols.length && tw.scrollWidth > tw.clientWidth + 1; k++) {
+        rows.forEach(function (r) { var c = r.cells[cols[k].i]; if (c && c.colSpan === 1) c.classList.add("autowrap"); });
+      }
+    });
+  }
+  var fitTimer;
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 120); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitTables);
+  window.addEventListener("load", fitTables);
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".tab, .tabs, .seg")) setTimeout(fitTables, 30); });
 
   /* Icon Lucide */
   var sc = document.createElement("script");

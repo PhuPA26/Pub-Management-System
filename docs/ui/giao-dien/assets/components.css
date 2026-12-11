@@ -3,7 +3,7 @@
    Theo docs/ui/de-xuat-thiet-ke-giao-dien.md §5–§7, §11–§13
    Chỉ dùng biến trong tokens.css, không dùng mã màu lạ.
    ========================================================= */
-@import url("tokens.css?v=5");
+@import url("tokens.css?v=7");
 @import url("https://fonts.googleapis.com/css2?family=Lobster&display=swap");
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -590,3 +590,33 @@ body.is-site .qr-wrap { max-width: 560px; margin: 0 auto; min-height: calc(100vh
 .pop-i.on { background: var(--brand-100); font-weight: 600; }
 .pop-i .avatar { width: 28px; height: 28px; font-size: 11px; }
 .dw-me .avatar.lg svg { width: 22px; height: 22px; }
+/* =========================================================
+   Sửa lỗi hiển thị chung: chữ ngắn không bẻ dòng, chữ dài ngắt đều
+   ========================================================= */
+p, li, td, .hint, .banner .grow, .t2 { text-wrap: pretty; }
+h1, h2, h3, dd, .kv dd, .doc-meta .v, .field > label, .fs-t, .li .t1 { text-wrap: balance; }
+.seg span, .stepper, .stepper *, .tag, .chip, .btn, .cell-pill, .tb-ctx, .tb-time { white-space: nowrap; }
+.seg { max-width: 100%; flex-wrap: wrap; }
+.card-f, .ph .acts, .modal-f { flex-wrap: wrap; }
+.tables { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+.tcard .tag { white-space: normal; max-width: 100%; text-align: left; line-height: 14px; padding-top: 2px; padding-bottom: 2px; }
+.tbl th, .tbl td.num, .tbl td.b, .tbl td:first-child, .tbl td .tag, .tbl td .btn, .tbl td .stepper { white-space: nowrap; }
+.tbl td { white-space: nowrap; }
+.tbl td.wrap, .tbl td.sm { white-space: normal; min-width: 160px; }
+.li .t1 { flex-wrap: wrap; column-gap: 8px; row-gap: 4px; }
+.li .t1 { align-items: flex-start; }
+.li .t1 .tag, .t1 > .tag, .row > .tag, .card-h > .tag { flex: none; }
+.kv dt { white-space: nowrap; }
+.tbl td.autowrap { white-space: normal; min-width: 110px; text-wrap: pretty; }
+
+.tbl td .sub, .tbl td .errmsg { white-space: normal; min-width: 120px; }
+.tbl th { padding-left: 10px; padding-right: 10px; }
+.tbl td { padding-left: 10px; padding-right: 10px; }
+
+.split-r { grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 380px); }
+
+.card-h { flex-wrap: wrap; row-gap: 6px; }
+.card-h > h2, .card-h > h3 { white-space: nowrap; }
+
+.dish .nm { text-wrap: balance; }
+.dish > div:not(.ph) { min-width: 0; }

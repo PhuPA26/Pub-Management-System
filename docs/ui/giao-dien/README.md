@@ -32,7 +32,7 @@ python -m http.server 8765 --directory "docs/ui/giao-dien"
    | --- | --- | --- |
    | Chủ quán | `hung.pq` | Danh mục, duyệt, báo cáo, khách hàng thành viên |
    | Quản lý ca | `tuan.dm` | Điều hành ca: xếp phòng VIP, duyệt hủy món và giảm giá, kho trong ca, lịch ca, chốt báo cáo |
-   | Nhân viên | `nam.tv` | Trang cá nhân: lịch làm, công và lỗi, lương tạm tính; xin đổi ca, đăng ký ca |
+   | Nhân viên | `nam.tv` | Trang cá nhân: lịch làm, công và lỗi; xin đổi ca, đăng ký ca |
 
    **Máy của quán:** tài khoản của thiết bị đặt sẵn tại quán, nhân viên trong ca dùng chung. Mỗi ca, người nhận máy chọn tên mình làm "người trực"; hệ thống ghi thao tác theo người trực. Đổi người trực ngay ở góc phải thanh trên cùng.
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đăng nhập – Sông Quê</title>
-<link rel="stylesheet" href="../assets/components.css?v=5">
-<script src="../assets/bfd.js?v=5"></script>
-<script src="../assets/shell.js?v=5" defer></script>
+<link rel="stylesheet" href="../assets/components.css?v=7">
+<script src="../assets/bfd.js?v=7"></script>
+<script src="../assets/shell.js?v=7" defer></script>
 <style>
   .login { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); min-height: 100vh; }
   .login-art { position: relative; color: #fff; padding: 40px 56px; display: flex; flex-direction: column; justify-content: space-between;
@@ -58,7 +58,7 @@
           <div class="seg seg-full mt-4" id="kind-tabs"><span class="on" data-k="personal"><i data-lucide="user-round" class="ic-xs"></i>Tài khoản cá nhân</span><span data-k="station"><i data-lucide="monitor" class="ic-xs"></i>Máy của quán</span></div>
 
           <form id="lg-personal" class="stack mt-4" autocomplete="off">
-            <p class="sm muted">Chủ quán, quản lý ca và từng nhân viên có tài khoản riêng. Nhân viên đăng nhập để xem lịch làm, công, lỗi và lương của mình.</p>
+            <p class="sm muted">Chủ quán, quản lý ca và từng nhân viên có tài khoản riêng. Nhân viên đăng nhập để xem lịch làm, giờ công và lỗi của mình.</p>
             <div class="field"><label for="u">Tên đăng nhập</label><div class="in-ic"><i data-lucide="user-round"></i><input id="u" placeholder="Ví dụ: nam.tv"></div></div>
             <div class="field"><label for="p">Mật khẩu</label><div class="in-ic"><i data-lucide="lock-keyhole"></i><input id="p" type="password" placeholder="••••••••"></div></div>
             <div class="errmsg" id="lg-err" style="display:none"><i data-lucide="alert-circle"></i><span>Sai tên đăng nhập hoặc mật khẩu.</span></div>

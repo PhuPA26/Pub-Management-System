@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trang cá nhân – Sông Quê</title>
-<link rel="stylesheet" href="../assets/components.css?v=5">
-<script src="../assets/bfd.js?v=5"></script>
-<script src="../assets/shell.js?v=5" defer></script>
+<title>Lịch ca và công của tôi – Sông Quê</title>
+<link rel="stylesheet" href="../assets/components.css?v=7">
+<script src="../assets/bfd.js?v=7"></script>
+<script src="../assets/shell.js?v=7" defer></script>
 <style>
   .me-hero { display: flex; gap: 18px; align-items: center; }
   .me-hero .avatar { width: 64px; height: 64px; font-size: 22px; background: var(--brand-700); color: var(--accent-500); }
@@ -27,11 +27,11 @@
       <div class="card kpi next-shift"><div class="k">Ca tiếp theo</div><div class="v">16:00 hôm nay</div><div class="d">Ca B · Tầng 1 · bắt đầu sau 20 phút</div></div>
       <div class="card kpi"><div class="k">Giờ công tháng 11</div><div class="v">86 giờ 30</div><div class="d muted">11 ca, tính đến 13/11</div></div>
       <div class="card kpi"><div class="k">Lỗi tháng này</div><div class="v warning-t">2</div><div class="d muted">1 đi muộn · 1 hủy món</div></div>
-      <div class="card kpi"><div class="k">Lương tạm tính</div><div class="v">2.162.500 đ</div><div class="d muted">Chốt và trả ngày 05/12</div></div>
+      <div class="card kpi"><div class="k">Ca tuần này</div><div class="v">6 ca</div><div class="d muted">Nghỉ thứ Tư 11/11</div></div>
     </div>
 
     <div class="card">
-      <div class="card-h" style="padding-bottom:0"><div class="tabs" id="tabs" style="border:0;width:100%"><span class="tab on" data-p="lich">Lịch làm</span><span class="tab" data-p="cong">Công và lỗi</span><span class="tab" data-p="luong">Lương</span></div></div>
+      <div class="card-h" style="padding-bottom:0"><div class="tabs" id="tabs" style="border:0;width:100%"><span class="tab on" data-p="lich">Lịch làm</span><span class="tab" data-p="cong">Công và lỗi</span></div></div>
       <div class="card-b">
 
         <section class="pane on" id="p-lich">
@@ -69,32 +69,6 @@
             </tbody>
           </table></div>
           <p class="hint mt-3">Thấy sai giờ chấm hoặc quên chấm? Báo quản lý ca để bổ sung kèm lý do.</p>
-        </section>
-
-        <section class="pane" id="p-luong">
-          <div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
-            <div>
-              <h3>Lương tạm tính tháng 11/2026</h3>
-              <div class="totals mt-3" style="font-size:15px">
-                <div class="ln"><span>Giờ công đã chấm (11 ca, đến 13/11)</span><b>86 giờ 30 phút</b></div>
-                <div class="ln"><span>Lương theo giờ</span><b>25.000 đ</b></div>
-                <div class="ln"><span>Giờ làm thêm đã được xác nhận</span><b>0</b></div>
-                <div class="ln"><span>Phút đi muộn</span><span class="muted">đã trừ vào giờ công</span></div>
-                <div class="ln sum"><span>Tạm tính</span><span>2.162.500 đ</span></div>
-              </div>
-              <div class="banner mt-4"><i data-lucide="info"></i><div class="grow">Số tạm tính tăng dần theo giờ chấm công. Chủ quán chốt bảng công cuối tháng và trả lương ngày 05 tháng sau.</div></div>
-            </div>
-            <div>
-              <h3>Các tháng trước</h3>
-              <div class="tbl-wrap mt-3"><table class="tbl">
-                <thead><tr><th>Tháng</th><th class="num">Giờ công</th><th class="num">Thực nhận</th><th>Trạng thái</th></tr></thead>
-                <tbody>
-                  <tr><td>10/2026</td><td class="num">204 giờ</td><td class="num">5.100.000 đ</td><td><span class="tag s-success">Đã trả 05/11</span></td></tr>
-                  <tr><td>09/2026</td><td class="num">198 giờ</td><td class="num">4.950.000 đ</td><td><span class="tag s-success">Đã trả 05/10</span></td></tr>
-                </tbody>
-              </table></div>
-            </div>
-          </div>
         </section>
       </div>
     </div>

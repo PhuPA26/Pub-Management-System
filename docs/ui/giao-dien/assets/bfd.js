@@ -129,7 +129,7 @@ window.BFD = [
   { c: "F1.5.11", n: "Phụ thu và ngày lễ", t: "Danh mục", u: "Chủ quán", d: "desktop", p: "owner", r: "QT-HD-03" },
 
   // F1.6 Nhân viên
-  { c: "F1.6.1", n: "Hồ sơ nhân viên", t: "Danh mục", u: "Chủ quán", d: "desktop", p: "owner", r: "QT-NV-01, 08, YC-NV-01" },
+  { c: "F1.6.1", n: "Hồ sơ nhân viên", t: "Danh mục", u: "Chủ quán", d: "desktop", p: "owner", r: "QT-NV-01, YC-NV-01" },
   { c: "F1.6.2", n: "Lịch ca tuần", t: "Chứng từ MD", u: "Quản lý ca lập, chủ quán duyệt và công bố", d: "desktop", p: "qlB", r: "QT-NV-02, 06, YC-NV-02" },
   { c: "F1.6.3", n: "Điều chuyển vai và khu vực trong ca", t: "Thao tác", u: "Quản lý ca", d: "desktop", p: "qlB", r: "QT-NV-06, YC-NV-06" },
   { c: "F1.6.4", n: "Danh sách đóng quán", t: "Chứng từ MD", u: "Quản lý ca B", d: "desktop", p: "qlB", r: "QT-NV-04, YC-NV-06",
@@ -138,8 +138,8 @@ window.BFD = [
     a: "Duyệt: chuyển ca, vai trong ca và khu vực của người xin sang người nhận trên lịch ca (QT-NV-05, 06)" },
   { c: "F1.6.6", n: "Chấm công", t: "Thao tác", u: "Mọi nhân viên (máy chấm công tại quầy)", d: "tablet", p: "nv", r: "QT-NV-03, YC-NV-03" },
   { c: "F1.6.7", n: "Bổ sung chấm công và xác nhận làm thêm", t: "Thao tác", u: "Quản lý ca", d: "desktop", p: "qlB", r: "QT-NV-03, YC-NV-03" },
-  { c: "F1.6.8", n: "Lịch ca, công và lương của tôi", t: "Tra cứu", u: "Nhân viên, quản lý ca (tài khoản cá nhân)", d: "desktop", p: "nv", r: "QT-NV-08, YC-NV-02, 03, 08" },
-  { c: "F1.6.9", n: "Bảng công tháng", t: "Báo cáo", u: "Quản lý ca, chủ quán", d: "desktop", p: "owner", r: "QT-NV-03, 08, YC-NV-03" },
+  { c: "F1.6.8", n: "Lịch ca và công của tôi", t: "Tra cứu", u: "Nhân viên, quản lý ca (tài khoản cá nhân)", d: "desktop", p: "nv", r: "QT-NV-08, YC-NV-02, 03, 08" },
+  { c: "F1.6.9", n: "Bảng công tháng", t: "Báo cáo", u: "Quản lý ca, chủ quán", d: "desktop", p: "owner", r: "QT-NV-03, YC-NV-03" },
   { c: "F1.6.10", n: "Đăng ký ca mong muốn", t: "Chứng từ MD", u: "Mọi nhân viên", d: "desktop", p: "nv", r: "NV04 §2, §4, YC-NV-02" },
 
   // F1.7 Báo cáo
