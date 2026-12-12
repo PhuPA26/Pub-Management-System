@@ -565,7 +565,7 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (5, 1, 1, 21, 0, 0),                    -- 18.000
 (6, 1, 2, 4,  0, 0),                    -- 3.000
 (7, 1, 3, 2,  0, 0);                    -- 10.000
-UPDATE hoa_don SET loai_uu_dai = 'Chương trình', chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 32000,
+UPDATE hoa_don SET chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 32000,
        so_lan_in = 1 WHERE id = 1;
 
 -- 21:50 Thanh toán (giao dịch 7.7): ghi các khoản trước, rồi mới chuyển Đã thanh toán
@@ -616,19 +616,21 @@ INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_l
 
 -- Chốt ca thu ngân (QT-HD-07). Số liệu là tổng cả ca, chụp theo mẫu 03.
 -- Ca A: tiền đầu ca 2.000.000 và giờ chốt là giả định.
-INSERT INTO phieu_chot_ca (id, so_phieu, phan_ca_id, ngay_kd, tien_dau_ca, so_hoa_don, tien_mat_he_thong, tien_mat_thuc_te,
+-- Số hệ thống, tiền mặt hệ thống và chênh lệch đọc qua v_dong_chot_ca, v_phieu_chot_ca:
+-- ca A tiền mặt 3.500.000, ca B tiền mặt hệ thống 19.700.000, thực tế 19.680.000 (thiếu 20.000).
+INSERT INTO phieu_chot_ca (id, so_phieu, phan_ca_id, ngay_kd, tien_dau_ca, so_hoa_don,
                            ly_do_chenh_lech, da_bao_chu_quan, thoi_diem_chot, nguoi_nhan_id, thoi_diem_nhan, trang_thai) VALUES
-(1, 'CC-20261114-01', 10, '2026-11-14', 2000000, 14, 3500000,  3500000,  NULL, 0,
+(1, 'CC-20261114-01', 10, '2026-11-14', 2000000, 14, NULL, 0,
     '2026-11-14 16:05:00', 3, '2026-11-14 16:10:00', 'Đã nhận'),
-(2, 'CC-20261114-02', 12, '2026-11-14', 2000000, 48, 19700000, 19680000, 'Thiếu 20.000 đồng, nghi trả thừa tiền lẻ giờ cao điểm', 0,
+(2, 'CC-20261114-02', 12, '2026-11-14', 2000000, 48, 'Thiếu 20.000 đồng, nghi trả thừa tiền lẻ giờ cao điểm', 0,
     '2026-11-15 00:40:00', 2, '2026-11-15 00:40:00', 'Đã nhận');
-INSERT INTO dong_chot_ca (phieu_chot_ca_id, phuong_thuc_tt_id, thu_hoa_don, hoan_tien, thu_coc, hoan_coc, so_he_thong, so_thuc_te) VALUES
-(1, 1, 1500000,  0,      0, 0, 3500000,  3500000),
-(1, 2, 5550000,  0,      0, 0, 5550000,  5550000),
-(1, 3, 600000,   0,      0, 0, 600000,   600000),
-(2, 1, 17850000, 150000, 0, 0, 19700000, 19680000),
-(2, 2, 21400000, 0,      0, 0, 21400000, 21400000),
-(2, 3, 1900000,  0,      0, 0, 1900000,  1900000);
+INSERT INTO dong_chot_ca (phieu_chot_ca_id, phuong_thuc_tt_id, thu_hoa_don, hoan_tien, thu_coc, hoan_coc, so_thuc_te) VALUES
+(1, 1, 1500000,  0,      0, 0, 3500000),
+(1, 2, 5550000,  0,      0, 0, 5550000),
+(1, 3, 600000,   0,      0, 0, 600000),
+(2, 1, 17850000, 150000, 0, 0, 19680000),
+(2, 2, 21400000, 0,      0, 0, 21400000),
+(2, 3, 1900000,  0,      0, 0, 1900000);
 
 -- Kiểm kê cuối ngày lúc 00:50 ngày 15/11, thuộc ngày kinh doanh 14/11 (mẫu 02 §3).
 -- ton_so_sach là số chụp theo biểu mẫu (cả ngày), không phải số trong seed.
@@ -671,10 +673,10 @@ UPDATE danh_sach_dong_quan SET thoi_diem_khoa = '2026-11-15 00:55:00' WHERE id =
 -- ---------------------------------------------------------------------
 
 -- 10/11 14:20 Đặt phòng qua điện thoại; thu ngân ca A tiếp nhận, quản lý ca xác nhận (giao dịch 7.12)
-INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id, gio_hen,
+INSERT INTO dat_ban (id, so_phieu, loai, kenh, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id, gio_hen,
                      ban_id, chan_tu, chan_den, trang_thai, thoi_diem_gui, nguoi_tiep_nhan_id, nguoi_xac_nhan_id,
                      thoi_diem_xac_nhan, ghi_chu) VALUES
-(1, 'DP-20261110-07', 'Đặt trước', 'Điện thoại', 'VIP', 'Anh Huy (giả định)', '0912000512', 12, 3, '2026-11-15 19:00:00',
+(1, 'DP-20261110-07', 'Đặt trước', 'Điện thoại', 'Anh Huy (giả định)', '0912000512', 12, 3, '2026-11-15 19:00:00',
     28, '2026-11-15 17:30:00', '2026-11-15 21:00:00', 'Chờ đến', '2026-11-10 14:20:00', 4, 3,
     '2026-11-10 14:20:00', 'Khách mang bánh kem tới lúc 18:45, bảo quản tủ mát, mang ra lúc 20:00 kèm nến');
 INSERT INTO yeu_cau_decor (id, so_phieu, dat_ban_id, goi_decor_id, dip, chu_the_hien, mau_chu_dao, gio_phai_xong,
@@ -770,7 +772,7 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (12, 2, 13, 85, 0, 0,     153000),
 (13, 2, 14, 10, 0, 0,     3000),
 (14, 2, 15, 4,  0, 0,     4000);
-UPDATE hoa_don SET loai_uu_dai = 'Chương trình', chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 130000,
+UPDATE hoa_don SET chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 130000,
        phu_thu_phong_rieng = 407000, yeu_cau_decor_id = 1, phi_decor = 900000, tru_coc = 450000, so_lan_in = 1
  WHERE id = 2;
 
@@ -795,9 +797,9 @@ UPDATE ban SET trang_thai = 'Trống'   WHERE id = 28;
 -- Khách đặt sân 6 người ngày 21/11, thu ngân phụ trách bàn xếp S04 và báo khách qua số điện thoại.
 -- Giờ hẹn, giờ gửi, số điện thoại và người xác nhận là giả định.
 -- ---------------------------------------------------------------------
-INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id, gio_hen,
+INSERT INTO dat_ban (id, so_phieu, loai, kenh, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id, gio_hen,
                      trang_thai, thoi_diem_gui) VALUES
-(2, 'DB-20261120-01', 'Đặt trước', 'Web', 'Thường', 'Anh Dũng (giả định)', '0933000021', 6, 2, '2026-11-21 19:00:00',
+(2, 'DB-20261120-01', 'Đặt trước', 'Web', 'Anh Dũng (giả định)', '0933000021', 6, 2, '2026-11-21 19:00:00',
     'Chờ xác nhận', '2026-11-20 10:00:00');
 UPDATE dat_ban SET trang_thai = 'Chờ đến', ban_id = 20, chan_tu = '2026-11-21 19:00:00', chan_den = '2026-11-21 21:00:00',
        nguoi_xac_nhan_id = 4, thoi_diem_xac_nhan = '2026-11-20 10:20:00'
@@ -806,9 +808,9 @@ UPDATE dat_ban SET trang_thai = 'Chờ đến', ban_id = 20, chan_tu = '2026-11-
 -- Yêu cầu đặt phòng VIP từ web kèm gói decor khách chọn (F1.8.4), chờ quản lý ca xác nhận trên
 -- F1.1.5. Khi xác nhận, quản lý ca chọn phòng và lập yeu_cau_decor với gói lấy từ goi_decor_mong_muon_id.
 -- Toàn bộ số liệu là giả định.
-INSERT INTO dat_ban (id, so_phieu, loai, kenh, loai_ban, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id,
+INSERT INTO dat_ban (id, so_phieu, loai, kenh, ten_khach, sdt_khach, so_khach, khu_vuc_mong_muon_id,
                      goi_decor_mong_muon_id, gio_hen, trang_thai, thoi_diem_gui, ghi_chu) VALUES
-(3, 'DP-20261120-01', 'Đặt trước', 'Web', 'VIP', 'Chị Thảo (giả định)', '0944000022', 10, 3,
+(3, 'DP-20261120-01', 'Đặt trước', 'Web', 'Chị Thảo (giả định)', '0944000022', 10, 3,
     2, '2026-11-22 19:00:00', 'Chờ xác nhận', '2026-11-20 11:00:00', 'Sinh nhật mẹ, chữ HAPPY BIRTHDAY MẸ');
 
 -- ---------------------------------------------------------------------
