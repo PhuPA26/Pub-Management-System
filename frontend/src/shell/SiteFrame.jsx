@@ -33,9 +33,10 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
   const [pop, setPop] = useState(false);
   const closePop = useCallback(() => setPop(false), []);
   useClickAway(pop, closePop);
-  useEffect(() => { if (meta.member && !store.get("sq-member")) store.set("sq-member", meta.member); }, [meta.member]);
   useEffect(() => { setMOpen(false); setPop(false); }, [loc.pathname]);
-  const member = store.get("sq-member") || meta.member;
+  /* Trang của thành viên (meta.member) chỉ mở khi đã đăng nhập; không tự đăng nhập khách mẫu nữa */
+  const member = store.get("sq-member");
+  const canDangNhap = meta.member && !member;
 
   const memberOut = (e) => { e.preventDefault(); store.del("sq-member"); navigate("/"); };
   const crumbs = CRUMBS[id] || [[title]];
@@ -64,7 +65,7 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
                   <a className="pop-i" href="#" onClick={memberOut}><Icon name="log-out" />Đăng xuất</a>
                 </>
               ) : (
-                <Link className="pop-i" to={screenPath("F1.8.1")}><Icon name="heart-handshake" /><span>Khách hàng thành viên<small>Tích điểm, nhận voucher</small></span></Link>
+                <Link className="pop-i" to={screenPath("F1.8.1")}><Icon name="heart-handshake" /><span>Sông Quê Club<small>Tích điểm, nhận voucher</small></span></Link>
               )}
               <Link className="pop-i" to={screenPath("F1.0.1")}><Icon name="briefcase" /><span>Nhân viên quán<small>Đăng nhập hệ thống quản lý</small></span></Link>
             </div>
@@ -94,7 +95,22 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
         </div>
       )}
 
-      <div className={"site-main " + scope}>{children}</div>
+      <div className={"site-main " + scope}>
+        {canDangNhap ? (
+          <div className="site-in" style={{ padding: "48px 0", maxWidth: "560px" }}>
+            <div className="card">
+              <div className="card-b stack">
+                <h2><Icon name="lock" /> Cần đăng nhập thành viên</h2>
+                <p className="muted">Trang này hiện điểm, voucher và hóa đơn của riêng bạn. Đăng nhập bằng số điện thoại để xem.</p>
+                <div className="row">
+                  <Link className="btn btn-primary" to={screenPath("F1.8.1") + "#dang-nhap"} state={{ from: loc.pathname }}>Đăng nhập</Link>
+                  <Link className="btn btn-secondary" to={screenPath("F1.8.1")}>Đăng ký thành viên</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : children}
+      </div>
 
       {!meta.nofoot && (
         <footer className="site-f" id="lien-he">

@@ -22,9 +22,7 @@ export default function ScreenF1_6_1() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm tên, số điện thoại</span>
-          </div>
+          <input className="input" placeholder="Tìm tên, số điện thoại" />
         </div>
         <div className="chips">
           <span className="chip on">
@@ -108,13 +106,11 @@ export default function ScreenF1_6_1() {
                   <label>
                     Ngày vào làm <span className="req">*</span>
                   </label>
-                  <div className="input">15/06/2024</div>
+                  <input className="input" defaultValue="15/06/2024" />
                 </div>
                 <div className="field c4">
                   <label>Ngày nghỉ việc</label>
-                  <div className="input">
-                    <span className="ph-t">dd/MM/yyyy</span>
-                  </div>
+                  <input className="input" type="date" />
                   <span className="hint">Khóa tài khoản từ ngày này</span>
                 </div>
                 <div className="field c4">
@@ -133,18 +129,18 @@ export default function ScreenF1_6_1() {
                   <label>
                     Họ tên <span className="req">*</span>
                   </label>
-                  <div className="input">Trần Văn Nam</div>
+                  <input className="input" defaultValue="Trần Văn Nam" />
                 </div>
                 <div className="field c4">
                   <label>
                     Số điện thoại <span className="req">*</span>
                   </label>
-                  <div className="input">09xx xxx 245</div>
+                  <input className="input" defaultValue="09xx xxx 245" />
                 </div>
                 <div className="field c4">
                   <label>Số CCCD</label>
                   <div className="row">
-                    <div className="input grow">0012•• ••• •48</div>
+                    <input className="input grow" defaultValue="0012•• ••• •48" />
                     <button className="btn btn-icon sm" aria-label="Hiện số CCCD">
                       <Icon name="eye" />
                     </button>
@@ -153,7 +149,7 @@ export default function ScreenF1_6_1() {
                 </div>
                 <div className="field c12">
                   <label>Địa chỉ</label>
-                  <div className="input">Long Biên, Hà Nội</div>
+                  <input className="input" defaultValue="Long Biên, Hà Nội" />
                 </div>
               </div>
             </div>

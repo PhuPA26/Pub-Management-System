@@ -1,13 +1,18 @@
+import { useState } from "react";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-2-1.html */
-export const meta = { screen: "F1.2.1", bell: "4", day: "T7 14/11/2026", time: "19:06" };
+export const meta = { screen: "F1.2.1", bell: "5", day: "Thứ Bảy 14/11/2026", time: "19:06" };
 
 export default function ScreenF1_2_1() {
+  /* B02 chỉ sang Chờ thanh toán khi phục vụ bấm Báo thu ngân; B07 về Trống khi Dọn xong */
+  const [baoTN, setBaoTN] = useState(false);
+  const [donXong, setDonXong] = useState(false);
+  const soTB = 5 - (baoTN ? 1 : 0) - (donXong ? 1 : 0);
   return (
     <>
       <div className="tab-body">
-        <div className="grid" style={{ gridTemplateColumns: "1fr 380px", alignItems: "start" }}>
+        <div className="grid pv-grid" style={{ gridTemplateColumns: "1fr 380px", alignItems: "start" }}>
           <div>
             <div className="row between">
               <h1>Bàn trong khu vực</h1>
@@ -24,18 +29,18 @@ export default function ScreenF1_2_1() {
             <div className="tables mt-4">
               <div className="tcard t-serving">
                 <div className="code">B01</div>
-                <div className="seat">3 khách · 1g11</div>
+                <div className="seat">3 khách · 1 giờ 11 phút</div>
                 <span className="tag s-brand">Đang phục vụ</span>
               </div>
-              <div className="tcard t-pay">
+              <div className={"tcard " + (baoTN ? "t-pay" : "t-serving")}>
                 <div className="code">B02</div>
                 <div className="seat">4 khách</div>
-                <span className="tag s-warning">Chờ thanh toán</span>
-                <div className="meta warning-t b">Khách gọi thanh toán</div>
+                {baoTN ? <span className="tag s-warning">Chờ thanh toán</span> : <span className="tag s-brand">Đang phục vụ</span>}
+                <div className="meta warning-t b">{baoTN ? "Đã báo thu ngân" : "Khách gọi thanh toán"}</div>
               </div>
               <div className="tcard t-serving">
                 <div className="code">B03</div>
-                <div className="seat">2 khách</div>
+                <div className="seat">4 khách</div>
                 <span className="tag s-brand">Đang phục vụ</span>
               </div>
               <div className="tcard t-serving">
@@ -54,21 +59,21 @@ export default function ScreenF1_2_1() {
                 <div className="seat">5 khách</div>
                 <span className="tag s-brand">Đang phục vụ</span>
               </div>
-              <div className="tcard t-clean">
+              <div className={"tcard " + (donXong ? "t-free" : "t-clean")}>
                 <div className="code">B07</div>
-                <div className="seat">—</div>
-                <span className="tag s-neutral">Chờ dọn</span>
+                <div className="seat">{donXong ? "4 chỗ" : "—"}</div>
+                {donXong ? <span className="tag s-success">Trống</span> : <span className="tag s-neutral">Chờ dọn</span>}
               </div>
               <div className="tcard t-serving">
                 <div className="code">B08</div>
                 <div className="seat">4 khách</div>
                 <span className="tag s-brand">Đang phục vụ</span>
               </div>
-              <div className="tcard t-booked">
+              <div className="tcard t-free">
                 <div className="code">B09</div>
                 <div className="seat">6 chỗ</div>
-                <span className="tag s-info">Đã đặt</span>
-                <div className="meta muted">Hẹn 19:15</div>
+                <span className="tag s-success">Trống</span>
+                <div className="meta info-t b">Có đặt 19:15</div>
               </div>
               <div className="tcard t-serving">
                 <div className="code">B10</div>
@@ -81,10 +86,11 @@ export default function ScreenF1_2_1() {
                 <span className="tag s-brand">Đang phục vụ</span>
                 <div className="meta warning-t b">2 dòng QR chờ</div>
               </div>
-              <div className="tcard t-free">
+              <div className="tcard t-serving">
                 <div className="code">B12</div>
-                <div className="seat">4 chỗ</div>
-                <span className="tag s-success">Trống</span>
+                <div className="seat">4 khách · mới</div>
+                <span className="tag s-brand">Đang phục vụ</span>
+                <div className="meta info-t b">Vừa xếp 19:04</div>
               </div>
               <div className="tcard t-booked">
                 <div className="code">B13</div>
@@ -92,11 +98,11 @@ export default function ScreenF1_2_1() {
                 <span className="tag s-info">Đã đặt</span>
                 <div className="meta muted">Hẹn 20:30</div>
               </div>
-              <div className="tcard t-serving">
+              <div className="tcard t-free">
                 <div className="code">B14</div>
-                <div className="seat">6 khách · mới</div>
-                <span className="tag s-brand">Đang phục vụ</span>
-                <div className="meta info-t b">Vừa xếp 19:04</div>
+                <div className="seat">6 chỗ</div>
+                <span className="tag s-success">Trống</span>
+                <div className="meta info-t b">Giữ cho chị Linh 20:00</div>
               </div>
               <div className="tcard t-serving">
                 <div className="code">B15</div>
@@ -105,7 +111,7 @@ export default function ScreenF1_2_1() {
               </div>
               <div className="tcard t-free">
                 <div className="code">B16</div>
-                <div className="seat">2 chỗ</div>
+                <div className="seat">4 chỗ</div>
                 <span className="tag s-success">Trống</span>
               </div>
             </div>
@@ -132,7 +138,7 @@ export default function ScreenF1_2_1() {
           <div className="card">
             <div className="card-h">
               <h3>Thông báo</h3>
-              <span className="badge">4</span>
+              <span className="badge">{soTB}</span>
             </div>
             <div className="card-b" style={{ paddingTop: "8px" }}>
               <div className="checklist">
@@ -147,7 +153,7 @@ export default function ScreenF1_2_1() {
                 <div className="ci">
                   <Icon name="user-plus" className="info-t" />
                   <div className="grow">
-                    <b>B14 · bàn mới, 6 khách</b>
+                    <b>B12 · bàn mới, 4 khách</b>
                     <div className="cap muted">19:04 · Đặng Thu Hằng xếp</div>
                   </div>
                   <button className="btn btn-secondary btn-sm">Mở order</button>
@@ -160,22 +166,22 @@ export default function ScreenF1_2_1() {
                   </div>
                   <button className="btn btn-secondary btn-sm">Xem</button>
                 </div>
-                <div className="ci">
+                {!baoTN && (<div className="ci">
                   <Icon name="hand" className="warning-t" />
                   <div className="grow">
                     <b>B02 · khách bấm gọi thanh toán</b>
-                    <div className="cap muted">19:01 · từ app QR</div>
+                    <div className="cap muted">19:01 · từ QR tại bàn</div>
                   </div>
-                  <button className="btn btn-secondary btn-sm">Báo thu ngân</button>
-                </div>
-                <div className="ci">
+                  <button className="btn btn-secondary btn-sm" onClick={() => setBaoTN(true)}>Báo thu ngân</button>
+                </div>)}
+                {!donXong && (<div className="ci">
                   <Icon name="sparkles" className="muted" />
                   <div className="grow">
                     <b>B07 · khách đã về</b>
                     <div className="cap muted">Bàn Chờ dọn</div>
                   </div>
-                  <button className="btn btn-secondary btn-sm">Dọn xong</button>
-                </div>
+                  <button className="btn btn-secondary btn-sm" onClick={() => setDonXong(true)}>Dọn xong</button>
+                </div>)}
               </div>
               <p className="hint mt-2">
                 "Yêu cầu thanh toán" chuyển bàn sang Chờ thanh toán. "Dọn xong" đưa bàn về Trống; nếu danh sách chờ còn

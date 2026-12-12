@@ -1,33 +1,36 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Icon } from "../shell";
+import { screenPath } from "../data/bfd";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-2-2.html */
-export const meta = { screen: "F1.2.2", bell: "2", day: "T7 14/11/2026", time: "20:38" };
+export const meta = { screen: "F1.2.2", bell: "2", day: "Thứ Bảy 14/11/2026", time: "20:38" };
 
 export default function ScreenF1_2_2() {
+  /* Dòng Lạc rang tỏi: nhap → cho-lam (đã gửi, bếp chưa nhận) → huy (Hủy món khi còn Chờ làm) */
+  const [lac, setLac] = useState("nhap");
   return (
     <>
       <div
-        className="grid"
+        className="grid pv-grid"
         style={{ gridTemplateColumns: "minmax(0,1fr) clamp(380px, 33vw, 460px)", gap: "0", alignItems: "stretch" }}
       >
         <div className="tab-body" style={{ borderRight: "1px solid var(--border)" }}>
           <div className="row">
-            <button className="btn btn-text">
+            <Link className="btn btn-text" to={screenPath("F1.2.1")}>
               <Icon name="arrow-left" />
               Bàn
-            </button>
+            </Link>
             <h2 className="grow">Thực đơn</h2>
             <div className="search" style={{ width: "260px" }}>
               <Icon name="search" />
-              <div className="input">
-                <span className="ph-t">Tìm món</span>
-              </div>
+              <input className="input" placeholder="Tìm món" />
             </div>
           </div>
           <div className="chips scroll mt-3">
             <span className="chip">Tất cả</span>
             <span className="chip on">Bán chạy</span>
-            <span className="chip">Bia &amp; đồ uống</span>
+            <span className="chip">Bia và đồ uống</span>
             <span className="chip">Mồi nhậu</span>
             <span className="chip">Nướng</span>
             <span className="chip">Lẩu</span>
@@ -44,7 +47,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Nem chua rán</div>
-                <div className="pr">65.000 đ / Đĩa</div>
+                <div className="pr">65.000 đ / đĩa</div>
                 <div className="left">Còn 18 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -55,7 +58,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Ngô chiên bơ</div>
-                <div className="pr">50.000 đ / Đĩa</div>
+                <div className="pr">50.000 đ / đĩa</div>
                 <div className="left">Còn 14 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -66,7 +69,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Ba chỉ nướng</div>
-                <div className="pr">120.000 đ / Đĩa</div>
+                <div className="pr">120.000 đ / đĩa</div>
                 <div className="left">Còn 6 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -77,7 +80,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Lẩu thái hải sản</div>
-                <div className="pr">280.000 đ / Nồi</div>
+                <div className="pr">280.000 đ / nồi</div>
                 <div className="left">Còn 4 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -88,7 +91,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Gà rang muối (nửa con)</div>
-                <div className="pr">180.000 đ / Đĩa</div>
+                <div className="pr">180.000 đ / đĩa</div>
                 <div className="left">Còn 3 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -99,9 +102,9 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">
-                  Mực nướng sa tế <span className="tag s-danger nodot">Hết</span>
+                  Mực nướng sa tế <span className="tag s-danger nodot">Hết món</span>
                 </div>
-                <div className="pr">150.000 đ / Đĩa</div>
+                <div className="pr">150.000 đ / đĩa</div>
                 <div className="left">Còn 0 phần · từ 20:31</div>
               </div>
               <span className="btn-icon add" style={{ opacity: ".4" }}>
@@ -114,7 +117,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Bia hơi</div>
-                <div className="pr">15.000 đ / Cốc</div>
+                <div className="pr">15.000 đ / cốc</div>
                 <div className="left">Còn 96 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -125,7 +128,7 @@ export default function ScreenF1_2_2() {
               </div>
               <div>
                 <div className="nm">Bia Hà Nội chai 450 ml</div>
-                <div className="pr">18.000 đ / Chai</div>
+                <div className="pr">18.000 đ / chai</div>
                 <div className="left">Còn 120 phần</div>
               </div>
               <span className="btn-icon add">+</span>
@@ -174,7 +177,14 @@ export default function ScreenF1_2_2() {
               </div>
               <div className="ci">
                 <div className="grow">
-                  <b>Khăn lạnh × 4 · Đá viên × 2</b>
+                  <b>Khăn lạnh × 4</b>
+                  <div className="cap muted">18:44 · bar</div>
+                </div>
+                <span className="tag s-neutral">Đã phục vụ</span>
+              </div>
+              <div className="ci">
+                <div className="grow">
+                  <b>Đá viên × 2</b>
                   <div className="cap muted">18:44 · bar</div>
                 </div>
                 <span className="tag s-neutral">Đã phục vụ</span>
@@ -188,8 +198,15 @@ export default function ScreenF1_2_2() {
               </div>
               <div className="ci">
                 <div className="grow">
-                  <b>Gà rang muối × 1 · Nem chua rán × 2</b>
-                  <div className="cap muted">18:45 · bếp</div>
+                  <b>Gà rang muối (nửa con) × 1</b>
+                  <div className="cap muted">18:45 · bếp nóng</div>
+                </div>
+                <span className="tag s-neutral">Đã phục vụ</span>
+              </div>
+              <div className="ci">
+                <div className="grow">
+                  <b>Nem chua rán × 2</b>
+                  <div className="cap muted">18:45 · bếp nóng</div>
                 </div>
                 <span className="tag s-neutral">Đã phục vụ</span>
               </div>
@@ -207,6 +224,25 @@ export default function ScreenF1_2_2() {
                 </div>
                 <span className="tag s-danger">Hủy sau chế biến</span>
               </div>
+              {lac === "cho-lam" && (
+                <div className="ci">
+                  <div className="grow">
+                    <b>Lạc rang tỏi × 1</b>
+                    <div className="cap muted">20:38 · bếp · hạn ra món 20:43</div>
+                  </div>
+                  <span className="tag s-info">Chờ làm</span>
+                  <button className="btn btn-danger-o btn-sm" onClick={() => setLac("huy")}>Hủy món</button>
+                </div>
+              )}
+              {lac === "huy" && (
+                <div className="ci">
+                  <div className="grow muted">
+                    <b className="strike">Lạc rang tỏi × 1</b>
+                    <div className="cap">20:38 · hủy khi bếp chưa nhận, không cần duyệt, trả lượng giữ tồn</div>
+                  </div>
+                  <span className="tag s-neutral">Đã hủy</span>
+                </div>
+              )}
             </div>
             <p className="hint">
               Dòng Chờ làm: Hủy món. Dòng Đang làm, Đã xong: Đề nghị hủy kèm lý do. Dòng Đã xong: Đã phục vụ khi bưng
@@ -215,20 +251,22 @@ export default function ScreenF1_2_2() {
             <div className="list-h" style={{ margin: "0 -20px" }}>
               Chưa gửi
             </div>
-            <div
-              className="ci row"
-              style={{ background: "var(--accent-100)", margin: "0 -20px", padding: "12px 20px" }}
-            >
-              <div className="grow">
-                <b>Lạc rang tỏi</b>
-                <div className="cap muted">Ghi chú: thêm ghi chú</div>
+            {lac === "nhap" && (
+              <div
+                className="ci row"
+                style={{ background: "var(--accent-100)", margin: "0 -20px", padding: "12px 20px" }}
+              >
+                <div className="grow">
+                  <b>Lạc rang tỏi</b>
+                  <input className="input sm mt-2" placeholder="Thêm ghi chú" aria-label="Ghi chú món Lạc rang tỏi" />
+                </div>
+                <span className="stepper sm">
+                  <span>−</span>
+                  <b>1</b>
+                  <span>+</span>
+                </span>
               </div>
-              <span className="stepper sm">
-                <span>−</span>
-                <b>1</b>
-                <span>+</span>
-              </span>
-            </div>
+            )}
             <div className="ci row" style={{ background: "var(--danger-bg)", margin: "0 -20px", padding: "12px 20px" }}>
               <div className="grow">
                 <b>Mực nướng sa tế</b>
@@ -245,9 +283,9 @@ export default function ScreenF1_2_2() {
               <span className="muted">Tạm tính (giá đã gồm thuế)</span>
               <b>1.104.000 đ</b>
             </div>
-            <button className="btn btn-primary btn-block btn-lg mt-3">
+            <button className="btn btn-primary btn-block btn-lg mt-3" disabled={lac !== "nhap"} onClick={() => setLac("cho-lam")}>
               <Icon name="send" />
-              Gửi bếp/bar (1 món)
+              {lac === "nhap" ? "Gửi bếp/bar (1 món)" : "Không còn món chưa gửi"}
             </button>
           </div>
         </div>

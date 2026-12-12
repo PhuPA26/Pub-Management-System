@@ -8,7 +8,7 @@ export default function ScreenF1_1_7() {
     <>
       <header className="ph">
         <div>
-          <h1>Lịch decor</h1>
+          <h1>Lịch decor và giao việc decor</h1>
           <p className="ctx">
             <CtxLine extra="2 việc decor trong ngày" />
           </p>
@@ -137,7 +137,7 @@ export default function ScreenF1_1_7() {
                 </div>
                 <div className="ci">
                   <span className="check on" />
-                  <span className="grow">Bộ chữ HAPPY BIRTHDAY MINH ANH</span>
+                  <span className="grow">Bộ chữ dán HAPPY BIRTHDAY MINH ANH</span>
                   <span className="muted cap">18:15</span>
                 </div>
                 <div className="ci">

@@ -194,9 +194,14 @@ i[data-lucide], svg.lucide { width: 20px; height: 20px; stroke-width: 1.75; flex
 .errmsg { font-size: var(--fs-caption); color: var(--danger); display: flex; gap: 4px; align-items: center; font-weight: 500; }
 .errmsg svg { width: 14px; height: 14px; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--radius-md); height: 44px; overflow: hidden; background: var(--surface); }
-.stepper span { width: 44px; text-align: center; font-weight: 700; }
+.stepper span, .stepper button { width: 44px; text-align: center; font-weight: 700; }
+.stepper button { height: 100%; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
+.stepper button:focus-visible, .seg button:focus-visible, button.chip:focus-visible, button.tab:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 1px; }
+button.chip { font: inherit; cursor: pointer; }
+button.tab { background: none; border: 0; border-bottom: 3px solid transparent; font-family: inherit; cursor: pointer; }
+button.tab.on { border-bottom-color: var(--accent-500); }
 .stepper b { min-width: 40px; text-align: center; }
-.stepper.sm { height: 34px; } .stepper.sm span { width: 32px; }
+.stepper.sm { height: 34px; } .stepper.sm span, .stepper.sm button { width: 32px; }
 .opt-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .radio, .check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); }
 .radio::before, .check::before { content: ""; width: 18px; height: 18px; border: 1.5px solid var(--border-strong); background: var(--surface); flex: none; }
@@ -205,9 +210,10 @@ i[data-lucide], svg.lucide { width: 20px; height: 20px; stroke-width: 1.75; flex
 .radio.on::before { border: 6px solid var(--brand-600); }
 .check.on::before { background: var(--brand-600); border-color: var(--brand-600); box-shadow: inset 0 0 0 3px var(--surface); }
 .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden; }
-.seg span { padding: 9px 16px; font-size: var(--fs-sm); font-weight: 600; border-right: 1px solid var(--border-strong); background: var(--surface); }
-.seg span:last-child { border-right: 0; }
-.seg span.on { background: var(--brand-600); color: var(--text-on-brand); }
+.seg span, .seg button { padding: 9px 16px; font-size: var(--fs-sm); font-weight: 600; border-right: 1px solid var(--border-strong); background: var(--surface); }
+.seg button { border-top: 0; border-bottom: 0; border-left: 0; font-family: inherit; color: inherit; cursor: pointer; }
+.seg span:last-child, .seg button:last-child { border-right: 0; }
+.seg span.on, .seg button.on { background: var(--brand-600); color: var(--text-on-brand); }
 .toggle { width: 40px; height: 22px; border-radius: var(--radius-pill); background: var(--border-strong); position: relative; display: inline-block; flex: none; }
 .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); }
 .toggle.on { background: var(--brand-600); }
@@ -697,3 +703,32 @@ h1, h2, h3, dd, .kv dd, .doc-meta .v, .field > label, .fs-t, .li .t1 { text-wrap
 .site-back .breadcrumb a { color: var(--text-muted); text-decoration: none; }
 .site-back .breadcrumb a:hover { color: var(--brand-600); text-decoration: underline; }
 .site-h.is-qr .tb-btn { color: #fff; margin-left: -8px; }
+/* Màn phục vụ (F1.2.1, F1.2.2) trên màn hẹp: cột thông báo/order xuống dưới (UI-04, UI-05) */
+@media (max-width: 760px) {
+  .pv-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .pv-grid > * { min-width: 0; }
+  .pv-grid .row.between { flex-wrap: wrap; gap: var(--space-2); }
+}
+
+/* Lọc dòng bảng theo chip (F1.1.10): tbody.loc-x ẩn dòng có data-tt khác */
+tbody.loc-dung tr[data-tt="ngung"], tbody.loc-ngung tr[data-tt="dung"] { display: none; }
+
+/* F1.6.8 trên điện thoại (UI-06, UI-07): số KPI xuống dòng trong thẻ, thanh chọn tuần xuống dòng gọn */
+@media (max-width: 640px) {
+  .kpi .v { white-space: normal; overflow-wrap: anywhere; }
+  .pg-F1-6-8 .pane > .row.between { flex-wrap: wrap; gap: var(--space-2); }
+  .pg-F1-6-8 .pane > .row.between .seg { flex-wrap: nowrap; }
+}
+
+/* Trục và nhãn giá trị của biểu đồ cột (UI-10) */
+.bars-y { display: flex; flex-direction: column; justify-content: space-between; height: 160px; padding-top: var(--space-2); font-size: 11px; color: var(--text-muted); text-align: right; min-width: 34px; }
+.bars .b .bars-v { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+
+/* Màn phục vụ trên điện thoại 375 px (UI-04, UI-05): thanh đầu chỉ còn avatar, hàng nút trong thẻ xuống dòng */
+@media (max-width: 480px) {
+  .tb-user .tb-who { display: none; }
+  .tb-user { padding-right: 5px; gap: 4px; }
+  .card-b.row.between { flex-wrap: wrap; gap: var(--space-2); }
+  .card-b.row.between > .row { flex-wrap: wrap; }
+  p.row { flex-wrap: wrap; }
+}

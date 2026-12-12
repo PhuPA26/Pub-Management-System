@@ -8,7 +8,7 @@ export default function ScreenF1_1_2() {
     <>
       <header className="ph">
         <div>
-          <h1>Đặt bàn và danh sách chờ</h1>
+          <h1>Phiếu đặt bàn và danh sách chờ</h1>
           <p className="ctx">
             <CtxLine extra="Bàn thường tầng 1 và sân" />
           </p>
@@ -33,7 +33,7 @@ export default function ScreenF1_1_2() {
             Yêu cầu online <span className="badge">1</span>
           </span>
           <span className="tab">
-            Danh sách chờ <span className="n">2</span>
+            Danh sách chờ <span className="n">1</span>
           </span>
           <span className="tab">Ngày khác</span>
         </div>
@@ -44,11 +44,17 @@ export default function ScreenF1_1_2() {
         <div className="split">
           <div className="list">
             <div className="list-h">Theo giờ hẹn</div>
-            <div className="li on">
-              <div className="t1">
-                20:00 · Chị Linh <span className="tag s-warning">Chờ xác nhận</span>
+            <div className="li">
+              <div className="t1 muted">
+                17:30 · Chị Hà <span className="tag s-danger">Không đến</span>
               </div>
-              <div className="t2">6 khách · Tầng 1 · đặt online lúc 18:12</div>
+              <div className="t2">2 khách · nhả B03 lúc 17:45 (quá 15 phút)</div>
+            </div>
+            <div className="li">
+              <div className="t1">
+                18:00 · Anh Tú <span className="tag s-success">Đã nhận bàn</span>
+              </div>
+              <div className="t2">5 khách (đặt 4) · B06 · nhận bàn 18:20</div>
             </div>
             <div className="li">
               <div className="t1">
@@ -60,7 +66,13 @@ export default function ScreenF1_1_2() {
               <div className="t1">
                 19:30 · Chị Thảo <span className="tag s-info">Chờ đến</span>
               </div>
-              <div className="t2">8 khách · giữ S04 + S05 (ghép) · Zalo</div>
+              <div className="t2">8 khách · giữ S05 + S09 (ghép) · Zalo</div>
+            </div>
+            <div className="li on">
+              <div className="t1">
+                20:00 · Chị Linh <span className="tag s-warning">Chờ xác nhận</span>
+              </div>
+              <div className="t2">6 khách · Tầng 1 · đặt online lúc 18:12</div>
             </div>
             <div className="li">
               <div className="t1">
@@ -68,30 +80,12 @@ export default function ScreenF1_1_2() {
               </div>
               <div className="t2">4 khách · giữ B13 · tại quầy</div>
             </div>
-            <div className="li">
-              <div className="t1">
-                18:00 · Anh Tú <span className="tag s-success">Đã nhận bàn</span>
-              </div>
-              <div className="t2">4 khách · B06</div>
-            </div>
-            <div className="li">
-              <div className="t1 muted">
-                17:30 · Chị Hà <span className="tag s-neutral red-t">Không đến</span>
-              </div>
-              <div className="t2">2 khách · nhả B03 lúc 17:45 (quá 15 phút)</div>
-            </div>
             <div className="list-h">Danh sách chờ (hết bàn hợp số khách)</div>
             <div className="li">
               <div className="t1">
                 1 · Anh Khoa <span className="muted sm">chờ 12 phút</span>
               </div>
-              <div className="t2">8 khách · sân · 09xx xxx 233</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                2 · Nhóm chị Vy <span className="muted sm">chờ 4 phút</span>
-              </div>
-              <div className="t2">5 khách · tầng 1 · 09xx xxx 871</div>
+              <div className="t2">8 khách · sân · 09xx xxx 233 · sân không còn bàn 8 chỗ trống</div>
             </div>
           </div>
           <div className="card">
@@ -106,9 +100,9 @@ export default function ScreenF1_1_2() {
             </div>
             <div className="card-b">
               <div className="banner b-info">
-                <Icon name="smartphone" />
+                <Icon name="calendar-check" />
                 <div className="grow">
-                  Khách gửi từ app lúc 18:12. Xác nhận hoặc từ chối thì khách nhận thông báo ngay trên app.
+                  Khách gửi từ web đặt bàn lúc 18:12. Xác nhận hoặc từ chối thì khách nhận thông báo qua số điện thoại và trên trang đặt bàn.
                 </div>
               </div>
               <div className="form-grid mt-4">
@@ -116,13 +110,13 @@ export default function ScreenF1_1_2() {
                   <label>
                     Tên khách <span className="req">*</span>
                   </label>
-                  <div className="input">Nguyễn Thùy Linh</div>
+                  <input className="input" defaultValue="Nguyễn Thùy Linh" />
                 </div>
                 <div className="field c4">
                   <label>
                     Số điện thoại <span className="req">*</span>
                   </label>
-                  <div className="input">09xx xxx 406</div>
+                  <input className="input" defaultValue="09xx xxx 406" />
                   <span className="hint">Hiện che một phần để bảo vệ thông tin khách.</span>
                 </div>
                 <div className="field c4">
@@ -133,7 +127,7 @@ export default function ScreenF1_1_2() {
                   <label>
                     Ngày hẹn <span className="req">*</span>
                   </label>
-                  <div className="input">14/11/2026</div>
+                  <input className="input" defaultValue="14/11/2026" />
                 </div>
                 <div className="field c4">
                   <label>
@@ -153,7 +147,7 @@ export default function ScreenF1_1_2() {
                 </div>
                 <div className="field c12">
                   <label>Ghi chú của khách</label>
-                  <div className="textarea">Sinh nhật bạn, xin bàn gần điều hòa.</div>
+                  <textarea className="textarea" defaultValue="Sinh nhật bạn, xin bàn gần điều hòa." />
                 </div>
               </div>
               <div className="fs mt-6">
@@ -174,7 +168,7 @@ export default function ScreenF1_1_2() {
                 <div className="tcard t-booked dim">
                   <div className="code">B09</div>
                   <div className="seat">6 chỗ</div>
-                  <span className="tag s-info">Đã đặt 19:15</span>
+                  <span className="tag s-info">Có đặt 19:15</span>
                   <div className="meta danger-t">Trùng khung 2 giờ</div>
                 </div>
               </div>
@@ -186,15 +180,12 @@ export default function ScreenF1_1_2() {
                 <label>
                   Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span>
                 </label>
-                <div className="textarea">
-                  <span className="ph-t">Ví dụ: tầng 1 kín bàn 20:00, mời khách chọn sân</span>
-                </div>
+                <textarea className="textarea" placeholder="Ví dụ: tầng 1 kín bàn 20:00, mời khách chọn sân" />
               </div>
             </div>
             <div className="card-f">
               <button className="btn btn-danger-o">Từ chối yêu cầu</button>
               <span className="grow" />
-              <button className="btn btn-text">Hủy đặt bàn</button>
               <button className="btn btn-primary">
                 <Icon name="check" />
                 Xác nhận và giữ bàn B14

@@ -10,12 +10,12 @@ import { Icon, useScreen } from "../shell";
 export const meta = { screen: "F1.3.2", day: "Chủ nhật 15/11/2026", time: "11:30" };
 
 const MON = [
-  { ma: "M012", ten: "Nem chua rán", gia: "65.000", nhom: "Mồi nhậu", tram: "bếp", phut: 10 },
-  { ma: "M015", ten: "Ngô chiên bơ", gia: "50.000", nhom: "Mồi nhậu", tram: "bếp", phut: 8 },
-  { ma: "M021", ten: "Gà rang muối (nửa con)", gia: "180.000", nhom: "Mồi nhậu", tram: "bếp", phut: 20 },
-  { ma: "M030", ten: "Ba chỉ nướng", gia: "120.000", nhom: "Nướng", tram: "bếp nướng", phut: 14 },
-  { ma: "M034", ten: "Mực nướng sa tế", gia: "150.000", nhom: "Nướng", tram: "bếp nướng", phut: 8 },
-  { ma: "M041", ten: "Lẩu thái hải sản", gia: "280.000", nhom: "Lẩu", tram: "bếp", phut: 12 },
+  { ma: "M012", ten: "Nem chua rán", gia: "65.000", nhom: "Mồi nhậu", tram: "Bếp nóng", phut: 10 },
+  { ma: "M015", ten: "Ngô chiên bơ", gia: "50.000", nhom: "Mồi nhậu", tram: "Bếp nóng", phut: 8 },
+  { ma: "M021", ten: "Gà rang muối (nửa con)", gia: "180.000", nhom: "Mồi nhậu", tram: "Bếp nóng", phut: 20 },
+  { ma: "M030", ten: "Ba chỉ nướng", gia: "120.000", nhom: "Nướng", tram: "Bếp nướng", phut: 14 },
+  { ma: "M034", ten: "Mực nướng sa tế", gia: "150.000", nhom: "Nướng", tram: "Bếp nướng", phut: 8 },
+  { ma: "M041", ten: "Lẩu thái hải sản", gia: "280.000", nhom: "Lẩu", tram: "Bếp nóng", phut: 12 },
   { ma: "D001", ten: "Bia Hà Nội chai 450 ml", gia: "18.000", nhom: "Bia & đồ uống", tram: "bar", phut: 3 },
 ];
 const CHON = "M021";
@@ -72,7 +72,7 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
       <header className="ph">
         <div>
           <h1>Món</h1>
-          <p className="ctx">58 món · 55 đang kinh doanh · giá bán sửa qua phiếu ban hành giá</p>
+          <p className="ctx">113 món · 110 đang kinh doanh (80 món ăn, 30 đồ uống), 3 ngừng · giá bán sửa qua phiếu ban hành giá</p>
         </div>
         <div className="acts">
           <button className="btn btn-secondary">
@@ -84,9 +84,7 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm tên hoặc mã món</span>
-          </div>
+          <input className="input" placeholder="Tìm tên hoặc mã món" />
         </div>
         <div className="chips">
           <span className="chip on">Tất cả</span>
@@ -158,13 +156,13 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
                   <label>
                     Tên món <span className="req">*</span>
                   </label>
-                  <div className="input">Gà rang muối (nửa con)</div>
+                  <input className="input" defaultValue="Gà rang muối (nửa con)" />
                 </div>
                 <div className="field c3">
                   <label>
                     Mã món <span className="req">*</span>
                   </label>
-                  <div className="input">M021</div>
+                  <input className="input" defaultValue="M021" />
                 </div>
                 <div className="field c3">
                   <label>
@@ -182,7 +180,7 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
                   <label>
                     Trạm chế biến <span className="req">*</span>
                   </label>
-                  <div className="select">Bếp</div>
+                  <div className="select">Bếp nóng</div>
                 </div>
                 <div className="field c3">
                   <label>
@@ -196,9 +194,7 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
                 </div>
                 <div className="field c3">
                   <label>Giá bán hiện hành</label>
-                  <div className="input num" style={{ background: "var(--bg)" }}>
-                    180.000 đ
-                  </div>
+                  <input className="input num" style={{ background: "var(--bg)" }} defaultValue="180.000 đ" />
                   <Link className="cap" to="/man-hinh/F1-3-3">
                     Đổi giá qua phiếu ban hành giá →
                   </Link>
@@ -207,9 +203,7 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
                   <label>
                     Mô tả cho khách <span className="opt">(không bắt buộc)</span>
                   </label>
-                  <div className="textarea">
-                    Gà ta chặt miếng, rang muối hạt và lá chanh, giòn da, chấm muối tiêu chanh.
-                  </div>
+                  <textarea className="textarea" defaultValue="Gà ta chặt miếng, rang muối hạt và lá chanh, giòn da, chấm muối tiêu chanh." />
                 </div>
                 <div className="field c4">
                   <label>Ảnh món</label>
@@ -229,10 +223,17 @@ function QuanLy({ chuQuan, phut, setPhut, deXuat, setDeXuat, ketQua, setKetQua, 
                 </div>
                 <div className="field c4">
                   <label>Ẩn khỏi Bán chạy</label>
-                  <div className="row">
-                    <span className="toggle" />
-                    <span className="sm muted">Chỉ chủ quán</span>
-                  </div>
+                  {chuQuan ? (
+                    <div className="row">
+                      <span className="toggle" />
+                      <span className="sm muted">Chỉ chủ quán</span>
+                    </div>
+                  ) : (
+                    <div className="row sm muted">
+                      <Icon name="lock" />
+                      Đang hiện · chỉ chủ quán bật/tắt
+                    </div>
+                  )}
                 </div>
               </div>
               <p className="hint mt-3">
@@ -256,6 +257,9 @@ function BepTruong({ phut, deXuat, setDeXuat, ketQua, setKetQua, time }) {
   const [soPhut, setSoPhut] = useState(String(phut + 2));
   const [lyDo, setLyDo] = useState("");
   const [loi, setLoi] = useState("");
+  /* Đánh dấu ô bị lỗi (UI-11) */
+  const loiPhut = !!loi && !loi.startsWith("Ghi lý do");
+  const loiLyDo = !!loi && loi.startsWith("Ghi lý do");
 
   const gui = () => {
     const n = parseInt(soPhut, 10);
@@ -282,9 +286,7 @@ function BepTruong({ phut, deXuat, setDeXuat, ketQua, setKetQua, time }) {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm tên hoặc mã món</span>
-          </div>
+          <input className="input" placeholder="Tìm tên hoặc mã món" />
         </div>
         <div className="chips">
           <span className="chip on">Tất cả</span>
@@ -365,7 +367,7 @@ function BepTruong({ phut, deXuat, setDeXuat, ketQua, setKetQua, time }) {
                       <div className="row">
                         <input
                           id="so-phut"
-                          className="input num"
+                          className={"input num" + (loiPhut ? " err" : "")}
                           inputMode="numeric"
                           value={soPhut}
                           onChange={(e) => setSoPhut(e.target.value.replace(/\D/g, ""))}
@@ -380,14 +382,14 @@ function BepTruong({ phut, deXuat, setDeXuat, ketQua, setKetQua, time }) {
                       </label>
                       <textarea
                         id="ly-do"
-                        className="textarea"
+                        className={"textarea" + (loiLyDo ? " err" : "")}
                         placeholder="Căn cứ đề xuất, ví dụ số dòng trễ hạn trên báo cáo thời gian ra món"
                         value={lyDo}
                         onChange={(e) => setLyDo(e.target.value)}
                       />
                     </div>
                   </div>
-                  {loi && <p className="cap danger-t mt-2">{loi}</p>}
+                  {loi && <p className="errmsg mt-2" role="alert"><Icon name="alert-circle" />{loi}</p>}
                 </>
               )}
               <p className="hint mt-3">

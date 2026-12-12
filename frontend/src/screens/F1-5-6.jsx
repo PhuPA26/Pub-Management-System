@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
-import { Icon } from "../shell";
+import { useState } from "react";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-6.html */
 export const meta = { screen: "F1.5.6", persona: "qlB", time: "21:15" };
 
 export default function ScreenF1_5_6() {
+  const { role } = useScreen();
+  const [tt, setTt] = useState("cho");
   return (
     <>
       <header className="ph">
@@ -18,7 +21,9 @@ export default function ScreenF1_5_6() {
           </p>
         </div>
         <div className="acts">
-          <span className="tag s-warning">Chờ duyệt</span>
+          {tt === "cho" && <span className="tag s-warning">Chờ duyệt</span>}
+          {tt === "duyet" && <span className="tag s-success">Đã duyệt</span>}
+          {tt === "tu-choi" && <span className="tag s-danger">Từ chối</span>}
         </div>
       </header>
       <div className="content">
@@ -114,9 +119,7 @@ export default function ScreenF1_5_6() {
                   <label>
                     Lý do <span className="req">*</span>
                   </label>
-                  <div className="textarea" style={{ minHeight: "44px" }}>
-                    Khách phàn nàn đĩa mực nướng sa tế bị cháy, quản lý ca đồng ý hoàn tiền món
-                  </div>
+                  <textarea className="textarea" style={{ minHeight: "44px" }} defaultValue="Khách phàn nàn đĩa mực nướng sa tế bị cháy, quản lý ca đồng ý hoàn tiền món" />
                 </div>
                 <div className="field c4">
                   <label>
@@ -142,12 +145,34 @@ export default function ScreenF1_5_6() {
               </div>
             </div>
             <div className="card-f">
-              <button className="btn btn-danger-o">Từ chối</button>
-              <span className="grow" />
-              <button className="btn btn-primary">
-                <Icon name="check" />
-                Duyệt hoàn 150.000 đ
-              </button>
+              {tt === "duyet" ? (
+                <span className="sm muted">
+                  <Icon name="check-circle-2" /> Đã duyệt hoàn 150.000 đ tiền mặt, trừ vào tiền mặt ca B.
+                </span>
+              ) : tt === "tu-choi" ? (
+                <span className="sm muted">
+                  <Icon name="alert-triangle" /> Đã từ chối, phiếu trả về thu ngân.
+                </span>
+              ) : role === "quanly" ? (
+                <>
+                  <button className="btn btn-danger-o" onClick={() => setTt("tu-choi")}>Từ chối</button>
+                  <span className="grow" />
+                  <button className="btn btn-primary" onClick={() => setTt("duyet")}>
+                    <Icon name="check" />
+                    Duyệt hoàn 150.000 đ
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="sm muted grow">
+                    <Icon name="hourglass" />{" "}
+                    {role === "chuquan"
+                      ? "Hoàn trong ngày kinh doanh nên quản lý ca duyệt; chủ quán chỉ duyệt phiếu quá ngày."
+                      : "Đã gửi, chờ quản lý ca duyệt. Người lập không tự duyệt."}
+                  </span>
+                  {role === "thungan" && <button className="btn btn-secondary">Rút lại phiếu</button>}
+                </>
+              )}
             </div>
           </div>
           <div className="card">

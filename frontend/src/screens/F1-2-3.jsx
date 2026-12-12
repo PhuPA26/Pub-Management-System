@@ -94,9 +94,7 @@ export default function ScreenF1_2_3() {
                 <label>
                   Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span>
                 </label>
-                <div className="textarea">
-                  <span className="ph-t">Ví dụ: món còn nguyên, giữ lại tính tiền</span>
-                </div>
+                <textarea className="textarea" placeholder="Ví dụ: món còn nguyên, giữ lại tính tiền" />
               </div>
             </div>
             <div className="card-f">

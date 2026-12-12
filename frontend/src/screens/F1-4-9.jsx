@@ -95,12 +95,10 @@ export default function ScreenF1_4_9() {
                     <td>Ngoài danh mục</td>
                     <td className="num">—</td>
                     <td className="num">
-                      <div className="input sm num">0</div>
+                      <input className="input sm num" defaultValue="0" />
                     </td>
                     <td>
-                      <div className="input sm">
-                        <span className="ph-t">Bắt buộc khi xuất thêm</span>
-                      </div>
+                      <input className="input sm" placeholder="Bắt buộc khi xuất thêm" />
                     </td>
                   </tr>
                 </tbody>

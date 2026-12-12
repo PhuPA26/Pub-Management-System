@@ -1,11 +1,17 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../shell";
 import "./TrangChu.css";
 
 /* Chuyển từ docs/ui/giao-dien/index.html */
 export const meta = { frame: "site" };
 
+/* Giờ đến trong giờ mở cửa, mỗi 30 phút, muộn nhất 22:30 (giống F1.8.4) */
+const GIO = Array.from({ length: 26 }, (_, i) => String(10 + Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"));
+
 export default function TrangChu() {
+  const navigate = useNavigate();
+  const [datNhanh, setDatNhanh] = useState({ ngay: "2026-11-21", gio: "19:00", soKhach: 6, khu: "Sân" });
   return (
     <>
       <section className="hero">
@@ -52,7 +58,7 @@ export default function TrangChu() {
               <Icon name="armchair" />
               <div>
                 <b>150 chỗ ngồi</b>
-                <span>Tầng 1, sân vườn, 4 phòng VIP</span>
+                <span>Tầng 1, sân, 4 phòng VIP</span>
               </div>
             </div>
             <div className="hi">
@@ -104,8 +110,8 @@ export default function TrangChu() {
                 <span>bàn và phòng</span>
               </div>
               <div>
-                <b>58</b>
-                <span>món trên thực đơn</span>
+                <b>110</b>
+                <span>món ăn và đồ uống</span>
               </div>
               <div>
                 <b>12'</b>
@@ -183,11 +189,11 @@ export default function TrangChu() {
                 <span className="tag nodot">Cứ 10 bàn có 3 bàn gọi</span>
               </div>
               <div className="fc-b">
-                <h3>Gà rang muối</h3>
+                <h3>Gà rang muối (nửa con)</h3>
                 <p>Nửa con gà ta rang muối lá chanh, da giòn, thịt chắc, đậm vị. Gọi kèm bia hơi là hết sảy.</p>
                 <div className="fc-f">
                   <span className="price">180.000 đ</span>
-                  <span className="muted sm">/ nửa con</span>
+                  <span className="muted sm">/ đĩa</span>
                 </div>
               </div>
             </article>
@@ -240,7 +246,7 @@ export default function TrangChu() {
                 <span className="tag nodot">Top 1 đồ uống</span>
               </div>
               <div className="fc-b">
-                <h3>Bia hơi tươi</h3>
+                <h3>Bia hơi</h3>
                 <p>Bia hơi nhập mỗi sáng, giữ lạnh 2–4 độ, rót cốc vại bọt mịn. Bán theo cốc hoặc tháp 3 lít.</p>
                 <div className="fc-f">
                   <span className="price">15.000 đ</span>
@@ -271,7 +277,7 @@ export default function TrangChu() {
             >
               <div>
                 <span className="tag nodot">10 bàn</span>
-                <h3>Sân vườn</h3>
+                <h3>Sân</h3>
                 <p>Ngồi ngoài trời mát mẻ, hợp nhóm bạn đông, xem bóng đá màn hình lớn mỗi cuối tuần.</p>
               </div>
             </div>
@@ -298,7 +304,7 @@ export default function TrangChu() {
               <div>
                 <span className="tag nodot">4 phòng VIP</span>
                 <h3>Phòng riêng tầng 2</h3>
-                <p>10–20 khách mỗi phòng. Nhận trang trí sinh nhật, sự kiện theo gói.</p>
+                <p>10–12 khách mỗi phòng. Nhận trang trí sinh nhật, sự kiện theo gói.</p>
               </div>
             </div>
           </div>
@@ -389,22 +395,34 @@ export default function TrangChu() {
                 Không cần đăng nhập. Quán gọi lại xác nhận trong 15 phút.
               </p>
             </div>
-            <form className="book-form" action="man-hinh/F1-8-4.html" onSubmit={(e) => e.preventDefault()}>
+            <form
+              className="book-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                navigate("/man-hinh/F1-8-4", { state: datNhanh });
+              }}
+            >
               <div className="field">
-                <label>Ngày</label>
-                <div className="select">Thứ Bảy 21/11</div>
+                <label htmlFor="dn-ngay">Ngày</label>
+                <input id="dn-ngay" className="input" type="date" min="2026-11-14" value={datNhanh.ngay} onChange={(e) => setDatNhanh((d) => ({ ...d, ngay: e.target.value }))} />
               </div>
               <div className="field">
-                <label>Giờ</label>
-                <div className="select">19:00</div>
+                <label htmlFor="dn-gio">Giờ</label>
+                <select id="dn-gio" className="input" value={datNhanh.gio} onChange={(e) => setDatNhanh((d) => ({ ...d, gio: e.target.value }))}>
+                  {GIO.map((g) => <option key={g}>{g}</option>)}
+                </select>
               </div>
               <div className="field">
-                <label>Số khách</label>
-                <div className="select">6 người</div>
+                <label htmlFor="dn-khach">Số khách</label>
+                <select id="dn-khach" className="input" value={datNhanh.soKhach} onChange={(e) => setDatNhanh((d) => ({ ...d, soKhach: +e.target.value }))}>
+                  {Array.from({ length: 19 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n} người</option>)}
+                </select>
               </div>
               <div className="field">
-                <label>Khu vực</label>
-                <div className="select">Sân vườn</div>
+                <label htmlFor="dn-khu">Khu vực</label>
+                <select id="dn-khu" className="input" value={datNhanh.khu} onChange={(e) => setDatNhanh((d) => ({ ...d, khu: e.target.value }))}>
+                  {["Tầng 1", "Sân", "Phòng VIP", "Quán xếp giúp"].map((k) => <option key={k}>{k}</option>)}
+                </select>
               </div>
               <button className="btn btn-lg" type="submit">
                 Tiếp tục

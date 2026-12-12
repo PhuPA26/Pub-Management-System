@@ -172,15 +172,15 @@ export const BFD = [
    Tài khoản theo chức vụ: menu ☰ chỉ hiện các màn chức vụ đó được dùng
    ========================================================= */
 export const GROUPS = {
-  "F1.0": { n: "Quản trị", ic: "settings" },
-  "F1.1": { n: "Bàn và đặt phòng", ic: "layout-grid" },
-  "F1.2": { n: "Gọi món và bếp", ic: "chef-hat" },
+  "F1.0": { n: "Quản trị hệ thống", ic: "settings" },
+  "F1.1": { n: "Bàn và đặt phòng VIP", ic: "layout-grid" },
+  "F1.2": { n: "Gọi món và chế biến", ic: "chef-hat" },
   "F1.3": { n: "Thực đơn", ic: "book-open" },
   "F1.4": { n: "Kho", ic: "package" },
-  "F1.5": { n: "Thu ngân", ic: "receipt" },
-  "F1.6": { n: "Nhân sự và ca làm", ic: "users" },
+  "F1.5": { n: "Hóa đơn và thanh toán", ic: "receipt" },
+  "F1.6": { n: "Nhân viên", ic: "users" },
   "F1.7": { n: "Báo cáo", ic: "bar-chart-3" },
-  "F1.8": { n: "Khách hàng thành viên", ic: "heart-handshake" },
+  "F1.8": { n: "Khách hàng thân thiết", ic: "heart-handshake" },
 };
 const STAFF = ["F1.6.8", "F1.6.10", "F1.6.5"];
 /* kind: personal = tài khoản riêng của một người; station = tài khoản của máy đặt tại quán,
@@ -192,24 +192,24 @@ export const ROLES = {
     notes: ["Chênh lệch kiểm kê tôm sú −0,6 kg chờ duyệt", "Lịch ca tuần 23–29/11 chờ duyệt", "Báo cáo ngày 14/11 đã chốt lúc 00:55"] },
   quanly: { kind: "personal", label: "Quản lý ca", icon: "clipboard-check", who: { name: "Đỗ Minh Tuấn", shift: "Ca B · 16:00–24:00" }, home: "F1.1.1", user: "tuan.dm",
     leaves: ["F1.1.1","F1.1.3","F1.1.5","F1.1.7","F1.2.3","F1.2.5","F1.3.1","F1.3.2","F1.3.5","F1.4.6","F1.4.7","F1.4.8","F1.4.9","F1.4.10","F1.4.11","F1.4.13","F1.5.4","F1.5.5","F1.5.6","F1.5.8","F1.5.9","F1.6.2","F1.6.3","F1.6.4","F1.6.7","F1.6.9","F1.7.1","F1.7.2","F1.7.5","F1.7.6","F1.8.6"].concat(STAFF),
-    notes: ["S08 đề nghị giảm 150.000 đ chờ duyệt", "Hủy món Ngô chiên bơ bàn B05 chờ duyệt", "P03 chưa xong decor, khách đến 19:00"] },
+    notes: ["S08 đề nghị giảm 150.000 đ chờ duyệt", "Hủy món Gà rang muối bàn S03 chờ duyệt", "P03 chưa xong decor, khách đến 19:00", "Yêu cầu phòng VIP online 28/11 chờ xác nhận"] },
   /* Bếp trưởng: việc quản lý bếp làm trên tài khoản cá nhân; khi đứng bếp thì trực máy bếp (QT-NV-01, 07) */
   beptruong: { kind: "personal", label: "Bếp trưởng", icon: "chef-hat", who: { name: "Hoàng Văn Bình", shift: "Ca bếp trưởng · 14:00–23:30" }, home: "F1.3.5", user: "binh.hv",
     leaves: ["F1.3.2","F1.3.4","F1.3.5","F1.4.3","F1.4.8","F1.7.5"].concat(STAFF),
     notes: ["Đề xuất Gà rang muối 22 phút chờ chủ quán duyệt", "Định mức Lẩu thái hải sản bản 3 chờ duyệt", "Mực ống tươi hết lúc 20:31"] },
   nhanvien: { kind: "personal", label: "Nhân viên", icon: "user-round", who: { name: "Trần Văn Nam", shift: "Phục vụ · Ca B" }, home: "F1.6.8", user: "nam.tv",
     leaves: STAFF.slice(),
-    notes: ["Lịch ca tuần 16–22/11 đã công bố", "Hạn đăng ký ca tuần 23–29/11: thứ Năm 19/11", "Đi muộn 5 phút ngày 10/11 đã ghi nhận"] },
+    notes: ["Lịch ca tuần 16–22/11 đã công bố", "Hạn đăng ký ca tuần 23–29/11: Thứ Năm 19/11", "Đi muộn 5 phút ngày 10/11 đã ghi nhận"] },
 
   /* ----- Tài khoản máy của quán ----- */
   thungan: { kind: "station", label: "Máy thu ngân", icon: "monitor", who: { name: "Lê Thị Hoa", shift: "Quầy thu ngân · Ca B" }, home: "F1.1.1", user: "may.thungan",
     crew: ["Đặng Thu Hằng|Thu ngân phụ trách bàn", "Lê Thị Hoa|Thu ngân thanh toán", "Vũ Thị Ngân|Thu ngân ca A"],
     leaves: ["F1.1.1","F1.1.2","F1.1.3","F1.1.4","F1.5.1","F1.5.2","F1.5.3","F1.5.5","F1.5.6","F1.5.7","F1.5.8","F1.5.9"],
-    notes: ["B05 gọi thanh toán", "Có 2 khách trong danh sách chờ", "Đặt bàn online 28/11 phòng VIP chờ xác nhận"] },
+    notes: ["B05 gọi thanh toán", "Có 1 nhóm khách trong danh sách chờ", "Đặt bàn online 20:00 của chị Linh chờ xác nhận"] },
   phucvu: { kind: "station", label: "Máy phục vụ", icon: "tablet-smartphone", who: { name: "Trần Văn Nam", shift: "Ca B · Tầng 1" }, home: "F1.2.1", user: "may.phucvu", tablet: true,
     crew: ["Trần Văn Nam|Phục vụ Tầng 1", "Phạm Thu Trang|Phục vụ Tầng 1", "Nguyễn Thị Mai|Phục vụ Sân", "Đinh Thu Hà|Phục vụ Tầng 2"],
     leaves: ["F1.2.1","F1.2.2","F1.1.8"],
-    notes: ["B05: khách gọi 2 Coca-Cola qua QR", "B09: Nem chua rán đã xong, mang ra", "B03 vừa được xếp 4 khách"] },
+    notes: ["B05: khách gọi 2 Coca-Cola qua QR", "B11: Nem chua rán đã xong, mang ra", "B03 vừa được xếp 4 khách"] },
   bep: { kind: "station", label: "Máy bếp", icon: "utensils", who: { name: "Nguyễn Văn Tú", shift: "Bếp nóng · Ca B" }, home: "F1.2.4", user: "may.bep", dark: true,
     crew: ["Hoàng Văn Bình|Bếp trưởng", "Nguyễn Văn Tú|Bếp nóng", "Lý Văn Hùng|Bếp nướng"],
     leaves: ["F1.2.4","F1.4.3","F1.4.4"],
@@ -222,6 +222,9 @@ export const ROLES = {
     crew: ["Vũ Văn Hải|Thủ kho", "Bùi Thanh Sơn|Quản lý ca A (nhận hàng thay)"],
     leaves: ["F1.4.1","F1.4.2","F1.4.3","F1.4.4","F1.4.5","F1.4.6","F1.4.7","F1.4.10","F1.4.11","F1.4.12","F1.4.13","F1.4.14","F1.4.15","F1.7.3","F1.7.5"],
     notes: ["Đậu phộng rang dưới mức tối thiểu", "Lô Coca-Cola COC-261020 cận hạn 05/12"] },
+  /* Máy chấm công tại quầy: không có người trực, mỗi nhân viên chấm bằng tài khoản cá nhân (BFD §3, F1.6.6) */
+  chamcong: { kind: "station", label: "Máy chấm công", icon: "fingerprint", who: { name: "Nhân viên tự chấm", shift: "Quầy thu ngân" }, home: "F1.6.6", user: "may.chamcong",
+    leaves: ["F1.6.6"], notes: [] },
 };
 
 /* Màn cha của từng màn: nút quay lại về đây khi không có trang trước trong cùng hệ thống */

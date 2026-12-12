@@ -1,7 +1,7 @@
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-4.html */
-export const meta = { screen: "F1.6.4", day: "15/11/2026 (ngày KD 14/11)", time: "00:52" };
+export const meta = { screen: "F1.6.4", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:52" };
 
 export default function ScreenF1_6_4() {
   return (
@@ -46,7 +46,7 @@ export default function ScreenF1_6_4() {
                 </td>
                 <td>
                   <div className="chips">
-                    <span className="chip">Duyệt hủy hàng tươi</span>
+                    <span className="chip">Xác nhận hủy hàng tươi</span>
                     <span className="chip">Nhận bàn giao chốt ca</span>
                     <span className="chip">Kiểm kê</span>
                     <span className="chip">Chốt báo cáo ngày</span>
@@ -92,7 +92,7 @@ export default function ScreenF1_6_4() {
                 <td className="num dots">⋯</td>
               </tr>
               <tr>
-                <td className="b">Bếp trưởng</td>
+                <td className="b">Hoàng Văn Bình <span className="sub">Bếp trưởng</span></td>
                 <td>
                   <div className="chips">
                     <span className="chip">Lập phiếu hủy hàng tươi</span>

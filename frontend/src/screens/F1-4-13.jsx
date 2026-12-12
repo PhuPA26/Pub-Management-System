@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-13.html */
@@ -12,10 +13,10 @@ export default function ScreenF1_4_13() {
           <p className="ctx">Cập nhật lúc 07:15 đầu ngày kinh doanh 14/11/2026</p>
         </div>
         <div className="acts">
-          <button className="btn btn-primary">
+          <Link className="btn btn-primary" to="/man-hinh/F1-4-7">
             <Icon name="trash-2" />
             Lập phiếu hủy lô hết hạn
-          </button>
+          </Link>
         </div>
       </header>
       <div className="toolbar">

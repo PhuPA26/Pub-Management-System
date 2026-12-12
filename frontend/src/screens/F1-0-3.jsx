@@ -34,13 +34,13 @@ export default function ScreenF1_0_3() {
             </div>
             <div className="li">
               <div className="t1">
-                Sân trước <span className="muted sm">10 bàn</span>
+                Sân <span className="muted sm">10 bàn</span>
               </div>
               <div className="t2">S01–S10 · 4–8 chỗ · chỉ mở khi không mưa</div>
             </div>
             <div className="li">
               <div className="t1">
-                Tầng 2 phòng riêng <span className="muted sm">4 phòng</span>
+                Phòng VIP <span className="muted sm">4 phòng · tầng 2</span>
               </div>
               <div className="t2">P01–P04 · 10–12 chỗ · phòng VIP, có phụ thu</div>
             </div>
@@ -59,13 +59,13 @@ export default function ScreenF1_0_3() {
                   <label>
                     Tên khu vực <span className="req">*</span>
                   </label>
-                  <div className="input">Tầng 1 trong nhà</div>
+                  <input className="input" defaultValue="Tầng 1 trong nhà" />
                 </div>
                 <div className="field c3">
                   <label>
                     Tiền tố mã bàn <span className="req">*</span>
                   </label>
-                  <div className="input">B</div>
+                  <input className="input" defaultValue="B" />
                 </div>
                 <div className="field c5">
                   <label>Loại khu</label>
@@ -111,9 +111,7 @@ export default function ScreenF1_0_3() {
                     <tr className="sel">
                       <td className="b">B05</td>
                       <td className="num">
-                        <div className="input sm num" style={{ width: "70px", marginLeft: "auto" }}>
-                          6
-                        </div>
+                        <input className="input sm num" style={{ width: "70px", marginLeft: "auto" }} defaultValue="6" />
                       </td>
                       <td>
                         <div className="chips">

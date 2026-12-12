@@ -6,7 +6,7 @@ import "./F1-0-2.css";
 export const meta = { screen: "F1.0.2", time: "10:20" };
 
 export default function ScreenF1_0_2() {
-  const [tab, setTab] = useState("may");
+  const [tab, setTab] = useState("ca-nhan");
   const tabProps = (p) => ({ className: "tab" + (tab === p ? " on" : ""), onClick: () => setTab(p) });
   return (
     <>
@@ -85,6 +85,15 @@ export default function ScreenF1_0_2() {
                   <span className="tag s-neutral">Đã khóa máy</span>
                 </div>
                 <div className="t2">may.kho · máy tính phòng kho</div>
+              </div>
+              <div className="li">
+                <div className="t1">
+                  <span>
+                    <Icon name="fingerprint" className="ic-sm" /> Máy chấm công
+                  </span>
+                  <span className="tag s-success">Đang mở</span>
+                </div>
+                <div className="t2">may.chamcong · tại quầy thu ngân · không có người trực, nhân viên chấm bằng tài khoản cá nhân</div>
               </div>
             </div>
             <div className="card">
@@ -167,16 +176,14 @@ export default function ScreenF1_0_2() {
                   <div className="field c6">
                     <label>Tự khóa màn hình khi không thao tác</label>
                     <div className="row">
-                      <div className="input num" style={{ width: "90px" }}>
-                        15
-                      </div>
+                      <input className="input num" style={{ width: "90px" }} defaultValue="15" />
                       <span className="sm muted">phút</span>
                     </div>
                   </div>
                   <div className="field c6">
                     <label>Mật khẩu của máy</label>
                     <div className="row">
-                      <div className="input grow">••••••••</div>
+                      <input type="password" className="input grow" placeholder="••••••••" />
                       <button className="btn btn-secondary">
                         <Icon name="key-round" />
                         Đặt lại
@@ -262,7 +269,7 @@ export default function ScreenF1_0_2() {
                     <label>
                       Tên đăng nhập <span className="req">*</span>
                     </label>
-                    <div className="input">nam.tv</div>
+                    <input className="input" defaultValue="nam.tv" />
                   </div>
                   <div className="field c4">
                     <label>
@@ -276,7 +283,7 @@ export default function ScreenF1_0_2() {
                   </div>
                   <div className="field c4">
                     <label>Mã PIN trực máy</label>
-                    <div className="input">••••</div>
+                    <input type="password" className="input" placeholder="••••" />
                     <span className="hint">Dùng khi nhận máy của quán</span>
                   </div>
                 </div>
@@ -306,6 +313,7 @@ export default function ScreenF1_0_2() {
                   <span className="chip">Máy bếp</span>
                   <span className="chip">Máy quầy bar</span>
                   <span className="chip">Máy kho</span>
+                  <span className="chip">Máy chấm công</span>
                 </div>
                 <p className="hint mt-2">
                   Lấy theo vị trí trong hồ sơ; điều chuyển trong ca do quản lý ca làm trên lịch ca.

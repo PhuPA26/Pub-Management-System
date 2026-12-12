@@ -22,5 +22,6 @@ export const authApi = {
 export const banApi = {
   khuVuc: () => http.get("/khu-vuc"),
   danhSach: (khuVuc) => http.get("/ban", { khuVuc }),
-  xepBan: (ma, soKhach) => http.post(`/ban/${encodeURIComponent(ma)}/xep`, { soKhach }),
+  /* nhanDatTruoc = true khi xếp bàn Đã đặt cho đúng khách đã đặt (QT-BG-01); ghep = các bàn liền kề ghép thêm */
+  xepBan: (ma, soKhach, nhanDatTruoc = false, ghep = []) => http.post(`/ban/${encodeURIComponent(ma)}/xep`, { soKhach, nhanDatTruoc, ghep }),
 };

@@ -57,9 +57,6 @@ export function useGlobalBehaviors() {
     const onResize = () => { clearTimeout(timer); timer = setTimeout(fitTables, 120); };
     const onClick = (e) => {
       if (e.target.closest && e.target.closest(".tab, .tabs, .seg")) setTimeout(fitTables, 30);
-      // Hộp thoại: nút X và nút phụ ở chân hộp thoại đóng hộp thoại
-      const x = e.target.closest && e.target.closest(".modal-h [aria-label='Đóng'], .modal-h svg, .modal-f .btn-text");
-      if (x) { const ov = x.closest(".overlay"); if (ov) ov.style.display = "none"; }
     };
     window.addEventListener("resize", onResize);
     document.addEventListener("click", onClick);

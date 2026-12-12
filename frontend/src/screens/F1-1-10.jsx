@@ -1,9 +1,17 @@
+import { useState } from "react";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-1-10.html */
 export const meta = { screen: "F1.1.10", time: "11:10" };
 
 export default function ScreenF1_1_10() {
+  /* Chip lọc theo trạng thái (CN-53) */
+  const [loc, setLoc] = useState("dung");
+  const chip = (k, ten, n) => (
+    <button type="button" aria-pressed={loc === k} className={"chip" + (loc === k ? " on" : "")} onClick={() => setLoc(k)}>
+      {ten} <span className="n">{n}</span>
+    </button>
+  );
   return (
     <>
       <header className="ph">
@@ -21,24 +29,19 @@ export default function ScreenF1_1_10() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm phụ kiện</span>
-          </div>
+          <input className="input" placeholder="Tìm phụ kiện" />
         </div>
         <div className="chips">
-          <span className="chip on">
-            Đang dùng <span className="n">6</span>
-          </span>
-          <span className="chip">
-            Ngừng dùng <span className="n">1</span>
-          </span>
+          {chip("tat-ca", "Tất cả", 7)}
+          {chip("dung", "Đang dùng", 6)}
+          {chip("ngung", "Ngừng dùng", 1)}
         </div>
       </div>
       <div className="content">
         <div className="tbl-wrap">
           <table className="tbl">
             <thead>
-              <tr>
+              <tr data-tt="dung">
                 <th>Phụ kiện</th>
                 <th>Đơn vị</th>
                 <th className="num">Đơn giá</th>
@@ -48,8 +51,8 @@ export default function ScreenF1_1_10() {
                 <th />
               </tr>
             </thead>
-            <tbody>
-              <tr>
+            <tbody className={"loc-" + loc}>
+              <tr data-tt="dung">
                 <td className="b">Bóng số cỡ lớn</td>
                 <td>Cái</td>
                 <td className="num">100.000 đ</td>
@@ -60,7 +63,7 @@ export default function ScreenF1_1_10() {
                 </td>
                 <td className="num dots">⋯</td>
               </tr>
-              <tr>
+              <tr data-tt="dung">
                 <td className="b">Hoa tươi để bàn thêm</td>
                 <td>Lọ</td>
                 <td className="num">150.000 đ</td>
@@ -71,7 +74,7 @@ export default function ScreenF1_1_10() {
                 </td>
                 <td className="num dots">⋯</td>
               </tr>
-              <tr>
+              <tr data-tt="dung">
                 <td className="b">Chữ dán thêm</td>
                 <td>Bộ</td>
                 <td className="num">80.000 đ</td>
@@ -82,7 +85,7 @@ export default function ScreenF1_1_10() {
                 </td>
                 <td className="num dots">⋯</td>
               </tr>
-              <tr>
+              <tr data-tt="dung">
                 <td className="b">Bóng bay thêm</td>
                 <td>Túi 20 cái</td>
                 <td className="num">60.000 đ</td>
@@ -93,21 +96,21 @@ export default function ScreenF1_1_10() {
                 </td>
                 <td className="num dots">⋯</td>
               </tr>
-              <tr className="sel">
+              <tr className="sel" data-tt="dung">
                 <td className="b">
-                  <div className="input sm">Nến số</div>
+                  <input className="input sm" defaultValue="Nến số" />
                 </td>
                 <td>
                   <div className="select sm">Cái</div>
                 </td>
                 <td className="num">
-                  <div className="input sm num">25.000 đ</div>
+                  <input className="input sm num" defaultValue="25.000 đ" />
                 </td>
                 <td>
                   <div className="select sm">Nến số sinh nhật</div>
                 </td>
                 <td className="num">
-                  <div className="input sm num">1 cái</div>
+                  <input className="input sm num" defaultValue="1 cái" />
                 </td>
                 <td>
                   <span className="tag s-warning">Đang sửa</span>
@@ -116,7 +119,7 @@ export default function ScreenF1_1_10() {
                   <button className="btn btn-secondary btn-sm">Lưu dòng</button>
                 </td>
               </tr>
-              <tr>
+              <tr data-tt="dung">
                 <td className="b">Loa kéo và micro</td>
                 <td>Bộ</td>
                 <td className="num">200.000 đ</td>
@@ -127,7 +130,7 @@ export default function ScreenF1_1_10() {
                 </td>
                 <td className="num dots">⋯</td>
               </tr>
-              <tr className="off">
+              <tr className="off" data-tt="ngung">
                 <td className="b">Pháo giấy cầm tay</td>
                 <td>Cái</td>
                 <td className="num">35.000 đ</td>

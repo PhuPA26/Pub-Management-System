@@ -32,11 +32,11 @@ export default function ScreenF1_4_14() {
           <div className="card kpi">
             <div className="k">Số ngày hết tồn trước 22:00</div>
             <div className="v">3 / 7</div>
-            <div className="d muted">Thứ Sáu, thứ Bảy, Chủ nhật</div>
+            <div className="d muted">Thứ Sáu, Thứ Bảy, Chủ nhật</div>
           </div>
           <div className="card kpi">
             <div className="k">Hủy cuối ngày cả tuần</div>
-            <div className="v">0,2 kg</div>
+            <div className="v">0,5 kg</div>
             <div className="d muted">mực ống tươi</div>
           </div>
           <div className="card kpi">
@@ -59,7 +59,7 @@ export default function ScreenF1_4_14() {
             </thead>
             <tbody>
               <tr>
-                <td>CN 08/11</td>
+                <td>Chủ nhật 08/11</td>
                 <td className="num">2,1 kg</td>
                 <td className="num">2,1 kg</td>
                 <td className="num">0</td>
@@ -67,7 +67,7 @@ export default function ScreenF1_4_14() {
                 <td className="num">5</td>
               </tr>
               <tr>
-                <td>T2 09/11</td>
+                <td>Thứ Hai 09/11</td>
                 <td className="num">1,5 kg</td>
                 <td className="num">1,5 kg</td>
                 <td className="num">0</td>
@@ -75,7 +75,7 @@ export default function ScreenF1_4_14() {
                 <td className="num">0</td>
               </tr>
               <tr>
-                <td>T3 10/11</td>
+                <td>Thứ Ba 10/11</td>
                 <td className="num">1,5 kg</td>
                 <td className="num">1,2 kg</td>
                 <td className="num">0,3 kg</td>
@@ -83,7 +83,7 @@ export default function ScreenF1_4_14() {
                 <td className="num">0</td>
               </tr>
               <tr>
-                <td>T4 11/11</td>
+                <td>Thứ Tư 11/11</td>
                 <td className="num">1,5 kg</td>
                 <td className="num">1,5 kg</td>
                 <td className="num">0</td>
@@ -91,7 +91,7 @@ export default function ScreenF1_4_14() {
                 <td className="num">0</td>
               </tr>
               <tr>
-                <td>T5 12/11</td>
+                <td>Thứ Năm 12/11</td>
                 <td className="num">1,5 kg</td>
                 <td className="num">1,3 kg</td>
                 <td className="num">0,2 kg</td>
@@ -99,7 +99,7 @@ export default function ScreenF1_4_14() {
                 <td className="num">0</td>
               </tr>
               <tr>
-                <td>T6 13/11</td>
+                <td>Thứ Sáu 13/11</td>
                 <td className="num">2,1 kg</td>
                 <td className="num">2,1 kg</td>
                 <td className="num">0</td>

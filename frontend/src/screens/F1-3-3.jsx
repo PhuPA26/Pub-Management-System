@@ -28,7 +28,7 @@ export default function ScreenF1_3_3() {
               </div>
               <div>
                 <div className="k">Người lập</div>
-                <div className="v">Chủ quán</div>
+                <div className="v">Phạm Quốc Hưng (chủ quán)</div>
               </div>
               <div>
                 <div className="k">Ngày lập</div>
@@ -38,7 +38,7 @@ export default function ScreenF1_3_3() {
                 <label>
                   Hiệu lực từ <span className="req">*</span>
                 </label>
-                <div className="input">20/11/2026 06:00</div>
+                <input className="input" defaultValue="20/11/2026 06:00" />
               </div>
             </div>
             <div className="card-b" style={{ paddingTop: "0" }}>
@@ -46,7 +46,7 @@ export default function ScreenF1_3_3() {
                 <label>
                   Lý do <span className="req">*</span>
                 </label>
-                <div className="input">Giá nhập mực và tôm tăng từ tháng 11</div>
+                <input className="input" defaultValue="Giá nhập mực và tôm tăng từ tháng 11" />
               </div>
               <div className="row between mt-4">
                 <h3>Các món đổi giá</h3>
@@ -93,7 +93,7 @@ export default function ScreenF1_3_3() {
                       <td>Đĩa</td>
                       <td className="num">190.000 đ</td>
                       <td className="num">
-                        <div className="input sm num err">0 đ</div>
+                        <input className="input sm num err" defaultValue="0 đ" />
                       </td>
                       <td className="num">—</td>
                       <td className="num">

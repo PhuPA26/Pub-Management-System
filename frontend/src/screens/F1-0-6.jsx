@@ -69,9 +69,7 @@ export default function ScreenF1_0_6() {
                     Thời gian giữ bàn sau giờ hẹn <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      15
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="15" />
                     <span className="sm muted">phút</span>
                   </div>
                   <span className="hint">Quá hạn thì tự nhả bàn.</span>
@@ -81,9 +79,7 @@ export default function ScreenF1_0_6() {
                     Giữ phòng VIP có cọc <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      60
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="60" />
                     <span className="sm muted">phút</span>
                   </div>
                   <span className="hint">Sau mốc này báo quản lý ca, không tự nhả.</span>
@@ -93,9 +89,7 @@ export default function ScreenF1_0_6() {
                     Cảnh báo đặt trước <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      60
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="60" />
                     <span className="sm muted">phút</span>
                   </div>
                 </div>
@@ -104,9 +98,7 @@ export default function ScreenF1_0_6() {
                     Khung chặn đặt trùng bàn <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      2
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="2" />
                     <span className="sm muted">giờ</span>
                   </div>
                 </div>
@@ -124,9 +116,7 @@ export default function ScreenF1_0_6() {
                     Quản lý ca duyệt giảm giá đến <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      20
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="20" />
                     <span className="sm muted">% hóa đơn</span>
                   </div>
                   <span className="hint">Trên mức này chủ quán duyệt.</span>
@@ -136,9 +126,7 @@ export default function ScreenF1_0_6() {
                     Ngưỡng chênh lệch chốt ca <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "120px" }}>
-                      50.000
-                    </div>
+                    <input className="input num" style={{ width: "120px" }} defaultValue="50.000" />
                     <span className="sm muted">đ</span>
                   </div>
                   <span className="hint">Vượt thì báo chủ quán.</span>
@@ -148,13 +136,9 @@ export default function ScreenF1_0_6() {
                     Ngưỡng chênh lệch kiểm kê cần chủ quán duyệt <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      2
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="2" />
                     <span className="sm muted">% hoặc</span>
-                    <div className="input num" style={{ width: "120px" }}>
-                      200.000
-                    </div>
+                    <input className="input num" style={{ width: "120px" }} defaultValue="200.000" />
                     <span className="sm muted">đ giá vốn</span>
                   </div>
                   <span className="hint">Dưới ngưỡng thì quản lý ca duyệt.</span>
@@ -173,9 +157,7 @@ export default function ScreenF1_0_6() {
                     Tự khóa máy dùng chung <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      15
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="15" />
                     <span className="sm muted">phút</span>
                   </div>
                   <span className="hint">Không áp dụng màn bếp và bar.</span>
@@ -183,9 +165,7 @@ export default function ScreenF1_0_6() {
                 <div className="field c6">
                   <label>Báo khi QR chờ xác nhận quá</label>
                   <div className="row">
-                    <div className="input num" style={{ width: "90px" }}>
-                      5
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="5" />
                     <span className="sm muted">phút</span>
                   </div>
                   <span className="hint">Món khách gọi qua QR chờ quá thời gian này thì báo quản lý ca.</span>

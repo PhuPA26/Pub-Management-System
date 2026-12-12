@@ -51,20 +51,20 @@ export default function ScreenF1_1_9() {
                   <label>
                     Tên gói <span className="req">*</span>
                   </label>
-                  <div className="input">Sinh nhật</div>
+                  <input className="input" defaultValue="Sinh nhật" />
                 </div>
                 <div className="field c3">
                   <label>
                     Giá gói <span className="req">*</span>
                   </label>
-                  <div className="input num">800.000 đ</div>
+                  <input className="input num" defaultValue="800.000 đ" />
                 </div>
                 <div className="field c3">
                   <label>
                     Đặt trước tối thiểu <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num">24</div>
+                    <input className="input num" defaultValue="24" />
                     <span className="sm muted">giờ</span>
                   </div>
                 </div>
@@ -73,16 +73,13 @@ export default function ScreenF1_1_9() {
                     Thời gian chuẩn bị <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num">60</div>
+                    <input className="input num" defaultValue="60" />
                     <span className="sm muted">phút</span>
                   </div>
                 </div>
                 <div className="field c12">
                   <label>Nội dung gói (hiện cho khách)</label>
-                  <div className="textarea">
-                    Gói cơ bản, cổng bóng, bộ chữ dán tên theo yêu cầu; bánh kem khách mang tới được bảo quản và mang ra
-                    theo giờ hẹn.
-                  </div>
+                  <textarea className="textarea" defaultValue="Gói cơ bản, cổng bóng, bộ chữ dán tên theo yêu cầu; bánh kem khách mang tới được bảo quản và mang ra theo giờ hẹn." />
                 </div>
               </div>
               <div className="grid g2 mt-6">
@@ -134,7 +131,7 @@ export default function ScreenF1_1_9() {
                       </thead>
                       <tbody>
                         <tr>
-                          <td>Bóng bay (theo màu chủ đạo)</td>
+                          <td>Bóng bay theo màu chủ đạo (mã Bóng bay xanh dương, Bóng bay trắng…)</td>
                           <td className="num">50 cái</td>
                         </tr>
                         <tr>

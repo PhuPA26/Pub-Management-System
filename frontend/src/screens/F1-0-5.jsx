@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-0-5.html */
 export const meta = { screen: "F1.0.5", time: "10:45" };
 
 export default function ScreenF1_0_5() {
+  /* Hộp thoại sửa phương thức: đóng khi vào màn, mở bằng nút Sửa của từng dòng */
+  const [sua, setSua] = useState(null);
   return (
     <>
       <header className="ph">
@@ -48,7 +51,7 @@ export default function ScreenF1_0_5() {
                   <span className="tag s-success">Đang dùng</span>
                 </td>
                 <td className="num">
-                  <button className="btn btn-text btn-sm">Sửa</button>
+                  <button className="btn btn-text btn-sm" onClick={() => setSua("Tiền mặt")}>Sửa</button>
                 </td>
               </tr>
               <tr className="sel">
@@ -59,7 +62,7 @@ export default function ScreenF1_0_5() {
                   </span>
                 </td>
                 <td>Có</td>
-                <td className="sm">Ngân hàng giả lập · STK 0123 456 789 · sinh QR theo số hóa đơn</td>
+                <td className="sm">Ngân hàng nhận tiền của quán · STK 0123 456 789 · sinh QR theo số hóa đơn</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -67,7 +70,7 @@ export default function ScreenF1_0_5() {
                   <span className="tag s-success">Đang dùng</span>
                 </td>
                 <td className="num">
-                  <button className="btn btn-text btn-sm">Sửa</button>
+                  <button className="btn btn-text btn-sm" onClick={() => setSua("Chuyển khoản")}>Sửa</button>
                 </td>
               </tr>
               <tr>
@@ -86,7 +89,7 @@ export default function ScreenF1_0_5() {
                   <span className="tag s-success">Đang dùng</span>
                 </td>
                 <td className="num">
-                  <button className="btn btn-text btn-sm">Sửa</button>
+                  <button className="btn btn-text btn-sm" onClick={() => setSua("Thẻ")}>Sửa</button>
                 </td>
               </tr>
               <tr className="off">
@@ -105,53 +108,55 @@ export default function ScreenF1_0_5() {
                   <span className="tag s-neutral">Ngừng dùng</span>
                 </td>
                 <td className="num">
-                  <button className="btn btn-text btn-sm">Sửa</button>
+                  <button className="btn btn-text btn-sm" onClick={() => setSua("Ví điện tử")}>Sửa</button>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p className="hint mt-3">Ngừng dùng một phương thức không xóa các khoản đã thu trước đó.</p>
-        <div className="overlay">
+        {sua && (<div className="overlay" role="dialog" aria-modal="true" aria-labelledby="sua-pt">
           <div className="modal">
             <div className="modal-h">
-              <h3>Sửa phương thức: Chuyển khoản</h3>
-              <Icon name="x" aria-label="Đóng" />
+              <h3 id="sua-pt">Sửa phương thức: {sua}</h3>
+              <button className="btn-icon" aria-label="Đóng" onClick={() => setSua(null)}><Icon name="x" /></button>
             </div>
             <div className="modal-b stack">
               <div className="field">
                 <label>
                   Tên hiển thị <span className="req">*</span>
                 </label>
-                <div className="input">Chuyển khoản</div>
+                <input className="input" key={sua} defaultValue={sua} />
               </div>
+              {sua === "Chuyển khoản" && (<>
               <div className="form-grid">
                 <div className="field c6">
                   <label>
                     Ngân hàng <span className="req">*</span>
                   </label>
-                  <div className="select">Ngân hàng giả lập</div>
+                  <div className="select">Ngân hàng nhận tiền của quán</div>
                 </div>
                 <div className="field c6">
                   <label>
                     Số tài khoản <span className="req">*</span>
                   </label>
-                  <div className="input">0123 456 789</div>
+                  <input className="input" defaultValue="0123 456 789" />
                 </div>
               </div>
               <div className="field">
                 <label>Mẫu nội dung chuyển khoản</label>
-                <div className="input">HD&#123;số hóa đơn&#125;</div>
+                <input className="input" defaultValue="HD&#123;số hóa đơn&#125;" />
                 <span className="hint">Ví dụ: HD20261114-0047. QR sinh theo số tiền còn lại của hóa đơn.</span>
               </div>
-              <label className="check on">Bắt buộc nhập mã giao dịch khi xác nhận khoản</label>
+              </>)}
+              {sua !== "Tiền mặt" && <label className="check on">Bắt buộc nhập mã giao dịch khi xác nhận khoản</label>}
             </div>
             <div className="modal-f">
-              <button className="btn btn-text">Đóng</button>
-              <button className="btn btn-primary">Lưu phương thức</button>
+              <button className="btn btn-text" onClick={() => setSua(null)}>Đóng</button>
+              <button className="btn btn-primary" onClick={() => setSua(null)}>Lưu phương thức</button>
             </div>
           </div>
-        </div>
+        </div>)}
       </div>
     </>
   );

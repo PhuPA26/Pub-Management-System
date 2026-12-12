@@ -1,9 +1,11 @@
-import { Icon } from "../shell";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-7-5.html */
 export const meta = { screen: "F1.7.5", day: "Chủ nhật 15/11/2026", time: "09:30" };
 
 export default function ScreenF1_7_5() {
+  /* Thủ kho chỉ xem phần món bị chặn do hết tồn (BFD F1.7.5) */
+  const laKho = useScreen().role === "kho";
   return (
     <>
       <header className="ph">
@@ -29,6 +31,7 @@ export default function ScreenF1_7_5() {
         <div className="select">Khung giờ: cả ngày</div>
       </div>
       <div className="content stack-lg">
+        {!laKho && (<>
         <div className="tbl-wrap">
           <table className="tbl">
             <thead>
@@ -79,8 +82,9 @@ export default function ScreenF1_7_5() {
             </tfoot>
           </table>
         </div>
-        <div className="grid g2">
-          <div className="card">
+        </>)}
+        <div className={laKho ? undefined : "grid g2"}>
+          {!laKho && (<div className="card">
             <div className="card-h">
               <h3>Dòng trễ hạn theo khung giờ · Bếp</h3>
             </div>
@@ -103,11 +107,11 @@ export default function ScreenF1_7_5() {
               </div>
               <p className="hint mt-3">Mốc vàng ở 80% thời gian chế biến chuẩn, đỏ khi quá hạn ra món.</p>
             </div>
-          </div>
+          </div>)}
           <div className="card">
             <div className="card-h">
               <h3>Món bị chặn do hết tồn</h3>
-              <span className="tag s-neutral">Thủ kho xem được phần này</span>
+              {!laKho && <span className="tag s-neutral">Thủ kho xem được phần này</span>}
             </div>
             <div className="card-b">
               <div className="tbl-wrap">

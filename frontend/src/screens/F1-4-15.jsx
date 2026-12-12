@@ -71,9 +71,7 @@ export default function ScreenF1_4_15() {
                   <label>
                     Lý do <span className="req">*</span>
                   </label>
-                  <div className="textarea">
-                    Nhà cung cấp xuất hóa đơn 370.000 đ/kg, phiếu nhập ghi nhầm 380.000 đ/kg
-                  </div>
+                  <textarea className="textarea" defaultValue="Nhà cung cấp xuất hóa đơn 370.000 đ/kg, phiếu nhập ghi nhầm 380.000 đ/kg" />
                 </div>
               </div>
               <div className="tbl-wrap mt-4">

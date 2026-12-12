@@ -28,7 +28,7 @@ export default function ScreenF1_1_6() {
               <div className="t1">
                 Pháo kim tuyến cầm tay <span className="tag s-warning">Chờ duyệt</span>
               </div>
-              <div className="t2">YCD-20261112-09 · P03 · tiệc 14/11 19:30 · 4 cái</div>
+              <div className="t2">YCD-20261112-09 · P03 · tiệc 14/11 19:00 · 4 cái</div>
             </div>
             <div className="li">
               <div className="t1">
@@ -50,7 +50,7 @@ export default function ScreenF1_1_6() {
                 <dt>Yêu cầu decor</dt>
                 <dd>YCD-20261112-09 · gói Sinh nhật · phòng P03</dd>
                 <dt>Giờ khách đến</dt>
-                <dd>19:30 Thứ Bảy 14/11/2026</dd>
+                <dd>19:00 Thứ Bảy 14/11/2026</dd>
                 <dt>Số lượng</dt>
                 <dd>4 cái</dd>
                 <dt>Mô tả của khách</dt>
@@ -65,11 +65,11 @@ export default function ScreenF1_1_6() {
                   <label>
                     Đơn giá duyệt <span className="req">*</span>
                   </label>
-                  <div className="input num focus">45.000 đ</div>
+                  <input className="input num focus" defaultValue="45.000 đ" />
                 </div>
                 <div className="field c4">
                   <label>Thành tiền</label>
-                  <div className="input num">180.000 đ</div>
+                  <input className="input num" defaultValue="180.000 đ" />
                 </div>
                 <div className="field c4">
                   <label>Vật tư kho tương ứng</label>
@@ -82,9 +82,7 @@ export default function ScreenF1_1_6() {
                   <label>
                     Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span>
                   </label>
-                  <div className="textarea">
-                    <span className="ph-t">Ví dụ: không dùng pháo trong phòng kín</span>
-                  </div>
+                  <textarea className="textarea" placeholder="Ví dụ: không dùng pháo trong phòng kín" />
                 </div>
               </div>
               <p className="hint mt-2">Sau khi duyệt, phí decor và tiền cọc của YCD-20261112-09 được tính lại.</p>

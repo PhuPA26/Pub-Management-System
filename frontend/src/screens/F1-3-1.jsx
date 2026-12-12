@@ -54,9 +54,9 @@ export default function ScreenF1_3_1() {
                 <td>
                   <Icon name="grip-vertical" /> 1
                 </td>
-                <td className="b">Bia &amp; đồ uống</td>
+                <td className="b">Bia và đồ uống</td>
                 <td>Đồ uống</td>
-                <td className="num">14</td>
+                <td className="num">30</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -71,7 +71,7 @@ export default function ScreenF1_3_1() {
                 </td>
                 <td className="b">Mồi nhậu</td>
                 <td>Món ăn</td>
-                <td className="num">12</td>
+                <td className="num">28</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -85,12 +85,12 @@ export default function ScreenF1_3_1() {
                   <Icon name="grip-vertical" /> 3
                 </td>
                 <td>
-                  <div className="input sm">Nướng</div>
+                  <input className="input sm" defaultValue="Nướng" />
                 </td>
                 <td>
                   <div className="select sm">Món ăn</div>
                 </td>
-                <td className="num">8</td>
+                <td className="num">18</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -107,7 +107,7 @@ export default function ScreenF1_3_1() {
                 </td>
                 <td className="b">Lẩu</td>
                 <td>Món ăn</td>
-                <td className="num">5</td>
+                <td className="num">10</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -122,7 +122,7 @@ export default function ScreenF1_3_1() {
                 </td>
                 <td className="b">Hải sản</td>
                 <td>Món ăn</td>
-                <td className="num">9</td>
+                <td className="num">14</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -137,7 +137,7 @@ export default function ScreenF1_3_1() {
                 </td>
                 <td className="b">Rau – cơm</td>
                 <td>Món ăn</td>
-                <td className="num">7</td>
+                <td className="num">10</td>
                 <td>
                   <span className="toggle on" />
                 </td>
@@ -151,7 +151,7 @@ export default function ScreenF1_3_1() {
                   <Icon name="grip-vertical" /> 7
                 </td>
                 <td className="b">Khác</td>
-                <td>Phụ phí bàn</td>
+                <td>Đồ dùng tại bàn</td>
                 <td className="num">3</td>
                 <td>
                   <span className="toggle" />

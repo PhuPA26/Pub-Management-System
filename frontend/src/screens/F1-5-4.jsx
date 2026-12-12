@@ -92,9 +92,7 @@ export default function ScreenF1_5_4() {
                 <label>
                   Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span>
                 </label>
-                <div className="textarea">
-                  <span className="ph-t">Ví dụ: chỉ giảm món bị chậm</span>
-                </div>
+                <textarea className="textarea" placeholder="Ví dụ: chỉ giảm món bị chậm" />
               </div>
             </div>
             <div className="card-f">

@@ -46,9 +46,7 @@ export default function ScreenF1_4_5() {
               <label>
                 Lý do <span className="req">*</span>
               </label>
-              <div className="textarea" style={{ minHeight: "44px" }}>
-                Đại lý đổi lô Coca-Cola cận hạn theo thỏa thuận đổi hàng trong 7 ngày
-              </div>
+              <textarea className="textarea" style={{ minHeight: "44px" }} defaultValue="Đại lý đổi lô Coca-Cola cận hạn theo thỏa thuận đổi hàng trong 7 ngày" />
             </div>
             <div className="tbl-wrap mt-4">
               <table className="tbl">

@@ -42,7 +42,7 @@ export default function ScreenF1_0_4() {
             </div>
             <div className="li">
               <div className="t1">
-                Ca bếp trưởng <span className="muted sm">09:00–22:00</span>
+                Ca bếp trưởng <span className="muted sm">14:00–23:30</span>
               </div>
               <div className="t2">Bếp trưởng</div>
             </div>
@@ -58,7 +58,7 @@ export default function ScreenF1_0_4() {
                   <label>
                     Tên ca <span className="req">*</span>
                   </label>
-                  <div className="input">Ca B</div>
+                  <input className="input" defaultValue="Ca B" />
                 </div>
                 <div className="field c4">
                   <label>
@@ -78,7 +78,7 @@ export default function ScreenF1_0_4() {
                   <div className="fs-t">Định biên tối thiểu theo vị trí</div>
                 </div>
                 <div className="seg">
-                  <span className="on">Thứ Hai – thứ Năm</span>
+                  <span className="on">Thứ Hai – Thứ Năm</span>
                   <span>Thứ Sáu – Chủ nhật</span>
                   <span>Ngày lễ</span>
                 </div>
@@ -88,7 +88,7 @@ export default function ScreenF1_0_4() {
                   <thead>
                     <tr>
                       <th>Vị trí</th>
-                      <th className="num">Ngày thường</th>
+                      <th className="num">Thứ Hai – Thứ Năm</th>
                       <th className="num">Thứ Sáu – Chủ nhật</th>
                       <th>Ghi chú</th>
                     </tr>
@@ -109,14 +109,10 @@ export default function ScreenF1_0_4() {
                     <tr className="sel">
                       <td className="b">Phục vụ</td>
                       <td className="num">
-                        <div className="input sm num" style={{ width: "70px", marginLeft: "auto" }}>
-                          5
-                        </div>
+                        <input className="input sm num" style={{ width: "70px", marginLeft: "auto" }} defaultValue="5" />
                       </td>
                       <td className="num">
-                        <div className="input sm num" style={{ width: "70px", marginLeft: "auto" }}>
-                          7
-                        </div>
+                        <input className="input sm num" style={{ width: "70px", marginLeft: "auto" }} defaultValue="7" />
                       </td>
                       <td className="sm muted">Chỗ thiếu bù bằng phục vụ bán thời gian</td>
                     </tr>
@@ -148,7 +144,7 @@ export default function ScreenF1_0_4() {
                 </div>
                 <div className="field c6">
                   <label>Giờ khóa quyền tạm</label>
-                  <div className="input">02:00</div>
+                  <input className="input" defaultValue="02:00" />
                   <span className="hint">Lấy từ Tham số hệ thống.</span>
                 </div>
               </div>

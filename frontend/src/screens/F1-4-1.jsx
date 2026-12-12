@@ -23,9 +23,7 @@ export default function ScreenF1_4_1() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm nguyên liệu</span>
-          </div>
+          <input className="input" placeholder="Tìm nguyên liệu" />
         </div>
         <div className="chips">
           <span className="chip on">
@@ -128,13 +126,23 @@ export default function ScreenF1_4_1() {
                   <td className="num muted">—</td>
                 </tr>
                 <tr>
-                  <td className="b">Bóng bay</td>
+                  <td className="b">Bóng bay xanh dương</td>
                   <td>
                     <span className="tag s-neutral nodot">Vật tư</span>
                   </td>
                   <td>cái</td>
                   <td className="sm">1 túi = 50 cái</td>
-                  <td className="num">100 cái</td>
+                  <td className="num">50 cái</td>
+                  <td className="num muted">—</td>
+                </tr>
+                <tr>
+                  <td className="b">Bóng bay trắng</td>
+                  <td>
+                    <span className="tag s-neutral nodot">Vật tư</span>
+                  </td>
+                  <td>cái</td>
+                  <td className="sm">1 túi = 50 cái</td>
+                  <td className="num">50 cái</td>
                   <td className="num muted">—</td>
                 </tr>
                 <tr>
@@ -160,7 +168,7 @@ export default function ScreenF1_4_1() {
                 <label>
                   Tên <span className="req">*</span>
                 </label>
-                <div className="input">Bia Hà Nội chai 450 ml</div>
+                <input className="input" defaultValue="Bia Hà Nội chai 450 ml" />
               </div>
               <div className="field">
                 <label>
@@ -186,20 +194,18 @@ export default function ScreenF1_4_1() {
                   </label>
                   <div className="row">
                     <span className="sm">1 két =</span>
-                    <div className="input num" style={{ width: "90px" }}>
-                      24
-                    </div>
+                    <input className="input num" style={{ width: "90px" }} defaultValue="24" />
                     <span className="sm">chai</span>
                   </div>
                 </div>
                 <div className="field c6">
                   <label>Tồn tối thiểu</label>
-                  <div className="input num">120</div>
+                  <input className="input num" defaultValue="120" />
                 </div>
                 <div className="field c6">
                   <label>Ngưỡng cận hạn</label>
                   <div className="row">
-                    <div className="input num">30</div>
+                    <input className="input num" defaultValue="30" />
                     <span className="sm muted">ngày</span>
                   </div>
                 </div>

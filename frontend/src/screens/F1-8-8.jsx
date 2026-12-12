@@ -127,21 +127,21 @@ export default function ScreenF1_8_8() {
               <div className="grid g2">
                 <div className="field">
                   <label>Mức giảm</label>
-                  <div className="input num">10%</div>
+                  <input className="input num" defaultValue="10%" />
                 </div>
                 <div className="field">
                   <label>Mức trần</label>
-                  <div className="input num">100.000 đ</div>
+                  <input className="input num" defaultValue="100.000 đ" />
                 </div>
               </div>
               <div className="grid g2">
                 <div className="field">
                   <label>Hóa đơn tối thiểu</label>
-                  <div className="input num">500.000 đ</div>
+                  <input className="input num" defaultValue="500.000 đ" />
                 </div>
                 <div className="field">
                   <label>Số ngày hiệu lực</label>
-                  <div className="input num">Theo đợt</div>
+                  <input className="input num" defaultValue="Theo đợt" />
                 </div>
               </div>
               <div className="field">

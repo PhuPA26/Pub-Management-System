@@ -8,6 +8,9 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const fail = (status, message) => { const e = new Error(message); e.status = status; throw e; };
 
+/* Đặt trước bị chiếm bàn bởi khách vãng lai, chờ chuyển bàn ở F1.1.2 (giữ trong bộ nhớ) */
+const DAT_CAN_CHUYEN = [];
+
 const routes = {
   /* ----- Đăng nhập (F1.0.1) ----- */
   "POST /auth/dang-nhap": (_, body) => {
@@ -28,9 +31,27 @@ const routes = {
   "POST /ban/:ma/xep": ({ ma }, body) => {
     const t = db.ban.find((x) => x.ma === ma);
     if (!t) fail(404, "Không có bàn " + ma);
-    if (t.trangThai !== "trong") fail(409, `Bàn ${ma} không còn Trống.`);
-    Object.assign(t, { trangThai: "phuc-vu", soKhach: body.soKhach, gioVao: body.gioVao || "18:40" });
-    return t;
+    /* QT-BG-01: bàn Trống, hoặc bàn Đã đặt khi đúng khách đã đặt đến nhận */
+    if (t.trangThai === "dat") {
+      if (!body.nhanDatTruoc) fail(409, `Bàn ${ma} đã đặt cho ${t.datTruoc ? t.datTruoc.ten : "khách khác"} lúc ${t.gioHen}; chỉ xếp cho đúng khách đã đặt.`);
+    } else if (t.trangThai !== "trong") {
+      fail(409, `Bàn ${ma} không còn Trống.`);
+    }
+    /* Ghép bàn: chỉ bàn Trống nằm trong danh sách liền kề của bàn chính */
+    const ghep = (body.ghep || []).map((m) => {
+      const g = db.ban.find((x) => x.ma === m);
+      if (!g || !t.lienKe.includes(m)) fail(409, `Bàn ${m} không liền kề ${ma}.`);
+      if (g.trangThai !== "trong") fail(409, `Bàn ${m} không còn Trống nên không ghép được.`);
+      return g;
+    });
+    const gioVao = body.gioVao || "18:40";
+    /* QT-BG-02: bàn Trống có khách đặt sắp đến vẫn xếp được khách vãng lai (đã cảnh báo ở màn);
+       khi đó đặt trước cần chuyển sang bàn khác ở danh sách đặt bàn (F1.1.2) */
+    const datCanChuyen = t.datTruoc && !body.nhanDatTruoc ? { ...t.datTruoc, gioHen: t.gioHen } : null;
+    if (datCanChuyen) DAT_CAN_CHUYEN.push({ ...datCanChuyen, tuBan: ma });
+    Object.assign(t, { trangThai: "phuc-vu", soKhach: body.soKhach, gioVao, gioHen: undefined, sapDen: false, datTruoc: undefined, ghep: ghep.map((g) => g.ma) });
+    ghep.forEach((g) => Object.assign(g, { trangThai: "phuc-vu", gioVao, ghepVoi: ma }));
+    return { ...t, datCanChuyen };
   },
 };
 

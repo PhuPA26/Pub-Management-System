@@ -1,9 +1,10 @@
-import { Icon } from "../shell";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-6.html */
 export const meta = { screen: "F1.8.6", day: "Chủ nhật 15/11/2026", time: "10:00" };
 
 export default function ScreenF1_8_6() {
+  const { role } = useScreen();
   return (
     <>
       <header className="ph">
@@ -15,7 +16,7 @@ export default function ScreenF1_8_6() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">0912</div>
+          <input className="input" defaultValue="0912" />
         </div>
         <div className="chips">
           <span className="chip on">Mọi hạng</span>
@@ -57,10 +58,13 @@ export default function ScreenF1_8_6() {
                 </div>
                 <div className="row">
                   <span className="tag s-success">Đang hoạt động</span>
-                  <button className="btn btn-danger-o btn-sm">
-                    <Icon name="lock" />
-                    Khóa tài khoản
-                  </button>
+                  {/* Chủ quán thao tác; quản lý ca chỉ xem */}
+                  {role === "chuquan" && (
+                    <button className="btn btn-danger-o btn-sm">
+                      <Icon name="lock" />
+                      Khóa tài khoản
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="card-b grid g4">

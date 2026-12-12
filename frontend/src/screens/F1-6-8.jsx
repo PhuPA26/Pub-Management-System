@@ -23,7 +23,7 @@ export default function ScreenF1_6_8() {
           </div>
         </div>
         <div className="acts">
-          <Link className="btn btn-secondary" to="/man-hinh/F1-6-5">
+          <Link className="btn btn-secondary" to="/man-hinh/F1-6-5#lap">
             <Icon name="arrow-left-right" />
             Xin đổi ca
           </Link>

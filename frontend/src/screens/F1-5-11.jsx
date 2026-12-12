@@ -38,7 +38,7 @@ export default function ScreenF1_5_11() {
                     Mức phụ thu <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num">10</div>
+                    <input className="input num" defaultValue="10" />
                     <span className="sm muted">% tổng sau giảm</span>
                   </div>
                 </div>
@@ -93,17 +93,13 @@ export default function ScreenF1_5_11() {
                     </tr>
                     <tr className="new">
                       <td>
-                        <div className="input sm">
-                          <span className="ph-t">dd/MM/yyyy</span>
-                        </div>
+                        <input className="input sm" type="date" />
                       </td>
                       <td>
-                        <div className="input sm">
-                          <span className="ph-t">Tên ngày lễ</span>
-                        </div>
+                        <input className="input sm" placeholder="Tên ngày lễ" />
                       </td>
                       <td className="num">
-                        <div className="input sm num">0 %</div>
+                        <input className="input sm num" defaultValue="0 %" />
                       </td>
                       <td>
                         <div className="select sm">Mọi khu</div>

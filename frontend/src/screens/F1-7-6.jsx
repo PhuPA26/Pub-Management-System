@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { Icon } from "../shell";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-7-6.html */
-export const meta = { screen: "F1.7.6", day: "15/11/2026 (ngày KD 14/11)", time: "00:53" };
+export const meta = { screen: "F1.7.6", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:53" };
 
 export default function ScreenF1_7_6() {
+  const { role } = useScreen();
   return (
     <>
       <header className="ph">
@@ -21,10 +22,19 @@ export default function ScreenF1_7_6() {
             <Icon name="file-down" />
             Xuất PDF
           </button>
-          <button className="btn btn-primary">
-            <Icon name="lock" />
-            Chốt và khóa
+          <button className="btn btn-secondary">
+            <Icon name="file-spreadsheet" />
+            Xuất Excel
           </button>
+          {/* Quản lý ca chốt; chủ quán chỉ xem (BFD F1.7.6) */}
+          {role === "quanly" ? (
+            <button className="btn btn-primary">
+              <Icon name="lock" />
+              Chốt và khóa
+            </button>
+          ) : (
+            <span className="sm muted">Quản lý ca B chốt báo cáo; chủ quán xem</span>
+          )}
         </div>
       </header>
       <div className="content">
@@ -127,12 +137,7 @@ export default function ScreenF1_7_6() {
                 <h3>Ghi chú của quản lý ca</h3>
               </div>
               <div className="card-b">
-                <div className="textarea" style={{ minHeight: "110px" }}>
-                  Mực nướng hết tồn lúc 20:31, có 9 lần khách gọi bị chặn, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5
-                  kg. Gà rang muối trễ nhiều trong giờ cao điểm, đề nghị bếp trưởng xếp thêm 1 phụ bếp ca B cuối tuần.
-                  Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái. Thịt ba chỉ thừa 0,4 kg, đề nghị giảm lượng
-                  nhập thứ Bảy xuống 4,7 kg.
-                </div>
+                <textarea className="textarea" style={{ minHeight: "110px" }} defaultValue="Mực nướng hết tồn lúc 20:31, có 9 lần khách gọi bị chặn, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Gà rang muối trễ nhiều trong giờ cao điểm, đề nghị bếp trưởng xếp thêm 1 phụ bếp ca B cuối tuần. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái. Thịt ba chỉ thừa 0,4 kg, đề nghị giảm lượng nhập thứ Bảy xuống 4,7 kg." />
               </div>
             </div>
           </div>
@@ -174,8 +179,8 @@ export default function ScreenF1_7_6() {
                 <h3>Khi bấm chốt</h3>
                 <ul className="sm" style={{ paddingLeft: "18px", margin: "8px 0 0" }}>
                   <li>Khóa số liệu ngày 14/11; sửa sau đó phải mở lại và ghi lý do.</li>
-                  <li>Khóa quyền tạm của danh sách đóng quán</li>
-                  <li>Lập lại danh sách Bán chạy hiển thị</li>
+                  <li>Khóa quyền tạm của danh sách đóng quán.</li>
+                  <li>Lập lại danh sách Bán chạy hiển thị.</li>
                 </ul>
                 <p className="hint mt-3">Chỉ quản lý ca B chốt; chủ quán xem.</p>
               </div>

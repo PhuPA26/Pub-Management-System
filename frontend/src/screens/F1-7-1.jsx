@@ -3,6 +3,11 @@ import { Icon } from "../shell";
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-7-1.html */
 export const meta = { screen: "F1.7.1", day: "Chủ nhật 15/11/2026", time: "09:10" };
 
+/* Doanh thu thuần theo khung giờ, triệu đồng: [khung, 14/11, 07/11]. Tổng 14/11 = 48,6 (làm tròn từ 48,65) */
+const KHUNG_GIO = [
+  ["10–12", 1.1, 1.0], ["12–14", 1.8, 1.6], ["14–16", 1.4, 1.3], ["16–18", 4.5, 3.9],
+  ["18–20", 11.6, 10.3], ["20–22", 13.2, 12.1], ["22–24", 9.7, 9.2], ["24–02", 5.3, 4.7],
+];
 export default function ScreenF1_7_1() {
   return (
     <>
@@ -153,25 +158,23 @@ export default function ScreenF1_7_1() {
               </div>
             </div>
             <div className="card-b">
-              <div className="bars">
-                <div className="b prev" style={{ height: "8%" }} />
-                <div className="b" style={{ height: "9%" }} />
-                <div className="b prev" style={{ height: "12%" }} />
-                <div className="b" style={{ height: "14%" }} />
-                <div className="b prev" style={{ height: "10%" }} />
-                <div className="b" style={{ height: "11%" }} />
-                <div className="b prev" style={{ height: "30%" }} />
-                <div className="b" style={{ height: "34%" }} />
-                <div className="b prev" style={{ height: "78%" }} />
-                <div className="b hi" style={{ height: "88%" }} />
-                <div className="b prev" style={{ height: "92%" }} />
-                <div className="b hi" style={{ height: "100%" }} />
-                <div className="b prev" style={{ height: "70%" }} />
-                <div className="b" style={{ height: "74%" }} />
-                <div className="b prev" style={{ height: "36%" }} />
-                <div className="b" style={{ height: "40%" }} />
+              {/* Nhãn giá trị và trục (UI-10): doanh thu thuần theo khung giờ, triệu đồng; tổng 14/11 = 48,65 triệu (mẫu 05) */}
+              <div className="row" style={{ alignItems: "stretch", gap: "8px" }}>
+                <div className="bars-y">
+                  <span>14 tr</span>
+                  <span>7 tr</span>
+                  <span>0</span>
+                </div>
+                <div className="bars grow">
+                  {KHUNG_GIO.map(([khung, nay, truoc]) => [
+                    <div key={khung + "-t"} className="b prev" style={{ height: (truoc / 14) * 100 + "%" }} title={`07/11 · ${khung} · ${truoc.toLocaleString("vi-VN")} triệu đ`} />,
+                    <div key={khung + "-n"} className={"b" + (nay >= 11 ? " hi" : "")} style={{ height: (nay / 14) * 100 + "%" }} title={`14/11 · ${khung} · ${nay.toLocaleString("vi-VN")} triệu đ`}>
+                      <span className="bars-v">{nay.toLocaleString("vi-VN")}</span>
+                    </div>,
+                  ])}
+                </div>
               </div>
-              <div className="bars-x">
+              <div className="bars-x" style={{ marginLeft: "42px" }}>
                 <span>10–12</span>
                 <span>12–14</span>
                 <span>14–16</span>

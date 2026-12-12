@@ -40,24 +40,18 @@ export default function ScreenF1_5_7() {
                 </div>
                 <div className="field c4">
                   <label>Phí decor</label>
-                  <div className="input num" style={{ background: "var(--bg)" }}>
-                    900.000 đ
-                  </div>
+                  <input className="input num" style={{ background: "var(--bg)" }} defaultValue="900.000 đ" />
                 </div>
                 <div className="field c4">
                   <label>
                     Tiền cọc 50% <span className="req">*</span>
                   </label>
-                  <div className="input num" style={{ background: "var(--bg)" }}>
-                    450.000 đ
-                  </div>
+                  <input className="input num" style={{ background: "var(--bg)" }} defaultValue="450.000 đ" />
                   <span className="hint">Tự tính, không sửa tay.</span>
                 </div>
                 <div className="field c4">
                   <label>Hạn cọc</label>
-                  <div className="input" style={{ background: "var(--bg)" }}>
-                    14:20 11/11/2026
-                  </div>
+                  <input className="input" style={{ background: "var(--bg)" }} defaultValue="14:20 11/11/2026" />
                   <span className="hint success-t">Còn 23 giờ 15 phút</span>
                 </div>
                 <div className="field c6">
@@ -74,7 +68,7 @@ export default function ScreenF1_5_7() {
                   <label>
                     Mã giao dịch <span className="req">*</span>
                   </label>
-                  <div className="input focus">FT26314-7781</div>
+                  <input className="input" defaultValue="FT26314-7781" />
                   <span className="hint">Nội dung chuyển khoản: DP20261110-07</span>
                 </div>
               </div>

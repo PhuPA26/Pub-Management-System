@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-2.html */
@@ -12,7 +13,7 @@ export default function ScreenF1_5_2() {
             Hóa đơn B05 › <b>Tách hóa đơn</b>
           </div>
           <h1 className="mt-2">Tách hóa đơn bàn B05</h1>
-          <p className="ctx">Khách B05 xin trả riêng làm 2 hóa đơn</p>
+          <p className="ctx">Trường hợp khách B05 xin trả riêng làm 2 hóa đơn. Hôm 14/11 khách B05 trả chung 1.018.000 đ (mẫu 03), không tách</p>
         </div>
         <div className="acts">
           <button className="btn btn-secondary btn-sm">
@@ -146,11 +147,21 @@ export default function ScreenF1_5_2() {
                 </td>
               </tr>
               <tr>
-                <td className="b">Khăn lạnh · Đá viên</td>
-                <td className="num">4 · 2</td>
-                <td className="num">32.000</td>
-                <td className="num">0 · 0</td>
-                <td className="num">4 · 2</td>
+                <td className="b">Khăn lạnh</td>
+                <td className="num">4</td>
+                <td className="num">12.000</td>
+                <td className="num">0</td>
+                <td className="num">4</td>
+                <td>
+                  <Icon name="check" className="success-t" />
+                </td>
+              </tr>
+              <tr>
+                <td className="b">Đá viên</td>
+                <td className="num">2</td>
+                <td className="num">20.000</td>
+                <td className="num">0</td>
+                <td className="num">2</td>
                 <td>
                   <Icon name="check" className="success-t" />
                 </td>
@@ -227,7 +238,7 @@ export default function ScreenF1_5_2() {
           </div>
         </div>
         <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button className="btn btn-text">Hủy tách</button>
+          <Link className="btn btn-text" to="/man-hinh/F1-5-1">Hủy tách</Link>
           <button className="btn btn-primary">
             <Icon name="split" />
             Tách thành 2 hóa đơn

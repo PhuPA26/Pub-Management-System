@@ -51,7 +51,8 @@ export function useClickAway(active, close) {
 
 export const initials = (n) => {
   const p = n.trim().split(/\s+/);
-  return (p.length > 1 ? p[p.length - 2][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase();
+  /* Chữ đầu của họ và tên (Trần Văn Nam → TN), giống thẻ hồ sơ và máy chấm công (UI-08) */
+  return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase();
 };
 
 export function Logo() {

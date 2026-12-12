@@ -110,9 +110,7 @@ export default function ScreenF1_6_10() {
                 <label>
                   Ghi chú chung <span className="opt">(không bắt buộc)</span>
                 </label>
-                <div className="textarea">
-                  <span className="ph-t">Ví dụ: muốn làm khu sân</span>
-                </div>
+                <textarea className="textarea" placeholder="Ví dụ: muốn làm khu sân" />
               </div>
             </div>
             <div className="card-f">

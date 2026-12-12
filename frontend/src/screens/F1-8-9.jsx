@@ -37,13 +37,11 @@ export default function ScreenF1_8_9() {
                 <label>
                   Hạn dùng <span className="req">*</span>
                 </label>
-                <div className="input">15/12/2026</div>
+                <input className="input" defaultValue="15/12/2026" />
               </div>
               <div className="field c6">
                 <label>Lời nhắn trên app</label>
-                <div className="textarea" style={{ minHeight: "44px" }}>
-                  Lâu rồi chưa gặp! Quán tặng bạn 10% cho lần ghé tới.
-                </div>
+                <textarea className="textarea" style={{ minHeight: "44px" }} defaultValue="Lâu rồi chưa gặp! Quán tặng bạn 10% cho lần ghé tới." />
               </div>
             </div>
             <div className="fs mt-4">
@@ -60,7 +58,7 @@ export default function ScreenF1_8_9() {
               </div>
               <div className="field c4">
                 <label>Chi tiêu 12 tháng từ</label>
-                <div className="input num">5.000.000 đ</div>
+                <input className="input num" defaultValue="5.000.000 đ" />
               </div>
               <div className="field c4">
                 <label>Lần ghé gần nhất</label>
@@ -71,7 +69,7 @@ export default function ScreenF1_8_9() {
         </div>
         <div className="card">
           <div className="card-h">
-            <h3>Danh sách khách nhận · 37 khách</h3>
+            <h3>Danh sách khách nhận · 36 khách (1 khách bị bỏ khỏi đợt)</h3>
             <span className="hint">Chỉ tài khoản đã kích hoạt, không bị khóa</span>
           </div>
           <div className="card-b">
@@ -95,7 +93,7 @@ export default function ScreenF1_8_9() {
                       <span className="check on" />
                     </td>
                     <td className="b">Lê Hoàng Phúc</td>
-                    <td>0903 ••• 112</td>
+                    <td>09xx xxx 112</td>
                     <td>
                       <span className="tag s-brand">Vàng</span>
                     </td>
@@ -107,7 +105,7 @@ export default function ScreenF1_8_9() {
                       <span className="check on" />
                     </td>
                     <td className="b">Đỗ Thị Hạnh</td>
-                    <td>0936 ••• 540</td>
+                    <td>09xx xxx 540</td>
                     <td>
                       <span className="tag s-brand">Bạc</span>
                     </td>
@@ -121,7 +119,7 @@ export default function ScreenF1_8_9() {
                     <td className="b">
                       Vũ Đức Anh <span className="cap muted">· bỏ khỏi đợt</span>
                     </td>
-                    <td>0978 ••• 019</td>
+                    <td>09xx xxx 019</td>
                     <td>
                       <span className="tag s-brand">Bạc</span>
                     </td>

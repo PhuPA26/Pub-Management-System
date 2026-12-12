@@ -21,9 +21,7 @@ export default function ScreenF1_4_2() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm tên, số điện thoại, mặt hàng</span>
-          </div>
+          <input className="input" placeholder="Tìm tên, số điện thoại, mặt hàng" />
         </div>
       </div>
       <div className="content">
@@ -63,21 +61,21 @@ export default function ScreenF1_4_2() {
                   <label>
                     Tên nhà cung cấp <span className="req">*</span>
                   </label>
-                  <div className="input">Đại lý bia Minh Phát</div>
+                  <input className="input" defaultValue="Đại lý bia Minh Phát" />
                 </div>
                 <div className="field c6">
                   <label>Người liên hệ</label>
-                  <div className="input">Anh Phát</div>
+                  <input className="input" defaultValue="Anh Phát" />
                 </div>
                 <div className="field c4">
                   <label>
                     Số điện thoại <span className="req">*</span>
                   </label>
-                  <div className="input">09xx xxx 118</div>
+                  <input className="input" defaultValue="09xx xxx 118" />
                 </div>
                 <div className="field c8">
                   <label>Địa chỉ</label>
-                  <div className="input">Đường Nguyễn Văn Cừ, Long Biên, Hà Nội</div>
+                  <input className="input" defaultValue="Đường Nguyễn Văn Cừ, Long Biên, Hà Nội" />
                 </div>
                 <div className="field c12">
                   <label>Mặt hàng cung cấp</label>
@@ -89,7 +87,7 @@ export default function ScreenF1_4_2() {
                 </div>
                 <div className="field c12">
                   <label>Ghi chú</label>
-                  <div className="textarea">Đặt trước 17:00 giao sáng hôm sau. Đổi hàng cận hạn trong 7 ngày.</div>
+                  <textarea className="textarea" defaultValue="Đặt trước 17:00 giao sáng hôm sau. Đổi hàng cận hạn trong 7 ngày." />
                 </div>
               </div>
               <h3 className="mt-6">Phiếu gần nhất</h3>

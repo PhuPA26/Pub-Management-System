@@ -1,5 +1,5 @@
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-7.html */
-export const meta = { screen: "F1.6.7", day: "15/11/2026 (ngày KD 14/11)", time: "00:58" };
+export const meta = { screen: "F1.6.7", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:58" };
 
 export default function ScreenF1_6_7() {
   return (
@@ -87,7 +87,7 @@ export default function ScreenF1_6_7() {
                   <label>
                     Lý do <span className="req">*</span>
                   </label>
-                  <div className="textarea">Có mặt từ đầu ca, có camera</div>
+                  <textarea className="textarea" defaultValue="Có mặt từ đầu ca, có camera" />
                 </div>
                 <p className="hint">Lưu lại người sửa (Đỗ Minh Tuấn) và giờ sửa; bảng công tháng đếm 1 lần bổ sung.</p>
               </div>
@@ -109,9 +109,7 @@ export default function ScreenF1_6_7() {
                 </div>
                 <div className="field">
                   <label>Ghi chú</label>
-                  <div className="input">
-                    <span className="ph-t">Ví dụ: ở lại dọn bàn theo yêu cầu</span>
-                  </div>
+                  <input className="input" placeholder="Ví dụ: ở lại dọn bàn theo yêu cầu" />
                 </div>
               </div>
               <div className="card-f">

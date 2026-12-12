@@ -1,9 +1,17 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-1-8.html */
-export const meta = { screen: "F1.1.8", persona: "mai", area: "Sân", bell: "1", day: "CN 15/11/2026", time: "18:05" };
+export const meta = { screen: "F1.1.8", persona: "mai", area: "Sân", bell: "1", day: "Chủ nhật 15/11/2026", time: "18:12" };
+
+/* Hai hạng mục còn lại; đánh dấu xong thì ghi giờ hiện tại */
+const CON_LAI = ["Bộ chữ dán HAPPY BIRTHDAY MINH ANH", "Bóng số \"30\""];
 
 export default function ScreenF1_1_8() {
+  const { time } = useScreen();
+  const [xong, setXong] = useState({});
+  const [daBao, setDaBao] = useState(false);
+  const soXong = 3 + Object.keys(xong).length;
   return (
     <>
       <div className="tab-body">
@@ -51,10 +59,10 @@ export default function ScreenF1_1_8() {
             <div className="card-b">
               <div className="row between">
                 <h3>Hạng mục</h3>
-                <span className="sm muted">3 / 5 xong</span>
+                <span className="sm muted">{soXong} / 5 xong</span>
               </div>
               <div className="progress mt-2">
-                <i style={{ width: "60%" }} />
+                <i style={{ width: soXong * 20 + "%" }} />
               </div>
               <div className="checklist mt-2">
                 <div className="ci">
@@ -70,18 +78,19 @@ export default function ScreenF1_1_8() {
                 <div className="ci">
                   <span className="check on" />
                   <span className="grow b">Cổng bóng ở cửa phòng</span>
-                  <span className="tag s-success">18:04</span>
+                  <span className="tag s-success">18:10</span>
                 </div>
-                <div className="ci">
-                  <span className="check" />
-                  <span className="grow b">Bộ chữ dán HAPPY BIRTHDAY MINH ANH</span>
-                  <button className="btn btn-secondary btn-sm">Đánh dấu xong</button>
-                </div>
-                <div className="ci">
-                  <span className="check" />
-                  <span className="grow b">Bóng số "30"</span>
-                  <button className="btn btn-secondary btn-sm">Đánh dấu xong</button>
-                </div>
+                {CON_LAI.map((ten) => (
+                  <div className="ci" key={ten}>
+                    <span className={"check" + (xong[ten] ? " on" : "")} />
+                    <span className="grow b">{ten}</span>
+                    {xong[ten] ? (
+                      <span className="tag s-success">{xong[ten]}</span>
+                    ) : (
+                      <button className="btn btn-secondary btn-sm" onClick={() => setXong((m) => ({ ...m, [ten]: time }))}>Đánh dấu xong</button>
+                    )}
+                  </div>
+                ))}
               </div>
               <h3 className="mt-4">Ảnh phòng</h3>
               <div className="row mt-2">
@@ -95,9 +104,9 @@ export default function ScreenF1_1_8() {
                   </span>
                 </div>
               </div>
-              <button className="btn btn-primary btn-block btn-lg mt-4 is-disabled">
+              <button className="btn btn-primary btn-block btn-lg mt-4" disabled={soXong < 5 || daBao} onClick={() => setDaBao(true)}>
                 <Icon name="send" />
-                Báo quản lý ca kiểm tra
+                {daBao ? "Đã báo quản lý ca kiểm tra" : "Báo quản lý ca kiểm tra"}
               </button>
               <p className="hint center mt-2">Bật khi đủ 5 hạng mục và có ít nhất 1 ảnh.</p>
             </div>

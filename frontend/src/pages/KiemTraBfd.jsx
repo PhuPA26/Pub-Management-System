@@ -9,7 +9,6 @@ const count = (f) => L.filter(f).length;
 const rolesOf = (c) => {
   if (/^F1\.8\.[1-5]$/.test(c)) return "Khách (trang ngoài)";
   if (c === "F1.0.1") return "Mọi nhân viên";
-  if (c === "F1.6.6") return "Máy chấm công";
   return Object.keys(ROLES).filter((k) => ROLES[k].leaves.includes(c)).map((k) => ROLES[k].label).join(", ");
 };
 const BFD_DOC = "https://github.com/PhuPA26/Pub-Management-System/blob/main/docs/survey/bfd-phan-ra-chuc-nang.md";
@@ -18,9 +17,9 @@ function Chips({ items, value, onChange }) {
   return (
     <div className="chips">
       {items.map(([v, label, n]) => (
-        <span key={v} className={"chip" + (value === v ? " on" : "")} onClick={() => onChange(v)}>
+        <button type="button" key={v} aria-pressed={value === v} className={"chip" + (value === v ? " on" : "")} onClick={() => onChange(v)}>
           {label}{n != null && <>{" "}<span className="n">{n}</span></>}
-        </span>
+        </button>
       ))}
     </div>
   );

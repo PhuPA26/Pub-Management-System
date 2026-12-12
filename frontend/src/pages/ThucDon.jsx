@@ -21,7 +21,7 @@ export default function ThucDon() {
           </div>
           <h1>Mồi ngon, bia tươi, giá niêm yết</h1>
           <p>
-            Giá đã gồm thuế. Phòng VIP phụ thu 10% tiền món; ngày lễ có phụ thu theo thông báo của quán. Món hết trong
+            Giá đã gồm thuế. Phòng VIP phụ thu 10% trên tiền món sau giảm giá (không tính phí trang trí); ngày lễ có phụ thu theo thông báo của quán. Món hết trong
             ngày hiện "Hết món".
           </p>
           <div className="row mt-6" style={{ gap: "12px", flexWrap: "wrap" }}>
@@ -29,11 +29,12 @@ export default function ThucDon() {
               <Icon name="calendar-check" />
               Đặt bàn
             </Link>
-            <Link className="btn btn-ghost-w btn-lg" to="/man-hinh/F1-8-5">
-              <Icon name="qr-code" />
-              Đang ngồi tại quán? Gọi món tại bàn
-            </Link>
           </div>
+          {/* Gọi món tại bàn chỉ mở qua mã QR dán trên từng bàn (QT-KQ-08), không có lối vào chung cho mọi bàn */}
+          <p className="row mt-4" style={{ gap: "8px" }}>
+            <Icon name="qr-code" />
+            Đang ngồi tại quán? Quét mã QR dán trên bàn để gọi món.
+          </p>
         </div>
       </section>
       <nav className="menu-tabs">
@@ -264,7 +265,7 @@ export default function ThucDon() {
           </div>
         </section>
         <section className="menu-sec" id="nuong">
-          <h2>Nướng than hoa</h2>
+          <h2>Nướng</h2>
           <div className="items">
             <div className="item">
               <div>
@@ -320,9 +321,12 @@ export default function ThucDon() {
               <span className="dots-l" />
               <span className="pr">280.000</span>
             </div>
-            <div className="item">
+            <div className="item out">
               <div>
-                <div className="nm">Lẩu riêu cua bắp bò</div>
+                <div className="nm">
+                  Lẩu riêu cua
+                  <span className="tag s-danger nodot">Hết món</span>
+                </div>
                 <div className="ds">Riêu cua đồng, bắp bò, đậu rán · nồi 4 người</div>
               </div>
               <span className="dots-l" />
@@ -354,9 +358,12 @@ export default function ThucDon() {
         <section className="menu-sec" id="rau-com">
           <h2>Rau – cơm</h2>
           <div className="items">
-            <div className="item">
+            <div className="item out">
               <div>
-                <div className="nm">Rau muống xào tỏi</div>
+                <div className="nm">
+                  Rau muống xào tỏi
+                  <span className="tag s-danger nodot">Hết món</span>
+                </div>
               </div>
               <span className="dots-l" />
               <span className="pr">45.000</span>

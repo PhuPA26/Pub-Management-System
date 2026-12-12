@@ -1,9 +1,16 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-4.html */
 export const meta = { screen: "F1.4.4", time: "08:12" };
 
 export default function ScreenF1_4_4() {
+  /* Thủ kho lập phiếu; máy bếp, máy bar chỉ xác nhận đã nhận hàng (BFD F1.4.4) */
+  const laKho = useScreen().role === "kho";
+  const [xn, setXn] = useState(null);
+  const [ghiChu, setGhiChu] = useState("");
+  /* Hạn sử dụng dòng Coca-Cola: thiếu thì hiện lỗi và khóa nút Lưu phiếu nhập (CN-63) */
+  const [han, setHan] = useState("");
   return (
     <>
       <header className="ph">
@@ -15,17 +22,17 @@ export default function ScreenF1_4_4() {
           <p className="ctx">Hàng không đạt trả ngay khi giao, không nhập</p>
         </div>
         <div className="acts">
-          <span className="tag s-warning">Nháp</span>
+          {laKho ? <span className="tag s-warning">Nháp</span> : <span className="tag s-info">Đã nhập kho · chờ nhận hàng</span>}
         </div>
       </header>
       <div className="content stack-lg">
-        <div className="banner b-danger">
+        {laKho && !han && (<div className="banner b-danger">
           <Icon name="alert-circle" />
           <div className="grow">
             <b>Còn 1 mục cần sửa:</b> dòng Coca-Cola lon thiếu hạn sử dụng. Hàng có hạn sử dụng phải có mã lô và hạn
             dùng.
           </div>
-        </div>
+        </div>)}
         <div className="card">
           <div className="doc-meta">
             <div>
@@ -85,7 +92,7 @@ export default function ScreenF1_4_4() {
                     <td className="num">300.000 đ</td>
                     <td className="num">1.500.000 đ</td>
                   </tr>
-                  <tr className="bad">
+                  <tr className={han ? undefined : "bad"}>
                     <td className="b">Coca-Cola lon</td>
                     <td>Có HSD</td>
                     <td>thùng</td>
@@ -94,13 +101,11 @@ export default function ScreenF1_4_4() {
                     <td className="num">2</td>
                     <td className="num">48 lon</td>
                     <td>
-                      <div className="input sm">COC-261114</div>
+                      <input className="input sm" defaultValue="COC-261114" />
                     </td>
                     <td>
-                      <div className="input sm err">
-                        <span className="ph-t">dd/MM/yyyy</span>
-                      </div>
-                      <span className="sub danger-t">Nhập hạn sử dụng</span>
+                      <input className={"input sm" + (han ? "" : " err")} type="date" aria-label="Hạn sử dụng Coca-Cola lon" value={han} onChange={(e) => setHan(e.target.value)} />
+                      {!han && <span className="sub danger-t">Nhập hạn sử dụng</span>}
                     </td>
                     <td className="num">220.000 đ</td>
                     <td className="num">440.000 đ</td>
@@ -134,22 +139,37 @@ export default function ScreenF1_4_4() {
               <div className="card">
                 <div className="card-b">
                   <h4>Bếp, bar xác nhận đã nhận hàng</h4>
-                  <p className="sm mt-2">
-                    <span className="tag s-warning">Chờ xác nhận</span> Pha chế ca A xác nhận trong ngày sau khi kiểm
-                    hàng tại quầy bar.
-                  </p>
+                  {xn === "du" ? (
+                    <p className="sm mt-2"><span className="tag s-success">Đã nhận đủ</span> Pha chế ca A xác nhận lúc 08:40.</p>
+                  ) : xn === "thieu" ? (
+                    <p className="sm mt-2"><span className="tag s-danger">Báo thiếu/hỏng</span> {ghiChu}. Thủ kho kiểm lại và lập phiếu điều chỉnh nếu đúng.</p>
+                  ) : laKho ? (
+                    <p className="sm mt-2">
+                      <span className="tag s-warning">Chờ xác nhận</span> Pha chế ca A xác nhận trong ngày sau khi kiểm
+                      hàng tại quầy bar.
+                    </p>
+                  ) : (
+                    <div className="stack mt-2">
+                      <p className="sm">Kiểm số lượng tại quầy rồi xác nhận. Thiếu hoặc hỏng thì ghi rõ để thủ kho xử lý.</p>
+                      <textarea className="textarea" placeholder="Ví dụ: thiếu 2 lon Coca-Cola, 1 chai bia vỡ" value={ghiChu} onChange={(e) => setGhiChu(e.target.value)} />
+                      <div className="row">
+                        <button className="btn btn-danger-o btn-sm" disabled={!ghiChu.trim()} onClick={() => setXn("thieu")}>Báo thiếu hoặc hỏng</button>
+                        <button className="btn btn-primary btn-sm" onClick={() => setXn("du")}><Icon name="check" /> Đã nhận đủ</button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
-          <div className="card-f">
+          {laKho && (<div className="card-f">
             <button className="btn btn-text">Xóa nháp</button>
             <button className="btn btn-secondary">Lưu nháp</button>
-            <button className="btn btn-primary">
+            <button className="btn btn-primary" disabled={!han} title={han ? undefined : "Còn dòng thiếu hạn sử dụng"}>
               <Icon name="save" />
               Lưu phiếu nhập
             </button>
-          </div>
+          </div>)}
         </div>
       </div>
     </>

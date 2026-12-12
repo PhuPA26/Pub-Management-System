@@ -9,7 +9,7 @@ export default function ScreenF1_5_8() {
       <header className="ph">
         <div>
           <div className="breadcrumb">
-            Phiếu hoàn cọc › <b>HC-CK-20261113-01</b>
+            Phiếu hoàn cọc › <b>HCOC-20261113-01</b>
           </div>
           <h1 className="mt-2">Phiếu hoàn cọc decor</h1>
           <p className="ctx">Khách hủy tiệc P02 lúc 10:00 ngày 13/11</p>
@@ -31,22 +31,18 @@ export default function ScreenF1_5_8() {
                 </div>
                 <div className="field c6">
                   <label>Đặt phòng</label>
-                  <div className="input" style={{ background: "var(--bg)" }}>
-                    DP-20261110-07 · P02 · 15/11/2026 19:00
-                  </div>
+                  <input className="input" style={{ background: "var(--bg)" }} defaultValue="DP-20261110-07 · P02 · 15/11/2026 19:00" />
                 </div>
                 <div className="field c6">
                   <label>
                     Giờ khách hủy <span className="req">*</span>
                   </label>
-                  <div className="input">13/11/2026 10:00</div>
+                  <input className="input" defaultValue="13/11/2026 10:00" />
                   <span className="hint">Lấy từ lần ghi nhận khách hủy trên phiếu đặt phòng VIP.</span>
                 </div>
                 <div className="field c6">
                   <label>Phương thức hoàn</label>
-                  <div className="input" style={{ background: "var(--bg)" }}>
-                    Chuyển khoản về tài khoản khách đã chuyển
-                  </div>
+                  <input className="input" style={{ background: "var(--bg)" }} defaultValue="Chuyển khoản về tài khoản khách đã chuyển" />
                   <span className="hint">Hoàn đúng phương thức đã cọc, trong 3 ngày kể từ khi hủy.</span>
                 </div>
               </div>

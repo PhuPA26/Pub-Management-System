@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-3.html */
 export const meta = { screen: "F1.5.3", time: "21:50" };
 
 export default function ScreenF1_5_3() {
+  const [daTT, setDaTT] = useState(false);
   return (
     <>
       <header className="ph">
@@ -50,9 +52,7 @@ export default function ScreenF1_5_3() {
                           </span>
                         </td>
                         <td className="num">
-                          <div className="input sm num" style={{ width: "140px", marginLeft: "auto" }}>
-                            500.000
-                          </div>
+                          <input className="input sm num" style={{ width: "140px", marginLeft: "auto" }} defaultValue="500.000" />
                         </td>
                         <td className="sm">
                           Khách đưa <b>500.000</b> · tiền thừa <b>0</b>
@@ -69,15 +69,11 @@ export default function ScreenF1_5_3() {
                           </span>
                         </td>
                         <td className="num">
-                          <div className="input sm num" style={{ width: "140px", marginLeft: "auto" }}>
-                            518.000
-                          </div>
+                          <input className="input sm num" style={{ width: "140px", marginLeft: "auto" }} defaultValue="518.000" />
                         </td>
                         <td className="sm">
                           Mã giao dịch{" "}
-                          <div className="input sm" style={{ display: "inline-flex", width: "160px" }}>
-                            FT26318-0047
-                          </div>
+                          <input className="input sm" style={{ display: "inline-flex", width: "160px" }} defaultValue="FT26318-0047" />
                         </td>
                         <td className="num">
                           <Icon name="x" className="ic-sm" />
@@ -99,7 +95,7 @@ export default function ScreenF1_5_3() {
                     <dt>Nội dung</dt>
                     <dd>HD20261114-0047</dd>
                     <dt>Tài khoản</dt>
-                    <dd>0123 456 789 · Ngân hàng giả lập</dd>
+                    <dd>0123 456 789 · ngân hàng nhận tiền của quán</dd>
                   </dl>
                   <p className="hint mt-2">
                     Khách quét QR trên màn hình phụ hoặc hóa đơn tạm. Thu ngân nhập mã giao dịch khi đối chiếu.
@@ -145,7 +141,7 @@ export default function ScreenF1_5_3() {
                 <Icon name="check-circle-2" />
                 <div className="grow">Tổng các khoản bằng tổng phải trả. Nút Thanh toán đã bật.</div>
               </div>
-              <button className="btn btn-primary btn-block btn-lg mt-4">
+              <button className="btn btn-primary btn-block btn-lg mt-4" disabled={daTT} onClick={() => setDaTT(true)}>
                 <Icon name="check" />
                 Thanh toán và in hóa đơn 80 mm
               </button>
@@ -157,10 +153,11 @@ export default function ScreenF1_5_3() {
           </div>
         </div>
       </div>
-      <div className="toast" style={{ position: "static", margin: "0 32px 24px", display: "inline-flex" }}>
+      {daTT && (<div className="toast" role="status" style={{ position: "static", margin: "0 32px 24px", display: "inline-flex" }}>
         <Icon name="check-circle-2" />
-        Sau khi bấm: "Đã thanh toán B05 · 1.018.000 đ" · In lại
-      </div>
+        Đã thanh toán B05 · 1.018.000 đ ·{" "}
+        <button className="btn btn-text btn-sm">In lại</button>
+      </div>)}
     </>
   );
 }

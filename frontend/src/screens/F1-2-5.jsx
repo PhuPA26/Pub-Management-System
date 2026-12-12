@@ -70,7 +70,7 @@ export default function ScreenF1_2_5() {
                     <td>
                       <span className="tag s-info">Đang làm</span> <span className="tag s-danger">Quá hạn</span>
                     </td>
-                    <td className="num danger-t b">−1 phút</td>
+                    <td className="num danger-t b">Trễ 1 phút</td>
                   </tr>
                   <tr className="bad">
                     <td className="b">B10</td>
@@ -81,7 +81,7 @@ export default function ScreenF1_2_5() {
                     <td>
                       <span className="tag s-info">Đang làm</span> <span className="tag s-danger">Quá hạn</span>
                     </td>
-                    <td className="num danger-t b">−1 phút</td>
+                    <td className="num danger-t b">Trễ 1 phút</td>
                   </tr>
                   <tr className="warn">
                     <td className="b">P02</td>

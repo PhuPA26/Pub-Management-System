@@ -36,9 +36,7 @@ export default function ScreenF1_7_3() {
         </div>
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm nguyên liệu</span>
-          </div>
+          <input className="input" placeholder="Tìm nguyên liệu" />
         </div>
       </div>
       <div className="content stack-lg">
@@ -129,10 +127,11 @@ export default function ScreenF1_7_3() {
                 <td className="num b">1,4 kg</td>
                 <td className="num">532.000</td>
                 <td className="sm">
-                  <span className="tag s-danger">Chờ chủ quán duyệt</span> chưa trừ vào tồn
+                  <span className="tag s-danger">Chờ chủ quán duyệt</span> chưa trừ vào tồn ·{" "}
+                  <span className="tag s-warning">Dưới tối thiểu</span> 1,4 kg &lt; 2 kg
                 </td>
               </tr>
-              <tr>
+              <tr className="warn">
                 <td className="b">Đậu phộng rang túi 500 g</td>
                 <td className="num">12</td>
                 <td className="num">0</td>
@@ -141,7 +140,9 @@ export default function ScreenF1_7_3() {
                 <td className="num">0</td>
                 <td className="num b">6 túi</td>
                 <td className="num">210.000</td>
-                <td className="sm muted">Đã hủy 2 túi hết hạn (HH-20261114-01)</td>
+                <td className="sm">
+                  <span className="tag s-warning">Dưới tối thiểu</span> 6 túi &lt; 12 túi · đã hủy 2 túi hết hạn (HH-20261114-01)
+                </td>
               </tr>
               <tr>
                 <td className="b">

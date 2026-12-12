@@ -16,9 +16,7 @@ export default function ScreenF1_5_5() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Số hóa đơn</span>
-          </div>
+          <input className="input" placeholder="Số hóa đơn" />
         </div>
         <div className="select">Bàn: S07</div>
         <div className="select">Ngày KD 14/11/2026</div>
@@ -133,10 +131,10 @@ export default function ScreenF1_5_5() {
                 In lại 80 mm
               </button>
               <span className="grow" />
-              <button className="btn btn-primary">
+              <Link className="btn btn-primary" to="/man-hinh/F1-5-6" state={{ hoaDonGoc: "HD-20261114-0039" }}>
                 <Icon name="undo-2" />
                 Lập phiếu hoàn tiền
-              </button>
+              </Link>
             </div>
           </div>
         </div>

@@ -1,13 +1,79 @@
+import { useState } from "react";
 import { Icon } from "../shell";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-5.html */
+/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-5.html.
+   Ba tab của khách tại bàn: thực đơn, món đã gọi, gọi thanh toán (YC-KQ-07).
+   Khi có backend: món đã gọi lấy từ order của bàn; gọi thanh toán gửi thông báo cho phục vụ khu và thu ngân. */
 export const meta = { screen: "F1.8.5", frame: "qr", table: "Bàn B05" };
 
+/* Order bàn B05 (khớp F1.2.2): [món, số lượng, trạng thái] */
+const DA_GOI = [
+  ["Bia Hà Nội chai 450 ml", 24, "Đã phục vụ"],
+  ["Khăn lạnh", 4, "Đã phục vụ"],
+  ["Đá viên", 2, "Đã phục vụ"],
+  ["Lẩu thái hải sản", 1, "Đã phục vụ"],
+  ["Gà rang muối (nửa con)", 1, "Đã phục vụ"],
+  ["Nem chua rán", 2, "Đã phục vụ"],
+  ["Ngô chiên bơ", 1, "Đã phục vụ"],
+  ["Ngô chiên bơ", 1, "Đã hủy"],
+  ["Coca-Cola lon", 2, "Chờ xác nhận"],
+];
+const TAG = { "Đã phục vụ": "s-neutral", "Đã hủy": "s-danger", "Chờ xác nhận": "s-warning" };
+
 export default function ScreenF1_8_5() {
+  const [tab, setTab] = useState("thuc-don");
+  const [goiTT, setGoiTT] = useState(false);
+  const tabProps = (k) => ({ href: "#" + k, className: tab === k ? "on" : undefined, onClick: (e) => { e.preventDefault(); setTab(k); } });
   return (
     <>
       <div className="qr-wrap">
         <div className="qr-body">
+          {tab === "da-goi" && (
+            <>
+              <h2>Món đã gọi</h2>
+              <div className="sm muted">Bàn B05 · món chờ xác nhận chưa tính vào tạm tính</div>
+              <div className="checklist">
+                {DA_GOI.map(([n, q, tt], i) => (
+                  <div className="ci" key={n + i}>
+                    <span className={"grow" + (tt === "Đã hủy" ? " muted strike" : "")}><b>{n}</b> × {q}</span>
+                    <span className={"tag " + TAG[tt]}>{tt}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="row between">
+                <span className="muted">Tạm tính (giá đã gồm thuế)</span>
+                <b>1.104.000 đ</b>
+              </div>
+            </>
+          )}
+          {tab === "thanh-toan" && (
+            <>
+              <h2>Gọi thanh toán</h2>
+              <div className="row between">
+                <span className="muted">Tạm tính</span>
+                <b>1.104.000 đ</b>
+              </div>
+              <p className="sm muted">
+                Hóa đơn chính thức do thu ngân lập, đã áp chương trình giảm giá hoặc voucher có lợi nhất cho bạn. Coca-Cola lon × 2
+                đang chờ xác nhận sẽ được tính nếu phục vụ xác nhận.
+              </p>
+              {goiTT ? (
+                <div className="banner b-success">
+                  <Icon name="check-circle-2" />
+                  <div className="grow">
+                    Đã báo phục vụ khu Tầng 1 và thu ngân. Nhân viên sẽ mang hóa đơn đến bàn.{" "}
+                    <a href="#" onClick={(e) => { e.preventDefault(); setGoiTT(false); }}>Hủy yêu cầu</a>
+                  </div>
+                </div>
+              ) : (
+                <button className="btn btn-primary btn-block btn-lg" onClick={() => setGoiTT(true)}>
+                  <Icon name="bell-ring" />
+                  Gọi nhân viên thanh toán
+                </button>
+              )}
+            </>
+          )}
+          {tab === "thuc-don" && (<>
           <div className="row between">
             <div>
               <h2>Thực đơn</h2>
@@ -30,6 +96,7 @@ export default function ScreenF1_8_5() {
             <span className="chip">Hải sản</span>
           </div>
           <h3>Bán chạy</h3>
+          <p className="sm muted mt-2">Món ăn</p>
           <div className="dish">
             <div
               className="ph img"
@@ -161,6 +228,7 @@ export default function ScreenF1_8_5() {
               </div>
             </div>
           </div>
+          <p className="sm muted mt-4">Bia và đồ uống</p>
           <div className="dish">
             <div
               className="ph img"
@@ -205,6 +273,7 @@ export default function ScreenF1_8_5() {
               <Icon name="plus" />
             </span>
           </div>
+          </>)}
         </div>
         <div className="qr-dock">
           <div className="qr-cart">
@@ -214,15 +283,15 @@ export default function ScreenF1_8_5() {
             </span>
           </div>
           <div className="qr-tabs">
-            <a className="on">
+            <a {...tabProps("thuc-don")}>
               <Icon name="book-open" />
               Thực đơn
             </a>{" "}
-            <a>
+            <a {...tabProps("da-goi")}>
               <Icon name="list-checks" />
               Món đã gọi
             </a>{" "}
-            <a>
+            <a {...tabProps("thanh-toan")}>
               <Icon name="receipt" />
               Gọi thanh toán
             </a>

@@ -106,7 +106,7 @@ export default function ScreenF1_1_3() {
                 </div>
                 <div className="tcard t-serving dim">
                   <div className="code">P02</div>
-                  <div className="seat">Phòng VIP</div>
+                  <div className="seat">12 chỗ · phòng VIP</div>
                   <span className="tag s-brand">Đang phục vụ</span>
                   <div className="meta muted">Chỉ quản lý ca</div>
                 </div>
@@ -125,6 +125,14 @@ export default function ScreenF1_1_3() {
               <li>
                 B07 chuyển <span className="tag s-neutral">Chờ dọn</span>, B08 có 5 khách.
               </li>
+            </ul>
+            <div className="banner b-warning mt-3">
+              <Icon name="alert-triangle" />
+              <div className="grow">
+                <b>B08 có 4 chỗ, sau khi gộp là 5 khách.</b> Kê thêm ghế hoặc gộp sang bàn đủ chỗ. Gộp vẫn được vì khách đã ngồi.
+              </div>
+            </div>
+            <ul className="sm mt-2" style={{ margin: "8px 0 0", paddingLeft: "20px", lineHeight: "26px" }}>
               <li>Hóa đơn tạm đã in của B08 (nếu có) bị hủy, thu ngân in lại khi khách thanh toán.</li>
             </ul>
           </div>

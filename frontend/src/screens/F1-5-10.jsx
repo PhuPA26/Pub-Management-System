@@ -56,7 +56,7 @@ export default function ScreenF1_5_10() {
                   <label>
                     Tổng tạm tính tối thiểu <span className="req">*</span>
                   </label>
-                  <div className="input num">1.000.000 đ</div>
+                  <input className="input num" defaultValue="1.000.000 đ" />
                   <span className="hint">Xét trên cả order, kể cả khi tách hóa đơn.</span>
                 </div>
                 <div className="field c6">
@@ -82,15 +82,13 @@ export default function ScreenF1_5_10() {
                     Mức <span className="req">*</span>
                   </label>
                   <div className="row">
-                    <div className="input num">5</div>
+                    <input className="input num" defaultValue="5" />
                     <span className="sm muted">%</span>
                   </div>
                 </div>
                 <div className="field c4">
                   <label>Giảm tối đa</label>
-                  <div className="input num">
-                    <span className="ph-t">Không giới hạn</span>
-                  </div>
+                  <input className="input num" placeholder="Không giới hạn" />
                 </div>
               </div>
               <div className="fs mt-6">
@@ -113,13 +111,13 @@ export default function ScreenF1_5_10() {
                   <label>
                     Từ <span className="req">*</span>
                   </label>
-                  <div className="input">01/10/2026 06:00</div>
+                  <input className="input" defaultValue="01/10/2026 06:00" />
                 </div>
                 <div className="field c6">
                   <label>
                     Đến <span className="req">*</span>
                   </label>
-                  <div className="input">31/12/2026 05:59</div>
+                  <input className="input" defaultValue="31/12/2026 05:59" />
                 </div>
               </div>
               <div className="banner mt-4">

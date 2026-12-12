@@ -1,9 +1,10 @@
-import { Icon } from "../shell";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-3.html */
 export const meta = { screen: "F1.4.3", day: "Chủ nhật 15/11/2026", time: "09:30" };
 
 export default function ScreenF1_4_3() {
+  const { role } = useScreen();
   return (
     <>
       <header className="ph">
@@ -28,7 +29,7 @@ export default function ScreenF1_4_3() {
               </div>
               <div>
                 <div className="k">Người đề nghị</div>
-                <div className="v">Bếp trưởng</div>
+                <div className="v">Hoàng Văn Bình (bếp trưởng)</div>
               </div>
               <div>
                 <div className="k">Lập lúc</div>
@@ -38,7 +39,7 @@ export default function ScreenF1_4_3() {
                 <label>
                   Ngày cần hàng <span className="req">*</span>
                 </label>
-                <div className="input">21/11/2026 (thứ Bảy)</div>
+                <input className="input" defaultValue="21/11/2026 (thứ Bảy)" />
               </div>
             </div>
             <div className="card-b" style={{ paddingTop: "0" }}>
@@ -84,7 +85,7 @@ export default function ScreenF1_4_3() {
                       <td />
                       <td />
                       <td className="num">
-                        <div className="input sm num">0</div>
+                        <input className="input sm num" defaultValue="0" />
                       </td>
                       <td />
                     </tr>
@@ -93,15 +94,26 @@ export default function ScreenF1_4_3() {
               </div>
               <div className="field mt-4">
                 <label>Ghi chú chung</label>
-                <div className="textarea">Theo ghi chú báo cáo ngày 14/11 của quản lý ca.</div>
+                <textarea className="textarea" defaultValue="Theo ghi chú báo cáo ngày 14/11 của quản lý ca." />
               </div>
             </div>
             <div className="card-f">
-              <button className="btn btn-text">Hủy đề nghị</button>
-              <button className="btn btn-primary">
-                <Icon name="package-plus" />
-                Lập phiếu nhập từ đề nghị
-              </button>
+              {role === "kho" ? (
+                <>
+                  <button className="btn btn-text">Hủy đề nghị</button>
+                  <button className="btn btn-primary">
+                    <Icon name="package-plus" />
+                    Lập phiếu nhập từ đề nghị
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="sm muted grow">
+                    <Icon name="hourglass" /> Đã gửi thủ kho. Thủ kho đặt hàng và lập phiếu nhập.
+                  </span>
+                  <button className="btn btn-secondary">Rút lại đề nghị</button>
+                </>
+              )}
             </div>
           </div>
           <div className="card">

@@ -1,9 +1,10 @@
-import { Icon } from "../shell";
+import { Icon, useScreen } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-6.html */
 export const meta = { screen: "F1.4.6", day: "Thứ Hai 16/11/2026", time: "11:05" };
 
 export default function ScreenF1_4_6() {
+  const { role } = useScreen();
   return (
     <>
       <header className="ph">
@@ -69,7 +70,7 @@ export default function ScreenF1_4_6() {
                       <td className="num">48</td>
                       <td className="num">46</td>
                       <td className="num">
-                        <div className="input sm num err">4</div>
+                        <input className="input sm num err" defaultValue="4" />
                       </td>
                       <td>Móp lon</td>
                       <td className="num">36.668 đ</td>
@@ -90,11 +91,19 @@ export default function ScreenF1_4_6() {
               </p>
             </div>
             <div className="card-f">
-              <button className="btn btn-text">Trả lại thủ kho sửa</button>
-              <button className="btn btn-primary">
-                <Icon name="check" />
-                Xác nhận hủy
-              </button>
+              {role === "quanly" ? (
+                <>
+                  <button className="btn btn-text">Trả lại thủ kho sửa</button>
+                  <button className="btn btn-primary">
+                    <Icon name="check" />
+                    Xác nhận hủy
+                  </button>
+                </>
+              ) : (
+                <span className="sm muted">
+                  <Icon name="hourglass" /> Đã gửi, chờ quản lý ca xác nhận. Người lập không tự xác nhận phiếu của mình.
+                </span>
+              )}
             </div>
           </div>
           <div className="card">

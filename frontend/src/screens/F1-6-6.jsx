@@ -1,9 +1,24 @@
+import { useEffect, useState } from "react";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-6.html */
 export const meta = { screen: "F1.6.6", frame: "kiosk", day: "Thứ Bảy 14/11/2026", time: "16:12" };
 
 export default function ScreenF1_6_6() {
+  /* Kết quả chấm hiện 10 giây rồi màn tự quay về form trống cho người tiếp theo (CN-58) */
+  const [kieu, setKieu] = useState("vao");
+  const [hien, setHien] = useState(true);
+  const [con, setCon] = useState(10);
+  const [lan, setLan] = useState(0);
+  const [u, setU] = useState("nam.tv");
+  const [p, setP] = useState("");
+  useEffect(() => {
+    if (!hien) return;
+    if (con <= 0) { setHien(false); setU(""); setP(""); return; }
+    const t = setTimeout(() => setCon((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [hien, con]);
+  const cham = (e) => { e.preventDefault(); if (!u.trim() || !p) return; setLan((n) => n + 1); setHien(true); setCon(10); setP(""); };
   return (
     <>
       <div className="tab-body">
@@ -28,32 +43,32 @@ export default function ScreenF1_6_6() {
               </div>
               <div className="muted mt-2">Giờ hệ thống · Thứ Bảy 14/11/2026</div>
               <div className="seg mt-6">
-                <span className="on">Chấm vào</span>
-                <span>Chấm ra</span>
+                <button type="button" className={kieu === "vao" ? "on" : undefined} aria-pressed={kieu === "vao"} onClick={() => setKieu("vao")}>Chấm vào</button>
+                <button type="button" className={kieu === "ra" ? "on" : undefined} aria-pressed={kieu === "ra"} onClick={() => setKieu("ra")}>Chấm ra</button>
               </div>
-              <div className="stack mt-6" style={{ width: "100%", maxWidth: "360px", textAlign: "left" }}>
+              <form className="stack mt-6" style={{ width: "100%", maxWidth: "360px", textAlign: "left" }} onSubmit={cham}>
                 <div className="field">
                   <label>
                     Tên đăng nhập <span className="req">*</span>
                   </label>
-                  <div className="input">nam.tv</div>
+                  <input className="input" value={u} onChange={(e) => setU(e.target.value)} />
                 </div>
                 <div className="field">
                   <label>
                     Mật khẩu <span className="req">*</span>
                   </label>
-                  <div className="input focus">••••••</div>
+                  <input type="password" className="input" placeholder="••••••" value={p} onChange={(e) => setP(e.target.value)} />
                 </div>
-                <button className="btn btn-primary btn-block btn-lg">
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={!u.trim() || !p}>
                   <Icon name="fingerprint" />
-                  Chấm vào
+                  {kieu === "vao" ? "Chấm vào" : "Chấm ra"}
                 </button>
-              </div>
+              </form>
               <p className="hint mt-4">Chấm bằng tài khoản riêng, theo giờ hệ thống; không sửa được giờ tại máy.</p>
             </div>
           </div>
           <div className="stack-lg">
-            <div className="card" style={{ border: "2px solid var(--warning-line)" }}>
+            {hien ? (<div className="card" style={{ border: "2px solid var(--warning-line)" }} key={lan}>
               <div className="card-b">
                 <div className="row between">
                   <h2>Trần Văn Nam</h2>
@@ -68,8 +83,11 @@ export default function ScreenF1_6_6() {
                   <dd>16:12</dd>
                 </dl>
                 <p className="sm mt-3">Đã chấm vào. App phục vụ của bạn mở quyền khu Tầng 1 từ bây giờ.</p>
+                <p className="cap muted mt-2">Màn quay về sau {con} giây.</p>
               </div>
-            </div>
+            </div>) : (
+              <div className="card"><div className="card-b muted">Mời nhân viên tiếp theo chấm công.</div></div>
+            )}
             <div className="card">
               <div className="card-h">
                 <h3>Vừa chấm</h3>
@@ -102,7 +120,7 @@ export default function ScreenF1_6_6() {
             </div>
             <div className="banner b-info">
               <Icon name="info" />
-              <div className="grow">Quên chấm thì báo quản lý ca bổ sung có lý do. Màn này tự quay về sau 10 giây.</div>
+              <div className="grow">Quên chấm thì báo quản lý ca bổ sung có lý do. Kết quả chấm hiện 10 giây rồi màn tự quay về.</div>
             </div>
           </div>
         </div>

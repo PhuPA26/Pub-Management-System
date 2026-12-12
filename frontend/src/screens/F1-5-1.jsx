@@ -1,9 +1,34 @@
-import { Icon } from "../shell";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { screenPath } from "../data/bfd";
+import { Icon, useScreen } from "../shell";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-1.html */
+/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-1.html.
+   Từ hóa đơn bàn: tách hóa đơn (F1.5.2), thanh toán (F1.5.3); đề nghị giảm giá ngoài chương trình
+   gửi sang hàng đợi duyệt của quản lý ca / chủ quán (F1.5.4, QT-HD-02). */
 export const meta = { screen: "F1.5.1", time: "21:48" };
 
 export default function ScreenF1_5_1() {
+  const { time } = useScreen();
+  const [moDeNghi, setMoDeNghi] = useState(false);
+  const [soTien, setSoTien] = useState("");
+  const [lyDo, setLyDo] = useState("");
+  const [daGui, setDaGui] = useState(null);
+  const tien = Number(soTien.replace(/\D/g, "")) || 0;
+  const tyLe = tien / 1018000;
+  const hopLe = tien > 0 && tien < 1018000 && lyDo.trim();
+  /* Phím tắt (CN-57): F2 chuyển tới danh sách bàn chờ thanh toán, F9 mở màn thanh toán nếu không bị khóa */
+  const navigate = useNavigate();
+  const dsBan = useRef(null);
+  const khoaTT = !!daGui;
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "F2") { e.preventDefault(); dsBan.current && dsBan.current.focus(); }
+      if (e.key === "F9" && !khoaTT) { e.preventDefault(); navigate(screenPath("F1.5.3")); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [khoaTT, navigate]);
   return (
     <>
       <header className="ph">
@@ -21,7 +46,7 @@ export default function ScreenF1_5_1() {
       </header>
       <div className="content">
         <div className="split-3">
-          <div className="list">
+          <div className="list" ref={dsBan} tabIndex={-1} aria-label="Bàn chờ thanh toán">
             <div className="list-h">Bàn chờ thanh toán</div>
             <div className="li on">
               <div className="t1">
@@ -145,9 +170,7 @@ export default function ScreenF1_5_1() {
               <div className="card-b stack">
                 <h3>Tài khoản khách</h3>
                 <div className="row">
-                  <div className="input grow">
-                    <span className="ph-t">Số điện thoại khách</span>
-                  </div>
+                  <input className="input grow" placeholder="Số điện thoại khách" />
                   <button className="btn btn-icon" aria-label="Quét QR thành viên">
                     <Icon name="scan-line" />
                   </button>
@@ -180,10 +203,45 @@ export default function ScreenF1_5_1() {
                     </span>
                   </div>
                 </div>
-                <button className="btn btn-text btn-sm" style={{ alignSelf: "flex-start" }}>
-                  <Icon name="percent" />
-                  Đề nghị giảm giá ngoài chương trình
-                </button>
+                {daGui ? (
+                  <div className="banner b-info">
+                    <Icon name="hourglass" />
+                    <div className="grow">
+                      Đã gửi đề nghị giảm {daGui.tien.toLocaleString("vi-VN")} đ lúc {daGui.luc}, chờ {daGui.nguoiDuyet} duyệt.
+                      Thanh toán sau khi có kết quả.{" "}
+                      <a href="#" onClick={(e) => { e.preventDefault(); setDaGui(null); }}>Rút lại</a>
+                    </div>
+                  </div>
+                ) : moDeNghi ? (
+                  <div className="stack">
+                    <div className="field">
+                      <label htmlFor="dn-tien">Số tiền giảm <span className="req">*</span></label>
+                      <input id="dn-tien" className="input" inputMode="numeric" value={soTien} onChange={(e) => setSoTien(e.target.value)} placeholder="Ví dụ: 50.000" />
+                      {tien > 0 && (
+                        <span className="hint">
+                          {(Math.round(tyLe * 1000) / 10).toLocaleString("vi-VN")}% hóa đơn · {tyLe > 0.2 ? "trên 20% nên chủ quán duyệt" : "đến 20% nên quản lý ca duyệt"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="field">
+                      <label htmlFor="dn-lydo">Lý do <span className="req">*</span></label>
+                      <textarea id="dn-lydo" className="textarea" rows={2} value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="Ví dụ: món ra trễ, khách phàn nàn" />
+                    </div>
+                    <div className="row" style={{ justifyContent: "flex-end" }}>
+                      <button className="btn btn-text btn-sm" onClick={() => setMoDeNghi(false)}>Hủy</button>
+                      <button className="btn btn-primary btn-sm" disabled={!hopLe}
+                        onClick={() => { setDaGui({ tien, luc: time, nguoiDuyet: tyLe > 0.2 ? "chủ quán" : "quản lý ca" }); setMoDeNghi(false); }}>
+                        <Icon name="send" />
+                        Gửi duyệt
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button className="btn btn-text btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setMoDeNghi(true)}>
+                    <Icon name="percent" />
+                    Đề nghị giảm giá ngoài chương trình
+                  </button>
+                )}
               </div>
             </div>
             <div className="card">
@@ -192,14 +250,21 @@ export default function ScreenF1_5_1() {
                   <Icon name="printer" />
                   In hóa đơn tạm 80 mm
                 </button>{" "}
-                <button className="btn btn-secondary btn-block">
+                <Link className="btn btn-secondary btn-block" to={screenPath("F1.5.2")}>
                   <Icon name="split" />
                   Tách hóa đơn
-                </button>{" "}
-                <button className="btn btn-primary btn-block btn-lg">
-                  <Icon name="wallet" />
-                  Thanh toán 1.018.000 đ
-                </button>
+                </Link>{" "}
+                {daGui ? (
+                  <button className="btn btn-primary btn-block btn-lg" disabled title="Đang chờ duyệt giảm giá">
+                    <Icon name="wallet" />
+                    Thanh toán 1.018.000 đ
+                  </button>
+                ) : (
+                  <Link className="btn btn-primary btn-block btn-lg" to={screenPath("F1.5.3")}>
+                    <Icon name="wallet" />
+                    Thanh toán 1.018.000 đ
+                  </Link>
+                )}
               </div>
             </div>
           </div>

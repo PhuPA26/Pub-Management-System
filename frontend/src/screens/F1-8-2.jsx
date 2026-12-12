@@ -1,17 +1,109 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../shell";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-2.html */
 export const meta = { screen: "F1.8.2", frame: "site", member: "Anh Huy" };
 
-const confirmDelete = (e) => {
-  e.preventDefault();
-  window.alert(
-    "Xóa tài khoản sẽ hủy toàn bộ điểm và voucher. Hóa đơn cũ được giữ nhưng không còn gắn với số điện thoại của bạn. Nhập mật khẩu để xác nhận.",
+/* Hóa đơn gắn tài khoản, khớp sổ điểm (1 điểm / 10.000 đ) */
+const HOA_DON = [
+  { so: "HD-20261114-0028", ngay: "14/11/2026", cho: "Sân", tien: "642.000 đ", diem: "+64" },
+  { so: "HD-20261107-0031", ngay: "07/11/2026", cho: "Tầng 1", tien: "1.036.000 đ", diem: "+103" },
+  { so: "HD-20261024-0018", ngay: "24/10/2026", cho: "Phòng P03", tien: "1.630.000 đ", diem: "+163", ghi: "kèm phí trang trí, không tính điểm phần này" },
+];
+
+function DoiMatKhau({ onXong }) {
+  const [cu, setCu] = useState("");
+  const [moi, setMoi] = useState("");
+  const [lai, setLai] = useState("");
+  const loi = !moi ? "" : moi.length < 8 ? "Mật khẩu mới cần ít nhất 8 ký tự." : lai && lai !== moi ? "Nhập lại không khớp." : moi === cu ? "Mật khẩu mới phải khác mật khẩu hiện tại." : "";
+  const [xong, setXong] = useState(false);
+  if (xong)
+    return (
+      <div className="banner b-success">
+        <Icon name="check-circle-2" />
+        <div className="grow">Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.</div>
+        <button className="btn btn-text btn-sm" onClick={onXong}>Đóng</button>
+      </div>
+    );
+  return (
+    <div className="form-grid">
+      <div className="field c4">
+        <label>Mật khẩu hiện tại <span className="req">*</span></label>
+        <input className="input" type="password" value={cu} onChange={(e) => setCu(e.target.value)} />
+      </div>
+      <div className="field c4">
+        <label>Mật khẩu mới <span className="req">*</span></label>
+        <input className="input" type="password" value={moi} onChange={(e) => setMoi(e.target.value)} />
+      </div>
+      <div className="field c4">
+        <label>Nhập lại mật khẩu mới <span className="req">*</span></label>
+        <input className="input" type="password" value={lai} onChange={(e) => setLai(e.target.value)} />
+      </div>
+      {loi && (
+        <p className="errmsg c12">
+          <Icon name="alert-circle" />
+          {loi}
+        </p>
+      )}
+      <div className="c12 row">
+        <span className="grow" />
+        <button className="btn btn-text" onClick={onXong}>Hủy</button>
+        <button className="btn btn-primary" disabled={!cu || !moi || lai !== moi || !!loi} onClick={() => setXong(true)}>
+          Đổi mật khẩu
+        </button>
+      </div>
+    </div>
   );
-};
+}
+
+function XoaTaiKhoan({ onXong }) {
+  const [mk, setMk] = useState("");
+  const [hieu, setHieu] = useState(false);
+  const [xong, setXong] = useState(false);
+  if (xong)
+    return (
+      <div className="banner b-danger">
+        <Icon name="user-x" />
+        <div className="grow">Đã gửi yêu cầu xóa tài khoản. Điểm và voucher bị hủy; hóa đơn cũ được giữ nhưng bỏ gắn số điện thoại.</div>
+      </div>
+    );
+  return (
+    <div>
+      <div className="banner b-warning">
+        <Icon name="alert-triangle" />
+        <div className="grow">
+          Xóa tài khoản sẽ hủy toàn bộ <b>270 điểm</b> và <b>3 voucher</b>. Hóa đơn cũ được giữ nhưng không còn gắn với
+          số điện thoại của bạn.
+        </div>
+      </div>
+      <div className="form-grid mt-3">
+        <div className="field c6">
+          <label>Nhập mật khẩu để xác nhận <span className="req">*</span></label>
+          <input className="input" type="password" value={mk} onChange={(e) => setMk(e.target.value)} />
+        </div>
+        <label className="c12 row sm">
+          <input type="checkbox" checked={hieu} onChange={(e) => setHieu(e.target.checked)} /> Tôi hiểu điểm và voucher sẽ mất, không khôi phục được
+        </label>
+        <div className="c12 row">
+          <span className="grow" />
+          <button className="btn btn-text" onClick={onXong}>Giữ tài khoản</button>
+          <button className="btn btn-danger" disabled={!mk || !hieu} onClick={() => setXong(true)}>
+            Xóa tài khoản
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ScreenF1_8_2() {
+  const [tab, setTab] = useState("diem");
+  const [mo, setMo] = useState("");
+  const chon = (k) => (e) => {
+    e.preventDefault();
+    setMo(k);
+  };
   return (
     <>
       <div className="site-in acc">
@@ -45,11 +137,11 @@ export default function ScreenF1_8_2() {
               <Icon name="calendar-check" />
               Đặt bàn của tôi
             </Link>{" "}
-            <a href="#">
+            <a href="#doi-mat-khau" className={mo === "doi-mk" ? "on" : undefined} onClick={chon("doi-mk")}>
               <Icon name="key-round" />
               Đổi mật khẩu
             </a>{" "}
-            <a href="#" id="del-acc" style={{ color: "var(--danger)" }} onClick={confirmDelete}>
+            <a href="#xoa-tai-khoan" style={{ color: "var(--danger)" }} onClick={chon("xoa")}>
               <Icon name="user-x" />
               Xóa tài khoản
             </a>
@@ -66,6 +158,16 @@ export default function ScreenF1_8_2() {
               Đặt bàn
             </Link>
           </div>
+          {mo && (
+            <div className="card mb-4" style={{ marginBottom: "16px" }}>
+              <div className="card-h">
+                <h3>{mo === "doi-mk" ? "Đổi mật khẩu" : "Xóa tài khoản"}</h3>
+              </div>
+              <div className="card-b">
+                {mo === "doi-mk" ? <DoiMatKhau onXong={() => setMo("")} /> : <XoaTaiKhoan onXong={() => setMo("")} />}
+              </div>
+            </div>
+          )}
           <div className="grid g3">
             <div className="card kpi">
               <div className="k">Điểm hiện có</div>
@@ -109,10 +211,41 @@ export default function ScreenF1_8_2() {
           <div className="card mt-4">
             <div className="card-h">
               <div className="tabs" style={{ border: "0" }}>
-                <span className="tab on">Sổ điểm</span>
-                <span className="tab">Hóa đơn</span>
+                <button className={"tab" + (tab === "diem" ? " on" : "")} onClick={() => setTab("diem")}>Sổ điểm</button>
+                <button className={"tab" + (tab === "hd" ? " on" : "")} onClick={() => setTab("hd")}>Hóa đơn</button>
               </div>
             </div>
+            {tab === "hd" ? (
+              <div className="card-b">
+                <div className="tbl-wrap">
+                  <table className="tbl">
+                    <thead>
+                      <tr>
+                        <th>Ngày</th>
+                        <th>Số hóa đơn</th>
+                        <th>Chỗ ngồi</th>
+                        <th className="num">Thanh toán</th>
+                        <th className="num">Điểm</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {HOA_DON.map((h) => (
+                        <tr key={h.so}>
+                          <td>{h.ngay}</td>
+                          <td className="b">
+                            {h.so} {h.ghi && <div className="cap muted">{h.ghi}</div>}
+                          </td>
+                          <td>{h.cho}</td>
+                          <td className="num">{h.tien}</td>
+                          <td className="num success-t b">{h.diem}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="hint mt-3">Chỉ hiện hóa đơn đã gắn số điện thoại của bạn trong 12 tháng.</p>
+              </div>
+            ) : (
             <div className="card-b">
               <div className="tbl-wrap">
                 <table className="tbl">
@@ -127,7 +260,7 @@ export default function ScreenF1_8_2() {
                   <tbody>
                     <tr>
                       <td>14/11/2026</td>
-                      <td>Hóa đơn HD-20261114-0012 · Sân</td>
+                      <td>Hóa đơn HD-20261114-0028 · Sân</td>
                       <td className="num">642.000 đ</td>
                       <td className="num success-t b">+64</td>
                     </tr>
@@ -159,6 +292,7 @@ export default function ScreenF1_8_2() {
                 <a href="#">Xem toàn bộ sổ điểm 12 tháng</a>
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>

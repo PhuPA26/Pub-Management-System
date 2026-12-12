@@ -23,9 +23,7 @@ export default function ScreenF1_4_11() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <div className="input">
-            <span className="ph-t">Tìm nguyên liệu</span>
-          </div>
+          <input className="input" placeholder="Tìm nguyên liệu" />
         </div>
         <div className="chips">
           <span className="chip on">Tất cả</span>
@@ -145,7 +143,7 @@ export default function ScreenF1_4_11() {
           </table>
         </div>
         <p className="hint">
-          Số liệu bia lúc 18:44 khớp mẫu 01: 240 tồn đầu + 120 nhập − 26 đã trừ theo hóa đơn = 334; các bàn đang giữ 66.
+          Bia Hà Nội lúc 18:44: 240 tồn đầu + 120 nhập − 26 đã trừ theo hóa đơn = 334; các bàn đang giữ 66.
         </p>
       </div>
     </>

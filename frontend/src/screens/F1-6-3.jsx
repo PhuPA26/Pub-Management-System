@@ -116,9 +116,7 @@ export default function ScreenF1_6_3() {
             <div className="card-b stack">
               <div className="field">
                 <label>Khu vực hiện tại</label>
-                <div className="input" style={{ background: "var(--bg)" }}>
-                  Tầng 2
-                </div>
+                <input className="input" style={{ background: "var(--bg)" }} defaultValue="Tầng 2" />
               </div>
               <div className="field">
                 <label>
@@ -140,7 +138,7 @@ export default function ScreenF1_6_3() {
                 <label>
                   Lý do <span className="req">*</span>
                 </label>
-                <div className="textarea">Tầng 2 chỉ còn 1 phòng có khách, sân đang đông</div>
+                <textarea className="textarea" defaultValue="Tầng 2 chỉ còn 1 phòng có khách, sân đang đông" />
               </div>
               <p className="hint">
                 Từ 20:15, app của Hà chỉ hiện bàn khu Sân và nhận thông báo của sân. Phòng tầng 2 còn khách cần giao cho

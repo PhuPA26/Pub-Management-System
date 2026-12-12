@@ -10,11 +10,15 @@ export const meta = { screen: "F1.0.1", frame: "bare" };
 
 const keysOf = (kind) => Object.keys(ROLES).filter((k) => ROLES[k].kind === kind);
 const crewOf = (k) => (ROLES[k].crew || []).map((c) => c.split("|"));
+/* Người trực mặc định của máy; máy chấm công không có người trực */
+const firstCrew = (k) => (crewOf(k)[0] || [""])[0];
 
 export default function ScreenF1_0_1() {
   const navigate = useNavigate();
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
   const showPw = hash === "#doi-mat-khau";
+  /* Màn người dùng định mở trước khi bị yêu cầu đăng nhập (xem shell/NoAccess.jsx) */
+  const tiepTheo = state && state.from;
 
   const [kind, setKind] = useState("personal");
   const [u, setU] = useState("");
@@ -24,16 +28,30 @@ export default function ScreenF1_0_1() {
   const [busy, setBusy] = useState(false);
   const stations = keysOf("station");
   const [st, setSt] = useState(stations[0]);
-  const [sd, setSd] = useState(crewOf(stations[0])[0][0]);
+  const [sd, setSd] = useState(firstCrew(stations[0]));
   const [pwOk, setPwOk] = useState(false);
+  const [pwCu, setPwCu] = useState("");
+  const [pwMoi, setPwMoi] = useState("");
+  const [pwLai, setPwLai] = useState("");
+  const [pwErr, setPwErr] = useState("");
+  /* Kiểm ở giao diện; kiểm mật khẩu hiện tại đúng hay sai là việc của máy chủ */
+  const pwLoi =
+    pwMoi.length < 8 ? "Mật khẩu mới cần ít nhất 8 ký tự."
+    : !/[a-zA-Z]/.test(pwMoi) || !/\d/.test(pwMoi) ? "Mật khẩu mới cần có cả chữ và số."
+    : pwMoi === pwCu ? "Mật khẩu mới phải khác mật khẩu cũ."
+    : pwLai !== pwMoi ? "Nhập lại mật khẩu mới chưa khớp."
+    : "";
 
   const go = (k, duty) => {
     store.set("sq-role", k);
     if (duty) store.set("sq-duty-" + k, duty);
-    navigate(screenPath(ROLES[k].home));
+    /* Về màn định mở nếu tài khoản mới được dùng màn đó, nếu không thì về màn chính */
+    const ok = tiepTheo && ROLES[k].leaves.includes(tiepTheo);
+    navigate(screenPath(ok ? tiepTheo : ROLES[k].home));
   };
   const loginPersonal = async (e) => {
     e.preventDefault();
+    if (!u.trim() || !p) return setErr(!u.trim() ? "Nhập tên đăng nhập." : "Nhập mật khẩu.");
     setBusy(true);
     try {
       const r = await authApi.dangNhap(u, p);
@@ -76,40 +94,40 @@ export default function ScreenF1_0_1() {
           <div className="lg-panel">
             <h1 className="mt-4">Đăng nhập</h1>
             <p className="muted mt-2">
-              Dành cho nhân viên quán. Khách hàng thành viên vui lòng <Link to="/man-hinh/F1-8-1#dang-nhap">đăng nhập tại đây</Link>.
+              Dành cho nhân viên quán. Khách hàng Sông Quê Club vui lòng <Link to="/man-hinh/F1-8-1#dang-nhap">đăng nhập tại đây</Link>.
             </p>
             <div className="seg seg-full mt-4">
-              <span className={kind === "personal" ? "on" : undefined} onClick={() => setKind("personal")}>
+              <button type="button" aria-pressed={kind === "personal"} className={kind === "personal" ? "on" : undefined} onClick={() => setKind("personal")}>
                 <Icon name="user-round" className="ic-xs" />Tài khoản cá nhân
-              </span>
-              <span className={kind === "station" ? "on" : undefined} onClick={() => setKind("station")}>
+              </button>
+              <button type="button" aria-pressed={kind === "station"} className={kind === "station" ? "on" : undefined} onClick={() => setKind("station")}>
                 <Icon name="monitor" className="ic-xs" />Máy của quán
-              </span>
+              </button>
             </div>
 
             {kind === "personal" ? (
-              <form className="stack mt-4" autoComplete="off" onSubmit={loginPersonal}>
+              <form key="personal" className="stack mt-4" autoComplete="off" onSubmit={loginPersonal}>
                 <p className="sm muted">
                   Chủ quán, quản lý ca và từng nhân viên có tài khoản riêng. Bếp trưởng làm việc quản lý bếp trên tài khoản này. Nhân viên đăng nhập để xem lịch làm, giờ công và lỗi của mình.
                 </p>
                 <div className="field">
                   <label htmlFor="u">Tên đăng nhập</label>
-                  <div className="in-ic"><Icon name="user-round" /><input id="u" placeholder="Ví dụ: nam.tv" value={u} onChange={(e) => setU(e.target.value)} /></div>
+                  <div className="in-ic"><Icon name="user-round" /><input id="u" placeholder="Ví dụ: nam.tv" value={u} onChange={(e) => { setU(e.target.value); setErr(""); }} /></div>
                 </div>
                 <div className="field">
                   <label htmlFor="p">Mật khẩu</label>
-                  <div className="in-ic"><Icon name="lock-keyhole" /><input id="p" type="password" placeholder="••••••••" value={p} onChange={(e) => setP(e.target.value)} /></div>
+                  <div className="in-ic"><Icon name="lock-keyhole" /><input id="p" type="password" placeholder="••••••••" value={p} onChange={(e) => { setP(e.target.value); setErr(""); }} /></div>
                 </div>
                 {err && <div className="errmsg"><Icon name="alert-circle" /><span>{err}</span></div>}
                 <div className="row between sm">
-                  <span className="check on">Ghi nhớ đăng nhập</span>
+                  <label className="row sm" style={{ gap: "6px" }}><input type="checkbox" defaultChecked /> Ghi nhớ đăng nhập</label>
                   <a href="#" onClick={(e) => { e.preventDefault(); setForgot(true); }}>Quên mật khẩu?</a>
                 </div>
                 <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>Đăng nhập</button>
                 {forgot && <p className="hint">Liên hệ chủ quán để cấp lại mật khẩu.</p>}
               </form>
             ) : (
-              <form className="stack mt-4" autoComplete="off" onSubmit={loginStation}>
+              <form key="station" className="stack mt-4" autoComplete="off" onSubmit={loginStation}>
                 <p className="sm muted">
                   Máy đặt tại quán đăng nhập một lần bằng tài khoản của máy. Mỗi ca, người nhận máy chọn tên mình để hệ thống ghi đúng người thao tác.
                 </p>
@@ -117,27 +135,31 @@ export default function ScreenF1_0_1() {
                   <label htmlFor="st">Máy</label>
                   <div className="in-ic">
                     <Icon name="monitor" />
-                    <select id="st" value={st} onChange={(e) => { setSt(e.target.value); setSd(crewOf(e.target.value)[0][0]); }}>
+                    <select id="st" value={st} onChange={(e) => { setSt(e.target.value); setSd(firstCrew(e.target.value)); }}>
                       {stations.map((k) => <option key={k} value={k}>{ROLES[k].label} ({ROLES[k].user})</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="field">
                   <label htmlFor="sp">Mật khẩu của máy</label>
-                  <div className="in-ic"><Icon name="lock-keyhole" /><input id="sp" type="password" defaultValue="••••••••" /></div>
+                  <div className="in-ic"><Icon name="lock-keyhole" /><input id="sp" type="password" placeholder="••••••••" /></div>
                   <span className="hint">Do chủ quán cấp cho từng máy.</span>
                 </div>
-                <div className="field">
-                  <label htmlFor="sd">Người trực máy</label>
-                  <div className="in-ic">
-                    <Icon name="user-check" />
-                    <select id="sd" value={sd} onChange={(e) => setSd(e.target.value)}>
-                      {crewOf(st).map(([n, t]) => <option key={n} value={n}>{n} · {t}</option>)}
-                    </select>
+                {crewOf(st).length ? (
+                  <div className="field">
+                    <label htmlFor="sd">Người trực máy</label>
+                    <div className="in-ic">
+                      <Icon name="user-check" />
+                      <select id="sd" value={sd} onChange={(e) => setSd(e.target.value)}>
+                        {crewOf(st).map(([n, t]) => <option key={n} value={n}>{n} · {t}</option>)}
+                      </select>
+                    </div>
+                    <span className="hint">Lấy theo lịch ca hôm nay; đổi được ngay trên máy khi giao ca (nhập PIN cá nhân).</span>
                   </div>
-                  <span className="hint">Lấy theo lịch ca hôm nay; đổi được ngay trên máy khi giao ca.</span>
-                </div>
-                <div className="row sm"><span className="check on">Giữ đăng nhập trên máy này</span></div>
+                ) : (
+                  <p className="hint">Máy này không có người trực: mỗi nhân viên chấm công bằng tài khoản cá nhân của mình.</p>
+                )}
+                <div className="row sm"><label className="row" style={{ gap: "6px" }}><input type="checkbox" defaultChecked /> Giữ đăng nhập trên máy này</label></div>
                 <button className="btn btn-primary btn-block btn-lg" type="submit">Mở máy</button>
               </form>
             )}
@@ -153,37 +175,44 @@ export default function ScreenF1_0_1() {
                     <Icon name={ROLES[k].icon} />
                     <span>
                       {ROLES[k].label}
-                      <small>{kind === "personal" ? ROLES[k].user + " · " + ROLES[k].who.name : "Người trực: " + ROLES[k].who.name}</small>
+                      <small>{kind === "personal" ? ROLES[k].user + " · " + ROLES[k].who.name : ROLES[k].crew ? "Người trực: " + ROLES[k].who.name : ROLES[k].user}</small>
                     </span>
                   </button>
                 ))}
               </div>
             </div>
-            <Link to="/man-hinh/F1-6-6" className="row sm mt-4" style={{ textDecoration: "none" }}>
+            {/* Máy chấm công cũng đăng nhập bằng tài khoản máy (may.chamcong), không mở thẳng */}
+            <a href="#" className="row sm mt-4" style={{ textDecoration: "none" }} onClick={(e) => { e.preventDefault(); setKind("station"); setSt("chamcong"); setSd(""); }}>
               <Icon name="fingerprint" />Mở máy chấm công tại quầy
-            </Link>
+            </a>
           </div>
 
           <div className="pw-panel" id="doi-mat-khau">
             <h1 className="mt-4">Đổi mật khẩu</h1>
             <p className="muted mt-2">Lần đầu đăng nhập bằng mật khẩu chủ quán cấp, bạn cần đổi sang mật khẩu riêng.</p>
-            <form className="stack mt-6" autoComplete="off" onSubmit={async (e) => { e.preventDefault(); await authApi.doiMatKhau("", ""); setPwOk(true); }}>
+            <form className="stack mt-6" autoComplete="off" onSubmit={async (e) => {
+              e.preventDefault();
+              if (pwLoi) return;
+              try { await authApi.doiMatKhau(pwCu, pwMoi); setPwOk(true); setPwErr(""); }
+              catch (ex) { setPwErr(ex.message || "Không đổi được mật khẩu."); }
+            }}>
               <div className="field">
-                <label>Mật khẩu hiện tại</label>
-                <div className="in-ic"><Icon name="lock-keyhole" /><input type="password" defaultValue="12345678" /></div>
+                <label htmlFor="pw-cu">Mật khẩu hiện tại</label>
+                <div className="in-ic"><Icon name="lock-keyhole" /><input id="pw-cu" type="password" value={pwCu} onChange={(e) => setPwCu(e.target.value)} /></div>
               </div>
               <div className="field">
-                <label>Mật khẩu mới</label>
-                <div className="in-ic"><Icon name="key-round" /><input type="password" defaultValue="songque2026" /></div>
+                <label htmlFor="pw-moi">Mật khẩu mới</label>
+                <div className="in-ic"><Icon name="key-round" /><input id="pw-moi" type="password" value={pwMoi} onChange={(e) => setPwMoi(e.target.value)} /></div>
                 <span className="hint">Ít nhất 8 ký tự, có cả chữ và số, khác mật khẩu cũ.</span>
               </div>
               <div className="field">
-                <label>Nhập lại mật khẩu mới</label>
-                <div className="in-ic"><Icon name="key-round" /><input type="password" defaultValue="songque2026" /></div>
+                <label htmlFor="pw-lai">Nhập lại mật khẩu mới</label>
+                <div className="in-ic"><Icon name="key-round" /><input id="pw-lai" type="password" value={pwLai} onChange={(e) => setPwLai(e.target.value)} /></div>
               </div>
+              {(pwLoi || pwErr) && (pwMoi || pwErr) && <div className="errmsg"><Icon name="alert-circle" /><span>{pwErr || pwLoi}</span></div>}
               <div className="row" style={{ gap: "10px" }}>
                 <a className="btn btn-secondary" href="#" onClick={(e) => { e.preventDefault(); navigate(-1); }}>Hủy</a>
-                <button className="btn btn-primary grow" type="submit">Lưu mật khẩu mới</button>
+                <button className="btn btn-primary grow" type="submit" disabled={!pwCu || !!pwLoi}>Lưu mật khẩu mới</button>
               </div>
               {pwOk && (
                 <div className="banner b-success">

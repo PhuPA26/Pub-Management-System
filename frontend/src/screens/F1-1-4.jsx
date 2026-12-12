@@ -91,7 +91,7 @@ export default function ScreenF1_1_4() {
                       </td>
                       <td className="num">2</td>
                     </tr>
-                    <tr>
+                    <tr className="sel">
                       <td className="b">Khăn lạnh</td>
                       <td>
                         <span className="tag s-neutral">Đã phục vụ</span>

@@ -31,7 +31,7 @@ export default function ScreenF1_8_7() {
                 <label>
                   Tích điểm <span className="req">*</span>
                 </label>
-                <div className="input">10.000 đ = 1 điểm</div>
+                <input className="input" defaultValue="10.000 đ = 1 điểm" />
                 <span className="hint">Tính trên tiền món sau giảm và phụ thu, không tính phí decor</span>
               </div>
               <div className="field c3">
@@ -51,7 +51,7 @@ export default function ScreenF1_8_7() {
                 <label>
                   Ngày hiệu lực <span className="req">*</span>
                 </label>
-                <div className="input">01/01/2027</div>
+                <input className="input" defaultValue="01/01/2027" />
               </div>
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function ScreenF1_8_7() {
                   <tr>
                     <td className="b">Bạc</td>
                     <td className="num">
-                      <div className="input sm num">5.000.000</div>
+                      <input className="input sm num" defaultValue="5.000.000" />
                     </td>
                     <td>
                       <span className="tag s-brand">Có</span>
@@ -109,7 +109,7 @@ export default function ScreenF1_8_7() {
                   <tr className="new">
                     <td className="b">Vàng</td>
                     <td className="num">
-                      <div className="input sm num">20.000.000</div>
+                      <input className="input sm num" defaultValue="20.000.000" />
                     </td>
                     <td>
                       <span className="tag s-brand">Có</span>
