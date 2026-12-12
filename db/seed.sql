@@ -99,9 +99,9 @@ INSERT INTO ban (id, ma, khu_vuc_id, so_cho, ma_qr) VALUES
 (27, 'P01', 3, 10, 'QR-' || hex(randomblob(6))), (28, 'P02', 3, 12, 'QR-' || hex(randomblob(6))),
 (29, 'P03', 3, 10, 'QR-' || hex(randomblob(6))), (30, 'P04', 3, 8, 'QR-' || hex(randomblob(6)));
 
--- Bàn ghép được (giả định), lưu cả hai chiều
+-- Bàn ghép được (giả định), lưu một chiều (bàn id nhỏ trước); v_ban_lien_ke cho đủ hai chiều
 INSERT INTO ban_lien_ke (ban_id, ban_lien_ke_id) VALUES
-(5, 6), (6, 5), (13, 14), (14, 13), (17, 18), (18, 17);
+(5, 6), (13, 14), (17, 18);
 
 -- Nhân viên có tên trong biểu mẫu (13 trong 23 người). Chủ quán và bếp trưởng
 -- không có tên trong biểu mẫu nên dùng tên giả định.
@@ -196,8 +196,9 @@ INSERT INTO mon (id, ma, ten, nhom_mon_id, don_vi_ban, noi_che_bien, thoi_gian_c
 (11, 'D030', 'Đá viên',                 7, 'xô',  'Bar',       3,  0),
 (12, 'D031', 'Khăn lạnh',               7, 'cái', 'Bar',       3,  0);
 
+-- Lập phiếu nháp, ghi giá, rồi chủ quán ban hành (phiếu đã ban hành không thêm, sửa dòng giá)
 INSERT INTO phieu_ban_hanh_gia (id, so_phieu, hieu_luc_tu, nguoi_lap_id, trang_thai, ghi_chu) VALUES
-(1, 'BHG-20261101-01', '2026-11-01 00:00:00', 1, 'Đã ban hành', 'Bảng giá tháng 11/2026');   -- chủ quán ban hành
+(1, 'BHG-20261101-01', '2026-11-01 00:00:00', 1, 'Nháp', 'Bảng giá tháng 11/2026');
 
 INSERT INTO gia_ban (phieu_ban_hanh_gia_id, mon_id, gia)
 SELECT 1, id, gia FROM (
@@ -206,6 +207,8 @@ SELECT 1, id, gia FROM (
     UNION ALL SELECT 5, 150000 UNION ALL SELECT 6, 120000 UNION ALL SELECT 7, 280000
     UNION ALL SELECT 8, 18000  UNION ALL SELECT 9, 15000  UNION ALL SELECT 10, 20000
     UNION ALL SELECT 11, 10000 UNION ALL SELECT 12, 3000);
+
+UPDATE phieu_ban_hanh_gia SET trang_thai = 'Đã ban hành' WHERE id = 1;   -- chủ quán ban hành
 
 -- Kho. Ngưỡng cận hạn theo QT-KH-09; mức tối thiểu và giá vốn chưa có trong biểu mẫu là giả định.
 INSERT INTO nguyen_lieu (id, ma, ten, loai, dvt_kho, ton_toi_thieu, kiem_ke_hang_ngay, nguong_can_han_ngay) VALUES
@@ -527,7 +530,8 @@ UPDATE dong_order SET trang_thai = 'Đã xong', thoi_diem_bat_dau = '2026-11-14 
 INSERT INTO huy_mon (id, dong_order_id, so_luong, giai_doan, ly_do, nguoi_de_nghi_id, thoi_diem_de_nghi, trang_thai) VALUES
 (1, 8, 1, 'Sau chế biến', 'Khách gọi trùng, món đã làm xong khi phát hiện', 7, '2026-11-14 20:22:00', 'Chờ duyệt');
 UPDATE huy_mon SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-14 20:22:00' WHERE id = 1;
-UPDATE dong_order SET so_luong_huy = 1, trang_thai = 'Hủy sau chế biến' WHERE id = 8;
+-- Trigger đã cộng dong_order.so_luong_huy = 1 theo huy_mon; dòng chuyển Hủy sau chế biến
+UPDATE dong_order SET trang_thai = 'Hủy sau chế biến' WHERE id = 8;
 -- Lượng giữ chuyển thành xuất hao hụt: cập nhật giữ tồn TRƯỚC, rồi mới ghi sổ cái
 UPDATE giu_ton SET luong_da_xuat = 0.1 WHERE dong_order_id = 8 AND nguyen_lieu_id = 4;
 INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von, huy_mon_id, nhan_vien_id)
@@ -547,8 +551,8 @@ INSERT INTO nhat_ky_goi_bi_chan (ngay_kd, thoi_diem, don_goi_mon_id, mon_id, so_
 ('2026-11-14', '2026-11-14 20:38:00', 1, 5, 1, 0, 'Phục vụ', 7);
 
 -- 21:44 Khách trả 3 chai bia chưa mở (giao dịch 7.4)
+-- Trigger cộng dong_order.so_luong_tra_lai = 3 theo tra_lai_do_uong
 INSERT INTO tra_lai_do_uong (dong_order_id, so_luong, thoi_diem, nguoi_ghi_id) VALUES (1, 3, '2026-11-14 21:44:00', 7);
-UPDATE dong_order SET so_luong_tra_lai = 3 WHERE id = 1;
 UPDATE giu_ton SET luong_da_tra = 3 WHERE dong_order_id = 1 AND nguyen_lieu_id = 1;
 
 -- 21:45 Phục vụ yêu cầu thanh toán; 21:46 thu ngân lập hóa đơn tạm (giao dịch 7.6)
@@ -618,12 +622,12 @@ INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_l
 -- Ca A: tiền đầu ca 2.000.000 và giờ chốt là giả định.
 -- Số hệ thống, tiền mặt hệ thống và chênh lệch đọc qua v_dong_chot_ca, v_phieu_chot_ca:
 -- ca A tiền mặt 3.500.000, ca B tiền mặt hệ thống 19.700.000, thực tế 19.680.000 (thiếu 20.000).
+-- Phiếu lập ở Chờ nhận, ghi các dòng, rồi quản lý ca nhận (phiếu đã nhận không sửa).
 INSERT INTO phieu_chot_ca (id, so_phieu, phan_ca_id, ngay_kd, tien_dau_ca, so_hoa_don,
-                           ly_do_chenh_lech, da_bao_chu_quan, thoi_diem_chot, nguoi_nhan_id, thoi_diem_nhan, trang_thai) VALUES
-(1, 'CC-20261114-01', 10, '2026-11-14', 2000000, 14, NULL, 0,
-    '2026-11-14 16:05:00', 3, '2026-11-14 16:10:00', 'Đã nhận'),
+                           ly_do_chenh_lech, da_bao_chu_quan, thoi_diem_chot) VALUES
+(1, 'CC-20261114-01', 10, '2026-11-14', 2000000, 14, NULL, 0, '2026-11-14 16:05:00'),
 (2, 'CC-20261114-02', 12, '2026-11-14', 2000000, 48, 'Thiếu 20.000 đồng, nghi trả thừa tiền lẻ giờ cao điểm', 0,
-    '2026-11-15 00:40:00', 2, '2026-11-15 00:40:00', 'Đã nhận');
+    '2026-11-15 00:40:00');
 INSERT INTO dong_chot_ca (phieu_chot_ca_id, phuong_thuc_tt_id, thu_hoa_don, hoan_tien, thu_coc, hoan_coc, so_thuc_te) VALUES
 (1, 1, 1500000,  0,      0, 0, 3500000),
 (1, 2, 5550000,  0,      0, 0, 5550000),
@@ -631,6 +635,8 @@ INSERT INTO dong_chot_ca (phieu_chot_ca_id, phuong_thuc_tt_id, thu_hoa_don, hoan
 (2, 1, 17850000, 150000, 0, 0, 19680000),
 (2, 2, 21400000, 0,      0, 0, 21400000),
 (2, 3, 1900000,  0,      0, 0, 1900000);
+UPDATE phieu_chot_ca SET trang_thai = 'Đã nhận', nguoi_nhan_id = 3, thoi_diem_nhan = '2026-11-14 16:10:00' WHERE id = 1;
+UPDATE phieu_chot_ca SET trang_thai = 'Đã nhận', nguoi_nhan_id = 2, thoi_diem_nhan = '2026-11-15 00:40:00' WHERE id = 2;
 
 -- Kiểm kê cuối ngày lúc 00:50 ngày 15/11, thuộc ngày kinh doanh 14/11 (mẫu 02 §3).
 -- ton_so_sach là số chụp theo biểu mẫu (cả ngày), không phải số trong seed.
@@ -659,13 +665,16 @@ SELECT '2026-11-15 00:55:00', '2026-11-14', 1, 'BHN-260926', 'Điều chỉnh', 
 
 -- 00:55 Chốt báo cáo ngày 14/11 (mẫu 05). Số liệu chụp theo biểu mẫu.
 -- gia_tri_huy_mon theo giá bán như mẫu 05; các khoản hủy kho, kiểm kê theo giá vốn.
+-- Báo cáo lập ở Chưa chốt, ghi số liệu theo phương thức, rồi mới chốt (báo cáo đã chốt không sửa).
 INSERT INTO bao_cao_ngay (ngay_kd, trang_thai, so_hoa_don, luot_khach, tam_tinh, giam_gia, phu_thu, phi_decor, hoan_tien,
                           coc_bi_giu, gia_tri_huy_mon, gia_tri_huy_kho, gia_tri_chenh_kiem_ke,
-                          chenh_lech_chot_ca, thoi_diem_chot, nguoi_chot_id) VALUES
-('2026-11-14', 'Đã chốt', 62, 218, 49060000, 1240000, 980000, 0, 150000, 0,
- 410000, 126000, -252444, -20000, '2026-11-15 00:55:00', 2);
+                          chenh_lech_chot_ca) VALUES
+('2026-11-14', 'Chưa chốt', 62, 218, 49060000, 1240000, 980000, 0, 150000, 0,
+ 410000, 126000, -252444, -20000);
 INSERT INTO bao_cao_ngay_pttt (ngay_kd, phuong_thuc_tt_id, so_tien) VALUES
 ('2026-11-14', 1, 19200000), ('2026-11-14', 2, 26950000), ('2026-11-14', 3, 2500000);
+UPDATE bao_cao_ngay SET trang_thai = 'Đã chốt', thoi_diem_chot = '2026-11-15 00:55:00', nguoi_chot_id = 2
+ WHERE ngay_kd = '2026-11-14';
 UPDATE danh_sach_dong_quan SET thoi_diem_khoa = '2026-11-15 00:55:00' WHERE id = 1;
 
 -- ---------------------------------------------------------------------
