@@ -1103,13 +1103,14 @@ Thủ kho dùng giờ hết tồn của hàng tươi để chỉnh lượng nh�
 | `so_phieu` | `varchar(30)` | UQ, NN | `DP-20261110-07` (phòng VIP), `DB-…` (bàn thường) |
 | `loai` | `nvarchar(15)` | NN, CK `Đặt trước`, `Danh sách chờ` | Danh sách chờ là khách tại quầy khi hết bàn phù hợp |
 | `kenh` | `nvarchar(15)` | NN, CK `Tại quầy`, `Điện thoại`, `Zalo`, `Web` | `Web` là yêu cầu đặt bàn online trên web của quán (QT-KQ-07) |
-| `loai_ban` | `nvarchar(10)` | NN, CK `Thường`, `VIP` | Quyết định ai xác nhận và xếp (QT-BG-01) |
+| `loai_ban_yeu_cau` | `nvarchar(10)` | CK `Thường`, `VIP`; có khi và chỉ khi chưa có `ban_id` và chưa có `khu_vuc_mong_muon_id` | Loại bàn khách yêu cầu khi chưa chọn khu, chưa xếp bàn |
+| `loai_ban` | `nvarchar(10)` | *(dẫn xuất)* | Loại của khu chứa bàn đã xếp, nếu chưa xếp thì của khu mong muốn, nếu không có thì `loai_ban_yeu_cau`. Quyết định ai xác nhận và xếp (QT-BG-01). Không lưu vì `ban_id → loai_xep`, `khu_vuc_mong_muon_id → loai_xep` (mục 12). Đọc qua `v_dat_ban` |
 | `tai_khoan_khach_id` | `int` | FK → `tai_khoan_khach` | Có khi thành viên đã đăng nhập lúc đặt. Đặt online **không cần tài khoản** (QT-KQ-07) |
 | `ten_khach` | `nvarchar(100)` | | Bắt buộc với kênh `Web` |
 | `sdt_khach` | `varchar(15)` | | Bắt buộc với kênh `Web`: báo kết quả xác nhận và tra cứu, hủy bằng số này. Nhân viên chỉ thấy số đã che một phần (NFR-10) |
 | `so_khach` | `smallint` | NN, CK > 0 | |
 | `khu_vuc_mong_muon_id` | `int` | FK → `khu_vuc` | |
-| `goi_decor_mong_muon_id` | `int` | FK → `goi_decor`, CK chỉ có khi `loai_ban = 'VIP'` và `loai = 'Đặt trước'` | Gói decor khách chọn khi gửi yêu cầu phòng VIP trên web (F1.8.4). Khi xác nhận trên F1.1.5, quản lý ca lập `yeu_cau_decor` với gói này (7.12) |
+| `goi_decor_mong_muon_id` | `int` | FK → `goi_decor`, CK chỉ có khi `loai = 'Đặt trước'`; trigger buộc `loai_ban = 'VIP'` | Gói decor khách chọn khi gửi yêu cầu phòng VIP trên web (F1.8.4). Khi xác nhận trên F1.1.5, quản lý ca lập `yeu_cau_decor` với gói này (7.12) |
 | `gio_hen` | `datetime2(0)` | NN | |
 | `ban_id` | `int` | FK → `ban` | Trống khi `Chờ xác nhận` hoặc đang trong danh sách chờ |
 | `chan_tu`, `chan_den` | `datetime2(0)` | *(cache)* | Khung chặn trùng [`chan_tu`, `chan_den`). Bàn thường: [giờ hẹn, giờ hẹn + 2 giờ). Phòng VIP có decor: [giờ bắt đầu chuẩn bị decor, giờ hẹn + 2 giờ) (QT-BG-02) |
@@ -1128,7 +1129,7 @@ Ràng buộc:
 
 - Hai đặt bàn của cùng một bàn, ở trạng thái `Chờ đến`, không được có khung [`chan_tu`, `chan_den`) giao nhau. Kiểm tra bằng trigger hoặc ở tầng nghiệp vụ. Vì mỗi khung dài 2 giờ tính từ giờ hẹn, hai khung giao nhau đúng khi hai giờ hẹn cách nhau dưới 2 giờ.
   - Ví dụ ở QT-BG-02: đặt P02 cho 16:00, khung [16:00, 18:00), giao với khung [17:30, 21:00) của tiệc có decor bắt đầu 17:30, nên bị chặn.
-- `loai_ban = 'VIP'` thì `ban_id` (nếu có) phải thuộc khu vực có `loai_xep = 'VIP'`.
+- Bàn xếp (`ban_id`) phải cùng loại với khu mong muốn (nếu có). Xếp bàn, đổi bàn, đổi khu không được đổi `loai_ban` của đặt bàn, vì loại quyết định ai xác nhận và xếp; khách muốn đổi loại thì hủy và đặt lại. Trigger `trg_dat_ban_loai_them`, `trg_dat_ban_loai_sua` (QT-BG-01).
 - Có `goi_decor_mong_muon_id` thì gói phải đang dùng và `thoi_diem_gui` phải trước giờ hẹn ít nhất `dat_truoc_toi_thieu_gio` của gói (QT-BG-10). Trigger chặn lúc khách gửi.
 
 #### `goi_decor`: gói decor (F1.1.9)
@@ -1182,7 +1183,7 @@ Danh sách việc cần làm khi trang trí theo gói. Hệ thống dùng danh s
 | --- | --- | --- | --- |
 | `id` | `int` | PK | |
 | `so_phieu` | `varchar(30)` | UQ, NN | `YCD-20261110-07` |
-| `dat_ban_id` | `int` | FK → `dat_ban`, UQ, NN | Đặt bàn phải có `loai_ban = 'VIP'` và `loai = 'Đặt trước'` |
+| `dat_ban_id` | `int` | FK → `dat_ban`, UQ, NN | Đặt bàn phải có `loai_ban = 'VIP'` (đọc qua `v_dat_ban`) và `loai = 'Đặt trước'` |
 | `goi_decor_id` | `int` | FK, NN | |
 | `dip` | `nvarchar(100)` | | Sinh nhật 30 tuổi |
 | `chu_the_hien` | `nvarchar(100)` | | HAPPY BIRTHDAY MINH ANH |
@@ -1455,9 +1456,9 @@ Trigger giữ phạm vi nhất quán: `ctgg_nhom_mon` chỉ nhận chương trì
 | `trang_thai` | `nvarchar(20)` | NN, CK `Tạm`, `Đã hủy`, `Đã thanh toán` | |
 | `so_lan_in` | `smallint` | NN | |
 | `tam_tinh` | `decimal(12,0)` | NN *(cache)* | Tổng `so_luong × dong_order.gia_luc_goi` của các dòng hóa đơn |
-| `loai_uu_dai` | `nvarchar(15)` | NN, CK `Không`, `Chương trình`, `Voucher` | Mỗi hóa đơn tối đa một ưu đãi (QT-KQ-06) |
-| `chuong_trinh_giam_gia_id` | `int` | FK | Có khi `loai_uu_dai = 'Chương trình'` |
-| `voucher_id` | `int` | *(dẫn xuất)* | Voucher gắn vào hóa đơn ghi một chiều ở `voucher.hoa_don_id` (UQ). Không lưu ở đây vì `voucher_id → tai_khoan_khach_id` (mục 12). Đọc qua `v_hoa_don`. Hóa đơn `Voucher` phải có voucher gắn vào khi thanh toán |
+| `loai_uu_dai` | `nvarchar(15)` | *(dẫn xuất)* | `Chương trình` khi có `chuong_trinh_giam_gia_id`, `Voucher` khi có voucher gắn vào, còn lại `Không`. Mỗi hóa đơn tối đa một ưu đãi (QT-KQ-06). Không lưu vì `chuong_trinh_giam_gia_id → loai_uu_dai` (mục 12). Đọc qua `v_hoa_don` |
+| `chuong_trinh_giam_gia_id` | `int` | FK | Chương trình giảm giá áp cho hóa đơn. Không có khi đã gắn voucher |
+| `voucher_id` | `int` | *(dẫn xuất)* | Voucher gắn vào hóa đơn ghi một chiều ở `voucher.hoa_don_id` (UQ). Không lưu ở đây vì `voucher_id → tai_khoan_khach_id` (mục 12). Đọc qua `v_hoa_don`. Có `tien_giam_uu_dai` mà không có chương trình thì phải có voucher gắn vào khi thanh toán |
 | `tien_giam_uu_dai` | `decimal(12,0)` | NN, mặc định 0 | Đã làm tròn 1.000 đồng (QT-HD-08). Khi tách hóa đơn là phần được phân bổ cho hóa đơn này |
 | `tien_giam_ngoai_ct` | `decimal(12,0)` | NN, mặc định 0 | Từ `de_nghi_giam_gia` đã duyệt, phân bổ như trên. Bằng 0 khi áp voucher *(giả định, QT-KQ-06)* |
 | `phu_thu_phong_rieng` | `decimal(12,0)` | NN, mặc định 0 | 10% × (tạm tính − giảm giá) khi bàn thuộc khu phòng riêng |
@@ -1600,7 +1601,6 @@ Một yêu cầu decor có thể có nhiều phiếu thu nếu khách cọc làm
 | `so_phieu` | `varchar(30)` | UQ, NN | `HCO-…` *(đề xuất)* |
 | `phieu_thu_coc_id` | `int` | FK, UQ, NN | |
 | `thoi_diem_khach_huy` | `datetime2(0)` | NN | Chép từ `dat_ban.thoi_diem_huy` |
-| `du_dieu_kien_hoan` | `bit` | NN | `gio_hen − thoi_diem_khach_huy ≥ 24 giờ` (tính cả đúng mốc) |
 | `so_tien` | `decimal(12,0)` | NN | Bằng số tiền phiếu thu |
 | `phuong_thuc_tt_id` | `int` | FK, NN | Đúng phương thức đã cọc *(giả định)* |
 | `ma_giao_dich` | `varchar(50)` | | |
@@ -1611,7 +1611,7 @@ Một yêu cầu decor có thể có nhiều phiếu thu nếu khách cọc làm
 | `thoi_diem_chi` | `datetime2(0)` | | |
 | `phan_ca_id` | `int` | FK → `phan_ca` | Ca đang mở lúc chi, nếu chi tiền mặt |
 
-CK: chỉ được lập khi `du_dieu_kien_hoan = 1`. Hủy muộn không lập phiếu hoàn, phiếu thu chuyển thẳng `Đã chuyển doanh thu`.
+Chỉ được lập khi `gio_hen − thoi_diem_khach_huy ≥ GIO_HUY_HOAN_COC` (24 giờ, tính cả đúng mốc), kiểm bằng trigger `trg_hoan_coc_them`. Hủy muộn không lập phiếu hoàn, phiếu thu chuyển thẳng `Đã chuyển doanh thu`. Bản trước lưu cột `du_dieu_kien_hoan` với CK `= 1`; cột luôn bằng 1 là cột hằng nên đã bỏ (mục 12).
 
 #### `phieu_chot_ca`: phiếu chốt ca thu ngân (F1.5.9, QT-HD-07)
 
@@ -1623,10 +1623,10 @@ CK: chỉ được lập khi `du_dieu_kien_hoan = 1`. Hủy muộn không lập 
 | `ngay_kd` | `date` | NN | |
 | `tien_dau_ca` | `decimal(12,0)` | NN | 2.000.000 |
 | `so_hoa_don` | `smallint` | NN | 48 |
-| `tien_mat_he_thong` | `decimal(12,0)` | NN | Tiền đầu ca + thu tiền mặt + cọc thu tiền mặt − hoàn tiền mặt − hoàn cọc tiền mặt |
-| `tien_mat_thuc_te` | `decimal(12,0)` | NN | Thu ngân đếm |
+| `tien_mat_he_thong` | `decimal(12,0)` | *(dẫn xuất)* | `so_he_thong` của dòng tiền mặt: tiền đầu ca + thu tiền mặt + cọc thu tiền mặt − hoàn tiền mặt − hoàn cọc tiền mặt. Đọc qua `v_phieu_chot_ca` |
+| `tien_mat_thuc_te` | `decimal(12,0)` | *(dẫn xuất)* | `so_thuc_te` của dòng tiền mặt (thu ngân đếm). Đọc qua `v_phieu_chot_ca` |
 | `chenh_lech` | `decimal(12,0)` | *(dẫn xuất)* | Thực tế − hệ thống. Đọc qua `v_phieu_chot_ca` |
-| `ly_do_chenh_lech` | `nvarchar(300)` | | Bắt buộc khi chênh lệch ≠ 0 |
+| `ly_do_chenh_lech` | `nvarchar(300)` | | Bắt buộc khi chênh lệch tiền mặt ≠ 0 (trigger `trg_chot_ca_ly_do_*`) |
 | `da_bao_chu_quan` | `bit` | NN | Tự bật khi chênh lệch tuyệt đối > 50.000 |
 | `thoi_diem_chot` | `datetime2(0)` | NN | 00:40 ngày 15/11 |
 | `nguoi_nhan_id` | `int` | FK → `nhan_vien` | Quản lý ca nhận bàn giao |
@@ -1643,8 +1643,8 @@ CK: chỉ được lập khi `du_dieu_kien_hoan = 1`. Hủy muộn không lập 
 | `hoan_tien` | `decimal(12,0)` | NN | |
 | `thu_coc` | `decimal(12,0)` | NN | |
 | `hoan_coc` | `decimal(12,0)` | NN | |
-| `so_he_thong` | `decimal(12,0)` | NN | Thu − hoàn (cộng tiền đầu ca với tiền mặt) |
-| `so_thuc_te` | `decimal(12,0)` | NN | Với chuyển khoản, thẻ: số đối chiếu sao kê |
+| `so_he_thong` | `decimal(12,0)` | *(dẫn xuất)* | `thu_hoa_don − hoan_tien + thu_coc − hoan_coc`, tiền mặt cộng `phieu_chot_ca.tien_dau_ca`. Đọc qua `v_dong_chot_ca` |
+| `so_thuc_te` | `decimal(12,0)` | NN, CK ≥ 0 | Tiền mặt: thu ngân đếm. Chuyển khoản, thẻ: số đối chiếu sao kê |
 | `chenh_lech` | `decimal(12,0)` | *(dẫn xuất)* | Đọc qua `v_dong_chot_ca` |
 
 ### 3.8. Khách hàng thân thiết (TV2, BFD F1.8)
@@ -1887,10 +1887,10 @@ Hệ thống lập một danh sách mỗi ngày, ngay sau khi chốt báo cáo n
 | `ngay_kd` | `date` | PK, FK → `ds_ban_chay` | |
 | `mon_id` | `int` | PK, FK → `mon` | Lúc lập phải `Đang bán`, không bị ẩn, có trên thực đơn từ 7 ngày, bán từ 30 phần trong kỳ *(giả định)* |
 | `loai_nhom` | `nvarchar(10)` | NN, CK `Món ăn`, `Đồ uống` | Xếp riêng hai loại: 6 món ăn, 2 đồ uống *(giả định)* |
-| `thu_hang` | `tinyint` | NN | Theo số lượng bán, không theo doanh thu |
+| `thu_hang` | `tinyint` | NN | Thứ hạng trong danh sách hiển thị của `loai_nhom`, theo số lượng bán, không theo doanh thu |
 | `so_luong` | `int` | NN | Số lượng bán trong kỳ, đếm theo QT-BC-02 |
 | `ty_le_order` | `decimal(5,2)` | | Tỷ lệ order có món (%) |
-| `hang_trong_nhom` | `tinyint` | NN | Thứ hạng trong nhóm món |
+| `hang_trong_nhom` | `tinyint` | NN | Thứ hạng của món trong nhóm thực đơn (`nhom_mon`) của nó, xét trên mọi món của nhóm lúc lập danh sách, dùng cho dòng lý do. Khác `thu_hang`: không suy được từ các dòng của bảng này |
 | `ly_do_hien_thi` | `nvarchar(100)` | NN | Một dòng lý do có số liệu, ví dụ "Bán chạy nhất nhóm Lẩu" (QT-KQ-09) |
 
 UQ (`ngay_kd`, `loai_nhom`, `thu_hang`). App đọc danh sách mới nhất qua view `v_ban_chay_hien_hanh`. Món `Tạm ngưng` vẫn giữ thứ hạng nhưng hiện là hết món.
@@ -2026,10 +2026,11 @@ ALTER TABLE nguyen_lieu ADD CONSTRAINT ck_ton_du_giu CHECK (
 ALTER TABLE giu_ton ADD CONSTRAINT ck_giu_ton_con_giu CHECK (
     luong_giu - luong_da_tra - luong_da_xuat >= 0);
 
-ALTER TABLE hoa_don ADD CONSTRAINT ck_hoa_don_mot_uu_dai CHECK (     -- QT-KQ-06
-       (loai_uu_dai = N'Không'        AND chuong_trinh_giam_gia_id IS NULL     AND tien_giam_uu_dai = 0)
-    OR (loai_uu_dai = N'Chương trình' AND chuong_trinh_giam_gia_id IS NOT NULL)
-    OR (loai_uu_dai = N'Voucher'      AND chuong_trinh_giam_gia_id IS NULL     AND tien_giam_ngoai_ct = 0));
+ALTER TABLE hoa_don ADD CONSTRAINT ck_hoa_don_mot_uu_dai CHECK (     -- QT-KQ-06; phần có voucher ở 6.3
+    chuong_trinh_giam_gia_id IS NOT NULL OR tien_giam_uu_dai = 0 OR tien_giam_ngoai_ct = 0);
+
+ALTER TABLE dat_ban ADD CONSTRAINT ck_dat_ban_loai_yeu_cau CHECK (   -- QT-BG-01, mục 12
+    (loai_ban_yeu_cau IS NULL) = (ban_id IS NOT NULL OR khu_vuc_mong_muon_id IS NOT NULL));
 
 ALTER TABLE hoa_don ADD CONSTRAINT ck_hoa_don_tong CHECK (           -- tổng phải trả không âm
     tam_tinh - tien_giam_uu_dai - tien_giam_ngoai_ct
@@ -2072,7 +2073,11 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Chỉ gọi món `Đang bán`, và tồn khả dụng đủ cho mọi nguyên liệu | Thủ tục gửi món (7.2) | QT-BG-03 |
 | Không xuất bán từ lô `Hết hạn` | Thủ tục chọn lô hết hạn trước, xuất trước bỏ qua lô `Hết hạn` | QT-KH-10 |
 | Với mỗi dòng order: tổng số lượng trên các hóa đơn chưa hủy ≤ số lượng tính tiền (`goi − tra_lai − huy`); khi order đóng thì phải bằng | Trigger trên `dong_hoa_don`, kiểm lại ở 7.7 | QT-HD-10 |
-| Tổng `khoan_thanh_toan` của hóa đơn = tổng phải trả; hóa đơn loại `Voucher` có voucher gắn vào | Trigger khi chuyển `Đã thanh toán` (7.7) | QT-HD-04, QT-KQ-06 |
+| Tổng `khoan_thanh_toan` của hóa đơn = tổng phải trả; có `tien_giam_uu_dai` mà không có chương trình thì phải có voucher gắn vào | Trigger khi chuyển `Đã thanh toán` (7.7) | QT-HD-04, QT-KQ-06 |
+| Voucher chỉ gắn vào hóa đơn chưa áp chương trình, không giảm ngoài chương trình; hóa đơn đã gắn voucher không thêm chương trình, giảm ngoài chương trình, và tài khoản khách của hóa đơn phải là chủ voucher | Trigger trên `voucher` (`hoa_don_id`) và `hoa_don` (`chuong_trinh_giam_gia_id`, `tien_giam_ngoai_ct`, `tai_khoan_khach_id`) | QT-KQ-02, 06 |
+| Bàn xếp cùng loại với khu mong muốn; không đổi loại bàn của đặt bàn; gói decor chỉ cho phòng VIP | Trigger trên `dat_ban` | QT-BG-01, 10 |
+| Tiền mặt chốt ca lệch số hệ thống thì phiếu chốt có lý do | Trigger trên `dong_chot_ca`, `phieu_chot_ca` | QT-HD-07 |
+| Phiếu hoàn cọc chỉ lập khi khách hủy trước giờ hẹn ít nhất `GIO_HUY_HOAN_COC` | Trigger trên `phieu_hoan_coc` | QT-BG-11 |
 | Hóa đơn `Đã thanh toán` không sửa được | Trigger `INSTEAD OF UPDATE` chặn mọi cột khi trạng thái cũ là `Đã thanh toán` | QT-HD-05 |
 | Bảng sổ cái chỉ được thêm | Trigger chặn `UPDATE`, `DELETE` trên `giao_dich_kho`, `giao_dich_diem`, `nhat_ky_thao_tac` | NFR-03 |
 | Không xóa cứng chứng từ | Thu quyền `DELETE` của tài khoản ứng dụng trên các bảng chứng từ | NFR-03 |
@@ -2337,7 +2342,7 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
 ### 7.12. Đặt phòng VIP kèm decor, thu cọc, hủy (UC-14, F1.1.5–F1.1.8, F1.5.7, F1.5.8)
 
 1. **Đặt phòng:**
-   1. Quản lý ca thêm `dat_ban` (`loai_ban = 'VIP'`, `Chờ đến`). `chan_tu` = giờ bắt đầu chuẩn bị decor, `chan_den` = giờ hẹn + 2 giờ. Kiểm tra trùng khung.
+   1. Quản lý ca thêm `dat_ban` (`Chờ đến`) với phòng VIP, nên `loai_ban` đọc qua `v_dat_ban` là `VIP`. `chan_tu` = giờ bắt đầu chuẩn bị decor, `chan_den` = giờ hẹn + 2 giờ. Kiểm tra trùng khung.
    2. Thêm `yeu_cau_decor` `Chờ cọc`. Tính `phi_decor`, `tien_coc`, `han_coc`, kiểm tra thời gian đặt trước tối thiểu của gói.
    3. Thêm các `yc_decor_phu_kien`. Phụ kiện ngoài bảng giá ở `Chờ duyệt`.
    - **Yêu cầu từ web** (F1.8.4, QT-KQ-07): khách gửi `dat_ban` `Chờ xác nhận`, kênh `Web`, chưa có phòng, kèm `goi_decor_mong_muon_id` nếu chọn gói. Trigger kiểm tra gói đang dùng và thời gian đặt trước tối thiểu tính từ lúc gửi. Quản lý ca mở yêu cầu trên F1.1.5, chọn phòng (bước 1.1, `dat_ban` → `Chờ đến`) rồi lập `yeu_cau_decor` với gói khách đã chọn và hoàn thiện chữ, màu, phụ kiện (bước 1.2, 1.3). Mốc kiểm tra thời gian đặt trước của `yeu_cau_decor` lúc này là giờ khách gửi *(đề xuất, mục 11 vấn đề 19)*. Từ chối thì `dat_ban` → `Bị từ chối`.
@@ -2375,7 +2380,7 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
    - `phieu_thu_coc`
    - `phieu_hoan_coc` đã chi
 2. Ghi kết quả vào `dong_chot_ca`.
-3. Tính `tien_mat_he_thong`. Thu ngân nhập số đếm. Chênh lệch khác 0 thì bắt buộc lý do; trên 50.000 thì bật `da_bao_chu_quan` và gửi `thong_bao` cho chủ quán.
+3. Thu ngân nhập số đếm vào `so_thuc_te` của từng dòng. `tien_mat_he_thong` và chênh lệch đọc qua `v_phieu_chot_ca`. Chênh lệch khác 0 thì bắt buộc lý do; trên 50.000 thì bật `da_bao_chu_quan` và gửi `thong_bao` cho chủ quán.
 4. Quản lý ca nhận bàn giao: phiếu → `Đã nhận`. Từ đây không ghi thêm hoàn tiền mặt vào ca này.
 
 ### 7.15. Chốt báo cáo ngày (UC-12, F1.7.6)
@@ -2557,10 +2562,12 @@ Các giá trị tính được không lưu trong bảng. Mỗi view dưới đâ
 | `v_giu_ton` | `luong_con_giu` | `luong_giu − luong_da_tra − luong_da_xuat` |
 | `v_the_kho` | `gia_tri`, `ton_sau` | `so_luong × gia_von + gia_tri_dieu_chinh`; cộng dồn theo nguyên liệu |
 | `v_dong_order` | `so_luong_tinh`, `tach_tu_dong_id` | `goi − tra_lai − huy`; từ `dong_order_tach` |
-| `v_hoa_don` | `ban_id`, `voucher_id`, `tong_cong`, `tong_phai_tra` | Bàn của order; voucher có `hoa_don_id` trỏ về; công thức ở 3.7 |
+| `v_hoa_don` | `ban_id`, `voucher_id`, `loai_uu_dai`, `tong_cong`, `tong_phai_tra` | Bàn của order; voucher có `hoa_don_id` trỏ về; `Chương trình` / `Voucher` / `Không`; công thức ở 3.7 |
+| `v_dat_ban` | `loai_ban` | Loại khu của bàn đã xếp, của khu mong muốn, hoặc `loai_ban_yeu_cau` |
 | `v_dong_hoa_don` | `don_gia`, `thanh_tien` | `dong_order.gia_luc_goi`; `so_luong × don_gia` |
 | `v_khoan_thanh_toan` | `tien_thua` | `tien_khach_dua − so_tien` |
-| `v_phieu_chot_ca`, `v_dong_chot_ca` | `chenh_lech` | Thực tế − hệ thống |
+| `v_dong_chot_ca` | `so_he_thong`, `chenh_lech` | Thu − hoàn + thu cọc − hoàn cọc, tiền mặt cộng tiền đầu ca; thực tế − hệ thống |
+| `v_phieu_chot_ca` | `tien_mat_he_thong`, `tien_mat_thuc_te`, `chenh_lech` | Từ dòng tiền mặt của `v_dong_chot_ca` |
 | `v_bao_cao_ngay` | `doanh_thu_thuan` | Công thức QT-BC-01 |
 | `v_lich_su_hang` | `chinh_sach_diem_id` | Chính sách có `hieu_luc_tu` gần nhất ≤ `ky_xet` |
 
@@ -2630,7 +2637,7 @@ Nhật ký liên quan:
 | `don_goi_mon` / `thu_tu_tach` | OD-20261114-031 / 1 |
 | `trang_thai` | Đã thanh toán |
 | `tam_tinh` | 1.050.000 |
-| `loai_uu_dai` / `chuong_trinh_giam_gia` | Chương trình / KM-11 |
+| `chuong_trinh_giam_gia` (`v_hoa_don.loai_uu_dai`) | KM-11 (Chương trình) |
 | `tien_giam_uu_dai` | 32.000 (5% × 640.000 tiền món ăn) |
 | `tien_giam_ngoai_ct`, `phu_thu_*`, `phi_decor`, `tru_coc` | 0 |
 | `tong_cong` = `tong_phai_tra` | 1.018.000 |
@@ -2693,7 +2700,7 @@ Dòng tôm sú do chính quản lý ca B đếm và vượt ngưỡng, nên cả
 
 `phieu_chot_ca`: Lê Thị Hoa, ca B, tiền đầu ca 2.000.000, 48 hóa đơn. Tiền mặt hệ thống 19.700.000, thực tế 19.680.000, chênh lệch −20.000, chốt lúc 00:40 ngày 15/11, Đỗ Minh Tuấn nhận. `da_bao_chu_quan` = 0 vì 20.000 < 50.000.
 
-`dong_chot_ca`:
+`dong_chot_ca` (`so_he_thong`, `chenh_lech` đọc qua `v_dong_chot_ca`):
 
 | Phương thức | thu_hoa_don | hoan_tien | thu_coc | hoan_coc | so_he_thong | so_thuc_te | chenh_lech |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -2762,6 +2769,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 | 17 | Ca B có hai thu ngân (phụ trách bàn, thanh toán) dùng chung một máy thu ngân rồi đổi người trực, hay mỗi người một máy. Ví dụ QT-NV-07 cho thấy dùng chung | Cho phép cả hai: lượt trực gắn với thiết bị, nên một máy dùng chung thì đổi người trực; hai máy thì là hai thiết bị cùng tài khoản máy thu ngân, mỗi thiết bị một người trực | QT-NV-07, QT-BG-01 |
 | 18 | Mã xác nhận SMS lưu trong cơ sở dữ liệu hay giao hẳn cho dịch vụ SMS | Lưu bảng `ma_xac_nhan_sms` (mã đã băm, hạn, số lần thử), vì hủy đặt bàn cần gắn mã với đúng đặt bàn | QT-KQ-01, 07 |
 | 19 | Yêu cầu phòng VIP gửi từ web kèm gói decor: thời gian đặt trước tối thiểu của gói tính từ lúc khách gửi hay lúc quản lý ca xác nhận | Tính từ lúc khách gửi, để khách không bị từ chối vì nhân viên xác nhận chậm. Quản lý ca vẫn từ chối được nếu không kịp chuẩn bị | QT-BG-10, QT-KQ-07, F1.8.4 |
+| 20 | Cột phân loại kiểu con (`giao_dich_kho.loai`, `phieu_xuat.loai`, `phieu_dieu_chinh.loai`) có cột nguồn không UQ kéo theo đúng một loại. Xét chặt phụ thuộc trên cột có NULL thì là vi phạm BCNF hình thức | Giữ cột loại, CHECK theo kiểu con (mục 12.3), giống cách báo cáo kiểm toán xếp loại | Nếu nhóm muốn BCNF chặt: tách mỗi kiểu con thành bảng riêng; thẻ kho và báo cáo thất thoát phải hợp nhiều bảng (NFR-06) |
 
 **Đối chiếu checklist mục 3.2:**
 
@@ -2771,7 +2779,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 
 **Việc tiếp theo:**
 
-1. Nhóm chốt 19 vấn đề trên.
+1. Nhóm chốt 20 vấn đề trên.
 2. Vẽ ERD chính thức từ mục 2 và 3.
 3. Viết script `CREATE TABLE` đầy đủ kèm dữ liệu mẫu ở mục 10 để chạy thử các truy vấn ở mục 9.
 4. Cập nhật README §8.5 để trỏ sang tài liệu này.
@@ -2809,6 +2817,11 @@ Khóa ngoại chỉ trỏ tới cột UNIQUE thì không phải vi phạm: cột
 | `dong_order` | `tach_tu_dong_id → mon_id, gia_luc_goi, thoi_diem_goi` | Tách thành bảng `dong_order_tach` (`dong_order_id` PK, `tach_tu_dong_id`) |
 | `voucher` | `dot_phat_voucher_id → mau_voucher_id` | Bỏ `dot_phat_voucher_id`; đợt ghi ở `dong_dot_phat.voucher_id` (UQ) |
 | `lich_su_hang` | `ky_xet → chinh_sach_diem_id` | Bỏ `chinh_sach_diem_id`; `v_lich_su_hang` tìm chính sách theo `ky_xet` |
+| `dat_ban` | `ban_id → loai_ban`, `khu_vuc_mong_muon_id → loai_ban` (loại bàn là `loai_xep` của khu) | Đổi `loai_ban` thành `loai_ban_yeu_cau`, chỉ ghi khi chưa có bàn và chưa có khu (CK). `v_dat_ban.loai_ban` = loại khu của bàn, của khu mong muốn, hoặc loại yêu cầu. Trigger giữ "bàn xếp cùng loại với khu", "không đổi loại khi xếp, đổi bàn", "gói decor chỉ cho VIP" |
+| `hoa_don` | `chuong_trinh_giam_gia_id → loai_uu_dai` (có chương trình thì luôn là `Chương trình`) | Bỏ `loai_uu_dai`; `v_hoa_don.loai_uu_dai` suy từ chương trình và voucher gắn vào. Trigger thay CHECK cũ: voucher không gắn cùng chương trình, giảm ngoài chương trình; tài khoản khách của hóa đơn phải là chủ voucher (giữ phụ thuộc `voucher → khách` đã tách khỏi `hoa_don`) |
+| `dong_chot_ca` | {`thu_hoa_don`, `hoan_tien`, `thu_coc`, `hoan_coc`} → `so_he_thong` (dòng không phải tiền mặt) | Bỏ `so_he_thong`; `v_dong_chot_ca` tính, tiền mặt cộng `phieu_chot_ca.tien_dau_ca` |
+| `phieu_chot_ca` | Lặp `so_he_thong`, `so_thuc_te` của dòng tiền mặt (`tien_mat_he_thong`, `tien_mat_thuc_te`) | Bỏ hai cột; `v_phieu_chot_ca` đọc từ dòng tiền mặt. CHECK "lệch thì có lý do" thành trigger trên `dong_chot_ca`, `phieu_chot_ca` |
+| `phieu_hoan_coc` | ∅ → `du_dieu_kien_hoan` (CK `= 1`, cột hằng) | Bỏ cột; trigger `trg_hoan_coc_them` kiểm mốc `GIO_HUY_HOAN_COC` lúc lập phiếu |
 
 Số liệu kịch bản không đổi sau khi sửa: hóa đơn B05 vẫn 1.050.000 − 32.000 = 1.018.000, hóa đơn P02 4.927.000, doanh thu thuần 14/11 48.650.000, chênh lệch chốt ca B −20.000; tồn kho, thẻ kho, giá vốn, món bán chạy trùng khớp với bản trước.
 
@@ -2820,7 +2833,10 @@ Số liệu kịch bản không đổi sau khi sửa: hóa đơn B05 vẫn 1.050
 | Giá trị chụp lúc ghi | `dong_order.gia_luc_goi`, `voucher.loai_giam…`, `dong_nhap.he_so_quy_doi`, `dong_kiem_ke.ton_so_sach`, `gia_tri_chenh_lech`, `de_xuat_thoi_gian_chuan.phut_hien_tai`, `yc_decor_phu_kien.gia_luc_dat`, `dong_ds_ban_chay.loai_nhom` | Nguồn có thể đổi sau đó (giá, mẫu voucher, quy đổi, định mức), nên giá trị lưu là sự kiện tại thời điểm ghi, không phải hàm của khóa ngoại |
 | Ngày kinh doanh | `ngay_kd` của chứng từ | Ghi theo mốc `MOC_NGAY_KD` lúc phát sinh; mốc là tham số đổi được, nên `thoi_diem → ngay_kd` không phải phụ thuộc cố định |
 | Giá trị theo tham số | `de_nghi_giam_gia.cap_duyet`, `dong_kiem_ke.vuot_nguong`, `yeu_cau_decor.tien_coc`, `gio_phai_xong`, `cham_cong.di_muon_phut` | Tính theo ngưỡng trong `tham_so` hoặc giờ ca lúc ghi; ngưỡng đổi thì bản ghi cũ giữ kết quả đã duyệt |
-| Cột phân loại | `hoa_don.loai_uu_dai`, `giao_dich_kho.loai`, `tai_khoan.loai` | Cho biết dòng thuộc loại nào; CHECK buộc cột khóa ngoại tương ứng có hoặc trống. Không có hai dòng cùng giá trị khóa ngoại mà khác loại |
+| Cột phân loại (kiểu con) | `giao_dich_kho.loai`, `phieu_xuat.loai`, `phieu_dieu_chinh.loai`, `giao_dich_diem.loai`, `tai_khoan.loai` | Loại không suy được từ các cột còn lại của dòng: cùng một mẫu cột nguồn ứng với nhiều loại (dòng xuất → `Xuất hủy`, `Trả NCC`, `Xuất decor`; dòng điều chỉnh → `Điều chỉnh`, `Điều chỉnh giá`; phiếu xuất không có nhà cung cấp, việc decor → ba loại hủy). CHECK chỉ buộc cột nguồn của kiểu con có hoặc trống theo loại. `tai_khoan.loai` suy được từ `nhan_vien_id`, `loai_may`, nhưng hai cột này đều UQ nên là khóa ứng viên. Khác với `hoa_don.loai_uu_dai` cũ: cột đó suy được hoàn toàn từ chương trình và voucher, vế trái không là khóa, nên đã bỏ. Xem thêm ghi chú dưới bảng |
+| Thứ hạng chụp lúc lập | `dong_ds_ban_chay.thu_hang`, `hang_trong_nhom` | `thu_hang` là hạng trong danh sách hiển thị của loại nhóm (UQ cùng `ngay_kd`, `loai_nhom`, nên là khóa ứng viên). `hang_trong_nhom` là hạng trong nhóm thực đơn, tính trên mọi món của nhóm kể cả món không vào danh sách, nên không suy được từ các dòng của bảng |
 | Khóa ứng viên phụ | `yeu_cau_decor.dat_ban_id`, `cham_cong.phan_ca_id`, `phieu_chot_ca.phan_ca_id`, `dong_dot_phat.voucher_id`, `voucher.hoa_don_id` | UQ, nên phụ thuộc từ các cột này hợp lệ |
+
+Ghi chú về cột phân loại: nếu xét chặt mọi phụ thuộc trên cột có NULL (vế trái khác NULL), thì một số cột nguồn không UQ kéo theo đúng một loại, ví dụ `giao_dich_kho.dong_hoa_don_id → loai = 'Xuất bán'`, `huy_mon_id → 'Xuất hao hụt'`, `dong_hoan_id → 'Hoàn nhập'`, `phieu_xuat.nha_cung_cap_id → 'Trả nhà cung cấp'`. Đây là dạng phân loại kiểu con có CHECK bảo vệ, không gây bất thường cập nhật; báo cáo kiểm toán CSDL xếp các bảng này là đạt. Muốn loại hẳn thì tách mỗi kiểu con thành bảng riêng, đổi lại thẻ kho phải hợp nhiều bảng (NFR-06), nên chưa làm (mục 11).
 
 Kết luận: sau các thay đổi ở 12.2, 101 bảng của bản thiết kế đều đạt BCNF. Bản SQLite không còn cột sinh tự động; mọi giá trị dẫn xuất đọc qua view.
