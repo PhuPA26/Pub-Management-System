@@ -37,7 +37,13 @@ export default function ScreenF1_0_6() {
                   <label>
                     Giờ đóng bếp <span className="req">*</span>
                   </label>
-                  <div className="select">23:00</div>
+                  <div className="select">23:30</div>
+                </div>
+                <div className="field c6">
+                  <label>
+                    Giờ đóng cửa <span className="req">*</span>
+                  </label>
+                  <div className="select">24:00</div>
                 </div>
                 <div className="field c6">
                   <label>
@@ -102,6 +108,16 @@ export default function ScreenF1_0_6() {
                     <span className="sm muted">giờ</span>
                   </div>
                 </div>
+                <div className="field c6">
+                  <label>
+                    Khách đặt online trước giờ hẹn tối thiểu <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "90px" }} defaultValue="60" />
+                    <span className="sm muted">phút</span>
+                  </div>
+                  <span className="hint">Đặt online sát giờ hơn mốc này thì app khách không cho gửi.</span>
+                </div>
               </div>
             </div>
           </div>
@@ -160,7 +176,7 @@ export default function ScreenF1_0_6() {
                     <input className="input num" style={{ width: "90px" }} defaultValue="15" />
                     <span className="sm muted">phút</span>
                   </div>
-                  <span className="hint">Không áp dụng màn bếp và bar.</span>
+                  <span className="hint">Không áp dụng màn bếp và bar. Lưu vào từng tài khoản máy dùng chung (xem F1.0.2).</span>
                 </div>
                 <div className="field c6">
                   <label>Báo khi QR chờ xác nhận quá</label>
@@ -169,6 +185,81 @@ export default function ScreenF1_0_6() {
                     <span className="sm muted">phút</span>
                   </div>
                   <span className="hint">Món khách gọi qua QR chờ quá thời gian này thì báo quản lý ca.</span>
+                </div>
+                <div className="field c6">
+                  <label>
+                    Tính đi muộn khi vào ca trễ quá <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "90px" }} defaultValue="10" />
+                    <span className="sm muted">phút</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-b">
+              <div className="fs">
+                <div className="fs-t">Ra món và thanh toán</div>
+              </div>
+              <div className="form-grid">
+                <div className="field c6">
+                  <label>
+                    Dòng món chuyển vàng khi đã dùng <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "90px" }} defaultValue="80" />
+                    <span className="sm muted">% thời gian chuẩn</span>
+                  </div>
+                  <span className="hint">Quá thời gian chuẩn thì chuyển đỏ.</span>
+                </div>
+                <div className="field c6">
+                  <label>
+                    Làm tròn tiền giảm, phụ thu đến <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "120px" }} defaultValue="1.000" />
+                    <span className="sm muted">đ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-b">
+              <div className="fs">
+                <div className="fs-t">Decor phòng VIP</div>
+              </div>
+              <div className="form-grid">
+                <div className="field c6">
+                  <label>
+                    Tiền cọc decor <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "90px" }} defaultValue="50" />
+                    <span className="sm muted">% phí decor</span>
+                  </div>
+                </div>
+                <div className="field c6">
+                  <label>
+                    Hủy trước giờ hẹn từ <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "90px" }} defaultValue="24" />
+                    <span className="sm muted">giờ</span>
+                  </div>
+                  <span className="hint">Hủy sớm hơn mốc này thì hoàn đủ cọc; muộn hơn thì quán giữ cọc.</span>
+                </div>
+                <div className="field c6">
+                  <label>
+                    Decor xong trước giờ khách đến <span className="req">*</span>
+                  </label>
+                  <div className="row">
+                    <input className="input num" style={{ width: "90px" }} defaultValue="30" />
+                    <span className="sm muted">phút</span>
+                  </div>
+                  <span className="hint">Quản lý ca xác nhận hoàn tất trước mốc này.</span>
                 </div>
               </div>
             </div>

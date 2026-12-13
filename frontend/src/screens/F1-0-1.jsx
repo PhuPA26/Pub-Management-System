@@ -156,6 +156,17 @@ export default function ScreenF1_0_1() {
                     </div>
                     <span className="hint">Lấy theo lịch ca hôm nay; đổi được ngay trên máy khi giao ca (nhập PIN cá nhân).</span>
                   </div>
+                ) : null}
+                {crewOf(st).length ? (
+                  <div className="field">
+                    <label htmlFor="spin">Mã PIN cá nhân của người trực <span className="req">*</span></label>
+                    <div className="in-ic">
+                      <Icon name="key-round" />
+                      <input id="spin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
+                             placeholder="4 số" autoComplete="off" />
+                    </div>
+                    <span className="hint">Xác nhận đúng người nhận máy; sai PIN thì không mở máy.</span>
+                  </div>
                 ) : (
                   <p className="hint">Máy này không có người trực: mỗi nhân viên chấm công bằng tài khoản cá nhân của mình.</p>
                 )}
