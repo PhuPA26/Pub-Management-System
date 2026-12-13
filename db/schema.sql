@@ -3304,6 +3304,9 @@ BEGIN
                                                    ORDER BY c.hieu_luc_tu DESC LIMIT 1) || ' months'),
            NEW.diem_cong, NEW.id
      WHERE NEW.tai_khoan_khach_id IS NOT NULL AND NEW.diem_cong > 0;
+    UPDATE tai_khoan_khach
+       SET lan_ghe_gan_nhat = max(coalesce(lan_ghe_gan_nhat, ''), NEW.thoi_diem_thanh_toan)
+     WHERE id = NEW.tai_khoan_khach_id;
 
     -- 3. Voucher đã dùng
     UPDATE voucher SET trang_thai = 'Đã dùng', tien_giam_thuc_te = NEW.tien_giam_uu_dai

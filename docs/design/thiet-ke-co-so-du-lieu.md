@@ -104,7 +104,7 @@ Hàm dùng chung: `ngay_kd(t) = CAST(DATEADD(hour, -6, t) AS date)`.
 
 ### 1.7. Bản cài đặt SQLite
 
-Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (101 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
+Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.sql](../../db/schema.sql) (103 bảng, view, trigger) và [db/seed.sql](../../db/seed.sql) (danh mục và kịch bản mẫu 01–06). Cần SQLite 3.37 trở lên.
 
 **Đổi kiểu dữ liệu**
 
@@ -141,7 +141,7 @@ Nhóm cài đặt cơ sở dữ liệu bằng SQLite. Mã nằm ở [db/schema.s
 
 ### 2.1. Danh sách bảng theo nhóm
 
-Tổng cộng 101 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
+Tổng cộng 103 bảng. Cột "Làm chủ" là hệ thống con được tạo và sửa dữ liệu, theo README §6.
 
 | Nhóm | Bảng | Số bảng | Thành viên | Làm chủ |
 | --- | --- | ---: | --- | --- |
@@ -150,8 +150,8 @@ Tổng cộng 101 bảng. Cột "Làm chủ" là hệ thống con được tạo
 | 3.3 Thực đơn | `nhom_mon`, `mon`, `phieu_ban_hanh_gia`, `gia_ban`, `dinh_muc`, `nhat_ky_trang_thai_mon`, `de_xuat_thoi_gian_chuan` | 7 | TV1 | Quản lý |
 | 3.4 Kho | `nguyen_lieu`, `quy_doi_dvt`, `nha_cung_cap`, `ncc_nguyen_lieu`, `lo_hang`, `phieu_de_nghi_nhap`, `dong_de_nghi_nhap`, `phieu_nhap`, `dong_nhap`, `phieu_xuat`, `dong_xuat`, `bien_ban_kiem_ke`, `dong_kiem_ke`, `phieu_dieu_chinh`, `dong_dieu_chinh`, `giu_ton`, `giao_dich_kho`, `nhat_ky_het_ton` | 18 | TV1 | Kho |
 | 3.5 Bàn, đặt bàn và decor | `dat_ban`, `goi_decor`, `vat_tu_goi`, `hang_muc_goi_decor`, `phu_kien_decor`, `yeu_cau_decor`, `yc_decor_phu_kien`, `lich_su_doi_decor`, `viec_decor`, `phan_cong_decor`, `hang_muc_decor`, `anh_xac_nhan_decor` | 12 | TV1 | Thu ngân (bàn thường), Quản lý (phòng VIP, decor) |
-| 3.6 Gọi món | `don_goi_mon`, `lich_su_ban_order`, `dong_order`, `dong_order_tach`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 7 | TV1 | Phục vụ |
-| 3.7 Hóa đơn và thanh toán | `chuong_trinh_giam_gia`, `ctgg_nhom_mon`, `ctgg_mon`, `phu_thu`, `ngay_le`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `de_nghi_giam_gia`, `phieu_hoan_tien`, `dong_hoan`, `phieu_thu_coc`, `phieu_hoan_coc`, `phieu_chot_ca`, `dong_chot_ca` | 15 | TV2 | Thu ngân |
+| 3.6 Gọi món | `don_goi_mon`, `order_ban_ghep`, `lich_su_ban_order`, `dong_order`, `dong_order_tach`, `huy_mon`, `tra_lai_do_uong`, `nhat_ky_goi_bi_chan` | 8 | TV1 | Phục vụ |
+| 3.7 Hóa đơn và thanh toán | `chuong_trinh_giam_gia`, `ctgg_nhom_mon`, `ctgg_mon`, `phu_thu`, `phu_thu_khu_vuc`, `ngay_le`, `hoa_don`, `dong_hoa_don`, `khoan_thanh_toan`, `de_nghi_giam_gia`, `phieu_hoan_tien`, `dong_hoan`, `phieu_thu_coc`, `phieu_hoan_coc`, `phieu_chot_ca`, `dong_chot_ca` | 16 | TV2 | Thu ngân |
 | 3.8 Khách hàng thân thiết | `tai_khoan_khach`, `chinh_sach_diem`, `hang_thanh_vien`, `nguong_hang`, `lich_su_hang`, `giao_dich_diem`, `mau_voucher`, `voucher`, `dot_phat_voucher`, `dong_dot_phat`, `ma_xac_nhan_sms` | 11 | TV2 | Khách hàng, Quản lý |
 | 3.9 Báo cáo | `bao_cao_ngay`, `bao_cao_ngay_pttt`, `ghi_chu_bao_cao`, `ds_ban_chay`, `dong_ds_ban_chay` | 5 | TV2 | Quản lý |
 
@@ -1275,7 +1275,6 @@ Danh sách việc cần làm khi trang trí theo gói. Hệ thống dùng danh s
 | `so_order` | `varchar(30)` | UQ, NN | `OD-20261114-031` |
 | `ngay_kd` | `date` | NN | |
 | `ban_id` | `int` | FK → `ban`, NN | Bàn hiện tại. Đổi khi chuyển bàn, lịch sử ở `lich_su_ban_order` |
-| `ban_ghep_id` | `int` | FK → `ban` | Bàn thứ hai ghép vào khi nhóm khách đông hơn số chỗ của một bàn (F1.1.1). Phải là bàn liền kề ghép được (`ban_lien_ke`), không thuộc order đang mở nào khác |
 | `dat_ban_id` | `int` | FK → `dat_ban`, UQ | Đặt bàn được nhận vào order này, nếu có |
 | `so_khach` | `smallint` | NN | |
 | `thoi_diem_mo` | `datetime2(0)` | NN | Lúc xếp bàn: 18:40 |
@@ -1287,9 +1286,23 @@ Danh sách việc cần làm khi trang trí theo gói. Hệ thống dùng danh s
 | `tach_tu_order_id` | `int` | FK → `don_goi_mon` | Order nguồn khi được mở do tách bàn (QT-BG-13) |
 | `phien_ban` | `rowversion` | | Chống cập nhật đồng thời (NFR-05) |
 
-Ràng buộc quan trọng nhất của nhóm này: **mỗi bàn tối đa một order đang mở** (QT-BG-01), viết bằng chỉ mục duy nhất có điều kiện (mục 6.1). Bàn ghép cũng tính là bàn của order: một bàn không được vừa là bàn chính của order này vừa là bàn ghép của order khác.
+Ràng buộc quan trọng nhất của nhóm này: **mỗi bàn tối đa một order đang mở** (QT-BG-01), viết bằng chỉ mục duy nhất có điều kiện (mục 6.1) cho bàn chính và trigger cho bàn ghép. Bàn ghép cũng tính là bàn của order: một bàn không được vừa là bàn chính của order này vừa là bàn ghép của order khác. View `v_ban_dang_mo` liệt kê mọi bàn đang thuộc order mở, cả bàn chính và bàn ghép.
 
-**Ghép bàn khác gộp bàn.** Ghép bàn là xếp một nhóm khách vào hai bàn liền kề ngay từ đầu, chỉ có một order. Gộp bàn là hai bàn đã có order riêng nhập lại thành một (QT-BG-05).
+**Ghép bàn khác gộp bàn.** Ghép bàn là xếp một nhóm khách vào nhiều bàn liền kề, chỉ có một order. Gộp bàn là hai bàn đã có order riêng nhập lại thành một (QT-BG-05).
+
+#### `order_ban_ghep`: order – bàn ghép thêm (n–n có thuộc tính, F1.1.1, KT-65)
+
+Màn F1.1.1 cho ghép nhiều bàn liền kề, nên bàn ghép là bảng riêng thay cho cột `ban_ghep_id` cũ.
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `don_goi_mon_id` | `int` | PK, FK → `don_goi_mon` | Order đang mở |
+| `ban_id` | `int` | PK, FK → `ban` | Bàn ghép thêm, khác bàn chính |
+| `thoi_diem_ghep` | `datetime2(0)` | NN | |
+| `thoi_diem_bo` | `datetime2(0)` | | Bỏ ghép thì ghi giờ, không xóa dòng; ghi một lần |
+| `nguoi_thuc_hien_id` | `int` | FK → `nhan_vien`, NN | |
+
+Bàn ghép phải liền kề bàn chính hoặc một bàn đang ghép của cùng order (`v_ban_lien_ke`), và không thuộc order mở nào khác. Ghép bàn thì bàn → `Đang phục vụ`; bỏ ghép thì bàn → `Chờ dọn`.
 
 #### `lich_su_ban_order`: lịch sử bàn của order (QT-BG-05, 13)
 
@@ -1918,7 +1931,7 @@ Checklist mục 3.2 yêu cầu ≥3 quan hệ n–n có thuộc tính cho cả n
 
 | # | Quan hệ | Bảng liên kết | Thuộc tính của liên kết | Quy tắc | Thành viên |
 | ---: | --- | --- | --- | --- | --- |
-| 1 | Món – Nguyên liệu | `dinh_muc` | Lượng dùng, hiệu lực từ, hiệu lực đến, người lập, người duyệt | QT-TD-02 | TV1 |
+| 1 | Món – Nguyên liệu | `dinh_muc` | Lượng dùng, hiệu lực từ, hiệu lực đến, người lập, trạng thái, người duyệt, lý do từ chối | QT-TD-02 | TV1 |
 | 2 | Order – Món | `dong_order` | Số lượng gọi, trả lại, hủy, tính tiền; giá lúc gọi; giờ gọi; hạn ra món; các mốc chế biến; trạng thái; nguồn | QT-BG-03, 04, 06, 09 | TV1 |
 | 3 | Phiếu nhập – Nguyên liệu | `dong_nhap` | Số lượng giao, trả lại, nhập; quy đổi; đơn giá; mã lô; hạn sử dụng | QT-KH-01, 02, 07 | TV1 |
 | 4 | Biên bản kiểm kê – Nguyên liệu | `dong_kiem_ke` | Tồn sổ sách, lượng đã ra món, số thực tế, chênh lệch, lý do, người đếm, người duyệt | QT-KH-04 | TV1 |
@@ -1954,40 +1967,45 @@ Cột trạng thái lưu đúng tên trong tài liệu và có `CHECK` giới h�
 
 | Đối tượng | Bảng.cột | Giá trị | Ai hoặc cái gì đổi |
 | --- | --- | --- | --- |
-| Bàn | `ban.trang_thai` | `Trống`, `Đã đặt`, `Đang phục vụ`, `Chờ thanh toán`, `Chờ dọn` | 7.1, 7.5, 7.7; phục vụ báo dọn xong; mục 8 (mốc giữ bàn) |
+| Bàn | `ban.trang_thai` | `Trống`, `Đã đặt`, `Đang phục vụ`, `Chờ thanh toán`, `Chờ dọn` | Trigger theo order: mở order, ghép bàn → `Đang phục vụ`; chuyển bàn (bàn cũ), bỏ ghép, đóng order → `Chờ dọn`. Phục vụ báo dọn xong; thu ngân `Chờ thanh toán`; mục 8 (mốc giữ bàn). `trg_ban_trang_thai`: bàn có order mở thì chỉ `Đang phục vụ` hoặc `Chờ thanh toán`, không có thì không ở hai trạng thái đó |
 | Đặt bàn | `dat_ban.trang_thai` | `Chờ xác nhận`, `Bị từ chối`, `Chờ đến`, `Đã nhận bàn`, `Đã hủy`, `Không đến` | 7.1, 7.12; mục 8 (nhả bàn quá hạn) |
-| Order | `don_goi_mon.trang_thai` | `Đang mở`, `Đã đóng` | 7.1, 7.5, 7.7 |
+| Order | `don_goi_mon.trang_thai` | `Đang mở`, `Đã đóng` | 7.1, 7.5; 7.7 do trigger đóng khi mọi dòng đã tính tiền đủ |
 | Dòng order | `dong_order.trang_thai` | `Chờ xác nhận`, `Chờ làm`, `Đang làm`, `Đã xong`, `Đã phục vụ`, `Đã hủy`, `Hủy sau chế biến` | 7.2, 7.3, 7.13; màn hình bếp |
 | Món | `mon.trang_thai` | `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` | 7.2, 7.3, 7.9; bếp báo hết hoặc mở bán lại; quản lý ca tạm ngưng tay có lý do |
 | Yêu cầu decor | `yeu_cau_decor.trang_thai` | `Chờ cọc`, `Đã xác nhận`, `Đang làm`, `Hoàn tất`, `Đã hủy` | 7.12; mục 8 (quá hạn cọc) |
-| Phiếu cọc | `phieu_thu_coc.trang_thai` | `Đang giữ`, `Đã trừ vào hóa đơn`, `Đã hoàn`, `Đã chuyển doanh thu` | 7.7, 7.12 |
+| Phiếu cọc | `phieu_thu_coc.trang_thai` | `Đang giữ`, `Đã trừ vào hóa đơn`, `Đã hoàn`, `Đã chuyển doanh thu` | 7.7 (trigger), 7.12 |
 | Hóa đơn | `hoa_don.trang_thai` | `Tạm`, `Đã hủy`, `Đã thanh toán` | 7.6, 7.7, cùng mọi giao dịch làm order thay đổi |
 | Lô hàng | `lo_hang.trang_thai` | `Bình thường`, `Cận hạn`, `Hết hạn` | Mục 8 (đầu ngày) |
-| Chênh lệch kiểm kê | `dong_kiem_ke.trang_thai` | `Chờ duyệt`, `Đã duyệt` | 7.10 |
+| Chênh lệch kiểm kê | `dong_kiem_ke.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Đếm lại` | 7.10; người duyệt trả về đếm lại có lý do, đếm lại xong về `Chờ duyệt` |
 | Tài khoản khách | `tai_khoan_khach.trang_thai` | `Chưa kích hoạt`, `Hoạt động`, `Đã khóa`, thêm `Đã xóa` *(đề xuất)* | Khách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu), chủ quán khóa, khách xóa |
-| Voucher | `voucher.trang_thai` | `Còn hiệu lực`, `Đang dùng`, `Đã dùng`, `Hết hạn` | 7.6, 7.7; mục 8 (hết hạn) |
+| Voucher | `voucher.trang_thai` | `Còn hiệu lực`, `Đang dùng`, `Đã dùng`, `Hết hạn` | 7.6, 7.7 (trigger); mục 8 (hết hạn) |
 | Báo cáo ngày | `bao_cao_ngay.trang_thai` | `Chưa chốt`, `Đã chốt` | 7.15 |
 
 **Trạng thái thêm cho chứng từ có duyệt** *(tên đề xuất)*
 
 | Đối tượng | Bảng.cột | Giá trị |
 | --- | --- | --- |
-| Lịch ca tuần | `lich_ca_tuan.trang_thai` | `Nháp`, `Chờ duyệt`, `Đã duyệt` |
+| Lịch ca tuần | `lich_ca_tuan.trang_thai` | `Nháp`, `Chờ duyệt`, `Đã duyệt`; `Chờ duyệt` → `Nháp` là chủ quán trả lại (có lý do) hoặc người lập rút lại |
 | Dòng lịch ca | `phan_ca.trang_thai` | `Hiệu lực`, `Đã đổi` |
 | Phiếu đăng ký ca | `phieu_dang_ky_ca.trang_thai` | `Nháp`, `Đã gửi` |
-| Phiếu đổi ca | `phieu_doi_ca.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối` |
+| Phiếu đổi ca | `phieu_doi_ca.trang_thai` | `Nháp`, `Chờ người nhận`, `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã rút` |
 | Tài khoản cá nhân và tài khoản máy | `tai_khoan.trang_thai` | `Hoạt động`, `Đã khóa` |
 | Nhân viên | `nhan_vien.trang_thai` | `Đang làm`, `Đã nghỉ` |
 | Phiếu ban hành giá | `phieu_ban_hanh_gia.trang_thai` | `Nháp`, `Đã ban hành` |
+| Định mức | `dinh_muc.trang_thai` | `Nháp`, `Chờ duyệt`, `Đã duyệt`, `Từ chối`; rút lại là `Chờ duyệt` → `Nháp` |
 | Đề xuất thời gian chuẩn | `de_xuat_thoi_gian_chuan.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã rút` |
 | Phiếu đề nghị nhập | `phieu_de_nghi_nhap.trang_thai` | `Mới`, `Đã đặt hàng`, `Đã nhận`, `Hủy` |
-| Phiếu xuất | `phieu_xuat.trang_thai` | `Chờ xác nhận`, `Đã xác nhận`, `Đã hủy` |
+| Phiếu nhập | `phieu_nhap.trang_thai` | `Nháp`, `Đã nhập kho` |
+| Phiếu xuất | `phieu_xuat.trang_thai` | `Nháp`, `Chờ xác nhận`, `Đã xác nhận`, `Đã hủy`; `Chờ xác nhận` → `Nháp` là quản lý ca trả lại (có lý do) hoặc người lập rút lại |
+| Phiếu điều chỉnh | `phieu_dieu_chinh.trang_thai` | `Nháp`, `Đã ghi sổ` |
 | Hủy món | `huy_mon.trang_thai` | `Đã hủy`, `Chờ duyệt`, `Đã duyệt`, `Từ chối` |
 | Phụ kiện decor đã chọn | `yc_decor_phu_kien.trang_thai_duyet` | `Không cần duyệt`, `Chờ duyệt`, `Đã duyệt`, `Từ chối` |
 | Đề nghị giảm giá | `de_nghi_giam_gia.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã hủy` |
 | Phiếu hoàn tiền | `phieu_hoan_tien.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối` |
 | Phiếu hoàn cọc | `phieu_hoan_coc.trang_thai` | `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã chi` |
-| Phiếu chốt ca | `phieu_chot_ca.trang_thai` | `Chờ nhận`, `Đã nhận` |
+| Phiếu chốt ca | `phieu_chot_ca.trang_thai` | `Chờ nhận`, `Trả lại`, `Đã nhận` |
+| Chính sách điểm | `chinh_sach_diem.trang_thai` | `Nháp`, `Đã ban hành` |
+| Đợt phát voucher | `dot_phat_voucher.trang_thai` | `Nháp`, `Đã phát` |
 
 ## 6. Ràng buộc toàn vẹn
 
@@ -1997,8 +2015,7 @@ Cột trạng thái lưu đúng tên trong tài liệu và có `CHECK` giới h�
 -- Mỗi bàn tối đa một order đang mở (QT-BG-01, NFR-05)
 CREATE UNIQUE INDEX ux_order_mo_moi_ban
     ON don_goi_mon (ban_id) WHERE trang_thai = N'Đang mở';
-CREATE UNIQUE INDEX ux_order_mo_ban_ghep
-    ON don_goi_mon (ban_ghep_id) WHERE ban_ghep_id IS NOT NULL AND trang_thai = N'Đang mở';
+-- Bàn ghép (order_ban_ghep) không thuộc order mở khác: trigger trg_order_ban_ghep_them, trg_order_ban_*
 
 -- Mỗi phần tách của một order chỉ có một hóa đơn còn hiệu lực
 -- (Tạm hoặc Đã thanh toán), chặn thanh toán trùng (YC-HD-05)
@@ -2182,8 +2199,8 @@ Mỗi giao dịch dưới đây chạy trọn trong một transaction: thành c�
 2. Khóa dòng `ban`. Bàn phải `Trống`, hoặc `Đã đặt` cho đúng `dat_ban` của khách đang đến.
 3. Nếu bàn có `dat_ban` `Chờ đến` trong 60 phút tới thì trả về cảnh báo. Thu ngân xác nhận thì làm tiếp.
 4. Thêm `don_goi_mon` (`Đang mở`, `ngay_kd`, `nguoi_mo_id`). Thêm `lich_su_ban_order` loại `Mở bàn`.
-   - Nhóm khách đông hơn số chỗ: chọn thêm một bàn liền kề `Trống` làm `ban_ghep_id`, thêm `lich_su_ban_order` loại `Ghép bàn`, đổi cả hai bàn sang `Đang phục vụ`.
-5. Đổi `ban.trang_thai` → `Đang phục vụ`. Nếu khách đã đặt trước: `dat_ban` → `Đã nhận bàn`, ghi `don_goi_mon.dat_ban_id`.
+   - Nhóm khách đông hơn số chỗ: thêm một dòng `order_ban_ghep` cho mỗi bàn liền kề `Trống` ghép thêm, thêm `lich_su_ban_order` loại `Ghép bàn`.
+5. Trigger đổi bàn chính và các bàn ghép sang `Đang phục vụ`. Nếu khách đã đặt trước: `dat_ban` → `Đã nhận bàn`, ghi `don_goi_mon.dat_ban_id`.
 6. Thêm `thong_bao` "Bàn B05, 4 khách" cho các phục vụ có `phan_ca.khu_vuc_id` là khu vực của bàn.
 
 ### 7.2. Gửi món (UC-13, F1.2.2)
@@ -2237,7 +2254,7 @@ Mọi trường hợp đều bắt đầu như nhau:
 - Khóa các dòng `ban` liên quan theo thứ tự `id`.
 - Hủy hóa đơn tạm của các order liên quan.
 
-Order có bàn ghép thì chuyển hoặc tách theo cả hai bàn: chuyển bàn đưa order sang một bàn đích, bỏ `ban_ghep_id` (hoặc chọn bàn ghép mới liền kề bàn đích), và cả hai bàn cũ về `Chờ dọn`.
+Order có bàn ghép thì chuyển hoặc tách theo mọi bàn: chuyển bàn đưa order sang một bàn đích, ghi `thoi_diem_bo` cho các dòng `order_ban_ghep` (hoặc ghép bàn mới liền kề bàn đích); trigger đưa các bàn cũ về `Chờ dọn`.
 
 | Thao tác | Thay đổi dữ liệu |
 | --- | --- |
@@ -2266,27 +2283,20 @@ Ví dụ tách bàn của QT-BG-13: B05 có dòng bia 24 chai (giờ gọi 18:44
 
 ### 7.7. Thanh toán (UC-08, UC-15, F1.5.3, QT-HD-06)
 
-Giao dịch quan trọng nhất, nối TV1 và TV2:
+Giao dịch quan trọng nhất, nối TV1 và TV2. **Ứng dụng chỉ làm hai bước, phần còn lại CSDL tự làm bằng trigger** (KT-02, KT-40), nên mọi hậu điều kiện nằm trong cùng một câu lệnh UPDATE và rollback cùng nhau:
 
-1. Đổi hóa đơn `Tạm` → `Đã thanh toán` có điều kiện (6.5). Ghi `ngay_kd`, `phan_ca_id`, `thoi_diem_thanh_toan`.
-2. Thêm các `khoan_thanh_toan`. Kiểm tra tổng = `tong_phai_tra`, sai thì ROLLBACK.
-3. **Xuất bán theo định mức** (QT-KH-03, 08). Với mỗi `dong_hoa_don` và mỗi dòng `giu_ton` của dòng order:
-   1. Tính lượng xuất = `dong_hoa_don.so_luong × giu_ton.luong_moi_don_vi`.
-   2. Hàng có hạn sử dụng: chọn các lô không `Hết hạn`, theo `han_su_dung` tăng dần, rồi thêm `giao_dich_kho` loại `Xuất bán` (số âm) cho từng lô và trừ `lo_hang.ton_lo`.
-   3. Hàng tươi: thêm một giao dịch không có lô.
-   4. Trừ `nguyen_lieu.ton_so_sach` và `luong_dang_giu`, cộng `giu_ton.luong_da_xuat`.
-   5. Lượng này đã được giữ từ trước nên bước này không bao giờ bị chặn vì thiếu tồn.
-4. **Cọc decor:** phiếu thu cọc `Đang giữ` → `Đã trừ vào hóa đơn`, ghi `hoa_don_id`.
-5. **Khách hàng thân thiết** (nếu hóa đơn gắn tài khoản):
-   - Thêm `giao_dich_diem` loại `Tích`, với `so_diem = diem_cong`, `han_diem` = +12 tháng, `diem_con_lai = diem_cong`.
-   - Cập nhật `diem_hien_co` và `lan_ghe_gan_nhat`.
-   - Voucher → `Đã dùng`, ghi `tien_giam_thuc_te`.
-   - Tài khoản `Chưa kích hoạt` vẫn được tích điểm.
-6. **Đóng order** nếu mọi phần tách đã thanh toán và tổng số lượng các hóa đơn bằng `so_luong_tinh` của từng dòng:
-   1. Kiểm tra mọi `giu_ton.luong_con_giu` của order bằng 0.
-   2. `don_goi_mon` → `Đã đóng` với lý do `Thanh toán`.
-   3. `ban` → `Chờ dọn`.
-7. COMMIT. Lỗi ở bất kỳ bước nào thì ROLLBACK toàn bộ.
+1. Thêm các `khoan_thanh_toan` của hóa đơn `Tạm`.
+2. Đổi hóa đơn `Tạm` → `Đã thanh toán` có điều kiện (6.5), cùng câu lệnh ghi `thoi_diem_thanh_toan`, `phan_ca_id`, và nếu có khách: `tai_khoan_khach_id`, `cach_gan_tai_khoan`, `diem_cong`.
+   - `trg_hoa_don_thanh_toan` (BEFORE) kiểm: tổng khoản = `tong_phai_tra`; tiền giảm ưu đãi có chương trình hoặc voucher; phí decor, trừ cọc đúng yêu cầu decor; `diem_cong` = ⌊(tổng phải trả − phí decor + trừ cọc) ÷ `so_tien_moi_diem` của chính sách đã ban hành đang hiệu lực⌋, bằng 0 khi không gắn khách; có giờ thanh toán.
+   - `trg_hoa_don_sau_thanh_toan` (AFTER) làm tiếp, theo thứ tự:
+     1. **Xuất bán theo định mức** (QT-KH-03, 08): cộng `giu_ton.luong_da_xuat` thêm `dong_hoa_don.so_luong × luong_moi_don_vi` **trước**, để `ton_so_sach` không nhỏ hơn `luong_dang_giu` khi trừ tồn. Rồi thêm `giao_dich_kho` `Xuất bán` (số âm, `thoi_diem` = giờ thanh toán, người = người lập hóa đơn, giá vốn bình quân hiện tại). Hàng có hạn sử dụng chia theo lô không `Hết hạn`, hạn sử dụng tăng dần: lượng của mỗi lô là phần chồng nhau giữa khoảng lũy kế nhu cầu và khoảng lũy kế tồn lô. Hàng tươi một giao dịch không lô. Tồn lô thiếu ở các lô còn hạn (lô hết hạn sau khi giữ) thì báo `QT-KH-08` và cả lần thanh toán bị hủy.
+     2. **Tích điểm:** `giao_dich_diem` `Tích`, `so_diem = diem_cong`, `han_diem` = giờ thanh toán + `han_diem_thang` của chính sách, `diem_con_lai = diem_cong`; cập nhật `lan_ghe_gan_nhat`. `diem_hien_co` do trigger sổ điểm tính lại. Tài khoản `Chưa kích hoạt` vẫn được tích.
+     3. **Voucher** `Đang dùng` của hóa đơn → `Đã dùng`, `tien_giam_thuc_te` = tiền giảm ưu đãi.
+     4. **Cọc decor** `Đang giữ` của yêu cầu decor → `Đã trừ vào hóa đơn`, ghi `hoa_don_id`.
+     5. **Đóng order** khi không còn hóa đơn `Tạm` và không còn dòng nào trong `v_dong_order_chua_tinh_tien` (số đã tính trên hóa đơn đã thanh toán < gọi − trả lại − hủy): `don_goi_mon` → `Đã đóng`, lý do `Thanh toán`. Trigger `trg_order_dong_ban` đưa bàn chính và bàn đang ghép về `Chờ dọn`.
+3. COMMIT. Đóng order tay khi chưa tính tiền đủ bị `trg_order_dong_kiem` chặn.
+
+Thứ tự này thay cho thứ tự cũ (đổi trạng thái trước, ghi khoản sau), vì kiểm tổng khoản nằm ở trigger chuyển trạng thái (KT-60).
 
 ### 7.8. Hoàn tiền (UC-09, F1.5.6)
 
@@ -2862,4 +2872,63 @@ Số liệu kịch bản không đổi sau khi sửa: hóa đơn B05 vẫn 1.050
 
 Ghi chú về cột phân loại: nếu xét chặt mọi phụ thuộc trên cột có NULL (vế trái khác NULL), thì một số cột nguồn không UQ kéo theo đúng một loại, ví dụ `giao_dich_kho.dong_hoa_don_id → loai = 'Xuất bán'`, `huy_mon_id → 'Xuất hao hụt'`, `dong_hoan_id → 'Hoàn nhập'`, `phieu_xuat.nha_cung_cap_id → 'Trả nhà cung cấp'`. Đây là dạng phân loại kiểu con có CHECK bảo vệ, không gây bất thường cập nhật; báo cáo kiểm toán CSDL xếp các bảng này là đạt. Muốn loại hẳn thì tách mỗi kiểu con thành bảng riêng, đổi lại thẻ kho phải hợp nhiều bảng (NFR-06), nên chưa làm (mục 11).
 
-Kết luận: sau các thay đổi ở 12.2, 101 bảng của bản thiết kế đều đạt BCNF. Bản SQLite không còn cột sinh tự động; mọi giá trị dẫn xuất đọc qua view.
+Kết luận: sau các thay đổi ở 12.2, 101 bảng của bản thiết kế đều đạt BCNF. Hai bảng thêm ở mục 13 (`order_ban_ghep`, `phu_thu_khu_vuc`) có khóa là cả cặp cột khóa ngoại, các cột thêm phụ thuộc trực tiếp vào khóa của bảng chứa nó, nên 103 bảng vẫn đạt BCNF. Bản SQLite không còn cột sinh tự động; mọi giá trị dẫn xuất đọc qua view.
+
+## 13. Bổ sung đồng bộ với giao diện (KT-62, 65, 67…71) và hậu điều kiện thanh toán (KT-02, 40)
+
+Mục này ghi các thay đổi của bản cài đặt SQLite sau đợt kiểm toán đồng bộ BFD – UI – CSDL. Các bảng ở mục 3 đọc kèm mục này. Lý do chung: mỗi thao tác, nhãn trạng thái, trường nhập trên màn của 78 lá phải có chỗ lưu trong CSDL.
+
+### 13.1. Trạng thái nháp và bước quay lui của chứng từ (KT-67…70)
+
+| Bảng | Thay đổi | Lá |
+| --- | --- | --- |
+| `dinh_muc` | `trang_thai` (`Nháp` → `Chờ duyệt` → `Đã duyệt` hoặc `Từ chối`; rút lại về `Nháp`), `ly_do_tu_choi`. Chỉ chủ quán duyệt, từ chối. Chỉ bản `Đã duyệt` có hiệu lực (`v_dinh_muc_hien_hanh`, giữ tồn). Bản đang chờ duyệt không sửa nội dung | F1.3.4 |
+| `phieu_nhap` | `trang_thai` (`Nháp`, `Đã nhập kho`). Sổ cái chỉ nhận dòng của phiếu đã nhập kho; phiếu đã nhập kho không thêm, sửa dòng | F1.4.4 |
+| `phieu_xuat` | Thêm `Nháp`; `ly_do_tra_lai`, `nguoi_tra_lai_id`, `thoi_diem_tra_lai` (lần gần nhất). `Chờ xác nhận` → `Nháp` là quản lý ca trả lại (ghi lý do mới) hoặc người lập rút lại (không ghi) | F1.4.5…F1.4.9 |
+| `phieu_dieu_chinh` | `trang_thai` (`Nháp`, `Đã ghi sổ`); sổ cái chỉ nhận dòng của phiếu đã ghi sổ | F1.4.15 |
+| `dong_kiem_ke` | Thêm `Đếm lại`, `ly_do_tu_choi`. `Chờ duyệt` → `Đếm lại` (người duyệt, có lý do) → `Chờ duyệt` (giờ đếm mới) → `Đã duyệt` | F1.4.10 |
+| `phieu_chot_ca` | Thêm `Trả lại` và bộ cột trả lại. `Chờ nhận` → `Trả lại` (quản lý ca) → `Chờ nhận` → `Đã nhận` | F1.5.9 |
+| `phieu_doi_ca` | `Nháp` → `Chờ người nhận` → `Chờ duyệt` (người nhận đồng ý, `thoi_diem_dong_y`) → `Đã duyệt` hoặc `Từ chối` (`ly_do_tu_choi`); người xin rút lại trước khi duyệt → `Đã rút` (`thoi_diem_rut`) | F1.6.5 |
+| `lich_ca_tuan` | Bộ cột trả lại; `Chờ duyệt` → `Nháp` có lý do mới chỉ do chủ quán | F1.6.2 |
+| `viec_decor` | `thoi_diem_bao_xong` (nhân viên báo xong) và bộ cột trả lại. Quản lý ca trả lại khi đã báo xong, chưa hoàn tất; xác nhận hoàn tất sau giờ báo xong | F1.1.7, F1.1.8 |
+| `chinh_sach_diem` | `trang_thai` (`Nháp`, `Đã ban hành`), `nguoi_lap_id`, `thoi_diem_ban_hanh`; `hieu_luc_tu`, `nguoi_ban_hanh_id` NULL khi nháp. Ban hành cần ngưỡng hạng; bản đã ban hành không sửa; view chỉ đọc bản đã ban hành | F1.8.7 |
+| `dot_phat_voucher` | `trang_thai` (`Nháp`, `Đã phát`), `thoi_diem_phat` NULL khi nháp; `han_dung`, `loi_nhan`. Chỉ phát voucher khi đợt đã phát, voucher mang hạn của đợt | F1.8.9 |
+| `thong_bao` | `da_huy`, `thoi_diem_huy`: người gửi rút yêu cầu (khách hủy gọi thanh toán); hủy một lần | F1.8.5 |
+
+Bộ cột trả lại gồm `ly_do_tra_lai`, `nguoi_tra_lai_id`, `thoi_diem_tra_lai`: cùng có hoặc cùng trống, lưu lần trả lại gần nhất; lần trước đọc ở `nhat_ky_thao_tac`.
+
+### 13.2. Ghép nhiều bàn (KT-65)
+
+Bỏ `don_goi_mon.ban_ghep_id`, thêm bảng `order_ban_ghep` (mục 3.6) và view `v_ban_dang_mo`. Ghép, bỏ ghép, chuyển bàn, đóng order tự đổi trạng thái bàn (mục 5).
+
+### 13.3. Trường trên màn (KT-62)
+
+| Bảng | Cột hoặc bảng thêm | Lá |
+| --- | --- | --- |
+| `tai_khoan` | `cach_doi_nguoi_truc` (`PIN cá nhân`, `Mật khẩu cá nhân`), bắt buộc với máy nghiệp vụ | F1.0.2 |
+| `khu_vuc` | `tien_to_ma_ban` (UQ) | F1.0.3 |
+| `ca_lam_viec` | `co_ds_dong_quan` | F1.0.4 |
+| `phuong_thuc_tt` | `mau_noi_dung_ck` (chỉ khi có tài khoản nhận), `hien_tren_man_tt` | F1.0.5 |
+| `phu_kien_decor` | `don_vi` | F1.1.10 |
+| `yc_decor_phu_kien` | `nguyen_lieu_id`, `so_luong_vat_tu` (vật tư kho của phụ kiện ngoài bảng giá, để F1.4.9 tính lượng xuất), `ly_do_tu_choi` | F1.1.6 |
+| `huy_mon`, `de_nghi_giam_gia` | `ly_do_tu_choi`, bắt buộc khi `Từ chối` | F1.2.3, F1.5.4 |
+| `nhom_mon` | `hien_tren_app`, `dang_dung` | F1.3.1 |
+| `mon` | `mo_ta` (mô tả cho khách) | F1.3.2 |
+| `phieu_ban_hanh_gia` | `ly_do`, bắt buộc khi ban hành | F1.3.3 |
+| `nha_cung_cap` | `nguoi_lien_he`, `ghi_chu` | F1.4.2 |
+| `phieu_de_nghi_nhap` | `ghi_chu` | F1.4.3 |
+| `phieu_nhap` | `phieu_de_nghi_nhap_id` | F1.4.4 |
+| `phieu_xuat` | `phieu_nhap_id` (chỉ phiếu trả nhà cung cấp) | F1.4.5 |
+| `dong_xuat` | `ly_do` (theo dòng), `so_can_thuc_te` (hủy hàng tươi), `nguon` (`Gói decor`, `Phụ kiện thêm`) | F1.4.6, F1.4.8, F1.4.9 |
+| `phu_thu_khu_vuc` | Bảng mới, khóa (`phu_thu_id`, `khu_vuc_id`): khu áp dụng phụ thu phòng riêng; chỉ khu phòng riêng | F1.5.11 |
+| `nhan_vien` | `dia_chi` | F1.6.1 |
+| `cham_cong` | `ghi_chu` | F1.6.7 |
+| `nguong_hang` | `hien_tren_hd_dat_ban` | F1.8.7 |
+
+Màn F1.0.1 thêm ô PIN cá nhân khi nhận máy (7.18 bước 3), màn F1.0.6 thêm 8 tham số còn thiếu ở `tham_so` và sửa giờ đóng bếp 23:30.
+
+### 13.4. Hậu điều kiện thanh toán do trigger làm (KT-02, KT-40)
+
+Xem 7.7. Trigger mới: `trg_hoa_don_sau_thanh_toan`, `trg_order_dong_kiem`, `trg_order_mo_ban`, `trg_order_chuyen_ban`, `trg_order_dong_ban`, `trg_order_ban_ghep_ban`, `trg_order_ban_ghep_bo`, `trg_ban_trang_thai`; view `v_dong_order_chua_tinh_tien`. Seed không còn ghi tay xuất bán, giữ tồn đã xuất, cọc, đóng order và trạng thái bàn của B05, P02: trigger ghi ra đúng các dòng cũ (bia 21 và 85 chai lô BHN-260926, tôm 0,1 và 0,4 kg lô TOM-261110, ngô 0,1 và 1,0 kg lô NGO-261030).
+
+Kiểm thử: `docs/kiem-tra/phu-luc-kiem-toan-csdl/run_dong_bo_tests.py` (57 ca).
