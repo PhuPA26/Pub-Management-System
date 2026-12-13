@@ -1,0 +1,111 @@
+﻿A34a  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Lập hóa đơn thẳng ở Đã thanh toán
+      QT-HD-04: hóa đơn lập ở trạng thái Tạm; ghi khoản thanh toán rồi mới chuyển Đã thanh toán
+A34b  ĐẠT  KT-34  kỳ vọng nhận → Nhận: Lập hóa đơn Tạm
+A34c  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Lập phiếu chốt ca thẳng ở Đã nhận
+      QT-HD-07: phiếu chốt ca lập ở trạng thái Chờ nhận; ghi các dòng rồi mới nhận
+A34d  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Lập báo cáo ngày thẳng ở Đã chốt
+      QT-BC-04: báo cáo ngày lập ở trạng thái Chưa chốt; ghi đủ số liệu rồi mới chốt
+A34e  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Phát voucher thẳng ở Đã dùng
+      QT-KQ-05: voucher phát ở trạng thái Còn hiệu lực, chưa gắn hóa đơn
+A35a  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa khoản thanh toán của hóa đơn B05 đã thanh toán
+      QT-HD-05: khoản thanh toán của hóa đơn đã thanh toán hoặc đã hủy không sửa
+A35b  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa lượng dùng của định mức đã duyệt
+      QT-TD-02: định mức đã duyệt hoặc đã từ chối không sửa; lập định mức mới và ghi hieu_luc_den cho bản cũ
+A35c  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa giờ vào do máy chấm công ghi
+      QT-NV-03: giờ máy chấm công đã ghi không sửa; bổ sung qua gio_vao, gio_ra có lý do
+A35d  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa đơn giá dòng nhập đã ghi sổ
+      QT-KH-01: dòng nhập đã ghi sổ không sửa; lập phiếu điều chỉnh (F1.4.15)
+A35e  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Hủy phiếu xuất đã xác nhận
+      QT-KH-01: phiếu xuất đã xác nhận hoặc đã hủy không sửa; lập phiếu điều chỉnh
+A35f  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa số tiền theo phương thức của báo cáo ngày đã chốt
+      QT-BC-04: báo cáo ngày đã chốt không sửa
+A35g  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa dòng chốt ca của phiếu đã nhận
+      QT-HD-07: dòng chốt ca của phiếu đã nhận không sửa
+A35h  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa lịch sử bàn của order
+      NFR-03: lịch sử bàn chỉ được thêm
+A35i  ĐẠT  KT-35  kỳ vọng nhận → Nhận: Ghi giờ có lại cho nhật ký hết tồn mực
+A35j  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Sửa giờ có lại đã ghi
+      NFR-03: nhật ký hết tồn chỉ được ghi giờ có lại một lần
+A35k  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Xóa lô hàng
+      QT-KH-07: không xóa lô hàng
+A35l  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Xóa tham số tỷ lệ cọc decor
+      NFR-07: không xóa tham số; trigger và ứng dụng đọc tham số theo mã
+A35m  ĐẠT  KT-35  kỳ vọng chặn → Chặn: Xóa hạng mục decor
+      NFR-03: không xóa hạng mục việc decor
+A36a  ĐẠT  KT-36  kỳ vọng chặn → Chặn: Đổi vật tư của gói decor sang bia (không phải vật tư)
+      QT-KH-12: danh mục vật tư của gói decor chỉ gồm nguyên liệu loại Vật tư
+A36b  ĐẠT  KT-36  kỳ vọng chặn → Chặn: Đổi loại nguyên liệu đã có giao dịch
+      QT-KH-07: nguyên liệu đã có giao dịch, lô, định mức hoặc danh mục vật tư, không đổi loại
+A36c  ĐẠT  KT-36  kỳ vọng chặn → Chặn: Đổi mã vai trò
+      QT-NV-01: không đổi mã vai trò
+A36d  ĐẠT  KT-36  kỳ vọng chặn → Chặn: Đổi giờ ca đã có lịch
+      QT-NV-02: ca đã có lịch, không đổi giờ; lập ca mới
+A36e  ĐẠT  KT-36  kỳ vọng chặn → Chặn: Sửa nội dung voucher đã phát
+      QT-KQ-05: nội dung voucher chép lúc phát, không sửa
+A37a  ĐẠT  KT-37  kỳ vọng chặn → Chặn: Thêm dòng giá vào phiếu đã ban hành
+      QT-TD-01: phiếu giá đã ban hành không thêm dòng; lập phiếu mới
+A37b  ĐẠT  KT-37  kỳ vọng chặn → Chặn: Sửa giá trong phiếu đã ban hành
+      QT-TD-01: giá trong phiếu đã ban hành không sửa; ban hành phiếu mới
+A38a  ĐẠT  KT-38  kỳ vọng chặn → Chặn: Sửa thẳng tồn sổ sách bia
+      Mục 6.4: ton_so_sach phải bằng tổng sổ cái kho; ghi giao_dich_kho thay vì sửa thẳng
+A38b  ĐẠT  KT-38  kỳ vọng chặn → Chặn: Sửa thẳng tạm tính của hóa đơn Tạm chưa có dòng
+      QT-HD-01: tạm tính phải bằng tổng dòng hóa đơn theo giá lúc gọi
+A38c  ĐẠT  KT-38  kỳ vọng chặn → Chặn: Xóa số lượng hủy của dòng đã hủy sau chế biến
+      QT-BG-04: số lượng hủy phải bằng tổng huy_mon đã có hiệu lực; ghi huy_mon thay vì sửa thẳng
+A38d  ĐẠT  KT-38  kỳ vọng chặn → Chặn: Sửa thẳng tồn lô
+      Mục 6.4: ton_lo phải bằng tổng sổ cái kho của lô
+A39a  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Yêu cầu decor 900.000 ghi tiền cọc 400.000
+      QT-HD-09: yêu cầu decor lập ở Chờ cọc, tiền cọc bằng tỷ lệ cọc × phí decor
+A39b  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Thu cọc 400.000 cho yêu cầu cọc 450.000
+      QT-HD-09: số tiền thu cọc phải bằng tiền cọc của yêu cầu decor
+A39c  ĐẠT  KT-39  kỳ vọng nhận → Nhận: Thu cọc đúng 450.000
+A39d  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Xuất bán thêm 1 chai bia cho dòng đã xuất đủ 21 × 1
+      QT-KH-03: nguyên liệu không có trong định mức đã giữ của món, hoặc vượt số lượng × định mức
+A39e  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Xuất bán Coca cho dòng bia (không có trong định mức đã giữ)
+      QT-KH-03: nguyên liệu không có trong định mức đã giữ của món, hoặc vượt số lượng × định mức
+A39f  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Hoàn tiền 2.000.000 cho hóa đơn B05 tổng 1.018.000
+      QT-HD-05: tổng tiền hoàn vượt số tiền hóa đơn
+A39g  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Đề nghị giảm 50.000 ghi tỷ lệ 10% trên tạm tính 195.000
+      QT-HD-02: tỷ lệ trên tạm tính không khớp số tiền giảm và tạm tính của order
+A39h  ĐẠT  KT-39  kỳ vọng nhận → Nhận: Đề nghị giảm 50.000 ghi đúng tỷ lệ 25,64%
+A39i  ĐẠT  KT-39  kỳ vọng chặn → Chặn: Tích điểm sai số điểm của hóa đơn
+      QT-KQ-03: tích điểm theo hóa đơn đã thanh toán, đúng khách và đúng điểm cộng của hóa đơn
+A51   ĐẠT  KT-51  kỳ vọng chặn → Chặn: Ca kết thúc lúc 25:00
+      CHECK constraint failed: gio_ket_thuc GLOB '[0-2][0-9]:[0-5][0-9]' AND gio_ket_thuc < '24:00'
+A51b  ĐẠT  KT-51  kỳ vọng chặn → Chặn: Ca bắt đầu lúc 9:5 (sai định dạng)
+      CHECK constraint failed: gio_bat_dau GLOB '[0-2][0-9]:[0-5][0-9]' AND gio_bat_dau < '24:00'
+A51c  ĐẠT  KT-51  kỳ vọng nhận → Nhận: Ca 18:00–02:00 (qua nửa đêm)
+A54   ĐẠT  KT-54  kỳ vọng chặn → Chặn: Hai hạng mục cùng thứ tự trong một việc decor
+      UNIQUE constraint failed: hang_muc_decor.viec_decor_id, hang_muc_decor.thu_tu
+A55a  ĐẠT  KT-55  kỳ vọng chặn → Chặn: Ngày vào làm ghi 2026-13-01
+      CHECK constraint failed: date(ngay_vao_lam) IS ngay_vao_lam
+A55b  ĐẠT  KT-55  kỳ vọng chặn → Chặn: Ngày vào làm ghi 14/11/2026
+      CHECK constraint failed: date(ngay_vao_lam) IS ngay_vao_lam
+A55c  ĐẠT  KT-55  kỳ vọng chặn → Chặn: Thời điểm thông báo thiếu giây
+      CHECK constraint failed: datetime(thoi_diem) IS thoi_diem
+A55d  ĐẠT  KT-55  kỳ vọng nhận → Nhận: Thời điểm thông báo đúng định dạng
+A56a  ĐẠT  KT-56  kỳ vọng nhận → Nhận: Dòng order Chờ làm → Đang làm
+A56b  ĐẠT  KT-56  kỳ vọng chặn → Chặn: Dòng order Đang làm lùi về Chờ làm
+      QT-BG-09: trạng thái dòng order không được lùi
+A56c  ĐẠT  KT-56  kỳ vọng chặn → Chặn: Dòng order đang làm chuyển Đã hủy (hủy trước chế biến)
+      QT-BG-04: chỉ hủy trước chế biến dòng Chờ xác nhận, Chờ làm
+A56d  ĐẠT  KT-56  kỳ vọng chặn → Chặn: Voucher Còn hiệu lực nhảy thẳng Đã dùng
+      QT-KQ-05: chuyển trạng thái voucher không hợp lệ
+A56e  ĐẠT  KT-56  kỳ vọng chặn → Chặn: Nhân viên Đang làm có ngày nghỉ việc đã qua
+      QT-NV-01: ngày nghỉ việc đã qua, nhân viên phải ở trạng thái Đã nghỉ
+A66a  ĐẠT  KT-66  kỳ vọng chặn → Chặn: Nhật ký thao tác ghi bảng không tồn tại
+      NFR-03: nhật ký thao tác ghi tên bảng không có trong cơ sở dữ liệu
+A66b  ĐẠT  KT-66  kỳ vọng nhận → Nhận: Nhật ký thao tác ghi bảng hoa_don
+A66c  ĐẠT  KT-66  kỳ vọng chặn → Chặn: Thông báo trỏ bảng không tồn tại
+      YC-BG-06: thông báo ghi tên bảng liên quan không có trong cơ sở dữ liệu
+A66d  ĐẠT  KT-66  kỳ vọng chặn → Chặn: Thông báo có tên bảng nhưng không có id bản ghi
+      CHECK constraint failed: (bang_lien_quan IS NULL) = (ban_ghi_lien_quan_id IS NULL)
+S58   ĐẠT  KT-58  Cột khóa ngoại chưa có index (trừ tao_boi, sua_boi, cột trỏ nhan_vien): 0
+S54   ĐẠT  KT-54  Ràng buộc UNIQUE (việc decor, thứ tự) của hạng mục: 1
+S2    ĐẠT  —      Hóa đơn B05: tổng phải trả: 1018000
+S3    ĐẠT  —      Hóa đơn P02: tổng phải trả: 4927000
+S5    ĐẠT  —      Ca B: chênh lệch tiền mặt: -20000
+S7    ĐẠT  —      Bia Hà Nội: tồn sổ sách bằng tổng sổ cái: 1
+S57   ĐẠT  KT-57  Khóa ngoại của kết nối mới trước | sau khi chạy ket-noi.sql: 0 | 1
+
+Đạt 62/62

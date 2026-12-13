@@ -1,0 +1,110 @@
+﻿D01   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: xuất bia theo FEFO qua hai lô, ba chỉ không lô
+      → BHN-260926:-132.0 BHN-261114:-8.0 -:-0.4
+D02   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: giữ tồn đã xuất hết, tồn bia 252 − 140, lượng đang giữ về 0
+      → 140.0,0.4|112.0|0.0
+D03   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: order tự đóng, bàn B02 Chờ dọn
+      → Đã đóng|Thanh toán|Chờ dọn
+D04   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Tách hóa đơn: trả riêng phần bia, order vẫn mở, bàn vẫn có khách
+      → Đang mở|Đang phục vụ
+D05   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Tách hóa đơn: trả nốt phần ba chỉ ở hóa đơn thứ hai thì order đóng
+      → Đã đóng
+D06   ĐẠT  KT-40  kỳ vọng chặn → Chặn: Đóng order tay khi còn dòng chưa tính tiền
+      QT-HD-10: còn dòng order chưa tính tiền đủ trên hóa đơn đã thanh toán
+D07   ĐẠT  KT-40  kỳ vọng chặn → Chặn: Lô BHN-261114 hết hạn: lô còn hạn không đủ 140 chai, cả lần thanh toán bị hủy
+      QT-KH-08: không đủ tồn ở các lô còn hạn để xuất bán theo định mức
+D08   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Có tài khoản khách: tự tích 276 điểm, hạn 12 tháng
+      → 276|2027-11-16|276|276|2026-11-16 20:00:00
+D09   ĐẠT  KT-40  kỳ vọng chặn → Chặn: Điểm cộng ghi sai công thức
+      QT-KQ-03: điểm cộng của hóa đơn khác công thức tích điểm của chính sách đang hiệu lực
+D10   ĐẠT  KT-40  kỳ vọng chặn → Chặn: Hóa đơn không gắn khách mà ghi điểm cộng
+      QT-KQ-03: điểm cộng của hóa đơn khác công thức tích điểm của chính sách đang hiệu lực
+D11   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Voucher gắn hóa đơn tự chuyển Đã dùng với tiền giảm thực tế
+      → Đã dùng|50000
+D12   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Seed P02: cọc TC-20261110-01 do trigger chuyển Đã trừ vào hóa đơn
+      → Đã trừ vào hóa đơn|2
+D13   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Mở order thì bàn tự Đang phục vụ
+      → Đang phục vụ
+D14   ĐẠT  KT-40  kỳ vọng chặn → Chặn: Đặt bàn trống sang Đang phục vụ khi không có order
+      QT-BG-01: bàn không có order đang mở, không ở trạng thái Đang phục vụ hay Chờ thanh toán
+D15   ĐẠT  KT-40  kỳ vọng chặn → Chặn: Đặt bàn đang có khách về Trống
+      QT-BG-01: bàn đang có order mở, chỉ ở trạng thái Đang phục vụ hoặc Chờ thanh toán
+D16   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Chuyển bàn: bàn cũ Chờ dọn, bàn mới Đang phục vụ
+      → Chờ dọn|Đang phục vụ
+D17   ĐẠT  KT-65  kỳ vọng nhận → Nhận: Ghép hai bàn nối tiếp B14, B15 vào order bàn B13
+      → 3|Đang phục vụ,Đang phục vụ
+D18   ĐẠT  KT-65  kỳ vọng chặn → Chặn: Ghép bàn không liền kề (P04)
+      F1.1.1: bàn ghép phải liền kề bàn chính hoặc một bàn đang ghép của order
+D19   ĐẠT  KT-65  kỳ vọng chặn → Chặn: Mở order mới trên bàn đang được ghép
+      QT-BG-01: bàn đang thuộc một order đang mở khác
+D20   ĐẠT  KT-65  kỳ vọng nhận → Nhận: Bỏ ghép B14: bàn về Chờ dọn, order vẫn mở trên B13
+      → Chờ dọn
+D21   ĐẠT  KT-65  kỳ vọng nhận → Nhận: Cột ban_ghep_id đã bỏ khỏi don_goi_mon
+      → 0
+D22   ĐẠT  KT-67  kỳ vọng nhận → Nhận: Định mức: gửi, rút lại về Nháp, sửa, gửi lại, chủ quán từ chối có lý do
+      → Từ chối|Chưa đo lại
+D23   ĐẠT  KT-67  kỳ vọng chặn → Chặn: Sửa định mức đang chờ duyệt (phải rút lại trước)
+      QT-TD-02: định mức đang chờ duyệt không sửa; rút lại về Nháp để sửa
+D24   ĐẠT  KT-67  kỳ vọng chặn → Chặn: Quản lý ca duyệt định mức
+      QT-TD-02: chỉ chủ quán duyệt hoặc từ chối định mức
+D25   ĐẠT  KT-67  kỳ vọng chặn → Chặn: Từ chối định mức không ghi lý do
+      CHECK constraint failed: (trang_thai = 'Từ chối') = (ly_do_tu_choi IS NOT NULL)
+D26   ĐẠT  KT-67  kỳ vọng nhận → Nhận: Bản định mức bị từ chối không có hiệu lực giữ tồn
+      → 0
+D27   ĐẠT  KT-68  kỳ vọng chặn → Chặn: Ghi sổ cái dòng nhập khi phiếu nhập còn Nháp
+      QT-KH-01: phiếu nhập còn Nháp, chưa ghi sổ
+D28   ĐẠT  KT-68  kỳ vọng chặn → Chặn: Phiếu nhập Nháp → Đã nhập kho rồi ghi sổ; sau đó không thêm dòng
+      QT-KH-01: phiếu nhập đã nhập kho không thêm dòng; lập phiếu nhập mới
+D29   ĐẠT  KT-68  kỳ vọng chặn → Chặn: Phiếu điều chỉnh lập thẳng ở Đã ghi sổ
+      QT-KH-01: phiếu điều chỉnh lập ở Nháp; ghi dòng rồi mới ghi sổ
+D30   ĐẠT  KT-68  kỳ vọng nhận → Nhận: Phiếu xuất lưu nháp, gửi quản lý ca xác nhận
+      → Chờ xác nhận
+D31   ĐẠT  KT-68  kỳ vọng nhận → Nhận: Chính sách điểm lưu nháp chưa có ngày hiệu lực, người ban hành
+      → Nháp
+D32   ĐẠT  KT-68  kỳ vọng chặn → Chặn: Ban hành chính sách điểm chưa có ngưỡng hạng
+      F1.8.7: chính sách chưa có ngưỡng hạng nào
+D33   ĐẠT  KT-68  kỳ vọng nhận → Nhận: Chính sách nháp không được đọc ở view ngưỡng hạng hiện hành
+      → 1
+D34   ĐẠT  KT-68  kỳ vọng chặn → Chặn: Phát voucher theo đợt còn Nháp
+      F1.8.9: đợt phát còn Nháp, chưa phát voucher
+D35   ĐẠT  KT-68  kỳ vọng chặn → Chặn: Đợt phát lập thẳng ở Đã phát
+      F1.8.9: đợt phát lập ở Nháp, chọn khách rồi mới phát
+D36   ĐẠT  KT-69  kỳ vọng nhận → Nhận: Quản lý ca trả phiếu hủy hỏng về thủ kho sửa, có lý do
+      → Nháp|Ghi sai lô
+D37   ĐẠT  KT-69  kỳ vọng chặn → Chặn: Thủ kho tự ghi lý do trả lại phiếu của mình
+      QT-KH-01: trả lại phiếu xuất phải do quản lý ca hoặc chủ quán, ghi lý do và giờ mới
+D38   ĐẠT  KT-69  kỳ vọng nhận → Nhận: Chủ quán trả dòng kiểm kê tôm về đếm lại, có lý do
+      → Đếm lại
+D39   ĐẠT  KT-69  kỳ vọng chặn → Chặn: Dòng đang Đếm lại chuyển thẳng Đã duyệt
+      QT-KH-04: chuyển trạng thái dòng kiểm kê không hợp lệ
+D40   ĐẠT  KT-69  kỳ vọng nhận → Nhận: Quản lý ca trả phiếu chốt ca cho thu ngân đếm lại
+      → Trả lại
+D41   ĐẠT  KT-69  kỳ vọng chặn → Chặn: Nhận thẳng phiếu chốt ca đang Trả lại
+      QT-HD-07: chuyển trạng thái phiếu chốt ca không hợp lệ
+D42   ĐẠT  KT-69  kỳ vọng chặn → Chặn: Trả lại việc decor đã hoàn tất
+      QT-BG-12: chỉ trả lại việc decor đã báo xong, chưa hoàn tất; xóa giờ báo xong để báo lại
+D43   ĐẠT  KT-69  kỳ vọng nhận → Nhận: Chủ quán trả lịch ca tuần chờ duyệt về Nháp, có lý do
+      → Nháp|Thiếu phục vụ tối thứ Bảy
+D44   ĐẠT  KT-70  kỳ vọng nhận → Nhận: Đổi ca: chờ người nhận → người nhận đồng ý → quản lý ca duyệt
+      → Đã duyệt
+D45   ĐẠT  KT-70  kỳ vọng chặn → Chặn: Quản lý ca duyệt khi người nhận chưa đồng ý
+      QT-NV-05: chuyển trạng thái phiếu đổi ca không hợp lệ
+D46   ĐẠT  KT-69  kỳ vọng nhận → Nhận: Người xin rút lại phiếu đổi ca đang chờ người nhận
+      → Đã rút
+D47   ĐẠT  KT-71  kỳ vọng nhận → Nhận: Khách hủy yêu cầu gọi thanh toán: thông báo đánh dấu hủy
+      → 1
+D48   ĐẠT  KT-71  kỳ vọng chặn → Chặn: Bỏ hủy thông báo đã hủy
+      YC-BG-06: thông báo đã hủy không bỏ hủy, không sửa giờ hủy
+D49   ĐẠT  KT-62  kỳ vọng nhận → Nhận: Đủ 27 cột và bảng phu_thu_khu_vuc bổ sung theo màn hình
+      → 28
+D50   ĐẠT  KT-62  kỳ vọng chặn → Chặn: Ban hành phiếu giá không ghi lý do
+      CHECK constraint failed: trang_thai = 'Nháp' OR ly_do IS NOT NULL
+D51   ĐẠT  KT-62  kỳ vọng chặn → Chặn: Gắn phụ thu phòng riêng cho khu tầng 1
+      QT-HD-03: chỉ gắn phụ thu phòng riêng cho khu phòng riêng
+S2    ĐẠT  —      Hóa đơn B05: tổng phải trả: 1018000
+S3    ĐẠT  —      Hóa đơn P02: tổng phải trả: 4927000
+S5    ĐẠT  —      Ca B: chênh lệch tiền mặt: -20000
+S7    ĐẠT  —      Mọi nguyên liệu: tồn sổ sách bằng tổng sổ cái: 0
+S8    ĐẠT  —      Xuất bán của seed do trigger ghi (6 dòng, đúng lô FEFO như biểu mẫu): BHN-260926:-21.0 TOM-261110:-0.1 NGO-261030:-0.1 BHN-260926:-85.0 TOM-261110:-0.4 NGO-261030:-1.0
+S9    ĐẠT  —      Bàn có order mở mà không Đang phục vụ/Chờ thanh toán, hoặc ngược lại: 0
+
+Đạt 57/57

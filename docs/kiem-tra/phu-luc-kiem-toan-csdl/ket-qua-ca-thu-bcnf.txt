@@ -1,0 +1,71 @@
+﻿B01a  ĐẠT  V1 gia_ban         kỳ vọng chặn → Chặn: Dòng giá ghi giờ hiệu lực riêng (T02)
+      table gia_ban has no column named hieu_luc_tu
+B01b  ĐẠT  V1 gia_ban         kỳ vọng chặn → Chặn: Hai phiếu ban hành cùng mốc hiệu lực (giữ M H → id)
+      UNIQUE constraint failed: phieu_ban_hanh_gia.hieu_luc_tu
+B02   ĐẠT  V2 phan_ca         kỳ vọng chặn → Chặn: Dòng lịch ca của tuần chưa lập lịch (T05)
+      F1.6.2: chưa lập lịch ca cho tuần chứa ngày này
+B02b  ĐẠT  V2 phan_ca         kỳ vọng chặn → Chặn: Ghi lich_ca_tuan_id vào dòng lịch
+      table phan_ca has no column named lich_ca_tuan_id
+B03a  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Khu mong muốn thường nhưng xếp phòng VIP P01 (T09)
+      QT-BG-01: bàn xếp phải cùng loại (Thường, VIP) với khu khách mong muốn
+B03b  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Yêu cầu bàn thường, xếp vào phòng VIP P01
+      QT-BG-01: không đổi loại bàn (Thường, VIP) của đặt bàn; hủy và đặt lại
+B03c  ĐẠT  V3 dat_ban         kỳ vọng nhận → Nhận: Yêu cầu bàn thường, xếp bàn S04 (thường)
+B03d  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Đặt phòng VIP có decor đổi sang bàn thường S04 (T54)
+      QT-BG-01: bàn xếp phải cùng loại (Thường, VIP) với khu khách mong muốn
+B03e  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Đặt phòng VIP kèm gói decor đổi khu mong muốn sang khu thường
+      QT-BG-01: không đổi loại bàn (Thường, VIP) của đặt bàn; hủy và đặt lại
+B03f  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Ghi loại bàn yêu cầu khi đã có khu mong muốn
+      CHECK constraint failed: (loai_ban_yeu_cau IS NULL) = (ban_id IS NOT NULL OR khu_vuc_mong_muon_id IS NOT NULL)
+B03g  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Gói decor cho đặt bàn khu thường
+      QT-BG-10: gói decor chỉ đi kèm đặt trước phòng VIP
+B03h  ĐẠT  V3 dat_ban         kỳ vọng chặn → Chặn: Sửa cột loai_ban cũ
+      no such column: loai_ban
+B04a  ĐẠT  V4 hoa_don         kỳ vọng nhận → Nhận: Gắn voucher của khách A vào hóa đơn Tạm của khách A
+B04b  ĐẠT  V4 hoa_don         kỳ vọng chặn → Chặn: Hóa đơn đang áp voucher của A đổi tài khoản sang khách B (T10)
+      QT-KQ-02: hóa đơn đang áp voucher, chỉ gắn đúng tài khoản chủ voucher; gỡ voucher trước
+B04c  ĐẠT  V4 hoa_don         kỳ vọng chặn → Chặn: Hóa đơn đang áp voucher thêm chương trình giảm giá
+      QT-KQ-06: hóa đơn đã áp voucher, không áp thêm chương trình hay giảm ngoài chương trình
+B04d  ĐẠT  V4 hoa_don         kỳ vọng chặn → Chặn: Hóa đơn đã áp chương trình gắn thêm voucher
+      QT-KQ-06: chỉ gắn voucher vào hóa đơn Tạm chưa áp chương trình hay giảm ngoài chương trình
+B04e  ĐẠT  V4 hoa_don         kỳ vọng chặn → Chặn: Ghi cột loai_uu_dai
+      no such column: loai_uu_dai
+B05   ĐẠT  V5 dong_hoa_don    kỳ vọng chặn → Chặn: Sửa đơn giá dòng hóa đơn (T20)
+      no such column: don_gia
+B06   ĐẠT  V6 luot_truc_may   kỳ vọng chặn → Chặn: Ghi phan_ca_id vào lượt trực (T14)
+      no such column: phan_ca_id
+B07   ĐẠT  V7 kho             kỳ vọng chặn → Chặn: Dòng xuất đổi sang lô của nguyên liệu khác (T07)
+      QT-KH-01: dòng xuất đã xác nhận hoặc đã ghi sổ không sửa; lập phiếu điều chỉnh
+B08   ĐẠT  V8 lich_su_hang    kỳ vọng chặn → Chặn: Ghi chính sách vào lịch sử hạng (T52)
+      no such column: chinh_sach_diem_id
+B09   ĐẠT  V9 phieu_doi_ca    kỳ vọng chặn → Chặn: Phiếu đổi ca ghi cả ca nhận lại lẫn người nhận khác chủ ca (T66)
+      CHECK constraint failed: (phan_ca_nhan_id IS NULL) <> (nguoi_nhan_id IS NULL)
+B10   ĐẠT  V10 tai_khoan      kỳ vọng chặn → Chặn: Thêm tài khoản máy Bếp thứ hai (loai_may là khóa ứng viên, T15)
+      UNIQUE constraint failed: tai_khoan.loai_may
+B11   ĐẠT  V11 ca_lam_viec    kỳ vọng chặn → Chặn: Ca 08:00–12:00 ghi qua_nua_dem = 1 (T19)
+      table ca_lam_viec has no column named qua_nua_dem
+B12a  ĐẠT  V12 dong_chot_ca   kỳ vọng chặn → Chặn: Sửa số tiền mặt thực tế ca A, lệch mà không có lý do (T25)
+      QT-HD-07: dòng chốt ca của phiếu đã nhận không sửa
+B12b  ĐẠT  V12 dong_chot_ca   kỳ vọng chặn → Chặn: Xóa lý do chênh lệch của ca B đang thiếu 20.000
+      QT-HD-07: phiếu chốt ca đã nhận không sửa
+B12c  ĐẠT  V12 dong_chot_ca   kỳ vọng chặn → Chặn: Sửa tiền đầu ca A làm lệch tiền mặt
+      QT-HD-07: phiếu chốt ca đã nhận không sửa
+B12d  ĐẠT  V12 dong_chot_ca   kỳ vọng chặn → Chặn: Ghi số hệ thống vào dòng chốt ca
+      no such column: so_he_thong
+B12e  ĐẠT  V12 phieu_chot_ca  kỳ vọng chặn → Chặn: Ghi tiền mặt hệ thống vào đầu phiếu
+      no such column: tien_mat_he_thong
+B13   ĐẠT  V13 voucher        kỳ vọng chặn → Chặn: Voucher ghi đợt phát (T13)
+      no such column: dot_phat_voucher_id
+B14a  ĐẠT  V14 phieu_hoan_coc kỳ vọng chặn → Chặn: Hoàn cọc khi khách hủy 9 giờ trước giờ hẹn
+      QT-BG-11: hủy muộn hơn mốc hoàn cọc, không lập phiếu hoàn; tiền cọc chuyển doanh thu
+B14b  ĐẠT  V14 phieu_hoan_coc kỳ vọng nhận → Nhận: Hoàn cọc khi khách hủy đúng 24 giờ trước giờ hẹn
+B14c  ĐẠT  V14 phieu_hoan_coc kỳ vọng chặn → Chặn: Ghi cột hằng du_dieu_kien_hoan
+      no such column: du_dieu_kien_hoan
+S1    ĐẠT  Không còn cột sinh (GENERATED) nào: 0
+S2    ĐẠT  Hóa đơn B05: tổng phải trả: 1018000
+S3    ĐẠT  Hóa đơn P02: tổng phải trả: 4927000
+S4    ĐẠT  Loại ưu đãi hóa đơn B05: Chương trình
+S5    ĐẠT  Ca B: tiền mặt hệ thống | thực tế | chênh lệch: 19700000|19680000|-20000
+S6    ĐẠT  Loại bàn hiệu lực của 3 đặt bàn mẫu: VIP,Thường,VIP
+
+Đạt 39/39

@@ -1,0 +1,239 @@
+﻿## F1-0-1
+  nút: setKind("personal")}> Tài khoản cá nhân | setKind("station")}> Máy của quán | Đăng nhập | Mở máy | go(k)}> | Lưu mật khẩu mới
+  trạng thái: 
+  lựa chọn: () | ·
+## F1-0-2
+  nút: Tạo tài khoản cá nhân | Thêm máy | Gỡ máy | Đặt lại | Khóa máy | Hủy thay đổi | Lưu | Khóa tài khoản | Đặt lại mật khẩu | Lưu tài khoản
+  trạng thái: Đang mở | Đã khóa máy | Sơ đồ bàn và xếp bàn | Đặt bàn và danh sách chờ | Chuyển, gộp, tách bàn | Hóa đơn và thanh toán | Tách hóa đơn | Tra cứu, in lại hóa đơn | Hoàn tiền | Thu và hoàn cọc decor | Chốt ca thu ngân | Chủ quán | Quản lý ca | Nhân viên | Đã khóa | Hoạt động | Máy phục vụ | Máy thu ngân | Máy bếp | Máy quầy bar | Máy kho | Máy chấm công
+## F1-0-3
+  nút: In mã QR khu đang chọn | Thêm khu vực | Thêm bàn | In | Tạo lại mã B05 | Hủy thay đổi | Lưu khu vực
+  trạng thái: Đang dùng | B04 ✕ | B06 ✕ | + Thêm
+## F1-0-4
+  nút: Thêm ca | Hủy thay đổi | Lưu ca
+  trạng thái: Đang dùng
+## F1-0-5
+  nút: Thêm phương thức | setSua("Tiền mặt")}>Sửa | setSua("Chuyển khoản")}>Sửa | setSua("Thẻ")}>Sửa | setSua("Ví điện tử")}>Sửa | setSua(null)}> | setSua(null)}>Đóng | setSua(null)}>Lưu phương thức
+  trạng thái: Đang dùng | Ngừng dùng
+## F1-0-6
+  nút: Nhật ký thay đổi | Lưu tham số
+  trạng thái: 
+## F1-1-1
+  nút: }> · trống | setSoKhach((n) => Math.max(1, n - 1))}>− | setSoKhach((n) => n + 1)}>+ | setChiBanHop((v) => !v)}> Chỉ bàn hợp khách | Chuyển yêu cầu VIP | setChon(null)}>Bỏ chọn | Xếp khách, mở order
+  trạng thái: − +
+  lựa chọn: Khách vãng lai | · hẹn {sel.datTruoc.soKhach ? ` · $ khách` : ""}
+## F1-1-2
+  nút: Lập phiếu đặt bàn | Thêm vào danh sách chờ | Từ chối yêu cầu | Xác nhận và giữ bàn B14
+  trạng thái: 1 | Không đến | Đã nhận bàn | Chờ đến | Chờ xác nhận | − | Trống 19:00–22:00 | Trống | Có đặt 19:15
+## F1-1-3
+  nút: Hủy | Gộp B07 vào B08
+  trạng thái: Đang phục vụ | Đã phục vụ | Đang làm | Chờ làm | Chờ thanh toán | Chờ dọn
+## F1-1-4
+  nút: Hủy | Tách sang B12
+  trạng thái: Đã phục vụ | − | Đang làm | Đã xong
+## F1-1-5
+  nút: setTuChoi(false)}>Thôi | setTuChoi(true)}>Từ chối | setXong(true)}>Lập đặt phòng | setXem("moi")}> Lập đặt phòng mới | setXem(x.ma)}> | Thêm phụ kiện | Lưu thay đổi | Ghi nhận khách hủy | Xác nhận Không đến
+  trạng thái: Chờ xác nhận | Đặt phòng · Chờ đến | Decor · Đã xác nhận | − | Cơ bản · 300.000 đ · trước 4 giờ | Sinh nhật · 800.000 đ · trước 24 giờ | Sự kiện · 1.500.000 đ · trước 48 giờ | Bảng giá | Đang giữ
+  lựa chọn: · chỗ
+## F1-1-6
+  nút: Từ chối | Duyệt giá 45.000 đ
+  trạng thái: Chờ duyệt 2 | Đã duyệt | Đã từ chối | Chờ duyệt | Chờ cọc
+## F1-1-7
+  nút: Mở việc P03 | Trả lại | Xác nhận Hoàn tất
+  trạng thái: Đang làm | Chờ xác nhận | Quá hạn | Nguyễn Thị Mai ✕ | Phạm Thu Trang ✕ | + Phục vụ ca B
+## F1-1-8
+  nút: setXong((m) => ())}>Đánh dấu xong | setDaBao(true)}>
+  trạng thái: Hôm nay 1 | Đã xong | Đang làm | 17:45 | 17:55 | 18:10
+## F1-1-9
+  nút: Thêm gói | + Thêm | Ngừng dùng gói | Hủy thay đổi | Lưu gói decor
+  trạng thái: Đang dùng
+## F1-1-10
+  nút: setLoc(k)}> | Thêm phụ kiện | Lưu dòng
+  trạng thái: Đang dùng | Đang sửa | Ngừng dùng
+## F1-2-1
+  nút: Yêu cầu thanh toán | Mở order B05 | Bưng ra | Mở order | Xem | setBaoTN(true)}>Báo thu ngân | setDonXong(true)}>Dọn xong
+  trạng thái: Tầng 1 16 | Chỉ bàn có việc 4 | Đang phục vụ | Chờ thanh toán | Trống | Chờ dọn | Đã đặt
+## F1-2-2
+  nút: Từ chối | Xác nhận | Trả lại | setLac("huy")}>Hủy món | Bỏ dòng | setLac("cho-lam")}>
+  trạng thái: Tất cả | Bán chạy | Bia và đồ uống | Mồi nhậu | Nướng | Lẩu | Hải sản | Rau – cơm | Hết món | Đang phục vụ | Chờ xác nhận | Đã phục vụ | Hủy sau chế biến | Chờ làm | Đã hủy | −
+## F1-2-3
+  nút: Từ chối | Duyệt hủy món
+  trạng thái: Chờ duyệt 3 | Đã duyệt trong ca 2 | Đã từ chối 0 | Đã xong | Đang làm
+## F1-2-4
+  nút: setTram(k)}> | Đã xong | Bắt đầu làm | doiHet(n)} style={}>
+  trạng thái: quá hạn | sắp trễ | Đã báo hết · chạm để mở bán | Đang bán
+## F1-2-5
+  nút: Làm mới | Nhắc phục vụ sân
+  trạng thái: Đang làm | Quá hạn | Sắp trễ | Chờ làm | Chờ xác nhận | Tạm ngưng
+## F1-3-1
+  nút: Thêm nhóm món | Lưu
+  trạng thái: Hệ thống | Đang dùng | Đang sửa
+## F1-3-2
+  nút: Thêm món | Duyệt phút | Từ chối | Đổi ảnh | Hủy thay đổi | Lưu món | Rút lại đề xuất | Gửi chủ quán duyệt
+  trạng thái: Chờ duyệt | Tất cả | Đề xuất thời gian chuẩn | Bia &amp; đồ uống | Mồi nhậu | Nướng | Lẩu | Ngừng kinh doanh 3 | Đang kinh doanh | Đề xuất đang chờ | Bếp | Bếp nướng | Bar
+## F1-3-3
+  nút: Thêm món | Xóa nháp | Lưu nháp | Ban hành phiếu
+  trạng thái: Nháp
+## F1-3-4
+  nút: Thêm nguyên liệu | setMoTuChoi(false)}>Hủy | Xác nhận từ chối | setMoTuChoi(true)}>Từ chối | Duyệt bản 3 | Rút lại đề xuất | Gửi chủ quán duyệt
+  trạng thái: Tất cả | Chờ chủ quán duyệt | Chưa có định mức 0 | Hiệu lực | Có HSD | Tươi
+## F1-3-5
+  nút: setLoc(k)}> | In thực đơn đang bán | doi(m.ten, )}>Mở bán lại | }>Tạm ngưng | setHoi(null)}> | setHoi(null)}>Giữ bán | { doi(hoi, ); setHoi(null); }}>Tạm ngưng món
+  trạng thái: Tạm ngưng | Đang bán
+## F1-4-1
+  nút: Thêm nguyên liệu | Hủy | Lưu nguyên liệu
+  trạng thái: Tất cả 64 | Tươi trong ngày 18 | Có hạn sử dụng 31 | Vật tư 15 | Có HSD | Tươi trong ngày | Vật tư | Đang dùng
+## F1-4-2
+  nút: Thêm nhà cung cấp | Ngừng giao dịch | Lưu nhà cung cấp
+  trạng thái: Ngừng giao dịch | Đang giao dịch | Bia Hà Nội chai 450 ml ✕ | Coca-Cola lon ✕ | + Thêm nguyên liệu
+## F1-4-3
+  nút: Hủy đề nghị | Lập phiếu nhập từ đề nghị | Rút lại đề nghị
+  trạng thái: Chờ thủ kho | Đã đặt hàng | Đã nhập
+## F1-4-4
+  nút: Thêm dòng nhập | setXn("thieu")}>Báo thiếu hoặc hỏng | setXn("du")}> Đã nhận đủ | Xóa nháp | Lưu nháp | Lưu phiếu nhập
+  trạng thái: Nháp | Đã nhập kho · chờ nhận hàng | Đã nhận đủ | Báo thiếu/hỏng | Chờ xác nhận
+## F1-4-5
+  nút: Xóa nháp | Lưu phiếu trả
+  trạng thái: Nháp | Cận hạn
+## F1-4-6
+  nút: Trả lại thủ kho sửa | Xác nhận hủy
+  trạng thái: Chờ xác nhận
+## F1-4-7
+  nút: Chọn lô Hết hạn | setTt("nhap")}>Trả lại thủ kho sửa | setTt("da-xac-nhan")}> Xác nhận hủy | setTt("nhap")}>Rút lại sửa | Hủy phiếu | setTt("cho")}> Gửi quản lý ca xác nhận
+  trạng thái: Chờ xác nhận | Nháp | Đã xác nhận | Hết hạn
+## F1-4-8
+  nút: Lưu nháp | Gửi quản lý ca B xác nhận
+  trạng thái: Nháp
+## F1-4-9
+  nút: In phiếu | Xác nhận xuất vật tư
+  trạng thái: Chờ xác nhận
+## F1-4-10
+  nút: setMoTuChoi(false)}>Hủy | }>Xác nhận từ chối | setMoTuChoi(true)}>Từ chối, đếm lại | setTom("duyet")}> Duyệt chênh lệch | In biên bản | Lưu biên bản
+  trạng thái: Còn 1 dòng chờ duyệt | Đã duyệt hết | Tất cả 7 | Có chênh lệch 2 | Chờ tôi duyệt | Chờ chủ quán | Đã duyệt | Đếm lại | Chờ duyệt
+## F1-4-11
+  nút: Xuất Excel | Lập đề nghị nhập
+  trạng thái: Tất cả | Dưới tối thiểu 1 | Hàng tươi | Có hạn sử dụng | Vật tư | Cận hạn 1 lô | Dưới tối thiểu | Thiếu cho tiệc
+## F1-4-12
+  nút: In | Xuất Excel
+  trạng thái: Mọi lô | BHN-260926 | BHN-261114
+## F1-4-13
+  nút: 
+  trạng thái: Tất cả 2 | Hết hạn 1 | Cận hạn 1 | Hết hạn | Cận hạn
+## F1-4-14
+  nút: Xuất Excel
+  trạng thái: Mực ống tươi | Thịt ba chỉ | Nghêu | Rau ăn lẩu
+## F1-4-15
+  nút: Lập phiếu điều chỉnh | Xóa nháp | Lưu phiếu điều chỉnh
+  trạng thái: Nháp | Đã ghi sổ
+## F1-5-1
+  nút: Tạo nhanh tài khoản bằng số điện thoại | setMoDeNghi(false)}>Hủy | { setDaGui(); setMoDeNghi(false); }}> Gửi duyệt | setMoDeNghi(true)}> Đề nghị giảm giá ngoài chương trình | In hóa đơn tạm 80 mm | Thanh toán 1.018.000 đ
+  trạng thái: Tạm | Chờ thanh toán
+## F1-5-2
+  nút: Thêm hóa đơn | Tách thành 2 hóa đơn
+  trạng thái: − | Tạm
+## F1-5-3
+  nút: setDaTT(true)}> Thanh toán và in hóa đơn 80 mm | In lại
+  trạng thái: Tạm | + Tiền mặt | + Chuyển khoản | + Thẻ
+## F1-5-4
+  nút: Từ chối | Duyệt giảm 150.000 đ
+  trạng thái: Chờ tôi duyệt 1 | Chờ chủ quán 0 | Đã duyệt trong ngày 2 | Đã từ chối | Chờ duyệt | Đã duyệt
+## F1-5-5
+  nút: In lại 80 mm
+  trạng thái: Đã thanh toán | Tạm | Đã hủy
+## F1-5-6
+  nút: setTt("tu-choi")}>Từ chối | setTt("duyet")}> Duyệt hoàn 150.000 đ | Rút lại phiếu
+  trạng thái: Chờ duyệt | Đã duyệt | Từ chối | − | Đã phục vụ
+## F1-5-7
+  nút: Hủy | Thu cọc 450.000 đ
+  trạng thái: Nháp | Chờ cọc | Đang giữ | Đã xác nhận | Đã đặt
+## F1-5-8
+  nút: Từ chối | Duyệt hoàn 450.000 đ
+  trạng thái: Chờ duyệt | Đã hoàn | Trống | Đã hủy
+## F1-5-9
+  nút: Đếm tiền theo mệnh giá | In phiếu
+  trạng thái: Chờ quản lý ca xác nhận
+## F1-5-10
+  nút: Thêm chương trình | Kết thúc sớm | Lưu chương trình
+  trạng thái: Đang chạy | Sắp chạy | Đã kết thúc | Mồi nhậu | Nướng | Lẩu | Hải sản | Rau – cơm | Bia &amp; đồ uống | Khác
+## F1-5-11
+  nút: Lưu phụ thu | Thêm ngày lễ
+  trạng thái: 
+## F1-6-1
+  nút: Thêm nhân viên | Hủy thay đổi | Lưu hồ sơ
+  trạng thái: Đang làm 23 | Quản lý ca 2 | Thu ngân 3 | Phục vụ 8 | Bếp 4 | Pha chế | Đã nghỉ 1 | Đang làm
+## F1-6-2
+  nút: setMoTraLai(false)}>Hủy | setMoTraLai(true)}>Trả lại sửa | setKetQua(`Đã lưu nháp lúc $.`)}>Lưu nháp
+  trạng thái: Quản lý ca | Thu ngân | Phục vụ | Bếp | Pha chế
+## F1-6-3
+  nút: Điều chuyển | Hủy | Lưu điều chuyển
+  trạng thái: Phụ trách bàn | Thanh toán | Đang sửa
+## F1-6-4
+  nút: Lưu danh sách
+  trạng thái: Đang hiệu lực | Xác nhận hủy hàng tươi | Nhận bàn giao chốt ca | Kiểm kê | Chốt báo cáo ngày | Đang làm | Thanh toán bàn cuối | Chốt ca | Xong | Kiểm kê đồ uống | Lập phiếu hủy hàng tươi
+## F1-6-5
+  nút: setDaGui(null)}>Rút lại phiếu | Từ chối | Duyệt đổi ca
+  trạng thái: Chờ duyệt | Nháp
+  lựa chọn: Chọn người cùng vị trí | Không nhận lại ca nào | Ca A cùng ngày
+## F1-6-6
+  nút: setKieu("vao")}>Chấm vào | setKieu("ra")}>Chấm ra
+  trạng thái: Đi muộn 12 phút | Đúng giờ | Ca A
+## F1-6-7
+  nút: Lưu bổ sung | Lưu quyết định
+  trạng thái: Cần xử lý 2 | Tất cả ca B 21 | Thiếu giờ vào | 14 phút sau 24:00 | Làm thêm đến 00:40 · đóng quán
+## F1-6-8
+  nút: 
+  trạng thái: Đi muộn | Hủy món sau chế biến | Đi muộn 5 phút
+## F1-6-9
+  nút: Xuất Excel
+  trạng thái: Phục vụ | Thu ngân | Bếp | Pha chế | Tất cả
+## F1-6-10
+  nút: Lưu nháp | Gửi đăng ký
+  trạng thái: Chưa gửi
+## F1-7-1
+  nút: Xuất Excel
+  trạng thái: Ngày | Tuần | Tháng | Tùy chọn | Đã chốt 00:55
+## F1-7-2
+  nút: Xuất Excel
+  trạng thái: Món ăn | Đồ uống | Đang hiện | Đang hiện · hết món | Không vào danh sách | Hiện | Chủ quán đã ẩn
+## F1-7-3
+  nút: Xuất Excel
+  trạng thái: Tất cả 64 | Dưới mức tối thiểu 3 | Có lô cận hạn 1 | Chờ duyệt chênh lệch 1 | Cận hạn | Hàng tươi | Chờ chủ quán duyệt | Dưới tối thiểu | Hàng có hạn sử dụng | Cận hạn · xuất trước | Đã khóa, đã hủy 2 túi
+## F1-7-4
+  nút: Xuất Excel
+  trạng thái: 
+## F1-7-5
+  nút: Xuất Excel
+  trạng thái: Tất cả trạm | Bếp | Bếp nướng | Bar | Thủ kho xem được phần này
+## F1-7-6
+  nút: Xuất PDF | Xuất Excel | Chốt và khóa
+  trạng thái: Chưa chốt
+## F1-8-1
+  nút: setDaGuiMa(true)}> | Tạo tài khoản | Đăng ký | Đăng nhập | }> Đăng nhập ngay
+  trạng thái: 
+## F1-8-2
+  nút: Đóng | Hủy | setXong(true)}> Đổi mật khẩu | Giữ tài khoản | setXong(true)}> Xóa tài khoản | setTab("diem")}>Sổ điểm | setTab("hd")}>Hóa đơn
+  trạng thái: Khách quen từ 01/11/2026
+## F1-8-3
+  nút: Đổi ngay | Đổi
+  trạng thái: 
+## F1-8-4
+  nút: setSoKhach((n) => Math.max(1, n - 1))}>− | setSoKhach((n) => n + 1)}>+ | setKhu(k)}> | Gửi yêu cầu đặt bàn | Tra cứu | Xác nhận hủy | setHuy(null)}>Thôi
+  trạng thái: − +
+  lựa chọn: 
+## F1-8-5
+  nút: setGoiTT(true)}> Gọi nhân viên thanh toán
+  trạng thái: Bán chạy | Bia và đồ uống | Mồi nhậu | Nướng | Lẩu | Hải sản | Hết món
+## F1-8-6
+  nút: Khóa tài khoản
+  trạng thái: Mọi hạng | Thành viên | Bạc | Vàng | Chưa kích hoạt | Đang hoạt động | Còn hiệu lực | Đã dùng 24/10
+## F1-8-7
+  nút: Lưu nháp | Ban hành | Thêm hạng
+  trạng thái: Nháp | Có
+## F1-8-8
+  nút: Thêm mẫu | Ngừng dùng | Lưu
+  trạng thái: Tất cả 5 | Đổi điểm | Sinh nhật | Lên hạng | Đợt phát | Đang dùng
+## F1-8-9
+  nút: Lưu nháp | Phát và gửi thông báo
+  trạng thái: Nháp | Vàng | Bạc
+## F1-8-10
+  nút: Xuất Excel
+  trạng thái: 

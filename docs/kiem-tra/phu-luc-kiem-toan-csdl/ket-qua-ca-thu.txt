@@ -1,0 +1,64 @@
+﻿T01 | Giá trong phiếu ban hành giá còn Nháp có hiệu lực trong v_gia_hien_hanh | reject-view | ACCEPT (changes=1) check=[(1,)] | 
+T02 | gia_ban.hieu_luc_tu khác hieu_luc_tu của phiếu ban hành | reject | ACCEPT (changes=1) | 
+T03 | Sửa giá trong phiếu đã ban hành (UPDATE gia_ban) | reject | ACCEPT (changes=1) | 
+T04 | Thêm dòng giá vào phiếu đã ban hành | reject | ACCEPT (changes=1) | 
+T05 | phan_ca ngày 20/11 gắn lịch tuần 09/11 | reject | ACCEPT (changes=1) | 
+T06 | UPDATE phan_ca sang ca trùng giờ (bỏ qua trigger chống trùng) | reject | ACCEPT (changes=1) | 
+T07 | UPDATE dong_xuat sang lô của nguyên liệu khác | reject | ACCEPT (changes=1) | 
+T08 | UPDATE dong_nhap.don_gia: phieu_nhap.tong_tien không cập nhật | reject-cache | ACCEPT (changes=1) check=[(-2100,)] | 
+T09 | Đặt bàn loai_ban 'Thường' nhưng ban_id là phòng VIP P01 | reject | ACCEPT (changes=1) | 
+T10 | Đổi tài khoản khách của hóa đơn Tạm đang áp voucher của khách khác | reject | ACCEPT (changes=1) | 
+T11 | voucher.hoa_don_id trỏ hóa đơn không áp voucher đó | reject | ACCEPT (changes=1) | 
+T12 | dong_dot_phat ghi tài khoản khác chủ voucher | reject | ACCEPT (changes=1) | 
+T13 | voucher thuộc đợt phát nhưng mẫu voucher khác mẫu của đợt | reject | ACCEPT (changes=1) | 
+T14 | UPDATE luot_truc_may.nhan_vien_id khác chủ phan_ca | reject | ACCEPT (changes=1) | 
+T15 | UPDATE tai_khoan máy bếp sang vai trò THU_NGAN | reject | ACCEPT (changes=1) | 
+T16 | UPDATE phan_quyen quyen_bep_truong=1 cho vai trò PHUC_VU | reject | ACCEPT (changes=1) | 
+T17 | UPDATE phan_quyen chuyển vai trò sang tài khoản máy | reject | ACCEPT (changes=1) | 
+T18 | Ca làm việc giờ '25:30' | reject | ACCEPT (changes=1) | 
+T19 | Ca 08:00–12:00 đánh dấu qua_nua_dem = 1 | reject | ACCEPT (changes=1) | 
+T20 | UPDATE dong_hoa_don.don_gia của hóa đơn Tạm khác giá lúc gọi | reject | ACCEPT (changes=1) | 
+T21 | UPDATE khoan_thanh_toan.so_tien sau khi hóa đơn đã thanh toán | reject | ACCEPT (changes=1) | 
+T22 | UPDATE khoan_thanh_toan chuyển sang hóa đơn khác | reject | ACCEPT (changes=1) | 
+T23 | UPDATE phieu_hoan_tien.so_tien_hoan sau khi Đã duyệt | reject | ACCEPT (changes=1) | 
+T24 | UPDATE phieu_chot_ca.tien_mat_thuc_te sau khi Đã nhận | reject | ACCEPT (changes=2) | 
+T25 | UPDATE dong_chot_ca sau khi phiếu chốt Đã nhận | reject | ACCEPT (changes=6) | 
+T26 | dong_order.so_luong_huy tăng mà không có huy_mon | reject | ACCEPT (changes=1) | 
+T27 | giu_ton.luong_giu không bằng so_luong × luong_moi_don_vi | reject | ACCEPT (changes=1) | 
+T28 | Nhân viên 'Đang làm' nhưng có ngày nghỉ việc | reject | ACCEPT (changes=1) | 
+T29 | Hai lô cùng một dong_nhap_id | reject | ACCEPT (changes=1) | 
+T30 | hang_muc_decor trùng (viec_decor_id, thu_tu) | reject | ACCEPT (changes=1) | 
+T31 | dieu_chuyen_trong_ca.vai_moi ngoài miền | reject | ACCEPT (changes=1) | 
+T32 | dong_order lùi trạng thái Đã phục vụ → Chờ làm | reject | ACCEPT (changes=1) | 
+T33 | yeu_cau_decor.tien_coc khác 50% phí | reject | ACCEPT (changes=1) | 
+T34 | phieu_thu_coc.so_tien khác tien_coc của yêu cầu | reject | ACCEPT (changes=1) | 
+T35 | phieu_hoan_coc.so_tien lớn hơn tiền cọc đã thu | reject | ACCEPT (changes=1) | 
+T36 | dong_hoan.so_luong lớn hơn số lượng dòng hóa đơn | reject | ACCEPT (changes=1) | 
+T37 | Tổng hoàn tiền lớn hơn tổng phải trả của hóa đơn | reject | ACCEPT (changes=1) | 
+T38 | giao_dich_diem Tích cho hóa đơn của khách khác | reject | ACCEPT (changes=1) | 
+T39 | de_nghi_giam_gia: ty_le_tren_tam_tinh 5% cho số tiền 900.000 trên tạm tính 1.050.000 | reject | ACCEPT (changes=1) | 
+T40 | huy_mon sửa số lượng sau khi đã duyệt | reject | ACCEPT (changes=1) | 
+T41 | voucher Đã dùng quay lại Còn hiệu lực | reject | KHÔNG CHẠY | không có voucher Đã dùng/Hết hạn trong seed
+T42 | UPDATE cham_cong.gio_vao_he_thong (máy ghi, không sửa) | reject | ACCEPT (changes=1) | 
+T43 | UPDATE dinh_muc.luong_dung sau khi đã duyệt | reject | ACCEPT (changes=1) | 
+T44 | UPDATE mon.thoi_gian_chuan_phut trực tiếp, không qua đề xuất | reject | ACCEPT (changes=1) | 
+T45 | ngay_kd không đúng định dạng ngày | reject | ACCEPT (changes=1) | 
+T46 | tham_so kiểu 'so' nhận giá trị 'abc' | reject | ACCEPT (changes=1) | 
+T47 | dong_kiem_ke.ton_so_sach khác tồn sổ sách thật lúc đếm | reject | ACCEPT (changes=1) | 
+T48 | giao_dich_kho Xuất bán nguyên liệu không có trong định mức của món | reject | ACCEPT (changes=1) | 
+T49 | UPDATE phieu_nhap.ngay_kd khác ngày của thoi_diem | reject | ACCEPT (changes=1) | 
+T50 | UPDATE dong_order.so_luong_goi giảm dưới giu_ton đã xuất | reject | KHÔNG CHẠY | không có dòng phù hợp
+T51 | Hóa đơn phi_decor khác phí của yêu cầu decor | reject | KHÔNG CHẠY | thiếu dữ liệu o=(800, 1) y=None
+T52 | lich_su_hang ghi chính sách không hiệu lực ở kỳ xét | reject | ACCEPT (changes=1) | 
+T53 | UPDATE yeu_cau_decor.dat_ban_id sang đặt bàn thường (bỏ qua trigger chèn) | reject | ACCEPT (changes=1) | 
+T54 | UPDATE dat_ban.loai_ban VIP→Thường khi đã có yêu cầu decor | reject | ACCEPT (changes=1) | 
+T56 | Xóa thong_bao, ban_lien_ke, khu_vuc (không có trigger chặn) | info | ACCEPT (changes=6) | 
+T57 | Insert giao_dich_kho thiếu ngay_kd khớp; UPDATE nguyen_lieu.ton_so_sach trực tiếp | reject | ACCEPT (changes=1) | 
+T58 | UPDATE tai_khoan_khach.diem_hien_co trực tiếp | reject | ACCEPT (changes=1) | 
+T59 | UPDATE hoa_don.tam_tinh trực tiếp trên hóa đơn Tạm | reject | ACCEPT (changes=1) | 
+T60 | Chèn hoa_don Đã thanh toán trực tiếp (bỏ qua trigger tổng tiền) | reject | ACCEPT (changes=1) | 
+T61 | Khoản thanh toán cho hóa đơn Tạm rồi chèn khoản vượt tổng | info | KHÔNG CHẠY | bỏ
+T62 | Chèn dong_hoa_don cho dòng order không thuộc order (sanity, phải chặn) | reject | REJECT | QT-HD-01: dòng order không thuộc order của hóa đơn
+T63 | Đặt bàn thường trùng khung (sanity, phải chặn) | reject | REJECT | QT-BG-02: bàn đã có đặt bàn khác trong khung giờ này
+T64 | Nhập dòng hàng có HSD không ghi lô (sanity, phải chặn) | reject | REJECT | QT-KH-07: hàng có hạn sử dụng phải nhập mã lô và hạn sử dụng
+T65 | Chèn don_goi_mon trùng bàn đang mở (sanity, phải chặn) | reject | REJECT | UNIQUE constraint failed: don_goi_mon.ban_id
