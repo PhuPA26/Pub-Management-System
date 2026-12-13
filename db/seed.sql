@@ -54,11 +54,11 @@ INSERT INTO vi_tri (id, ma, ten) VALUES
 (4, 'PHUC_VU', 'Phục vụ'), (5, 'BEP_TRUONG', 'Bếp trưởng'), (6, 'PHU_BEP', 'Phụ bếp'),
 (7, 'PHA_CHE', 'Pha chế'), (8, 'THU_KHO', 'Thủ kho kiêm mua hàng'), (9, 'BAO_VE', 'Bảo vệ kiêm giữ xe');
 
-INSERT INTO ca_lam_viec (id, ma, ten, gio_bat_dau, gio_ket_thuc, vi_tri_id) VALUES
-(1, 'A',          'Ca A',          '10:00', '16:00', NULL),
-(2, 'B',          'Ca B',          '16:00', '00:00', NULL),     -- kết thúc ≤ bắt đầu: qua nửa đêm
-(3, 'KHO',        'Ca kho',        '07:00', '15:00', 8),
-(4, 'BEP_TRUONG', 'Ca bếp trưởng', '14:00', '23:30', 5);
+INSERT INTO ca_lam_viec (id, ma, ten, gio_bat_dau, gio_ket_thuc, vi_tri_id, co_ds_dong_quan) VALUES
+(1, 'A',          'Ca A',          '10:00', '16:00', NULL, 0),
+(2, 'B',          'Ca B',          '16:00', '00:00', NULL, 1),  -- qua nửa đêm; ca có danh sách đóng quán
+(3, 'KHO',        'Ca kho',        '07:00', '15:00', 8,    0),
+(4, 'BEP_TRUONG', 'Ca bếp trưởng', '14:00', '23:30', 5,    0);
 
 -- Định biên tối thiểu (QT-NV-02, giả định); phụ bếp theo Tổng quan §4
 INSERT INTO dinh_bien (ca_lam_viec_id, vi_tri_id, loai_ngay, so_toi_thieu) VALUES
@@ -75,10 +75,10 @@ INSERT INTO phuong_thuc_tt (id, ma, ten, la_tien_mat, bat_buoc_ma_gd) VALUES
 UPDATE phuong_thuc_tt SET ngan_hang = 'Ngân hàng A (giả định)', so_tai_khoan = '0123456789',
        chu_tai_khoan = 'TRINH VAN QUE' WHERE ma = 'CK';
 
-INSERT INTO khu_vuc (id, ma, ten, loai_xep, la_phong_rieng) VALUES
-(1, 'T1',  'Tầng 1',               'Thường', 0),
-(2, 'SAN', 'Sân trước',            'Thường', 0),
-(3, 'T2',  'Tầng 2 (phòng riêng)', 'VIP',    1);
+INSERT INTO khu_vuc (id, ma, ten, loai_xep, la_phong_rieng, tien_to_ma_ban) VALUES
+(1, 'T1',  'Tầng 1',               'Thường', 0, 'B'),
+(2, 'SAN', 'Sân trước',            'Thường', 0, 'S'),
+(3, 'T2',  'Tầng 2 (phòng riêng)', 'VIP',    1, 'P');
 
 -- 30 bàn, khoảng 150 chỗ. B05 6 chỗ, P02 12 chỗ theo biểu mẫu; số chỗ các bàn khác (giả định).
 -- id 1–16: B01–B16, id 17–26: S01–S10, id 27–30: P01–P04.
@@ -143,13 +143,13 @@ INSERT INTO phan_quyen (tai_khoan_id, vai_tro_id, quyen_bep_truong, ngay_cap, ng
 (13, 6, 0, '2021-07-01', 1);
 
 -- Tài khoản máy của quán (QT-NV-07): mỗi máy một vai trò, gắn thiết bị, khai báo vị trí được nhận máy
-INSERT INTO tai_khoan (id, loai, ten_dang_nhap, mat_khau_bam, loai_may, vai_tro_id, phut_tu_khoa) VALUES
-(101, 'Máy', 'may-thu-ngan',  'CHUA_DAT_MAT_KHAU', 'Thu ngân',  3,    15),
-(102, 'Máy', 'may-phuc-vu',   'CHUA_DAT_MAT_KHAU', 'Phục vụ',   4,    15),
-(103, 'Máy', 'may-bep',       'CHUA_DAT_MAT_KHAU', 'Bếp',       5,    NULL),   -- màn hình bếp không tự khóa
-(104, 'Máy', 'may-quay-bar',  'CHUA_DAT_MAT_KHAU', 'Quầy bar',  5,    NULL),
-(105, 'Máy', 'may-kho',       'CHUA_DAT_MAT_KHAU', 'Kho',       6,    15),
-(106, 'Máy', 'may-cham-cong', 'CHUA_DAT_MAT_KHAU', 'Chấm công', NULL, NULL);
+INSERT INTO tai_khoan (id, loai, ten_dang_nhap, mat_khau_bam, loai_may, vai_tro_id, phut_tu_khoa, cach_doi_nguoi_truc) VALUES
+(101, 'Máy', 'may-thu-ngan',  'CHUA_DAT_MAT_KHAU', 'Thu ngân',  3,    15,   'PIN cá nhân'),
+(102, 'Máy', 'may-phuc-vu',   'CHUA_DAT_MAT_KHAU', 'Phục vụ',   4,    15,   'PIN cá nhân'),
+(103, 'Máy', 'may-bep',       'CHUA_DAT_MAT_KHAU', 'Bếp',       5,    NULL, 'PIN cá nhân'),   -- màn hình bếp không tự khóa
+(104, 'Máy', 'may-quay-bar',  'CHUA_DAT_MAT_KHAU', 'Quầy bar',  5,    NULL, 'PIN cá nhân'),
+(105, 'Máy', 'may-kho',       'CHUA_DAT_MAT_KHAU', 'Kho',       6,    15,   'PIN cá nhân'),
+(106, 'Máy', 'may-cham-cong', 'CHUA_DAT_MAT_KHAU', 'Chấm công', NULL, NULL, NULL);
 
 -- Thiết bị (mã định danh là giả định)
 INSERT INTO thiet_bi (id, ma, ten, ma_dinh_danh, tai_khoan_id) VALUES
@@ -197,8 +197,8 @@ INSERT INTO mon (id, ma, ten, nhom_mon_id, don_vi_ban, noi_che_bien, thoi_gian_c
 (12, 'D031', 'Khăn lạnh',               7, 'cái', 'Bar',       3,  0);
 
 -- Lập phiếu nháp, ghi giá, rồi chủ quán ban hành (phiếu đã ban hành không thêm, sửa dòng giá)
-INSERT INTO phieu_ban_hanh_gia (id, so_phieu, hieu_luc_tu, nguoi_lap_id, trang_thai, ghi_chu) VALUES
-(1, 'BHG-20261101-01', '2026-11-01 00:00:00', 1, 'Nháp', 'Bảng giá tháng 11/2026');
+INSERT INTO phieu_ban_hanh_gia (id, so_phieu, hieu_luc_tu, nguoi_lap_id, trang_thai, ly_do, ghi_chu) VALUES
+(1, 'BHG-20261101-01', '2026-11-01 00:00:00', 1, 'Nháp', 'Bảng giá đầu kỳ khi đưa hệ thống vào dùng', 'Bảng giá tháng 11/2026');
 
 INSERT INTO gia_ban (phieu_ban_hanh_gia_id, mon_id, gia)
 SELECT 1, id, gia FROM (
@@ -239,15 +239,16 @@ INSERT INTO ncc_nguyen_lieu (nha_cung_cap_id, nguyen_lieu_id) VALUES
 
 -- Định mức (QT-TD-02): bếp trưởng lập, chủ quán duyệt.
 -- Mực 0,3 kg và sa tế 20 g theo QT-TD-02; tôm, ngô, thịt, đậu phộng theo ghi chú mẫu 02.
-INSERT INTO dinh_muc (mon_id, nguyen_lieu_id, luong_dung, hieu_luc_tu, nguoi_lap_id, nguoi_duyet_id, thoi_diem_duyet) VALUES
-(1,  5, 0.5,  '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   -- lạc rang tỏi: 0,5 túi
-(3,  4, 0.1,  '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   -- ngô chiên bơ: 100 g
-(5,  7, 0.3,  '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   -- mực nướng: 300 g mực
-(5,  6, 0.02, '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   --            20 g sa tế
-(6,  8, 0.2,  '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   -- ba chỉ nướng: 200 g
-(7,  3, 0.1,  '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   -- lẩu thái: 100 g tôm
-(8,  1, 1,    '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00'),   -- bia chai 1:1
-(10, 2, 1,    '2026-11-01 00:00:00', 11, 1, '2026-10-30 09:00:00');   -- coca lon 1:1
+INSERT INTO dinh_muc (mon_id, nguyen_lieu_id, luong_dung, hieu_luc_tu, nguoi_lap_id, trang_thai) VALUES
+(1,  5, 0.5,  '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   -- lạc rang tỏi: 0,5 túi
+(3,  4, 0.1,  '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   -- ngô chiên bơ: 100 g
+(5,  7, 0.3,  '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   -- mực nướng: 300 g mực
+(5,  6, 0.02, '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   --            20 g sa tế
+(6,  8, 0.2,  '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   -- ba chỉ nướng: 200 g
+(7,  3, 0.1,  '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   -- lẩu thái: 100 g tôm
+(8,  1, 1,    '2026-11-01 00:00:00', 11, 'Chờ duyệt'),   -- bia chai 1:1
+(10, 2, 1,    '2026-11-01 00:00:00', 11, 'Chờ duyệt');   -- coca lon 1:1
+UPDATE dinh_muc SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 1, thoi_diem_duyet = '2026-10-30 09:00:00';
 
 -- Decor (mẫu 06, QT-BG-10). Thời gian chuẩn bị gói Sự kiện chưa có số liệu: 120 phút (giả định).
 INSERT INTO goi_decor (id, ma, ten, noi_dung, gia, dat_truoc_toi_thieu_gio, thoi_gian_chuan_bi_phut) VALUES
@@ -294,13 +295,15 @@ SELECT 2, id FROM mon WHERE ma IN ('M041', 'M021');
 INSERT INTO phu_thu (id, ma, ten, loai, cach_tinh, gia_tri) VALUES
 (1, 'PT01', 'Phụ thu phòng riêng', 'Phòng riêng', '%', 10),   -- (giả định)
 (2, 'PT02', 'Phụ thu ngày lễ',     'Ngày lễ',     '%', 10);   -- (giả định)
+INSERT INTO phu_thu_khu_vuc (phu_thu_id, khu_vuc_id) VALUES (1, 3);   -- phòng VIP P01–P04
 
 INSERT INTO ngay_le (ngay, ten, phu_thu_id) VALUES
 ('2026-09-02', 'Quốc khánh',      2),
 ('2027-01-01', 'Tết Dương lịch',  2);
 
 -- Khách hàng thân thiết (QT-KQ-03..05; các mức là giả định)
-INSERT INTO chinh_sach_diem (id, so_tien_moi_diem, han_diem_thang, so_thang_xet_hang, ngay_xet_hang, hieu_luc_tu, nguoi_ban_hanh_id) VALUES
+-- Chính sách lập ở Nháp, ghi ngưỡng hạng, rồi chủ quán ban hành (F1.8.7)
+INSERT INTO chinh_sach_diem (id, so_tien_moi_diem, han_diem_thang, so_thang_xet_hang, ngay_xet_hang, hieu_luc_tu, nguoi_lap_id) VALUES
 (1, 10000, 12, 12, 1, '2026-11-01', 1);
 
 INSERT INTO mau_voucher (id, ma, ten, loai_giam, muc_giam, giam_toi_da, hoa_don_toi_thieu, pham_vi, so_ngay_hieu_luc, nguon, so_diem_doi, nguoi_ban_hanh_id) VALUES
@@ -320,6 +323,8 @@ INSERT INTO nguong_hang (chinh_sach_diem_id, hang_thanh_vien_id, chi_tieu_toi_th
 (1, 1, 0,        NULL),
 (1, 2, 5000000,  3),
 (1, 3, 20000000, 4);
+UPDATE chinh_sach_diem SET trang_thai = 'Đã ban hành', nguoi_ban_hanh_id = 1, thoi_diem_ban_hanh = '2026-10-30 09:00:00'
+ WHERE id = 1;
 
 -- Một tài khoản khách mẫu để thử chức năng (không có trong biểu mẫu)
 INSERT INTO tai_khoan_khach (id, ma_thanh_vien, sdt, ho_ten, mat_khau_bam, dong_y_dieu_khoan_luc, kenh_tao, ngay_dang_ky, trang_thai, hang_thanh_vien_id) VALUES
@@ -345,8 +350,11 @@ INSERT INTO phan_ca (id, nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id, vai_thu_
 (5,  8,  '2026-11-14', 1, 4, NULL,            1);      -- Phạm Thu Trang, ca A
 
 -- Đổi ca DOICA-20261114-01 (QT-NV-05): Long nhận ca A, Trang nhận ca B
-INSERT INTO phieu_doi_ca (id, so_phieu, phan_ca_xin_id, nguoi_nhan_id, phan_ca_nhan_id, ly_do, trang_thai, thoi_diem_lap, nguoi_duyet_id, thoi_diem_duyet) VALUES
-(1, 'DOICA-20261114-01', 4, NULL, 5, 'Long có việc gia đình buổi tối', 'Đã duyệt', '2026-11-12 09:00:00', 2, '2026-11-12 10:00:00');
+-- Gửi cho người nhận (giờ đồng ý trên app là giả định), rồi quản lý ca duyệt (F1.6.5)
+INSERT INTO phieu_doi_ca (id, so_phieu, phan_ca_xin_id, nguoi_nhan_id, phan_ca_nhan_id, ly_do, trang_thai, thoi_diem_lap) VALUES
+(1, 'DOICA-20261114-01', 4, NULL, 5, 'Long có việc gia đình buổi tối', 'Chờ người nhận', '2026-11-12 09:00:00');
+UPDATE phieu_doi_ca SET trang_thai = 'Chờ duyệt', thoi_diem_dong_y = '2026-11-12 09:20:00' WHERE id = 1;
+UPDATE phieu_doi_ca SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-12 10:00:00' WHERE id = 1;
 UPDATE phan_ca SET trang_thai = 'Đã đổi' WHERE id IN (4, 5);
 
 INSERT INTO phan_ca (id, nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id, vai_thu_ngan, khu_vuc_id) VALUES
@@ -462,6 +470,9 @@ INSERT INTO lo_hang (nguyen_lieu_id, ma_lo, dong_nhap_id, han_su_dung, so_luong_
 (2, 'COC-261114', 4, '2027-06-20', 48),
 (3, 'TOM-261114', 5, '2027-02-14', 3.0);
 
+-- Thủ kho lưu phiếu: Nháp → Đã nhập kho, rồi ghi sổ cái từng dòng (F1.4.4)
+UPDATE phieu_nhap SET trang_thai = 'Đã nhập kho' WHERE id IN (1, 2, 3);
+
 -- gia_von theo ĐVT kho = đơn giá nhập ÷ hệ số quy đổi
 INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von, dong_nhap_id, nhan_vien_id) VALUES
 ('2026-11-14 07:35:00', '2026-11-14', 7, NULL, 'Nhập', 2.1, 280000,               1, 13),
@@ -485,7 +496,7 @@ INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, 
 (1, 'OD-20261114-031', '2026-11-14', 5, 4, '2026-11-14 18:40:00', 5);
 INSERT INTO lich_su_ban_order (don_goi_mon_id, loai, ban_den_id, thoi_diem, nguoi_thuc_hien_id) VALUES
 (1, 'Mở bàn', 5, '2026-11-14 18:40:00', 5);
-UPDATE ban SET trang_thai = 'Đang phục vụ' WHERE id = 5;
+-- Trigger trg_order_mo_ban chuyển bàn B05 sang Đang phục vụ
 INSERT INTO thong_bao (nhan_vien_id, loai, noi_dung, bang_lien_quan, ban_ghi_lien_quan_id, thoi_diem, da_doc) VALUES
 (7, 'Bàn mới', 'Bàn B05, 4 khách', 'don_goi_mon', 1, '2026-11-14 18:41:00', 1);
 
@@ -578,20 +589,10 @@ INSERT INTO khoan_thanh_toan (hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach
 (1, 2, 518000, NULL,   'FT26318-0047', '2026-11-14 21:50:00', 6);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:50:00', phan_ca_id = 12
  WHERE id = 1 AND trang_thai = 'Tạm';
--- Xuất bán theo định mức, lô hết hạn trước xuất trước (QT-KH-03, 08)
-UPDATE giu_ton SET luong_da_xuat = 21  WHERE dong_order_id = 1 AND nguyen_lieu_id = 1;
-UPDATE giu_ton SET luong_da_xuat = 0.1 WHERE dong_order_id = 4 AND nguyen_lieu_id = 3;
-UPDATE giu_ton SET luong_da_xuat = 0.1 WHERE dong_order_id = 7 AND nguyen_lieu_id = 4;
-INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von, dong_hoa_don_id, nhan_vien_id)
-SELECT '2026-11-14 21:50:00', '2026-11-14', 1, 'BHN-260926', 'Xuất bán', -21,  gia_von_binh_quan, 5, 6 FROM nguyen_lieu WHERE id = 1
-UNION ALL
-SELECT '2026-11-14 21:50:00', '2026-11-14', 3, 'TOM-261110', 'Xuất bán', -0.1, gia_von_binh_quan, 1, 6 FROM nguyen_lieu WHERE id = 3
-UNION ALL
-SELECT '2026-11-14 21:50:00', '2026-11-14', 4, 'NGO-261030', 'Xuất bán', -0.1, gia_von_binh_quan, 4, 6 FROM nguyen_lieu WHERE id = 4;
--- Đóng order, bàn chờ dọn; 21:56 phục vụ báo dọn xong
-UPDATE don_goi_mon SET trang_thai = 'Đã đóng', ly_do_dong = 'Thanh toán', thoi_diem_dong = '2026-11-14 21:50:00',
-       phien_ban = phien_ban + 1 WHERE id = 1;
-UPDATE ban SET trang_thai = 'Chờ dọn' WHERE id = 5;
+-- Trigger trg_hoa_don_sau_thanh_toan làm tiếp trong cùng câu lệnh (KT-40): xuất bán theo định mức, lô
+-- hết hạn trước xuất trước (bia 21 chai lô BHN-260926, tôm 0,1 kg lô TOM-261110, ngô 0,1 kg lô
+-- NGO-261030; QT-KH-03, 08), đóng order vì mọi dòng đã tính tiền, bàn B05 → Chờ dọn.
+-- 21:56 phục vụ báo dọn xong
 UPDATE ban SET trang_thai = 'Trống'   WHERE id = 5;
 
 -- ---------------------------------------------------------------------
@@ -659,6 +660,7 @@ INSERT INTO phieu_dieu_chinh (id, so_phieu, loai, dong_kiem_ke_id, ly_do, nguoi_
 -- Dòng kiểm kê bia đếm cả nguyên liệu, nên dòng điều chỉnh ghi lô được trừ (lô cũ trước, FEFO)
 INSERT INTO dong_dieu_chinh (id, phieu_dieu_chinh_id, ma_lo, so_luong_truoc, so_luong_sau) VALUES
 (1, 1, 'BHN-260926', 174, 172);
+UPDATE phieu_dieu_chinh SET trang_thai = 'Đã ghi sổ' WHERE id = 1;
 INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von, dong_dieu_chinh_id, nhan_vien_id)
 SELECT '2026-11-15 00:55:00', '2026-11-14', 1, 'BHN-260926', 'Điều chỉnh', -2, gia_von_binh_quan, 1, 2 FROM nguyen_lieu WHERE id = 1;
 -- Dòng tôm sú (−0,6 kg, vượt ngưỡng, quản lý ca tự đếm) để Chờ duyệt: chủ quán xử lý sáng 15/11
@@ -740,6 +742,7 @@ INSERT INTO anh_xac_nhan_decor (viec_decor_id, duong_dan, thoi_diem_tai, nguoi_t
 (1, 'uploads/decor/YCD-20261110-07-1.jpg', '2026-11-15 18:22:00', 2),
 (1, 'uploads/decor/YCD-20261110-07-2.jpg', '2026-11-15 18:22:00', 2);
 -- 18:22 Quản lý ca xác nhận hoàn tất, trước hạn 18:30
+UPDATE viec_decor SET thoi_diem_bao_xong = '2026-11-15 18:20:00' WHERE id = 1;   -- giờ báo xong giả định
 UPDATE viec_decor SET thoi_diem_hoan_tat = '2026-11-15 18:22:00', nguoi_xac_nhan_id = 2 WHERE id = 1;
 UPDATE yeu_cau_decor SET trang_thai = 'Hoàn tất' WHERE id = 1;
 
@@ -750,7 +753,6 @@ INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, dat_ban_id, so_khach, th
 INSERT INTO lich_su_ban_order (don_goi_mon_id, loai, ban_den_id, thoi_diem, nguoi_thuc_hien_id) VALUES
 (2, 'Mở bàn', 28, '2026-11-15 19:00:00', 2);
 UPDATE dat_ban SET trang_thai = 'Đã nhận bàn' WHERE id = 1;
-UPDATE ban SET trang_thai = 'Đang phục vụ' WHERE id = 28;
 
 INSERT INTO dong_order (id, don_goi_mon_id, mon_id, so_luong_goi, gia_luc_goi, nguoi_goi_id, thoi_diem_goi, han_ra_mon, trang_thai) VALUES
 (9,  2, 7,  4,  280000, 8, '2026-11-15 19:08:00', '2026-11-15 19:20:00', 'Chờ làm'),   -- lẩu thái   1.120.000
@@ -790,15 +792,8 @@ INSERT INTO khoan_thanh_toan (hoa_don_id, phuong_thuc_tt_id, so_tien, ma_giao_di
 (2, 2, 4927000, 'FT26319-0052', '2026-11-15 22:40:00', 6);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-15 22:40:00', phan_ca_id = 18
  WHERE id = 2 AND trang_thai = 'Tạm';
-UPDATE phieu_thu_coc SET trang_thai = 'Đã trừ vào hóa đơn', hoa_don_id = 2 WHERE id = 1;
-UPDATE giu_ton SET luong_da_xuat = luong_giu WHERE dong_order_id IN (9, 12, 13);
-INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von, dong_hoa_don_id, nhan_vien_id)
-SELECT '2026-11-15 22:40:00', '2026-11-15', 3, 'TOM-261110', 'Xuất bán', -0.4, gia_von_binh_quan, 8,  6 FROM nguyen_lieu WHERE id = 3 UNION ALL
-SELECT '2026-11-15 22:40:00', '2026-11-15', 4, 'NGO-261030', 'Xuất bán', -1.0, gia_von_binh_quan, 11, 6 FROM nguyen_lieu WHERE id = 4 UNION ALL
-SELECT '2026-11-15 22:40:00', '2026-11-15', 1, 'BHN-260926', 'Xuất bán', -85,  gia_von_binh_quan, 12, 6 FROM nguyen_lieu WHERE id = 1;
-UPDATE don_goi_mon SET trang_thai = 'Đã đóng', ly_do_dong = 'Thanh toán', thoi_diem_dong = '2026-11-15 22:40:00',
-       phien_ban = phien_ban + 1 WHERE id = 2;
-UPDATE ban SET trang_thai = 'Chờ dọn' WHERE id = 28;
+-- Trigger trg_hoa_don_sau_thanh_toan (KT-40): cọc TC-20261110-01 → Đã trừ vào hóa đơn; xuất bán tôm 0,4 kg
+-- lô TOM-261110, ngô 1,0 kg lô NGO-261030, bia 85 chai lô BHN-260926; đóng order; phòng P02 → Chờ dọn.
 UPDATE ban SET trang_thai = 'Trống'   WHERE id = 28;
 
 -- ---------------------------------------------------------------------
