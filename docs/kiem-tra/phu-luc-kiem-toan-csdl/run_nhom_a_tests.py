@@ -19,10 +19,10 @@ YCD = ("INSERT INTO yeu_cau_decor(id,so_phieu,dat_ban_id,goi_decor_id,dip,gio_ph
 THU_COC = ("INSERT INTO phieu_thu_coc(id,so_phieu,yeu_cau_decor_id,so_tien,phuong_thuc_tt_id,ma_giao_dich,thoi_diem,ngay_kd,"
            "thu_ngan_id,phan_ca_id) VALUES(970,'TC-A39',970,{tien},2,'GD-A39','2026-11-10 15:10:00','2026-11-10',4,1)")
 XUAT_BIA = ("INSERT INTO giao_dich_kho(thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,so_luong,gia_von,dong_hoa_don_id) "
-            "SELECT thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,-1,gia_von,dong_hoa_don_id FROM giao_dich_kho WHERE id=20")
+            "SELECT thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,-1,gia_von,dong_hoa_don_id FROM giao_dich_kho WHERE dong_hoa_don_id=5 AND loai='Xuất bán'")
 XUAT_COCA = ("INSERT INTO giao_dich_kho(thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,so_luong,gia_von,dong_hoa_don_id) "
              "SELECT g.thoi_diem,g.ngay_kd,2,(SELECT ma_lo FROM lo_hang WHERE nguyen_lieu_id=2 AND trang_thai<>'Hết hạn' LIMIT 1),"
-             "'Xuất bán',-1,g.gia_von,g.dong_hoa_don_id FROM giao_dich_kho g WHERE g.id=20")
+             "'Xuất bán',-1,g.gia_von,g.dong_hoa_don_id FROM giao_dich_kho g WHERE g.dong_hoa_don_id=5 AND g.loai='Xuất bán'")
 GIAM = ("INSERT INTO de_nghi_giam_gia(don_goi_mon_id,loai_giam,muc_giam,so_tien_giam,ty_le_tren_tam_tinh,nhom_ly_do,"
         "ly_do_chi_tiet,nguoi_de_nghi_id,thoi_diem_de_nghi,cap_duyet) "
         "VALUES(800,'Số tiền',50000,50000,{tl},'Phục vụ chậm','Món ra chậm',6,'2026-11-15 20:00:00','Chủ quán')")

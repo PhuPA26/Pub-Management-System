@@ -387,6 +387,10 @@ CREATE TABLE phan_ca (                                         -- n–n nhân vi
 
 CREATE UNIQUE INDEX ux_phan_ca
     ON phan_ca (nhan_vien_id, ngay, ca_lam_viec_id) WHERE trang_thai = 'Hiệu lực';
+-- Mỗi ca mỗi ngày tối đa một người có quyền xếp bàn (QT-BG-01, QT-NV-06, KT-21). Đổi vai giữa hai thu ngân:
+-- ghi điều chuyển cho người thôi phụ trách bàn trước, người nhận vai sau.
+CREATE UNIQUE INDEX ux_phan_ca_phu_trach_ban
+    ON phan_ca (ngay, ca_lam_viec_id) WHERE trang_thai = 'Hiệu lực' AND vai_thu_ngan IN ('Phụ trách bàn', 'Cả hai');
 CREATE INDEX ix_phan_ca_ngay ON phan_ca (ngay, ca_lam_viec_id);
 
 CREATE TABLE dieu_chuyen_trong_ca (                            -- F1.6.3
@@ -693,6 +697,9 @@ CREATE TABLE lo_hang (                                         -- QT-KH-07..10
     trang_thai      TEXT NOT NULL DEFAULT 'Bình thường'
                     CHECK (trang_thai IN ('Bình thường', 'Cận hạn', 'Hết hạn')),
     PRIMARY KEY (nguyen_lieu_id, ma_lo),
+    -- Mã lô là nhãn để tra, không suy ngày hay mặt hàng từ mã (KT-25): hạn dùng, ngày nhập đọc ở cột.
+    -- Viết hoa, không khoảng trắng thừa, để một lô không thành hai mã
+    CHECK (ma_lo <> '' AND ma_lo = upper(trim(ma_lo))),
     -- Định dạng ngày giờ: date YYYY-MM-DD, datetime YYYY-MM-DD HH:MM:SS (KT-55)
     CHECK (date(han_su_dung) IS han_su_dung),
     CHECK (date(ngay_san_xuat) IS ngay_san_xuat)
@@ -2063,6 +2070,18 @@ LEFT JOIN lich_ca_tuan l ON l.tuan_bat_dau = date(p.ngay, '-6 days', 'weekday 1'
 
 -- Khung giờ thực của từng dòng lịch ca, dùng kiểm tra ca đang hiệu lực (QT-NV-04).
 -- Ứng dụng: ... WHERE nhan_vien_id = ? AND ? >= bat_dau AND ? < ket_thuc AND da_cham_vao = 1
+-- Chỗ còn thiếu so với định biên trong lịch ca tuần (QT-NV-02): màn F1.6.2 cảnh báo khi xếp, không chặn
+CREATE VIEW v_lich_ca_thieu_nguoi AS
+WITH RECURSIVE so(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM so WHERE n < 6),
+ngay AS (SELECT l.id AS lich_ca_tuan_id, date(l.tuan_bat_dau, '+' || n || ' days') AS ngay FROM lich_ca_tuan l, so),
+dem AS (
+    SELECT n.lich_ca_tuan_id, n.ngay, b.ca_lam_viec_id, b.vi_tri_id, b.so_toi_thieu,
+           (SELECT count(*) FROM phan_ca p WHERE p.ngay = n.ngay AND p.ca_lam_viec_id = b.ca_lam_viec_id
+               AND p.vi_tri_id = b.vi_tri_id AND p.trang_thai = 'Hiệu lực') AS so_da_xep
+      FROM ngay n
+      JOIN dinh_bien b ON b.loai_ngay = CASE WHEN strftime('%w', n.ngay) IN ('5', '6', '0') THEN 'Cuối tuần' ELSE 'Thường' END)
+SELECT *, so_toi_thieu - so_da_xep AS so_con_thieu FROM dem WHERE so_da_xep < so_toi_thieu;
+
 CREATE VIEW v_phan_ca_khung_gio AS
 SELECT p.id AS phan_ca_id, p.nhan_vien_id, p.ngay, c.ma AS ca, p.vi_tri_id, p.vai_thu_ngan, p.khu_vuc_id,
        datetime(p.ngay || ' ' || c.gio_bat_dau) AS bat_dau,
@@ -2640,6 +2659,11 @@ END;
 -- =====================================================================
 
 -- Loại nguyên liệu (QT-KH-07, 12)
+-- Cùng nguyên liệu nhập hai lần trong ngày thì mã theo mẫu <mã hàng>-<yymmdd> bị trùng (KT-25): báo cách đặt mã
+CREATE TRIGGER trg_lo_hang_trung_ma BEFORE INSERT ON lo_hang
+WHEN EXISTS (SELECT 1 FROM lo_hang WHERE nguyen_lieu_id = NEW.nguyen_lieu_id AND ma_lo = NEW.ma_lo)
+BEGIN SELECT RAISE(ABORT, 'QT-KH-07: mã lô đã có ở nguyên liệu này; lần nhập sau trong ngày thêm số thứ tự, ví dụ BHN-261114-2'); END;
+
 CREATE TRIGGER trg_lo_hang_chi_hsd BEFORE INSERT ON lo_hang
 BEGIN
     SELECT RAISE(ABORT, 'QT-KH-07: chỉ hàng có hạn sử dụng mới quản lý theo lô')
@@ -3609,6 +3633,23 @@ BEGIN SELECT RAISE(ABORT, 'QT-KH-10, 11, 12: phiếu xuất lập ở trạng th
 CREATE TRIGGER trg_huy_mon_them BEFORE INSERT ON huy_mon WHEN NEW.trang_thai IN ('Đã duyệt', 'Từ chối')
 BEGIN SELECT RAISE(ABORT, 'QT-BG-04: hủy món sau chế biến lập ở trạng thái Chờ duyệt'); END;
 
+-- Ảnh chụp tồn sổ sách lúc đếm: bằng tổng sổ cái của nguyên liệu (của lô, nếu dòng đếm theo lô) đến giờ đếm
+-- (QT-KH-04, KT-39). Đếm lại thì chụp lại cùng giờ đếm mới. Trigger chỉ chạy khi ghi dòng kiểm kê; chứng từ
+-- kho ghi lùi giờ về sau không làm sai ảnh chụp đã lưu.
+CREATE TRIGGER trg_dong_kiem_ke_anh_chup_them BEFORE INSERT ON dong_kiem_ke
+WHEN abs(NEW.ton_so_sach - (SELECT coalesce(sum(so_luong), 0) FROM giao_dich_kho
+                             WHERE nguyen_lieu_id = NEW.nguyen_lieu_id
+                               AND (NEW.ma_lo IS NULL OR ma_lo = NEW.ma_lo)
+                               AND thoi_diem <= NEW.thoi_diem_dem)) > 0.0005
+BEGIN SELECT RAISE(ABORT, 'QT-KH-04: tồn sổ sách chụp lúc đếm phải bằng tổng sổ cái kho đến giờ đếm'); END;
+
+CREATE TRIGGER trg_dong_kiem_ke_anh_chup_sua BEFORE UPDATE OF ton_so_sach, nguyen_lieu_id, ma_lo, thoi_diem_dem ON dong_kiem_ke
+WHEN abs(NEW.ton_so_sach - (SELECT coalesce(sum(so_luong), 0) FROM giao_dich_kho
+                             WHERE nguyen_lieu_id = NEW.nguyen_lieu_id
+                               AND (NEW.ma_lo IS NULL OR ma_lo = NEW.ma_lo)
+                               AND thoi_diem <= NEW.thoi_diem_dem)) > 0.0005
+BEGIN SELECT RAISE(ABORT, 'QT-KH-04: tồn sổ sách chụp lúc đếm phải bằng tổng sổ cái kho đến giờ đếm'); END;
+
 CREATE TRIGGER trg_dong_kiem_ke_them BEFORE INSERT ON dong_kiem_ke WHEN NEW.trang_thai = 'Đã duyệt'
 BEGIN SELECT RAISE(ABORT, 'QT-KH-04: dòng kiểm kê lập ở trạng thái Chờ duyệt, duyệt sau'); END;
 
@@ -3654,6 +3695,71 @@ BEGIN SELECT RAISE(ABORT, 'QT-HD-07: phiếu chốt ca đã nhận không sửa'
 -- từ Trả lại về Chờ nhận; không nhận thẳng phiếu đang Trả lại.
 -- Lịch ca tuần (F1.6.2, KT-69): Nháp → Chờ duyệt → Đã duyệt; Chờ duyệt → Nháp là trả lại (chủ quán,
 -- ghi lý do mới) hoặc rút lại (không ghi lý do mới). Lịch đã duyệt không quay lại.
+-- Lịch ca tuần lập ở Nháp. Khi gửi duyệt và khi duyệt, mỗi ca A, B đã có người trong lịch phải có đúng một thu
+-- ngân giữ vai phụ trách bàn, đúng một giữ vai thanh toán, và đủ số thu ngân theo định biên: ca A một người Cả hai,
+-- ca B hai người mỗi người một vai (QT-BG-01, QT-NV-02, 06, KT-21). Ca chưa xếp ai: xem v_lich_ca_thieu_nguoi.
+CREATE TRIGGER trg_lich_ca_tuan_them BEFORE INSERT ON lich_ca_tuan WHEN NEW.trang_thai <> 'Nháp'
+BEGIN SELECT RAISE(ABORT, 'F1.6.2: lịch ca tuần lập ở Nháp, xếp ca rồi mới gửi duyệt'); END;
+
+CREATE TRIGGER trg_lich_ca_tuan_vai BEFORE UPDATE OF trang_thai ON lich_ca_tuan
+WHEN NEW.trang_thai IN ('Chờ duyệt', 'Đã duyệt') AND NEW.trang_thai <> OLD.trang_thai
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-06: lịch ca tuần do chủ quán duyệt, có ghi giờ duyệt')
+     WHERE NEW.trang_thai = 'Đã duyệt'
+       AND (NEW.thoi_diem_duyet IS NULL
+            OR NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.nguoi_duyet_id AND vai_tro = 'CHU_QUAN'));
+    SELECT RAISE(ABORT, 'F1.6.2: lịch ca tuần chưa xếp ca nào')
+     WHERE NEW.trang_thai = 'Đã duyệt'
+       AND NOT EXISTS (SELECT 1 FROM phan_ca WHERE trang_thai = 'Hiệu lực'
+                          AND ngay BETWEEN NEW.tuan_bat_dau AND date(NEW.tuan_bat_dau, '+6 days'));
+    SELECT RAISE(ABORT, 'QT-NV-06: mỗi ca phải có đúng một thu ngân phụ trách bàn và một thu ngân thanh toán, đúng số người của ca')
+     WHERE EXISTS (
+        SELECT 1 FROM phan_ca p JOIN ca_lam_viec c ON c.id = p.ca_lam_viec_id AND c.vi_tri_id IS NULL
+         WHERE p.trang_thai = 'Hiệu lực' AND p.ngay BETWEEN NEW.tuan_bat_dau AND date(NEW.tuan_bat_dau, '+6 days')
+         GROUP BY p.ngay, p.ca_lam_viec_id
+        HAVING total(p.vai_thu_ngan IN ('Phụ trách bàn', 'Cả hai')) <> 1
+            OR total(p.vai_thu_ngan IN ('Thanh toán', 'Cả hai')) <> 1
+            OR count(p.vai_thu_ngan) <> coalesce(
+                 (SELECT b.so_toi_thieu FROM dinh_bien b JOIN vi_tri v ON v.id = b.vi_tri_id AND v.ma = 'THU_NGAN'
+                   WHERE b.ca_lam_viec_id = p.ca_lam_viec_id
+                     AND b.loai_ngay = CASE WHEN strftime('%w', p.ngay) IN ('5', '6', '0') THEN 'Cuối tuần' ELSE 'Thường' END),
+                 count(p.vai_thu_ngan)));
+END;
+
+-- Đổi vai, khu vực trong ca chỉ qua dieu_chuyen_trong_ca (QT-NV-06, KT-21): kiểm người đổi và giá trị cũ, rồi trigger tự
+-- cập nhật phan_ca. Lịch đã duyệt thì không sửa thẳng vai, khu vực trên phan_ca.
+CREATE TRIGGER trg_dieu_chuyen_them BEFORE INSERT ON dieu_chuyen_trong_ca
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-06: chỉ quản lý ca được đổi vai, khu vực trong ca')
+     WHERE NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.nguoi_dieu_chuyen_id AND vai_tro = 'QUAN_LY_CA');
+    SELECT RAISE(ABORT, 'QT-NV-06: dòng lịch ca đã đổi cho người khác, không điều chuyển')
+     WHERE (SELECT trang_thai FROM phan_ca WHERE id = NEW.phan_ca_id) <> 'Hiệu lực';
+    SELECT RAISE(ABORT, 'QT-NV-06: vai cũ, khu vực cũ phải đúng phân công đang có')
+     WHERE EXISTS (SELECT 1 FROM phan_ca WHERE id = NEW.phan_ca_id
+                      AND ((NEW.vai_moi IS NOT NULL AND NEW.vai_cu IS NOT vai_thu_ngan)
+                           OR (NEW.khu_vuc_moi_id IS NOT NULL AND NEW.khu_vuc_cu_id IS NOT khu_vuc_id)));
+END;
+
+CREATE TRIGGER trg_dieu_chuyen_ap_dung AFTER INSERT ON dieu_chuyen_trong_ca
+BEGIN
+    UPDATE phan_ca SET vai_thu_ngan = coalesce(NEW.vai_moi, vai_thu_ngan), khu_vuc_id = coalesce(NEW.khu_vuc_moi_id, khu_vuc_id)
+     WHERE id = NEW.phan_ca_id;
+END;
+
+CREATE TRIGGER trg_dieu_chuyen_khong_sua BEFORE UPDATE ON dieu_chuyen_trong_ca
+BEGIN SELECT RAISE(ABORT, 'NFR-03: điều chuyển trong ca chỉ được thêm; đổi lại thì ghi dòng mới'); END;
+
+CREATE TRIGGER trg_phan_ca_doi_vai BEFORE UPDATE OF vai_thu_ngan, khu_vuc_id ON phan_ca
+WHEN (NEW.vai_thu_ngan IS NOT OLD.vai_thu_ngan OR NEW.khu_vuc_id IS NOT OLD.khu_vuc_id)
+ AND (SELECT trang_thai FROM lich_ca_tuan WHERE tuan_bat_dau = date(OLD.ngay, '-6 days', 'weekday 1')) = 'Đã duyệt'
+BEGIN
+    SELECT RAISE(ABORT, 'QT-NV-06: lịch đã duyệt, đổi vai hoặc khu vực phải ghi điều chuyển trong ca')
+     WHERE NOT EXISTS (SELECT 1 FROM dieu_chuyen_trong_ca d
+                        WHERE d.id = (SELECT max(id) FROM dieu_chuyen_trong_ca WHERE phan_ca_id = OLD.id)
+                          AND coalesce(d.vai_moi, OLD.vai_thu_ngan) IS NEW.vai_thu_ngan
+                          AND coalesce(d.khu_vuc_moi_id, OLD.khu_vuc_id) IS NEW.khu_vuc_id);
+END;
+
 CREATE TRIGGER trg_lich_ca_tuan_trang_thai BEFORE UPDATE OF trang_thai, ly_do_tra_lai, nguoi_tra_lai_id, thoi_diem_tra_lai
     ON lich_ca_tuan
 BEGIN
@@ -4635,6 +4741,24 @@ CREATE TRIGGER trg_xoa_nha_cung_cap       BEFORE DELETE ON nha_cung_cap       BE
 CREATE TRIGGER trg_xoa_phu_kien_decor     BEFORE DELETE ON phu_kien_decor     BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa phụ kiện decor; đặt dang_dung = 0'); END;
 CREATE TRIGGER trg_xoa_phu_thu            BEFORE DELETE ON phu_thu            BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa phụ thu; đặt dang_dung = 0'); END;
 CREATE TRIGGER trg_xoa_phuong_thuc_tt     BEFORE DELETE ON phuong_thuc_tt     BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa phương thức thanh toán; đặt dang_dung = 0'); END;
+-- Tham số sửa ở F1.0.6, chỉ chủ quán, mỗi lần sửa ghi nhật ký (NFR-03, NFR-07, KT-30)
+CREATE TRIGGER trg_tham_so_sua BEFORE UPDATE ON tham_so
+BEGIN
+    SELECT RAISE(ABORT, 'NFR-07: không đổi mã, kiểu của tham số')
+     WHERE NEW.ma <> OLD.ma OR NEW.kieu <> OLD.kieu;
+    SELECT RAISE(ABORT, 'F1.0.6: chỉ chủ quán sửa tham số, có ghi người sửa và giờ sửa')
+     WHERE NEW.gia_tri <> OLD.gia_tri
+       AND (NEW.sua_luc IS NULL OR NEW.sua_luc <= coalesce(OLD.sua_luc, '')
+            OR NOT EXISTS (SELECT 1 FROM v_nhan_vien_vai_tro WHERE nhan_vien_id = NEW.sua_boi AND vai_tro = 'CHU_QUAN'));
+END;
+
+CREATE TRIGGER trg_tham_so_nhat_ky AFTER UPDATE OF gia_tri ON tham_so WHEN NEW.gia_tri <> OLD.gia_tri
+BEGIN
+    INSERT INTO nhat_ky_thao_tac (thoi_diem, nhan_vien_id, bang, ban_ghi_id, hanh_dong, du_lieu_cu, du_lieu_moi)
+    VALUES (NEW.sua_luc, NEW.sua_boi, 'tham_so', NEW.rowid, 'Sửa',
+            json_object('ma', OLD.ma, 'gia_tri', OLD.gia_tri), json_object('ma', NEW.ma, 'gia_tri', NEW.gia_tri));
+END;
+
 CREATE TRIGGER trg_xoa_tham_so            BEFORE DELETE ON tham_so            BEGIN SELECT RAISE(ABORT, 'NFR-07: không xóa tham số; trigger và ứng dụng đọc tham số theo mã'); END;
 CREATE TRIGGER trg_xoa_thiet_bi           BEFORE DELETE ON thiet_bi           BEGIN SELECT RAISE(ABORT, 'NFR-02: không xóa thiết bị; đặt dang_dung = 0'); END;
 CREATE TRIGGER trg_xoa_vai_tro            BEFORE DELETE ON vai_tro            BEGIN SELECT RAISE(ABORT, 'QT-NV-01: không xóa vai trò'); END;

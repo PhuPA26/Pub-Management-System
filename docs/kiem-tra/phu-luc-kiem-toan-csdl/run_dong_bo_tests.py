@@ -7,11 +7,24 @@ Cách chạy: python -I run_dong_bo_tests.py <đường dẫn quan_nhau.db>"""
 import sqlite3
 import sys
 
-# Order 810 bàn B02 ngày 16/11: 140 chai bia (vượt tồn lô BHN-260926 còn 132, nên FEFO phải sang lô
-# BHN-261114) và 2 phần ba chỉ nướng (hàng tươi, không lô, 0,2 kg mỗi phần)
+# Sau seed, bia còn 87 chai lô BHN-261114, thịt ba chỉ 0 kg. Sáng 16/11 nhập thêm lô BHN-T95 100 chai và 1 kg thịt.
+NHAP = [
+    "INSERT INTO phieu_nhap(id,so_phieu,ngay_kd,thoi_diem,nha_cung_cap_id,nguoi_lap_id) "
+    "VALUES(95,'PN-T95','2026-11-16','2026-11-16 08:00:00',2,13)",
+    "INSERT INTO dong_nhap(id,phieu_nhap_id,nguyen_lieu_id,dvt_nhap,so_luong_giao,don_gia) VALUES"
+    "(95,95,1,'chai',100,12500),(96,95,8,'kg',1,140000)",
+    "INSERT INTO lo_hang(nguyen_lieu_id,ma_lo,dong_nhap_id,han_su_dung,so_luong_nhap) VALUES(1,'BHN-T95',95,'2027-12-01',100)",
+    "UPDATE phieu_nhap SET trang_thai='Đã nhập kho' WHERE id=95",
+    "INSERT INTO giao_dich_kho(thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,so_luong,gia_von,dong_nhap_id,nhan_vien_id) VALUES"
+    "('2026-11-16 08:00:00','2026-11-16',1,'BHN-T95','Nhập',100,12500,95,13),"
+    "('2026-11-16 08:00:00','2026-11-16',8,NULL,'Nhập',1,140000,96,13)",
+]
+# Order 810 bàn B02 ngày 16/11: 140 chai bia (vượt 87 chai của lô BHN-261114, nên FEFO phải sang lô
+# BHN-T95) và 2 phần ba chỉ nướng (hàng tươi, không lô, 0,2 kg mỗi phần)
 ORDER = [
     "INSERT INTO don_goi_mon(id,so_order,ngay_kd,ban_id,so_khach,thoi_diem_mo,nguoi_mo_id) "
     "VALUES(810,'OD-T810','2026-11-16',2,2,'2026-11-16 18:00:00',5)",
+    *NHAP,
     "INSERT INTO dong_order(id,don_goi_mon_id,mon_id,so_luong_goi,gia_luc_goi,nguoi_goi_id,thoi_diem_goi,han_ra_mon,trang_thai) VALUES"
     "(8101,810,8,140,18000,7,'2026-11-16 18:05:00','2026-11-16 18:08:00','Chờ làm'),"
     "(8102,810,6,2,120000,7,'2026-11-16 18:05:00','2026-11-16 18:20:00','Chờ làm')",
@@ -57,11 +70,11 @@ CASES = [
      ("SELECT group_concat(coalesce(ma_lo,'-') || ':' || so_luong, ' ') FROM "
       "(SELECT ma_lo, so_luong FROM giao_dich_kho WHERE loai='Xuất bán' AND dong_hoa_don_id IN "
       "(SELECT id FROM dong_hoa_don WHERE hoa_don_id=810) ORDER BY id)",
-      "BHN-260926:-132.0 BHN-261114:-8.0 -:-0.4")),
-    ("D02", "KT-40", "Thanh toán đủ: giữ tồn đã xuất hết, tồn bia 252 − 140, lượng đang giữ về 0", "nhận",
+      "BHN-261114:-87.0 BHN-T95:-53.0 -:-0.4")),
+    ("D02", "KT-40", "Thanh toán đủ: giữ tồn đã xuất hết, tồn bia 187 − 140, lượng đang giữ về 0", "nhận",
      HD_DU + [KTT.format(hd=810, tien=2760000), TT.format(hd=810, them="")],
      ("SELECT (SELECT group_concat(luong_da_xuat) FROM giu_ton WHERE dong_order_id IN (8101,8102)) || '|' || "
-      "ton_so_sach || '|' || luong_dang_giu FROM nguyen_lieu WHERE id=1", "140.0,0.4|112.0|0.0")),
+      "ton_so_sach || '|' || luong_dang_giu FROM nguyen_lieu WHERE id=1", "140.0,0.4|47.0|0.0")),
     ("D03", "KT-40", "Thanh toán đủ: order tự đóng, bàn B02 Chờ dọn", "nhận",
      HD_DU + [KTT.format(hd=810, tien=2760000), TT.format(hd=810, them="")],
      ("SELECT o.trang_thai || '|' || o.ly_do_dong || '|' || b.trang_thai FROM don_goi_mon o JOIN ban b ON b.id=o.ban_id "
@@ -298,10 +311,10 @@ CHECKS = [
     ("S7", "Mọi nguyên liệu: tồn sổ sách bằng tổng sổ cái", "0",
      "SELECT count(*) FROM nguyen_lieu n WHERE abs(n.ton_so_sach - (SELECT coalesce(sum(so_luong),0) FROM giao_dich_kho "
      "WHERE nguyen_lieu_id=n.id)) > 0.0005"),
-    ("S8", "Xuất bán của seed do trigger ghi (6 dòng, đúng lô FEFO như biểu mẫu)",
-     "BHN-260926:-21.0 TOM-261110:-0.1 NGO-261030:-0.1 BHN-260926:-85.0 TOM-261110:-0.4 NGO-261030:-1.0",
+    ("S8", "Xuất bán của B05, P02 do trigger ghi (đúng lô FEFO sau khi bán cả ngày 14/11)",
+     "BHN-260926:-21.0 TOM-261114:-0.1 NGO-261030:-0.1 BHN-260926:-52.0 BHN-261114:-33.0 TOM-261114:-0.4 NGO-261030:-0.8 NGO-261115:-0.2",
      "SELECT group_concat(ma_lo || ':' || so_luong, ' ') FROM (SELECT ma_lo, so_luong FROM giao_dich_kho "
-     "WHERE loai='Xuất bán' ORDER BY id)"),
+     "WHERE loai='Xuất bán' AND dong_hoa_don_id IN (SELECT id FROM dong_hoa_don WHERE hoa_don_id IN (1,2)) ORDER BY id)"),
     ("S9", "Bàn có order mở mà không Đang phục vụ/Chờ thanh toán, hoặc ngược lại", "0",
      "SELECT count(*) FROM ban b WHERE (EXISTS (SELECT 1 FROM v_ban_dang_mo WHERE ban_id=b.id)) "
      "<> (b.trang_thai IN ('Đang phục vụ','Chờ thanh toán'))"),

@@ -11,6 +11,7 @@ Hệ thống thông tin quản lý quán nhậu Sông Quê. Ngày kiểm toán: 
 | Cơ sở dữ liệu sau chuẩn hóa BCNF (kiểm lại Phần 3) | nhánh `database` cục bộ, cùng 3 tệp | commit `e4628b1` (chưa đẩy lên `origin`) |
 | Cơ sở dữ liệu sau sửa nhóm A (kiểm lại Phần 7.3) | nhánh `database` cục bộ: `db/schema.sql`, `db/seed.sql`, `db/ket-noi.sql` | commit `46ff62c` (chưa đẩy lên `origin`) |
 | Cơ sở dữ liệu sau sửa đồng bộ và thanh toán (kiểm lại Phần 4.8, 7.4) | nhánh `database` cục bộ: `db/schema.sql`, `db/seed.sql` | commit `4e88101` (chưa đẩy lên `origin`) |
+| Cơ sở dữ liệu sau sửa dữ liệu mẫu (kiểm lại Phần 7.5) | nhánh `database` cục bộ: `db/schema.sql`, `db/seed.sql`, thiết kế | commit ngay sau `39e6417` |
 | Giao diện sau sửa đồng bộ (kiểm lại Phần 4.8) | nhánh `docs/giao-dien-he-thong` cục bộ: `F1-0-1.jsx`, `F1-0-6.jsx` | commit `906b7ce` (chưa đẩy lên `origin`) |
 
 Báo cáo này **thay thế phần cơ sở dữ liệu** của [báo cáo kiểm toán trước](bao-cao-kiem-toan-csdl-bcnf.md). Báo cáo trước chỉ xét nhánh giao diện, nên kết luận "không có DBMS" (KT-01) là sai. Mã lỗi tiếp tục dãy `KT-nn` của báo cáo trước. Các mã cũ còn giá trị được đánh giá lại ở Phần 7.2, không mở mã mới trùng nội dung.
@@ -27,6 +28,10 @@ Báo cáo này **thay thế phần cơ sở dữ liệu** của [báo cáo kiể
 
 **Lần sửa đồng bộ và thanh toán (13/12/2026).** Nhóm sửa toàn bộ lỗi đồng bộ BFD – UI – CSDL và hai lỗi giao dịch, không cần backend: KT-02, KT-40, KT-41, KT-61 … KT-63, KT-65, KT-67 … KT-71. CSDL ở commit `4e88101`, giao diện ở commit `906b7ce`; nhánh `database` đã trộn `main` (commit `5b2c563`, BFD 78 lá). Kết quả kiểm lại ở **Phần 4.8** và **Phần 7.4**: 78/78 lá đồng bộ chức năng; 57/57 ca thử mới đạt, 62/62 ca thử nhóm A và 39/39 ca thử BCNF vẫn đạt; số liệu kịch bản 14/11 không đổi. Đóng 12 mã.
 
+**Lần sửa dữ liệu mẫu và tài liệu thiết kế (15/12/2026).** Seed ghi đủ 62 hóa đơn ngày 14/11 nên mọi số của mẫu 02, 03, 05 tính lại được từ chứng từ (KT-59); nhờ đó bật được trigger ảnh chụp kiểm kê, phần còn lại của KT-39. Thiết kế 6.3, 6.5, 11 sửa theo bản SQLite (KT-60). KT-61, KT-63 kiểm lại, vẫn đóng. Kết quả ở **Phần 7.5**: 28/28 ca thử kịch bản mới đạt; 57/57, 62/62, 39/39 ca thử cũ vẫn đạt. Đóng 3 mã.
+
+**Lần sửa ba mã cũ (15/12/2026).** Sửa KT-21 (lịch ca), KT-25 (mã lô, mã bàn), KT-30 (NFR-07). Kết quả ở **Phần 7.6**: 24/24 ca thử mới đạt, bốn bộ cũ vẫn đạt. Đóng 3 mã.
+
 **Kết luận ngắn**
 
 1. **Database đạt BCNF sau chuẩn hóa** (bản `e4628b1`, 101 bảng; Phần 3.5).
@@ -36,12 +41,12 @@ Báo cáo này **thay thế phần cơ sở dữ liệu** của [báo cáo kiể
 2. **Tầng ràng buộc đã vá phần lớn lỗ hổng ở thao tác UPDATE** (bản `46ff62c`, Phần 7.3).
    - Bản `5de8065`: 60/66 ca thử ghi dữ liệu sai được SQLite nhận, như chèn thẳng hóa đơn `Đã thanh toán` không có khoản nào, sửa khoản thanh toán sau khi thanh toán, sửa giá đã ban hành.
    - Bản `46ff62c`: chứng từ lập ở trạng thái đầu và khóa sau trạng thái cuối; 38 bảng thêm trigger chặn xóa (29 luôn chặn, 9 có điều kiện); cache chỉ đổi qua nguồn; quy tắc tiền, điểm, kho liên bảng có trigger. Các ca thử tương ứng nay bị chặn đúng quy tắc.
-   - Còn mở: ảnh chụp tồn sổ sách khi kiểm kê (T47, cần sửa seed trước, KT-59) và việc bật khóa ngoại ở mã kết nối của backend (KT-57).
+   - Ảnh chụp tồn sổ sách khi kiểm kê (T47) đã có trigger sau khi sửa seed (Phần 7.5). Còn mở: việc bật khóa ngoại ở mã kết nối của backend (KT-57).
    - **Hậu điều kiện thanh toán do CSDL tự làm** (bản `4e88101`, KT-02, KT-40): khi hóa đơn chuyển `Đã thanh toán`, cùng câu lệnh đó xuất kho theo định mức và lô hết hạn trước, tích điểm, chốt voucher và cọc, đóng order khi đủ hóa đơn, chuyển bàn sang `Chờ dọn`; thiếu tồn ở lô còn hạn thì cả lần thanh toán bị hủy. Trạng thái bàn luôn khớp order đang mở.
 3. **BFD – UI – Database đồng bộ chức năng ở 78/78 lá** (bản `4e88101` và `906b7ce`; tiêu chí: chỉ xét chức năng, không xét nối dữ liệu).
    - Bản kiểm toán: 43 lá đồng bộ, 19 lá thiếu cột cho trường phụ, 16 lá không đồng bộ (lưu nháp, trả lại, từ chối, rút lại, ghép nhiều bàn, người nhận ca đồng ý, vật tư phụ kiện, ô PIN).
    - Lần sửa: CSDL thêm trạng thái `Nháp` và các bước quay lui có người, lý do cho 13 chứng từ, bảng `order_ban_ghep`, 27 cột và bảng `phu_thu_khu_vuc` cho trường trên màn; giao diện thêm ô PIN và 8 tham số. Chi tiết ở Phần 4.8.
-4. **7 mục lỗi đang mở** (4 mã mới, 3 mã cũ còn mở): 0 Critical, 1 High, 4 Medium, 2 Low. Lần kiểm lại BCNF đóng 15 mã (KT-05, 07, 22, 42 … 50, 52, 53, 64); lần sửa nhóm A đóng 11 mã (KT-34 … 38, 51, 54, 55, 56, 58, 66); lần sửa đồng bộ và thanh toán đóng 12 mã (KT-02, 40, 41, 61, 62, 63, 65, 67 … 71). Chi tiết ở Phần 1 và Phần 7.
+4. **1 mục lỗi đang mở:** KT-57 (Medium), chờ mã mở kết nối của backend. Lần kiểm lại BCNF đóng 15 mã (KT-05, 07, 22, 42 … 50, 52, 53, 64); lần sửa nhóm A đóng 11 mã (KT-34 … 38, 51, 54, 55, 56, 58, 66); lần sửa đồng bộ và thanh toán đóng 12 mã (KT-02, 40, 41, 61, 62, 63, 65, 67 … 71); lần sửa dữ liệu mẫu đóng 3 mã (KT-39, 59, 60); lần sửa ba mã cũ đóng KT-21, 25, 30. Chi tiết ở Phần 1 và Phần 7.
 
 ---
 
@@ -87,13 +92,13 @@ Ký hiệu: ✔ đã kiểm, có bằng chứng; ✔R đã kiểm bằng chạy 
 | MC-04 | Khóa chính, khóa ứng viên | ✔ | | ✔R | Đạt ở `46ff62c` (KT-54 đóng, A54) |
 | MC-05 | Khóa ngoại, quan hệ, ON DELETE | ✔R | | ✔R | 274 khóa ngoại, NO ACTION, chặn xóa cha (E3). Khóa ngoại tắt nếu kết nối quên PRAGMA: có `db/ket-noi.sql`, còn chờ backend (KT-57) |
 | MC-06 | Kiểu dữ liệu, CHECK, DEFAULT, miền | ✔R | | ✔R | Đạt ở `46ff62c` (KT-51, KT-55 đóng) |
-| MC-07 | Toàn vẹn liên bảng (trigger) | ✔R | ✔R | ✔R | ✗ còn KT-39 phần T47. KT-34 … KT-38, KT-56 đóng ở `46ff62c` |
+| MC-07 | Toàn vẹn liên bảng (trigger) | ✔R | ✔R | ✔R | Đạt: KT-34 … KT-38, KT-56 đóng ở `46ff62c`, KT-39 đóng ở lần sửa dữ liệu mẫu (T47a … T47e) |
 | MC-08 | Transaction | ✔R | ✔R | ✔R | Giao dịch thanh toán 7.7 chạy trọn trong trigger, nguyên tử (`4e88101`, D01 … D16). Các giao dịch khác: ràng buộc dữ liệu có trigger, trình tự thao tác thuộc backend (Phần 8 mục 1) |
 | MC-09 | Truy vấn, view, chỉ mục | ✔R | | ✔R | Đạt ở `46ff62c` (KT-37, KT-58 đóng) |
 | MC-10 | BCNF 100 bảng: FD, khóa, bao đóng | ✔ | ✔ | ✔R | Bản `5de8065`: 16 vi phạm, 8 hình thức, 1 chưa đủ căn cứ, 75 đạt. Bản `e4628b1`: đạt 101/101 (Phần 3.5) |
 | MC-11 | Phân rã: lossless, bảo toàn phụ thuộc | ✔ | | ✔R | Phần 3.4 (đề xuất), 3.5 (đã thực hiện, B01–B14) |
-| MC-12 | Đối chiếu thiết kế với schema thật | ✔R | | ✔R | Cột khớp; thiết kế lệch ở 4 điểm (KT-60) |
-| MC-13 | Dữ liệu mẫu với kịch bản 14/11 | ✔R | | ✔R | ✗ KT-59 |
+| MC-12 | Đối chiếu thiết kế với schema thật | ✔R | | ✔R | Cột khớp; các điểm lệch của thiết kế đã sửa (KT-60 đóng) |
+| MC-13 | Dữ liệu mẫu với kịch bản 14/11 | ✔R | | ✔R | Đạt sau sửa (KT-59 đóng, K01 … K23) |
 | MC-14 | Ma trận 78 lá BFD – UI – DB theo chức năng | | ✔ | ✔R | Bản kiểm toán: 43 Đ, 19 Đ\*, 16 KĐ. Sau sửa (`4e88101`, `906b7ce`): 78 Đ (Phần 4.8) |
 | MC-15 | Chiều DB → UI (bảng, cột không có nơi dùng) | | ✔ | ✔R | Đạt sau sửa (KT-41, KT-63 đóng) |
 | MC-16 | Chiều UI → DB (trường không có cột) | | ✔ | ✔R | Đạt sau sửa (KT-62 đóng, D49) |
@@ -127,18 +132,27 @@ Ký hiệu: ✔ đã kiểm, có bằng chứng; ✔R đã kiểm bằng chạy 
 
 **Phân bố lỗi** (sau lần kiểm lại theo tiêu chí đồng bộ chức năng). Mã mới KT-34 … KT-71 cộng các mã cũ còn mở, mỗi mã đếm một lần:
 
-| Mức | Mã mới | Mã cũ còn mở | Cộng | Trước sửa đồng bộ | Trước sửa nhóm A | Trước chuẩn hóa BCNF | Lần đầu |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Critical | 0 | 0 | 0 | 1 | 3 | 3 | 4 |
-| High | 1 | 0 | 1 | 2 | 5 | 10 | 17 |
-| Medium | 3 | 1 | 4 | 12 | 17 | 25 | 29 |
-| Low | 0 | 2 | 2 | 4 | 5 | 7 | 7 |
-| **Cộng** | **4** | **3** | **7** | **19** | **30** | **45** | **57** |
+| Mức | Mã mới | Mã cũ còn mở | Cộng | Trước sửa ba mã cũ | Trước sửa dữ liệu mẫu | Trước sửa đồng bộ | Trước sửa nhóm A | Trước chuẩn hóa BCNF | Lần đầu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Critical | 0 | 0 | 0 | 0 | 0 | 1 | 3 | 3 | 4 |
+| High | 0 | 0 | 0 | 0 | 1 | 2 | 5 | 10 | 17 |
+| Medium | 1 | 0 | 1 | 2 | 4 | 12 | 17 | 25 | 29 |
+| Low | 0 | 0 | 0 | 2 | 2 | 4 | 5 | 7 | 7 |
+| **Cộng** | **1** | **0** | **1** | **4** | **7** | **19** | **30** | **45** | **57** |
+
+Thay đổi sau lần sửa ba mã cũ (Phần 7.6):
+
+- **Đóng 3 mã:** KT-21 (Medium), KT-25, KT-30 (Low). Còn mở: KT-57 (Medium, chờ backend).
+
+Thay đổi sau lần sửa dữ liệu mẫu và tài liệu thiết kế (Phần 7.5):
+
+- **Đóng 3 mã:** KT-39 (High, phần T47); KT-59, KT-60 (Medium).
+- Còn mở lúc đó: KT-57 (Medium, chờ backend); mã cũ KT-21 (Medium), KT-25, KT-30 (Low).
 
 Thay đổi sau lần sửa đồng bộ và thanh toán (Phần 4.8, 7.4):
 
 - **Đóng 12 mã:** KT-02 (Critical, mã cũ); KT-40 (High); KT-41, 61, 62, 65, 67, 68, 69, 70 (Medium); KT-63, 71 (Low).
-- Còn mở: KT-39 (High, T47), KT-57, KT-59, KT-60 (Medium); mã cũ KT-21 (Medium), KT-25, KT-30 (Low).
+- Còn mở lúc đó: KT-39 (High, T47), KT-57, KT-59, KT-60 (Medium); mã cũ KT-21 (Medium), KT-25, KT-30 (Low).
 
 Thay đổi sau lần sửa nhóm A (Phần 7.3):
 
@@ -157,7 +171,7 @@ Thay đổi ở lần kiểm lại theo tiêu chí đồng bộ chức năng (t�
 - **Hạ mức:** KT-41 từ High xuống Medium, nội dung đổi thành thiếu ô PIN trên màn.
 - **Mở mới:** KT-68, KT-69, KT-70 (Medium), KT-71 (Low).
 
-Mã cũ còn mở là 3/32 mã của báo cáo trước: KT-21, 25, 30 (KT-02 đóng ở lần sửa đồng bộ và thanh toán). KT-01 đóng vì đánh giá sai, 11 mã đã được CSDL giải quyết (3 trong số đó ở lần kiểm lại BCNF: KT-05, 07, 22), KT-19 gộp vào KT-53, 15 mã đóng vì ngoài tiêu chí (Phần 7.2). Bảng không đếm các mã `CN-`, `DL-`, `UI-`, `VB-` của báo cáo giao diện, vì lần này không kiểm lại.
+Không còn mã cũ nào mở trong 32 mã của báo cáo trước: KT-02 đóng ở lần sửa đồng bộ và thanh toán, KT-21, 25, 30 đóng ở lần sửa ba mã cũ (7.6). KT-01 đóng vì đánh giá sai, 11 mã đã được CSDL giải quyết (3 trong số đó ở lần kiểm lại BCNF: KT-05, 07, 22), KT-19 gộp vào KT-53, 15 mã đóng vì ngoài tiêu chí (Phần 7.2). Bảng không đếm các mã `CN-`, `DL-`, `UI-`, `VB-` của báo cáo giao diện, vì lần này không kiểm lại.
 
 **Mục chưa xác minh:** 9 (Phần 8; mục 8 đã kết luận ở lần kiểm lại BCNF).
 
@@ -963,7 +977,7 @@ G2–G5 là nguyên nhân gốc của báo cáo trước.
 | ~~KT-36~~ | **Đóng** (sửa nhóm A; trước: High) | DB, trigger | 26 trigger `BEFORE INSERT` không có bản UPDATE: `trg_lo_hang_chi_hsd`, `trg_dinh_muc_khong_vat_tu`, `trg_vat_tu_goi_la_vat_tu`, `trg_phu_kien_la_vat_tu`, `trg_dong_nhap_hsd`, `trg_dong_nhap_khong_hsd`, `trg_dong_xuat_lo`, `trg_dong_kiem_ke_lo`, `trg_ctgg_nhom_mon_them`, `trg_ctgg_mon_them`, `trg_de_xuat_tgc_them`, `trg_phieu_dieu_chinh_them`, `trg_dong_dieu_chinh_them`, `trg_dong_dang_ky_ca_them`, `trg_phan_quyen_ca_nhan`, `trg_phan_quyen_bep_truong`, `trg_tai_khoan_may`, `trg_thiet_bi_la_may`, `trg_vi_tri_nhan_may_la_may`, `trg_luot_truc_them`, `trg_dong_ds_ban_chay_them`, `trg_phan_ca_them`, `trg_yeu_cau_decor_them`, `trg_dat_ban_goi_decor`, `trg_hoan_tien_them`, `trg_dhd_them` | Mọi ràng buộc liên bảng của các trigger này bị vượt bằng UPDATE | T06, T07, T10, T14–T17, T20, T44, T53, T54 | G6 | 1, mở rộng ở 3 | Thêm `BEFORE UPDATE OF <cột liên quan>` cùng điều kiện, hoặc chặn UPDATE cột khóa |
 | ~~KT-37~~ | **Đóng** (sửa nhóm A; trước: High) | DB, view, trigger | `v_gia_hien_hanh` (`schema.sql:1644`); `gia_ban` | Giá trong phiếu `Nháp` thành giá bán; sửa, thêm giá vào phiếu đã ban hành | T01, T03, T04 | G6 | 1 | Nối `phieu_ban_hanh_gia`, lọc `Đã ban hành`; trigger khóa `gia_ban` khi phiếu đã ban hành |
 | ~~KT-38~~ | **Đóng** (sửa nhóm A; trước: High) | DB, cache | `phieu_nhap.tong_tien`, `phieu_xuat.tong_gia_tri`, `dong_order.so_luong_huy` và `so_luong_tra_lai`, `nguyen_lieu.*`, `tai_khoan_khach.diem_hien_co`, `hoa_don.tam_tinh`, `giu_ton.luong_giu` | Cache chỉ cập nhật khi INSERT nguồn; sửa thẳng cache được; hai cột số lượng của dòng order không có trigger từ nhật ký | T08, T26, T27, T57–T59 | G6, G8 | 1 | Trigger UPDATE cho nguồn; chặn UPDATE cột cache ngoài trigger, hoặc bỏ cache bằng view |
-| KT-39 | High (thu hẹp ở sửa nhóm A: còn T47) | DB, quy tắc | `yeu_cau_decor`, `phieu_thu_coc`, `phieu_hoan_coc`, `dong_hoan`, `phieu_hoan_tien`, `giao_dich_diem`, `de_nghi_giam_gia`, `giao_dich_kho`, `dong_kiem_ke` | Thiếu ràng buộc tiền, điểm, kho liên bảng: QT-HD-09, 11, 05, 02; QT-KQ-03; QT-KH-03, 04 | T33–T39, T47, T48 | G8 | 1 | Trigger kiểm từng quy tắc, hoặc cài trong thủ tục ứng dụng kèm kiểm thử |
+| ~~KT-39~~ | **Đóng** (sửa dữ liệu mẫu, 7.5; trước: High) | DB, quy tắc | `yeu_cau_decor`, `phieu_thu_coc`, `phieu_hoan_coc`, `dong_hoan`, `phieu_hoan_tien`, `giao_dich_diem`, `de_nghi_giam_gia`, `giao_dich_kho`, `dong_kiem_ke` | Thiếu ràng buộc tiền, điểm, kho liên bảng: QT-HD-09, 11, 05, 02; QT-KQ-03; QT-KH-03, 04 | T33–T39, T47, T48 | G8 | 1 | Trigger kiểm từng quy tắc, hoặc cài trong thủ tục ứng dụng kèm kiểm thử |
 | ~~KT-40~~ | **Đóng** (sửa đồng bộ; trước: High) | Nghiệp vụ nhiều bảng | Thiết kế 7.7, 6.3; `don_goi_mon`, `ban` | CSDL không bảo đảm hậu điều kiện thanh toán: xuất kho, đóng order khi đủ hóa đơn, trạng thái bàn. Không có ứng dụng. Đóng order được khi còn dòng chưa tính tiền | E4–E9 | G1, G8 | 2 | Trigger đóng order kiểm đủ hóa đơn; viết thủ tục 7.7 trong backend có kiểm thử rollback |
 | ~~KT-41~~ | **Đóng** (sửa đồng bộ; trước: Medium) | UI ↔ DB chức năng | `F1-0-1.jsx:148-158`; `tai_khoan.ma_pin_bam` (`schema.sql:191`); thiết kế 7.18 bước 3 | Màn "Máy của quán" cho chọn người trực nhưng không có ô PIN; CSDL và thiết kế xác thực người nhận máy bằng PIN. Phần gửi mật khẩu cố định ở `F1-0-1.jsx:67` là lỗi nối giả lập, ngoài tiêu chí | Đọc mã, đọc schema | G1 | 2, sửa ở 3 | Thêm ô PIN dưới "Người trực máy" |
 | ~~KT-42~~ | **Đóng** (kiểm lại BCNF; trước: High) | DB, BCNF | `dat_ban` | B → LB, KV → LB: phòng VIP ghi được là bàn thường, sai quyền xếp (QT-BG-01) | T09, T54; nay B03a … B03h | G7 | 1 | Đã sửa ở `e4628b1` (3.5.2, V3) |
@@ -983,8 +997,8 @@ G2–G5 là nguyên nhân gốc của báo cáo trước.
 | ~~KT-56~~ | **Đóng** (sửa nhóm A; trước: Medium) | DB, trạng thái | `dong_order`, `voucher`, `nhan_vien`, `hoa_don` | Không kiểm chuyển trạng thái hợp lệ | T28, T32 | G8 | 1 | Trigger bảng chuyển trạng thái theo README §3 |
 | KT-57 | Medium (thu hẹp ở sửa nhóm A: còn chờ backend) | DB, khóa ngoại | Kết nối SQLite | Khóa ngoại tắt mặc định theo kết nối; không có tầng ứng dụng bảo đảm bật | E1 | G1 | 1 | Bật trong mã mở kết nối; kiểm `PRAGMA foreign_keys` khi khởi động |
 | ~~KT-58~~ | **Đóng** (sửa nhóm A; trước: Medium) | DB, hiệu năng | 228/274 khóa ngoại không có chỉ mục (193 nếu bỏ `tao_boi`, `sua_boi`) | Trigger và truy vấn quét toàn bảng; ảnh hưởng NFR-06 khi dữ liệu lớn | E10, E11 | – | 1 | Chỉ mục cho khóa ngoại dùng trong trigger, view và lọc báo cáo, ưu tiên 6 cột ở E11 |
-| KT-59 | Medium | Dữ liệu mẫu | `seed.sql` | Tồn bia 337 sau kiểm kê, kịch bản 172; `ton_so_sach` chụp 174 ≠ 339; báo cáo ngày 62 hóa đơn và 48.650.000 không truy ngược được; hoàn 150.000 không có phiếu; dòng kiểm kê hàng có hạn sử dụng không có lô; 19 bảng rỗng | Truy vấn 2.5 | – | 1 | Bổ sung giao dịch đủ cho kịch bản, hoặc ghi rõ seed là trích; thêm dữ liệu cho 19 bảng |
-| KT-60 | Medium | Tài liệu thiết kế | Thiết kế 7.7, 1.7, 6.3, 6.5, 11 | Thứ tự ghi thanh toán ngược nhau; 6.3 nói chặn mọi cột; 6.5 còn `UPDLOCK`, `READ_COMMITTED_SNAPSHOT`; 11 "việc tiếp theo: viết script" đã làm; không có mục chuẩn hóa, BCNF. *Kiểm lại BCNF: đã có mục 12 "Chuẩn hóa BCNF". Sửa đồng bộ (`4e88101`): 7.7 viết lại theo trigger, ghi khoản trước rồi đổi trạng thái; thêm mục 13. Còn 6.5, 11* | Đọc tài liệu | – | 1, 3 | Sửa thiết kế; thêm chương chuẩn hóa từ Phần 3 |
+| ~~KT-59~~ | **Đóng** (sửa dữ liệu mẫu, 7.5; trước: Medium) | Dữ liệu mẫu | `seed.sql` | Tồn bia 337 sau kiểm kê, kịch bản 172; `ton_so_sach` chụp 174 ≠ 339; báo cáo ngày 62 hóa đơn và 48.650.000 không truy ngược được; hoàn 150.000 không có phiếu; dòng kiểm kê hàng có hạn sử dụng không có lô; 19 bảng rỗng | Truy vấn 2.5 | – | 1 | Bổ sung giao dịch đủ cho kịch bản, hoặc ghi rõ seed là trích; thêm dữ liệu cho 19 bảng |
+| ~~KT-60~~ | **Đóng** (sửa dữ liệu mẫu, 7.5; trước: Medium) | Tài liệu thiết kế | Thiết kế 7.7, 1.7, 6.3, 6.5, 11 | Thứ tự ghi thanh toán ngược nhau; 6.3 nói chặn mọi cột; 6.5 còn `UPDLOCK`, `READ_COMMITTED_SNAPSHOT`; 11 "việc tiếp theo: viết script" đã làm; không có mục chuẩn hóa, BCNF. *Kiểm lại BCNF: đã có mục 12 "Chuẩn hóa BCNF". Sửa đồng bộ (`4e88101`): 7.7 viết lại theo trigger, ghi khoản trước rồi đổi trạng thái; thêm mục 13. 6.3, 6.5, 11 sửa ở 7.5* | Đọc tài liệu | – | 1, 3 | Sửa thiết kế; thêm chương chuẩn hóa từ Phần 3 |
 | ~~KT-61~~ | **Đóng** (sửa đồng bộ; trước: Medium) | BFD giữa nhánh | `docs/survey/bfd-phan-ra-chuc-nang.md` | Nhánh `database` có 76 lá (thiếu F1.4.15, F1.6.10) trong khi thiết kế cùng nhánh viết theo 78 lá. Hai nhánh cùng sửa BFD (146 dòng khác) và README (73 dòng) | `git diff origin/database HEAD` | G1 | 2 | Rebase nhánh `database` lên `main` trước khi gộp; giải xung đột |
 | ~~KT-62~~ | **Đóng** (sửa đồng bộ; trước: Medium) | UI ↔ DB | 18 lá Đ\* (trừ F1.0.6) và phần trường của F1.1.6, F1.4.4, F1.4.5, F1.4.6, F1.4.8, F1.8.7, F1.8.9 ở 4.1 | Trường trên màn không có cột: lý do từ chối (4 form), vật tư phụ kiện ngoài bảng giá, khóa ngoại chứng từ nguồn, mô tả món… | `extract_ui.py`; bảng 4.1 | G1 | 2 | Bổ sung cột hoặc bỏ trường trên màn |
 | ~~KT-63~~ | **Đóng** (sửa đồng bộ; trước: Low) | DB ↔ UI | `tham_so`; F1.0.6 | 8 tham số CSDL dùng không có trên màn; ngưỡng kiểm kê một với hai; tự khóa máy lưu khác chỗ | 4.2 | G1 | 2 | Đồng bộ danh sách tham số |
@@ -1011,12 +1025,12 @@ G2–G5 là nguyên nhân gốc của báo cáo trước.
 | KT-18 | Định mức một phiên bản | **Đã giải quyết** (`hieu_luc_tu`, `hieu_luc_den`). Còn thiếu trạng thái từ chối (KT-67) | – |
 | KT-19 | Chênh lệch kiểm kê lưu cứng | **Gộp vào KT-53** (Low): nay là cột sinh. Lô đã có. CHECK người duyệt đã có | – |
 | KT-20 | Tài khoản một vai trò | **Đã giải quyết** (`phan_quyen` n–n); phát sinh KT-50 | – |
-| KT-21 | Ràng buộc lịch ca | **Còn mở một phần**: chống trùng chỉ ở INSERT (T06); "đúng một phụ trách bàn" giao ứng dụng | KT-36 |
+| KT-21 | Ràng buộc lịch ca | **Đóng** (7.6; trước: còn mở một phần) | KT-36 |
 | KT-22 | Voucher, dòng đợt phát lặp | **Xác nhận, nâng lên Medium** (V13, T11–T13). **Đóng ở lần kiểm lại BCNF** (B13); sửa `dong_dot_phat` bằng UPDATE thuộc KT-36 | Có bất thường chạy được |
 | KT-23 | Thuộc tính suy diễn chưa quyết định | **Đã quyết định**: cột sinh, cache, view. Phần BCNF hình thức chuyển sang KT-53 | – |
 | KT-24 | Ảnh chụp chưa ghi rõ | **Đã giải quyết**: thiết kế ghi "Chép từ giá hiện hành" | – |
-| KT-25 | Khóa thông minh | **Còn một phần**: phụ thu dùng `khu_vuc.la_phong_rieng` (đã sửa); mã lô vẫn có thể trùng | – |
-| KT-30 | NFR-07 và F1.0.6 | **Còn mở**: thiết kế mục 11 vấn đề 1 | – |
+| KT-25 | Khóa thông minh | **Đóng** (7.6; trước: còn một phần). Phụ thu dùng `khu_vuc.la_phong_rieng`; mã lô trùng bị chặn, có quy tắc đặt mã | – |
+| KT-30 | NFR-07 và F1.0.6 | **Đóng** (7.6; trước: còn mở). NFR-07 sửa theo bảng `tham_so` | – |
 | KT-31 | Phụ kiện ngoài bảng giá | **Đã giải quyết** (`ten_ngoai_bang_gia`, `trang_thai_duyet`); còn thiếu vật tư (KT-62) | – |
 | KT-32 | Khóa bảng liên kết | **Đã giải quyết** | – |
 
@@ -1070,6 +1084,47 @@ Cách kiểm ở 4.8. Ca D01 … D51 và S2 … S9 ở [ket-qua-ca-thu-dong-bo.t
 
 **Ghi chú.** Seed cũng đổi để đi đúng vòng đời mới: định mức lập `Chờ duyệt` rồi chủ quán duyệt; chính sách điểm lập `Nháp`, ghi ngưỡng rồi ban hành; phiếu nhập, phiếu điều chỉnh chuyển trạng thái trước khi ghi sổ; phiếu đổi ca qua bước người nhận đồng ý; việc decor có giờ báo xong. Giờ người nhận đồng ý (09:20 12/11) và giờ báo xong decor (18:20 15/11) là giả định. Bất biến kịch bản S2 … S7 giữ nguyên.
 
+## 7.5. Kiểm lại sau sửa dữ liệu mẫu và tài liệu thiết kế (commit ngay sau `39e6417`)
+
+Dựng CSDL mới từ `schema.sql`, `seed.sql`: `integrity_check` ok, `foreign_key_check` rỗng, 103 bảng, 325 trigger (thêm 2). Chạy bốn bộ ca thử: kịch bản 28/28 ([ket-qua-ca-thu-kich-ban.txt](phu-luc-kiem-toan-csdl/ket-qua-ca-thu-kich-ban.txt)), đồng bộ 57/57, nhóm A 62/62, BCNF 39/39.
+
+| Mã | Cách sửa | Ca thử | Kết luận |
+| --- | --- | --- | --- |
+| KT-59 | Seed ghi đủ 62 hóa đơn ngày 14/11, theo đúng thứ tự thời gian quanh bàn B05. Tính từ chứng từ: 218 khách, tạm tính 49.060.000, giảm 1.240.000 (KM-11 19 hóa đơn, ngoài chương trình 3), phụ thu 980.000, hoàn 150.000 (HT-20261114-01, bàn S07), doanh thu thuần 48.650.000; tiền theo phương thức khớp cả hai ca. Tồn bia lúc đếm 174, sau điều chỉnh 172. Số món bán, số món và số lần trễ theo nơi làm, 9 lần gọi bị chặn, 6 lần hủy 410.000 đều khớp mẫu 05 | K01 … K23 | Đóng |
+| KT-39 (T47) | Trigger `trg_dong_kiem_ke_anh_chup_them`, `trg_dong_kiem_ke_anh_chup_sua`: ảnh chụp tồn bằng tổng sổ cái của nguyên liệu, hoặc của lô, đến giờ đếm | T47a … T47e | Đóng |
+| KT-60 | Thiết kế 6.5 viết theo SQLite (`BEGIN IMMEDIATE`, `changes()`, WAL), bỏ `UPDLOCK`, `READ_COMMITTED_SNAPSHOT`. Mục 11 bỏ việc viết script đã xong, đóng vấn đề 21. 6.3 ghi ba cột hóa đơn vẫn sửa được sau thanh toán và thêm ràng buộc ảnh chụp. Sửa kèm: phần mở đầu, 6.4, 7.10, `v_dinh_muc_hien_hanh` ở mục 9, 10.4, 10.6, 13.4 | Đọc tài liệu | Đóng |
+| KT-61 | Kiểm lại: BFD nhánh `database` có 78 lá, có F1.4.15 và F1.6.10 | Đếm lá | Vẫn đóng |
+| KT-63 | Kiểm lại: giá trị trên màn F1.0.6 khớp `tham_so`, giờ đóng bếp 23:30 | Đọc mã | Vẫn đóng |
+
+**Phần giả định và giới hạn của seed**
+
+- Biểu mẫu chỉ ghi chi tiết bàn B05 và phiếu hoàn bàn S07. Bàn, giờ, số khách, món của 61 hóa đơn còn lại là giả định, chia sao cho khớp số tổng. Seed thêm 35 món giả định, vì 10 món có số bán trong biểu mẫu chỉ cộng được 25.458.000 đồng trên 49.060.000.
+- `v_mon_ban_chay` trừ giảm giá phân bổ, mẫu 05 ghi doanh thu món theo giá gộp. Số lượng khớp, doanh thu từng món thấp hơn phần giảm.
+- Mẫu 05 xếp mực nướng (7 đĩa) hạng 6, nhưng mẫu 02 cho 8 đĩa lạc rang tỏi (4 túi đậu phộng). Seed theo mẫu 02, nên lạc rang đứng trên mực. Chưa sửa biểu mẫu.
+- Hai lần giảm giá với lý do "khách quen" ghi nhóm lý do `Khác` kèm chi tiết, vì danh sách lý do không còn "khách quen" (QT-KQ-04).
+- Bốn bảng vẫn trống: `ds_ban_chay`, `dong_ds_ban_chay` vì chưa đủ 7 ngày đã chốt (QT-BC-06); `order_ban_ghep`, `dong_order_tach` vì kịch bản không có ghép, tách bàn. Hai cơ chế sau: ghép bàn có ca thử D17 … D20, dòng tách chưa có ca thử riêng.
+- Dòng kiểm kê hàng có hạn sử dụng không ghi lô là đúng thiết kế 7.10: mẫu 02 đếm cả nguyên liệu, lô bị trừ ghi ở `dong_dieu_chinh.ma_lo`.
+- Tiệc P02 ngày 15/11 cần 1,0 kg ngô mà cuối ngày 14/11 còn 0,8 kg, nên seed thêm phiếu nhập PN-20261115-01 (giả định).
+
+**Sửa ca thử theo seed mới.** Ca D01 … D11 nhập thêm một lô bia và thịt ngày 16/11 rồi mới thử; S8 chỉ xét hóa đơn B05, P02 và theo lô mới; S6 có thêm đặt phòng P03; hai ca nhóm A tra dòng xuất bia của B05 theo dòng hóa đơn, không theo id cố định.
+
+## 7.6. Kiểm lại sau sửa ba mã cũ KT-21, KT-25, KT-30 (commit ngay sau `39e6417`)
+
+Dựng CSDL mới: `integrity_check` ok, `foreign_key_check` rỗng, 103 bảng, 334 trigger (thêm 9), thêm 1 chỉ mục và 1 view. Chạy bộ mới `run_ma_cu_tests.py`: **24/24 đạt** ([ket-qua-ca-thu-ma-cu.txt](phu-luc-kiem-toan-csdl/ket-qua-ca-thu-ma-cu.txt)). Bốn bộ cũ vẫn đạt: kịch bản 28/28, đồng bộ 57/57, nhóm A 62/62, BCNF 39/39.
+
+| Mã | Cách sửa | Ca thử | Kết luận |
+| --- | --- | --- | --- |
+| KT-21 | Chống trùng giờ khi sửa dòng lịch đã có từ KT-36, kiểm lại bằng C09. Chỉ mục duy nhất: mỗi ca mỗi ngày tối đa một người có quyền xếp bàn. Khi gửi duyệt và khi duyệt lịch tuần: mỗi ca A, B đã có người phải đúng một người phụ trách bàn, một người thanh toán, đúng số thu ngân của định biên. Lịch lập ở `Nháp`, chủ quán duyệt. Đổi vai, khu vực trong ca chỉ qua `dieu_chuyen_trong_ca`: do quản lý ca ghi, đúng giá trị cũ, trigger tự cập nhật `phan_ca`, dòng đã ghi không sửa | C01 … C17 | Đóng |
+| KT-25 | Mã lô trùng bị chặn kèm câu báo cách đặt mã cho lần nhập sau trong ngày; mã viết hoa, không khoảng trắng thừa. QT-KH-07 thêm quy tắc này, QT-HD-03 đổi "khu P" thành khu phòng riêng. Phụ thu xét theo `khu_vuc`, không theo chữ cái của mã bàn | C18 … C21 | Đóng |
+| KT-30 | NFR-07 sửa thành lưu trong cơ sở dữ liệu, sửa ở F1.0.6, có nhật ký. Trigger chỉ cho chủ quán sửa `tham_so` và tự ghi nhật ký giá trị cũ, mới | C22 … C24 | Đóng |
+
+**Giới hạn**
+
+- Ca chưa xếp ai không bị chặn khi duyệt, chỉ hiện ở `v_lich_ca_thieu_nguoi`. Seed là trích lịch theo mẫu 04 nên view này vẫn báo thiếu nhiều ca.
+- Sau khi duyệt, đổi ca có thể làm một ca tạm thiếu người phụ trách bàn (dòng cũ `Đã đổi`, dòng mới chưa ghi). CSDL chặn có hai người, không chặn thiếu; backend ghi hai bước trong một giao dịch.
+- Seed thêm Đặng Thu Hằng phụ trách bàn ca B 15/11 *(giả định)*, vì ca này trước đó chỉ có thu ngân thanh toán.
+- Quy tắc mã lô trong ngày là *(đề xuất)*, cần nhóm xác nhận.
+
 ---
 
 # PHẦN 8 – Những vấn đề chưa xác minh
@@ -1093,7 +1148,7 @@ Cách kiểm ở 4.8. Ca D01 … D51 và S2 … S9 ở [ket-qua-ca-thu-dong-bo.t
 
 | # | Khía cạnh | Đánh giá |
 | --- | --- | --- |
-| 1 | Database | **Tốt về cấu trúc và ràng buộc** (bản `4e88101`). Đủ bảng cho 78 lá, có sổ cái chỉ thêm. Chứng từ khóa sau trạng thái cuối, cache khớp nguồn, quy tắc tiền liên bảng có trigger; thanh toán tự làm hậu điều kiện trong một câu lệnh (62/62 ca thử nhóm A, 57/57 ca thử đồng bộ). Còn T47 kiểm kê (cùng KT-59) và bật khóa ngoại ở backend (KT-57) |
+| 1 | Database | **Tốt về cấu trúc và ràng buộc** (bản `4e88101`). Đủ bảng cho 78 lá, có sổ cái chỉ thêm. Chứng từ khóa sau trạng thái cuối, cache khớp nguồn, quy tắc tiền liên bảng có trigger; thanh toán tự làm hậu điều kiện trong một câu lệnh (62/62 ca thử nhóm A, 57/57 ca thử đồng bộ). Dữ liệu mẫu khớp biểu mẫu ngày 14/11 (28/28 ca thử kịch bản). Còn bật khóa ngoại ở backend (KT-57) |
 | 2 | BCNF | **Đạt sau chuẩn hóa** (bản `e4628b1`, 39/39 ca thử). Bản `5de8065` có 16 bảng vi phạm, 8 bảng hình thức. Phân rã lossless; phụ thuộc bị tách giữ bằng trigger. Còn điểm cột phân loại kiểu con để nhóm chốt (3.5.4) |
 | 3 | Đồng bộ BFD – UI – DB (theo chức năng) | **Đồng bộ hoàn toàn: 78/78 lá** (bản `4e88101`, `906b7ce`; Phần 4.8). Bản kiểm toán: 43 Đ, 19 Đ\*, 16 KĐ |
 | 4 | Business Logic | **Một phần ở CSDL.** Thanh toán 7.7 do trigger làm trọn. 18 giao dịch khác và 16 xử lý theo giờ mới ở tài liệu, chờ backend |
@@ -1102,17 +1157,10 @@ Cách kiểm ở 4.8. Ca D01 … D51 và S2 … S9 ở [ket-qua-ca-thu-dong-bo.t
 
 **Thứ tự ưu tiên khắc phục**
 
-Đã xong ở lần sửa nhóm A (`46ff62c`): KT-34 … KT-38, KT-51, KT-54, KT-55, KT-56, KT-58, KT-66. Đã xong ở lần sửa đồng bộ và thanh toán (`4e88101`, `906b7ce`): KT-02, KT-40, KT-41, KT-61 … KT-63, KT-65, KT-67 … KT-71.
+Đã xong ở lần sửa nhóm A (`46ff62c`): KT-34 … KT-38, KT-51, KT-54, KT-55, KT-56, KT-58, KT-66. Đã xong ở lần sửa đồng bộ và thanh toán (`4e88101`, `906b7ce`): KT-02, KT-40, KT-41, KT-61 … KT-63, KT-65, KT-67 … KT-71. Đã xong ở lần sửa dữ liệu mẫu (7.5): KT-39, KT-59, KT-60. Đã xong ở lần sửa ba mã cũ (7.6): KT-21, KT-25, KT-30.
 
-1. **High**
-   - KT-39 phần còn lại: làm cùng KT-59 (sửa seed cho ảnh chụp kiểm kê khớp sổ cái, rồi bật quy tắc T47).
-2. **Medium**
+1. **Medium**
    - KT-57: mã mở kết nối của backend chạy `db/ket-noi.sql`.
-   - KT-59: seed.
-   - KT-60: tài liệu thiết kế (các điểm 6.5, 11 còn lại).
-   - KT-21: chống trùng lịch ca, "đúng một phụ trách bàn".
-3. **Low**
-   - KT-25, KT-30.
 
 ---
 

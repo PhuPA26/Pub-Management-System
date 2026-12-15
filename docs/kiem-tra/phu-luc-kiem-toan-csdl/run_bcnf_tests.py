@@ -117,7 +117,7 @@ CHECKS = [
     ("S4", "Loại ưu đãi hóa đơn B05", "Chương trình", "SELECT loai_uu_dai FROM v_hoa_don WHERE id=1"),
     ("S5", "Ca B: tiền mặt hệ thống | thực tế | chênh lệch", "19700000|19680000|-20000",
      "SELECT tien_mat_he_thong||'|'||tien_mat_thuc_te||'|'||chenh_lech FROM v_phieu_chot_ca WHERE id=2"),
-    ("S6", "Loại bàn hiệu lực của 3 đặt bàn mẫu", "VIP,Thường,VIP",
+    ("S6", "Loại bàn hiệu lực của 4 đặt bàn mẫu", "VIP,Thường,VIP,VIP",
      "SELECT group_concat(loai_ban, ',') FROM (SELECT loai_ban FROM v_dat_ban ORDER BY id)"),
 ]
 

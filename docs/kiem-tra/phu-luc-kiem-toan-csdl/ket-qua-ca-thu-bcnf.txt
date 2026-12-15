@@ -1,4 +1,4 @@
-﻿B01a  ĐẠT  V1 gia_ban         kỳ vọng chặn → Chặn: Dòng giá ghi giờ hiệu lực riêng (T02)
+B01a  ĐẠT  V1 gia_ban         kỳ vọng chặn → Chặn: Dòng giá ghi giờ hiệu lực riêng (T02)
       table gia_ban has no column named hieu_luc_tu
 B01b  ĐẠT  V1 gia_ban         kỳ vọng chặn → Chặn: Hai phiếu ban hành cùng mốc hiệu lực (giữ M H → id)
       UNIQUE constraint failed: phieu_ban_hanh_gia.hieu_luc_tu
@@ -66,6 +66,6 @@ S2    ĐẠT  Hóa đơn B05: tổng phải trả: 1018000
 S3    ĐẠT  Hóa đơn P02: tổng phải trả: 4927000
 S4    ĐẠT  Loại ưu đãi hóa đơn B05: Chương trình
 S5    ĐẠT  Ca B: tiền mặt hệ thống | thực tế | chênh lệch: 19700000|19680000|-20000
-S6    ĐẠT  Loại bàn hiệu lực của 3 đặt bàn mẫu: VIP,Thường,VIP
+S6    ĐẠT  Loại bàn hiệu lực của 4 đặt bàn mẫu: VIP,Thường,VIP,VIP
 
 Đạt 39/39

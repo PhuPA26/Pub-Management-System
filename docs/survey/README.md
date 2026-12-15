@@ -455,7 +455,7 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 | NFR-04 | Toàn vẹn giao dịch | Gọi nhiều món, chuyển/gộp bàn, thanh toán (hóa đơn + trừ kho + giải phóng bàn), nhập kho nhiều dòng, kiểm kê thành công trọn vẹn hoặc hoàn tác toàn bộ. |
 | NFR-05 | Đồng thời | Nhiều phục vụ thao tác cùng lúc. Hai người không thể mở cùng một bàn hoặc thanh toán cùng một order hai lần. |
 | NFR-06 | Hiệu năng | Phiếu chế biến hiện ở bếp và bar trong vòng 3 giây sau khi gọi. Kiểm tra tồn khi gửi món không quá 1 giây. Lập hóa đơn một bàn ≤ 2 giây. Báo cáo một tháng không treo giao diện. |
-| NFR-07 | Cấu hình | Giờ hoạt động, ngày kinh doanh, ngưỡng duyệt giảm giá, ngưỡng chênh lệch kiểm kê, phụ thu được cấu hình, không sửa chương trình. Tham số chung đặt trong một tệp cấu hình. |
+| NFR-07 | Cấu hình | Giờ hoạt động, ngày kinh doanh, ngưỡng duyệt giảm giá, ngưỡng chênh lệch kiểm kê, phụ thu được cấu hình, không sửa chương trình. Tham số chung lưu trong cơ sở dữ liệu, chủ quán sửa trên form F1.0.6, mỗi lần sửa có nhật ký (người, giờ, giá trị cũ và mới). |
 | NFR-08 | Định dạng | Tiền dạng `#,##0` đồng, ngày `dd/MM/yyyy`, giờ `HH:mm`. In hóa đơn khổ 80 mm không lỗi phông tiếng Việt. |
 | NFR-09 | Tính dễ dùng | Màn hình phục vụ dùng tốt trên máy tính bảng, thao tác gọi một món không quá 3 chạm. |
 | NFR-10 | Dữ liệu khách hàng | Chỉ lưu số điện thoại, họ tên, ngày sinh khi khách đồng ý điều khoản. Nhân viên chỉ thấy số điện thoại khách đã che một phần, trừ chủ quán. Khách xóa tài khoản thì xóa thông tin cá nhân, giữ hóa đơn không còn liên kết (QT-KQ-01). Cần xác minh với quy định bảo vệ dữ liệu cá nhân hiện hành. |

@@ -1,4 +1,4 @@
-﻿A34a  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Lập hóa đơn thẳng ở Đã thanh toán
+A34a  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Lập hóa đơn thẳng ở Đã thanh toán
       QT-HD-04: hóa đơn lập ở trạng thái Tạm; ghi khoản thanh toán rồi mới chuyển Đã thanh toán
 A34b  ĐẠT  KT-34  kỳ vọng nhận → Nhận: Lập hóa đơn Tạm
 A34c  ĐẠT  KT-34  kỳ vọng chặn → Chặn: Lập phiếu chốt ca thẳng ở Đã nhận
