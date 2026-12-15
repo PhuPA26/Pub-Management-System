@@ -9,7 +9,7 @@
 > - số liệu của mẫu 01–06
 > - mô hình tài khoản trên nhánh `docs/giao-dien-he-thong`: tài khoản cá nhân và tài khoản máy có người trực (QT-NV-07, 08), thành viên đăng nhập bằng số điện thoại và mật khẩu, đặt bàn online không cần tài khoản (QT-KQ-01, 07), món bán chạy hiển thị (QT-BC-06, QT-KQ-09). Các quy tắc này đang là *(đề xuất)* và chưa vào `main`
 >
-> Tên bảng, tên cột và các lựa chọn ghi *(đề xuất)* là phương án của nhóm, cần chốt lại trước khi vẽ ERD chính thức và viết script tạo bảng. Mỗi mục ghi rõ quy tắc làm căn cứ để tiện đối chiếu.
+> Tên bảng, tên cột và các lựa chọn ghi *(đề xuất)* là phương án của nhóm, cần chốt lại trước khi vẽ ERD chính thức. Script tạo bảng đã có ở [db/schema.sql](../../db/schema.sql) (mục 1.7); nhóm chốt khác phương án trong bản này thì sửa cả script. Mỗi mục ghi rõ quy tắc làm căn cứ để tiện đối chiếu.
 
 ## 1. Quy ước thiết kế
 
@@ -340,7 +340,7 @@ Giá trị khởi tạo theo tài liệu khảo sát:
 | Decor xong trước giờ đến (phút) | `PHUT_DECOR_XONG_TRUOC` | 30 | QT-BG-12 |
 | Làm tròn tổng phải trả (đồng) | `DON_VI_LAM_TRON` | 1000 | QT-HD-08 |
 
-NFR-07 viết "tham số chung đặt trong một tệp cấu hình", còn BFD có form F1.0.6 cho chủ quán sửa tham số. Bản này chọn lưu tham số trong bảng để form sửa được và có nhật ký. Nhóm cần thống nhất lại câu chữ của NFR-07 (mục 11).
+Tham số lưu trong bảng, không đặt trong tệp cấu hình, để chủ quán sửa được ở F1.0.6; NFR-07 đã sửa theo cách này. Trigger `trg_tham_so_sua` chỉ cho chủ quán sửa và bắt ghi `sua_boi`, `sua_luc`; `trg_tham_so_nhat_ky` tự ghi giá trị cũ, mới vào `nhat_ky_thao_tac`.
 
 #### `khu_vuc`: khu vực (F1.0.3)
 
@@ -610,7 +610,8 @@ Ràng buộc:
 
 - UQ (`nhan_vien_id`, `ngay`, `ca_lam_viec_id`) với các dòng `Hiệu lực`.
 - Một nhân viên không có hai dòng `Hiệu lực` trùng giờ (QT-NV-02). Ví dụ ca kho 07:00–15:00 trùng giờ với ca A 10:00–16:00. Kiểm tra bằng trigger hoặc ở tầng nghiệp vụ, vì cần so khoảng giờ của `ca_lam_viec`.
-- `vai_thu_ngan` và `khu_vuc_id` là phân công **hiện hành**. Quyền xếp bàn và gọi món đọc từ hai cột này (QT-BG-01, QT-BG-08). Mỗi lần đổi trong ca được ghi ở `dieu_chuyen_trong_ca`.
+- `vai_thu_ngan` và `khu_vuc_id` là phân công **hiện hành**. Quyền xếp bàn và gọi món đọc từ hai cột này (QT-BG-01, QT-BG-08). Mỗi lần đổi trong ca được ghi ở `dieu_chuyen_trong_ca`; trigger tự cập nhật hai cột này theo dòng điều chuyển.
+- Mỗi ca mỗi ngày tối đa một dòng `Hiệu lực` có vai `Phụ trách bàn` hoặc `Cả hai` (6.1). Hai thu ngân đổi vai cho nhau thì ghi điều chuyển cho người thôi phụ trách bàn trước.
 
 #### `dieu_chuyen_trong_ca`: đổi vai hoặc khu vực trong ca (F1.6.3)
 
@@ -856,6 +857,8 @@ CK bảng: `ton_so_sach >= luong_dang_giu` (QT-KH-03, QT-KH-04). Phiếu hủy h
 | `trang_thai` | `nvarchar(20)` | NN, CK `Bình thường`, `Cận hạn`, `Hết hạn` | Xử lý đầu ngày kinh doanh tự cập nhật (mục 8) |
 
 Khóa chính là khóa tự nhiên (`nguyen_lieu_id`, `ma_lo`). Các bảng khác tham chiếu lô bằng cặp này (khóa ngoại kép), nên không có phụ thuộc lô → nguyên liệu nằm ngoài khóa (mục 12). Chỉ mục (`nguyen_lieu_id`, `han_su_dung`) để xuất theo nguyên tắc hết hạn trước, xuất trước (QT-KH-08).
+
+Mã lô là nhãn do thủ kho nhập, theo mẫu `<mã hàng>-<yymmdd>`. Nhập cùng nguyên liệu lần nữa trong ngày thì thêm số thứ tự, ví dụ `BHN-261114-2`. Không xử lý nào tách ngày hay mặt hàng ra từ mã; hạn sử dụng, ngày nhập đọc ở cột. Mã bàn cũng vậy: `khu_vuc.tien_to_ma_ban` chỉ để gợi ý mã khi thêm bàn, phụ thu và quyền xếp bàn xét theo `khu_vuc`.
 
 Hàng tươi và vật tư không có lô. Tồn của chúng chỉ nằm ở `nguyen_lieu.ton_so_sach`.
 
@@ -2015,6 +2018,12 @@ Cột trạng thái lưu đúng tên trong tài liệu và có `CHECK` giới h�
 -- Mỗi bàn tối đa một order đang mở (QT-BG-01, NFR-05)
 CREATE UNIQUE INDEX ux_order_mo_moi_ban
     ON don_goi_mon (ban_id) WHERE trang_thai = N'Đang mở';
+
+-- Mỗi ca mỗi ngày tối đa một người có quyền xếp bàn (QT-BG-01, QT-NV-06)
+CREATE UNIQUE INDEX ux_phan_ca_phu_trach_ban
+    ON phan_ca (ngay, ca_lam_viec_id)
+ WHERE trang_thai = N'Hiệu lực' AND vai_thu_ngan IN (N'Phụ trách bàn', N'Cả hai');
+
 -- Bàn ghép (order_ban_ghep) không thuộc order mở khác: trigger trg_order_ban_ghep_them, trg_order_ban_*
 
 -- Mỗi phần tách của một order chỉ có một hóa đơn còn hiệu lực
@@ -2099,7 +2108,7 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Bàn xếp cùng loại với khu mong muốn; không đổi loại bàn của đặt bàn; gói decor chỉ cho phòng VIP | Trigger trên `dat_ban` | QT-BG-01, 10 |
 | Tiền mặt chốt ca lệch số hệ thống thì phiếu chốt có lý do | Trigger trên `dong_chot_ca`, `phieu_chot_ca` | QT-HD-07 |
 | Phiếu hoàn cọc chỉ lập khi khách hủy trước giờ hẹn ít nhất `GIO_HUY_HOAN_COC` | Trigger trên `phieu_hoan_coc` | QT-BG-11 |
-| Hóa đơn `Đã thanh toán` không sửa được; khoản thanh toán chỉ sửa khi hóa đơn còn `Tạm` | Trigger chặn `UPDATE` hóa đơn khi trạng thái cũ là `Đã thanh toán`, và chặn sửa `khoan_thanh_toan` của hóa đơn không còn `Tạm` | QT-HD-04, 05 |
+| Hóa đơn `Đã thanh toán` không sửa được; khoản thanh toán chỉ sửa khi hóa đơn còn `Tạm` | Trigger chặn `UPDATE` hóa đơn khi trạng thái cũ khác `Tạm`, và chặn sửa `khoan_thanh_toan` của hóa đơn không còn `Tạm`. Ba cột vẫn ghi được sau thanh toán: `so_lan_in` (in lại), `phien_ban`, và `tai_khoan_khach_id` nhưng chỉ để bỏ liên kết (về `NULL`) khi khách xóa tài khoản | QT-HD-04, 05 |
 | Chứng từ lập ở trạng thái đầu, khóa sau trạng thái cuối: hóa đơn, phiếu hoàn tiền và dòng hoàn, phiếu thu cọc, phiếu hoàn cọc, phiếu chốt ca và dòng chốt ca, đề nghị giảm giá, phiếu xuất và dòng xuất, hủy món, dòng kiểm kê, phiếu đổi ca, báo cáo ngày và doanh thu theo phương thức, phiếu giá và giá bán, voucher | Trigger `BEFORE INSERT` buộc trạng thái đầu; trigger `BEFORE UPDATE` khóa khi trạng thái cũ là cuối; dòng của chứng từ chỉ thêm, sửa khi chứng từ chưa chốt | QT-HD-05, 07, 09, 11; QT-BC-04; QT-TD-01; QT-KH-01, 04 |
 | Dòng nhập, dòng xuất, dòng điều chỉnh đã ghi sổ cái không sửa số lượng, giá, nguyên liệu | Trigger kiểm có `giao_dich_kho` tham chiếu dòng | QT-KH-01, F1.4.15 |
 | Định mức đã duyệt chỉ được ghi `hieu_luc_den` một lần; giờ máy chấm công không sửa | Trigger trên `dinh_muc`, `cham_cong` | QT-TD-02, QT-NV-03 |
@@ -2114,7 +2123,7 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Xuất bán, xuất hao hụt, hoàn nhập chỉ cho nguyên liệu có trong `giu_ton` của dòng order, tổng mọi lô ≤ số lượng × `luong_moi_don_vi` | Trigger trên `giao_dich_kho` | QT-KH-03, QT-HD-06, QT-BG-04 |
 | Nhật ký thao tác, thông báo ghi tên bảng có thật; thông báo có đủ cặp (bảng, id) hoặc không có | Trigger kiểm `sqlite_schema`, CHECK | NFR-03, YC-BG-06 |
 | Hai đặt bàn `Chờ đến` của cùng bàn không có khung chặn giao nhau | Trigger trên `dat_ban` | QT-BG-02 |
-| Bàn ghép là bàn liền kề của bàn chính, và không thuộc order đang mở khác (dù là bàn chính hay bàn ghép) | Trigger trên `don_goi_mon` | F1.1.1, QT-BG-01 |
+| Bàn ghép liền kề bàn chính hoặc một bàn đang ghép của order, và không thuộc order đang mở khác (dù là bàn chính hay bàn ghép) | Trigger trên `order_ban_ghep`, `don_goi_mon` | F1.1.1, QT-BG-01 |
 | Dòng điều chỉnh khớp chứng từ gốc: dòng nhập, dòng xuất thuộc đúng phiếu gốc; dòng kiểm kê đếm cả nguyên liệu hàng có hạn thì ghi lô đúng nguyên liệu | Trigger trên `dong_dieu_chinh` | QT-KH-01, 07 |
 | Ngày đăng ký ca nằm trong tuần của phiếu đăng ký | Trigger trên `dong_dang_ky_ca` | F1.6.10 |
 | Quản lý ca tạm ngưng món phải ghi lý do | CHECK trên `nhat_ky_trang_thai_mon` | F1.3.5 |
@@ -2125,7 +2134,12 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Món bị ẩn hoặc không `Đang bán` không vào danh sách bán chạy | Trigger trên `dong_ds_ban_chay` | QT-BC-06 |
 | Yêu cầu decor chỉ cho đặt trước phòng VIP, và lập đủ sớm theo thời gian đặt trước tối thiểu của gói | Thủ tục 7.12; trigger trên `yeu_cau_decor`, `dat_ban` (cả thêm và sửa) | QT-BG-10 |
 | Một nhân viên không có hai ca trùng giờ | Trigger trên `phan_ca` so khoảng giờ của `ca_lam_viec` | QT-NV-02 |
-| Ca B có đúng một người `Phụ trách bàn` và một người `Thanh toán`; ca A một người `Cả hai` | Kiểm tra khi trình duyệt lịch tuần | QT-BG-01, QT-NV-06 |
+| Mỗi ca mỗi ngày tối đa một người có quyền xếp bàn (`Phụ trách bàn` hoặc `Cả hai`) | Chỉ mục duy nhất `ux_phan_ca_phu_trach_ban` (6.1) | QT-BG-01 |
+| Ca B có đúng một người `Phụ trách bàn` và một người `Thanh toán`; ca A một người `Cả hai` | Trigger `trg_lich_ca_tuan_vai` khi gửi duyệt và khi duyệt lịch tuần, xét các ca A, B đã có người trong lịch; số thu ngân lấy theo `dinh_bien`. Ca chưa xếp ai và chỗ thiếu người khác chỉ cảnh báo ở `v_lich_ca_thieu_nguoi` | QT-BG-01, QT-NV-02, 06 |
+| Lịch tuần lập ở `Nháp`, chủ quán duyệt; lịch đã duyệt thì vai và khu vực chỉ đổi qua `dieu_chuyen_trong_ca`, do quản lý ca ghi, đúng giá trị cũ | Trigger `trg_lich_ca_tuan_them`, `trg_lich_ca_tuan_vai`, `trg_dieu_chuyen_them`, `trg_phan_ca_doi_vai` | QT-NV-06 |
+| Mã lô không trùng trong cùng nguyên liệu, viết hoa, không khoảng trắng thừa | Khóa chính, trigger `trg_lo_hang_trung_ma` (báo cách đặt mã), CHECK | QT-KH-07 |
+| Tham số chỉ chủ quán sửa, có nhật ký | Trigger `trg_tham_so_sua`, `trg_tham_so_nhat_ky` | NFR-03, 07 |
+| `dong_kiem_ke.ton_so_sach` bằng tổng `giao_dich_kho` của nguyên liệu (của lô, nếu đếm theo lô) có `thoi_diem` ≤ `thoi_diem_dem` | Trigger `trg_dong_kiem_ke_anh_chup_them`, `trg_dong_kiem_ke_anh_chup_sua` | QT-KH-04 |
 | Dòng kiểm kê do quản lý ca tự đếm phải do chủ quán duyệt | Thủ tục duyệt (7.10) | QT-KH-04 |
 | Hoàn tiền mặt không được ghi vào ca đã chốt | Thủ tục 7.8 kiểm tra `phieu_chot_ca` của `phan_ca_id` | QT-HD-07 |
 | Không tự cộng, trừ điểm | Chỉ thủ tục 7.7, 7.8 và xử lý ở mục 8 được ghi `giao_dich_diem` | QT-KQ-03 |
@@ -2150,23 +2164,25 @@ Bản SQLite giữ điều kiện này bằng trigger: trigger cập nhật tín
 | `giu_ton.luong_giu` | `dong_order.so_luong_goi × luong_moi_don_vi`; `luong_moi_don_vi` là định mức đã duyệt có hiệu lực lúc giữ |
 | `dot_phat_voucher.so_khach_nhan` | Số dòng `dong_dot_phat` của đợt |
 
-Lý do lưu cache tồn kho thay vì tính mỗi lần: kiểm tra tồn khi gửi món phải xong trong ≤ 1 giây (NFR-06), và cần khóa dòng `nguyen_lieu` để hai phục vụ không cùng giữ phần cuối cùng (6.5).
+Lý do lưu cache tồn kho thay vì tính mỗi lần: kiểm tra tồn khi gửi món phải xong trong ≤ 1 giây (NFR-06), và CHECK `luong_dang_giu ≤ ton_so_sach` trên `nguyen_lieu` chặn được việc giữ vượt tồn (6.5).
 
 ### 6.5. Đồng thời (NFR-05)
 
 - **Xếp bàn.** Theo quyết định đã chốt, tránh xếp trùng bằng phân công: mỗi loại bàn chỉ một người được xếp trong ca (QT-BG-01). Chỉ mục `ux_order_mo_moi_ban` là lớp chặn cuối nếu vẫn xảy ra hai thao tác cùng lúc.
-- **Giữ tồn.** Thủ tục gửi món khóa các dòng `nguyen_lieu` liên quan bằng `UPDLOCK`, theo thứ tự `id` tăng dần để tránh khóa chéo, rồi mới đọc tồn khả dụng. Hai bàn tranh đĩa mực cuối thì một bàn được, bàn kia bị chặn và ghi `nhat_ky_goi_bi_chan`.
-- **Thanh toán.** Đổi trạng thái bằng câu lệnh có điều kiện:
+- **Giao dịch ghi.** Mọi giao dịch ghi mở bằng `BEGIN IMMEDIATE`. SQLite chỉ cho một giao dịch ghi tại một thời điểm, nên giao dịch thứ hai phải đợi giao dịch đầu kết thúc rồi mới đọc dữ liệu. Không cần khóa từng dòng và không có khóa chéo. `db/ket-noi.sql` đặt `PRAGMA busy_timeout = 5000` để đợi tối đa 5 giây thay vì báo lỗi `SQLITE_BUSY` ngay; giao dịch phải ngắn, không chờ người dùng thao tác ở giữa.
+- **Giữ tồn.** Trong giao dịch gửi món, ứng dụng đọc `v_ton_kha_dung` sau `BEGIN IMMEDIATE`, rồi ghi `dong_order` và `giu_ton`. Hai bàn tranh đĩa mực cuối thì một bàn được, bàn kia đọc thấy còn 0 phần, bị chặn và ghi `nhat_ky_goi_bi_chan`. Lớp chặn cuối là CHECK `luong_dang_giu ≤ ton_so_sach` trên `nguyen_lieu`.
+- **Thanh toán.** Đổi trạng thái bằng câu lệnh có điều kiện, sau khi đã ghi các khoản thanh toán (7.7):
 
   ```sql
   UPDATE hoa_don
-     SET trang_thai = N'Đã thanh toán', thoi_diem_thanh_toan = SYSDATETIME() -- , các cột khác
-   WHERE id = @id AND trang_thai = N'Tạm' AND phien_ban = @phien_ban;
-  -- @@ROWCOUNT = 0: hóa đơn đã thanh toán hoặc order vừa thay đổi → ROLLBACK
+     SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = :bay_gio, phan_ca_id = :ca   -- và các cột khác
+   WHERE id = :id AND trang_thai = 'Tạm' AND phien_ban = :phien_ban;
+  -- SELECT changes(): bằng 0 là hóa đơn đã thanh toán hoặc vừa bị sửa ở máy khác → ROLLBACK
   ```
 
-- **Kiểm kê đồng thời với bán hàng** (thử nghiệm của QT-HD-06). Kiểm kê không khóa kho. Dòng kiểm kê chụp `ton_so_sach` lúc đếm. Khi duyệt, phiếu điều chỉnh cộng **chênh lệch**, không ghi đè số tuyệt đối. Vì vậy các lần thanh toán xảy ra giữa lúc đếm và lúc duyệt vẫn được tính đúng.
-- **Báo cáo.** Bật `READ_COMMITTED_SNAPSHOT` để báo cáo dài không chặn giao dịch bán hàng.
+  Ứng dụng tự tăng `phien_ban` mỗi lần sửa hóa đơn hoặc order.
+- **Kiểm kê đồng thời với bán hàng** (thử nghiệm của QT-HD-06). Kiểm kê không khóa kho. Dòng kiểm kê chụp `ton_so_sach` lúc đếm, trigger kiểm ảnh chụp bằng tổng sổ cái đến giờ đếm (6.3). Khi duyệt, phiếu điều chỉnh cộng **chênh lệch**, không ghi đè số tuyệt đối. Vì vậy các lần thanh toán xảy ra giữa lúc đếm và lúc duyệt vẫn được tính đúng.
+- **Báo cáo.** CSDL chạy ở chế độ WAL (`PRAGMA journal_mode = WAL` trong `schema.sql`): báo cáo đọc một ảnh chụp nhất quán, không chặn giao dịch bán hàng và không bị chặn.
 
 ### 6.6. Phân quyền theo ca trên dữ liệu (QT-NV-04, QT-NV-06, NFR-01)
 
@@ -2335,7 +2351,7 @@ Ví dụ bia Hà Nội ở mẫu 02: tồn trước nhập 240 chai (10 két), g
 
 1. Thêm `bien_ban_kiem_ke`.
 2. Với mỗi dòng:
-   1. Chụp `ton_so_sach`.
+   1. Chụp `ton_so_sach` tại giờ đếm: của cả nguyên liệu, hoặc của lô nếu dòng ghi `ma_lo`. Trigger chặn số khác tổng sổ cái đến giờ đếm; đếm lại thì chụp lại theo giờ đếm mới.
    2. Chụp `luong_da_ra_mon` = Σ `giu_ton.luong_con_giu` của các dòng order đã lấy hàng khỏi kho. *(Đề xuất:* tính các dòng ở trạng thái `Đang làm`, `Đã xong`, `Đã phục vụ`.*)*
    3. Người đếm nhập `so_thuc_te`.
    4. Hệ thống tính `chenh_lech`, `gia_tri_chenh_lech`, `vuot_nguong`. Dòng có lệch chuyển `Chờ duyệt`.
@@ -2427,8 +2443,8 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
 ### 7.16. Lập lịch ca và chấm công (UC-11, F1.6.2, F1.6.6)
 
 1. Trước thứ Năm, nhân viên gửi `phieu_dang_ky_ca` cho tuần sau (F1.6.10).
-2. Quản lý ca thêm `lich_ca_tuan` và các `phan_ca`, xem các ca nhân viên đã đăng ký khi xếp (view `v_dang_ky_ca`). Hệ thống so với `dinh_bien` và cảnh báo nơi thiếu người.
-3. Trình chủ quán duyệt. Lịch được duyệt trước 20:00 thứ Sáu.
+2. Quản lý ca thêm `lich_ca_tuan` và các `phan_ca`, xem các ca nhân viên đã đăng ký khi xếp (view `v_dang_ky_ca`). Hệ thống so với `dinh_bien` và cảnh báo nơi thiếu người (view `v_lich_ca_thieu_nguoi`).
+3. Trình chủ quán duyệt. Ca A, B đã xếp người mà chưa đúng một người phụ trách bàn, một người thanh toán thì không gửi được. Lịch được duyệt trước 20:00 thứ Sáu.
 4. **Chấm công vào:**
    1. Tìm `phan_ca` `Hiệu lực` của nhân viên có giờ bắt đầu gần nhất với giờ chấm.
    2. Thêm `cham_cong`, ghi `gio_vao_he_thong` và `gio_vao`.
@@ -2519,7 +2535,7 @@ WHERE p.hieu_luc_tu = (SELECT MAX(p2.hieu_luc_tu) FROM gia_ban g2
 CREATE VIEW v_dinh_muc_hien_hanh AS
 SELECT mon_id, nguyen_lieu_id, luong_dung
 FROM dinh_muc
-WHERE nguoi_duyet_id IS NOT NULL
+WHERE trang_thai = N'Đã duyệt'
   AND hieu_luc_tu <= SYSDATETIME()
   AND (hieu_luc_den IS NULL OR hieu_luc_den > SYSDATETIME());
 
@@ -2749,6 +2765,8 @@ Dòng tôm sú do chính quản lý ca B đếm và vượt ngưỡng, nên cả
 
 `bao_cao_ngay_pttt`: tiền mặt 19.200.000, chuyển khoản 26.950.000, thẻ 2.500.000; cộng 48.650.000.
 
+Seed ghi đủ 62 hóa đơn của ngày, nên các số trên tính lại được từ chứng từ (`v_doanh_thu_ngay`, `khoan_thanh_toan`, `giao_dich_kho`). Biểu mẫu chỉ cho chi tiết bàn B05 và phiếu hoàn bàn S07; bàn, giờ, khách và món của 61 hóa đơn còn lại là *(giả định)*, chia sao cho khớp số tổng. Ca thử `run_kich_ban_tests.py` ở phụ lục kiểm toán đối chiếu từng số với mẫu 01, 02, 03, 05.
+
 Hai cách tính đều cho cùng một con số doanh thu thuần:
 
 - Theo phương thức: tiền mặt 1.500.000 (ca A) + 17.850.000 (ca B) − 150.000 = 19.200.000; chuyển khoản 5.550.000 + 21.400.000 = 26.950.000; thẻ 600.000 + 1.900.000 = 2.500.000.
@@ -2771,18 +2789,20 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 
 - 13 tài khoản cá nhân, mỗi nhân viên có tên trong biểu mẫu một tài khoản.
 - 6 tài khoản máy, mỗi máy gắn thiết bị của mình: máy thu ngân, máy phục vụ (ba máy tính bảng: tầng 1, sân, tầng 2, mỗi máy một lượt trực riêng), máy bếp, máy quầy bar, máy kho, máy chấm công.
-- Lượt trực ngày 14/11 trên máy thu ngân *(giả định cách giao máy, biểu mẫu không ghi)*: Vũ Thị Ngân 10:00–16:00; Đặng Thu Hằng 16:00–21:45, trong lượt này xếp B05 lúc 18:40; Lê Thị Hoa từ 21:45, trong lượt này lập hóa đơn, thu tiền B05 và chốt ca lúc 00:40.
+- Lượt trực ngày 14/11 trên hai máy POS cùng tài khoản máy thu ngân *(giả định cách giao máy, biểu mẫu không ghi)*: máy 1 là Vũ Thị Ngân 10:00–16:00, rồi Đặng Thu Hằng từ 16:00, trong lượt này xếp B05 lúc 18:40; máy 2 là Lê Thị Hoa từ 16:00, trong lượt này lập các hóa đơn ca B và chốt ca lúc 00:40. Ca B thu tiền suốt buổi tối trong khi người phụ trách bàn vẫn xếp bàn, nên mỗi người một máy.
 - Một đặt bàn online của khách không có tài khoản, theo ví dụ QT-KQ-07: sân 6 người ngày 21/11, xếp bàn S04.
 - Một yêu cầu phòng VIP từ web kèm gói Sinh nhật, 10 khách ngày 22/11, đang `Chờ xác nhận` *(giả định)*.
 - Một đề xuất thời gian chuẩn của bếp trưởng: Gà rang muối 20 → 22 phút, `Chờ duyệt` *(số lần trễ là giả định)*.
 - Phương thức chuyển khoản có tài khoản nhận để sinh QR *(giả định)*. Các dòng nhập sáng 14/11 có bếp trưởng (14:05) và pha chế (16:10) xác nhận đã nhận hàng khi vào ca *(giả định)*.
-- Chưa có danh sách bán chạy, vì seed mới có 1 ngày đã chốt, chưa đủ 7 ngày.
+- Chưa có danh sách bán chạy, vì seed mới có 1 ngày đã chốt, chưa đủ 7 ngày (QT-BC-06). `order_ban_ghep` và `dong_order_tach` cũng trống, vì kịch bản không có lượt ghép bàn, tách bàn.
+- Để mọi chức năng khác có dữ liệu thử, seed thêm *(toàn bộ là giả định)*: một phiếu đăng ký ca, một lần điều chuyển trong ca, một phiếu đề nghị nhập theo ghi chú mẫu 05, một ghi chú báo cáo, một đặt phòng P03 hủy sớm được hoàn cọc, một đợt phát voucher, một kỳ xét hạng và một mã SMS của khách mẫu.
+- Sáng 15/11 nhập thêm 4 kg ngô *(giả định)*, vì cuối ngày 14/11 còn 0,8 kg mà tiệc P02 cần 1,0 kg.
 
 ## 11. Vấn đề còn mở cần nhóm chốt
 
 | # | Vấn đề | Phương án trong bản này | Ảnh hưởng |
 | ---: | --- | --- | --- |
-| 1 | NFR-07 ghi tham số đặt trong một tệp cấu hình, nhưng BFD có form F1.0.6 để sửa tham số | Lưu trong bảng `tham_so`. Đề xuất sửa câu chữ NFR-07 | README §10 |
+| ~~1~~ | NFR-07 ghi tham số đặt trong một tệp cấu hình, nhưng BFD có form F1.0.6 để sửa tham số | **Đã xong:** lưu trong bảng `tham_so`, sửa câu chữ NFR-07, thêm trigger quyền sửa và nhật ký (3.1) | README §10 |
 | 2 | Bàn chuyển `Đã đặt` từ lúc nào. Tài liệu vừa cho xếp khách vãng lai (kèm cảnh báo) vào bàn có đặt trong 60 phút tới, vừa nói phòng P02 `Đã đặt` "cho tối 15/11" | `ban.trang_thai` là trạng thái **hiện tại**, còn lịch đặt nằm ở `dat_ban`. Bàn chuyển `Đã đặt` từ giờ bắt đầu chuẩn bị decor (phòng VIP) hoặc giờ hẹn − 15 phút (bàn thường) | QT-BG-02, mẫu 06 |
 | 3 | Giờ chạy xử lý cận hạn và hết hạn. BFD ghi "đầu ngày kinh doanh" (06:00), mẫu 02 ghi danh sách lập lúc 07:15 và lô "tự khóa từ 07:15" | Chạy lúc 06:00 và hiện danh sách khi thủ kho vào ca. Nếu giữ 06:00 thì cần sửa mẫu 02 thành "từ 06:00" | Mẫu 02 |
 | 4 | Thời gian chuẩn bị của gói decor. Sinh nhật 60 phút (mẫu 06). Gói Cơ bản suy ra 60 phút từ ví dụ QT-BG-11 (xong 18:30, chuẩn bị từ 17:30). Gói Sự kiện chưa có số liệu | Cột `thoi_gian_chuan_bi_phut` bắt buộc nhập. Cần chủ quán xác nhận và cho số của gói Sự kiện | QT-BG-10, 11 |
@@ -2802,7 +2822,7 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 | 18 | Mã xác nhận SMS lưu trong cơ sở dữ liệu hay giao hẳn cho dịch vụ SMS | Lưu bảng `ma_xac_nhan_sms` (mã đã băm, hạn, số lần thử), vì hủy đặt bàn cần gắn mã với đúng đặt bàn | QT-KQ-01, 07 |
 | 19 | Yêu cầu phòng VIP gửi từ web kèm gói decor: thời gian đặt trước tối thiểu của gói tính từ lúc khách gửi hay lúc quản lý ca xác nhận | Tính từ lúc khách gửi, để khách không bị từ chối vì nhân viên xác nhận chậm. Quản lý ca vẫn từ chối được nếu không kịp chuẩn bị | QT-BG-10, QT-KQ-07, F1.8.4 |
 | 20 | Cột phân loại kiểu con (`giao_dich_kho.loai`, `phieu_xuat.loai`, `phieu_dieu_chinh.loai`) có cột nguồn không UQ kéo theo đúng một loại. Xét chặt phụ thuộc trên cột có NULL thì là vi phạm BCNF hình thức | Giữ cột loại, CHECK theo kiểu con (mục 12.3), giống cách báo cáo kiểm toán xếp loại | Nếu nhóm muốn BCNF chặt: tách mỗi kiểu con thành bảng riêng; thẻ kho và báo cáo thất thoát phải hợp nhiều bảng (NFR-06) |
-| 21 | `dong_kiem_ke.ton_so_sach` là tồn sổ sách chụp lúc đếm (6.5), nhưng chưa có trigger buộc bằng tổng sổ cái tại thời điểm đếm. Seed chụp số theo biểu mẫu 02 (bia 174), khác sổ cái của seed | Chưa ràng buộc; ứng dụng chụp từ `nguyen_lieu.ton_so_sach` trong cùng giao dịch | Sửa seed cho sổ cái khớp kịch bản (KT-59 của báo cáo kiểm toán), rồi thêm trigger: ảnh chụp bằng tổng `giao_dich_kho` của nguyên liệu (và lô) có `thoi_diem` ≤ `thoi_diem_dem` |
+| ~~21~~ | `dong_kiem_ke.ton_so_sach` chưa có trigger buộc bằng tổng sổ cái tại thời điểm đếm | **Đã xong:** seed ghi đủ chứng từ ngày 14/11 (sổ cái lúc đếm là 174 chai bia như mẫu 02), hai trigger kiểm ảnh chụp đã bật (6.3) | KT-39, KT-59 của báo cáo kiểm toán |
 
 **Đối chiếu checklist mục 3.2:**
 
@@ -2812,10 +2832,12 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 
 **Việc tiếp theo:**
 
-1. Nhóm chốt 21 vấn đề trên.
+1. Nhóm chốt 19 vấn đề còn mở ở trên (vấn đề 1 và 21 đã xong).
 2. Vẽ ERD chính thức từ mục 2 và 3.
-3. Viết script `CREATE TABLE` đầy đủ kèm dữ liệu mẫu ở mục 10 để chạy thử các truy vấn ở mục 9.
-4. Cập nhật README §8.5 để trỏ sang tài liệu này.
+3. Cập nhật README §8.5 để trỏ sang tài liệu này.
+4. Viết backend cho các giao dịch ở mục 7, xử lý theo giờ ở mục 8 và kiểm quyền theo ca ở 6.6. Mã mở kết nối phải chạy `db/ket-noi.sql`.
+
+Script tạo bảng, view, trigger và dữ liệu mẫu đã xong ở `db/schema.sql`, `db/seed.sql` (mục 1.7); ca thử ở `docs/kiem-tra/phu-luc-kiem-toan-csdl/`.
 
 ## 12. Chuẩn hóa BCNF
 
@@ -2929,6 +2951,6 @@ Màn F1.0.1 thêm ô PIN cá nhân khi nhận máy (7.18 bước 3), màn F1.0.6
 
 ### 13.4. Hậu điều kiện thanh toán do trigger làm (KT-02, KT-40)
 
-Xem 7.7. Trigger mới: `trg_hoa_don_sau_thanh_toan`, `trg_order_dong_kiem`, `trg_order_mo_ban`, `trg_order_chuyen_ban`, `trg_order_dong_ban`, `trg_order_ban_ghep_ban`, `trg_order_ban_ghep_bo`, `trg_ban_trang_thai`; view `v_dong_order_chua_tinh_tien`. Seed không còn ghi tay xuất bán, giữ tồn đã xuất, cọc, đóng order và trạng thái bàn của B05, P02: trigger ghi ra đúng các dòng cũ (bia 21 và 85 chai lô BHN-260926, tôm 0,1 và 0,4 kg lô TOM-261110, ngô 0,1 và 1,0 kg lô NGO-261030).
+Xem 7.7. Trigger mới: `trg_hoa_don_sau_thanh_toan`, `trg_order_dong_kiem`, `trg_order_mo_ban`, `trg_order_chuyen_ban`, `trg_order_dong_ban`, `trg_order_ban_ghep_ban`, `trg_order_ban_ghep_bo`, `trg_ban_trang_thai`; view `v_dong_order_chua_tinh_tien`. Seed không còn ghi tay xuất bán, giữ tồn đã xuất, cọc, đóng order và trạng thái bàn của B05, P02: trigger tự ghi. Sau khi seed có đủ 62 hóa đơn ngày 14/11, lô xuất theo FEFO là: B05 lấy bia 21 chai lô BHN-260926, tôm 0,1 kg lô TOM-261114, ngô 0,1 kg lô NGO-261030; P02 lấy bia 52 chai lô BHN-260926 và 33 chai lô BHN-261114, tôm 0,4 kg lô TOM-261114, ngô 0,8 kg lô NGO-261030 và 0,2 kg lô NGO-261115.
 
 Kiểm thử: `docs/kiem-tra/phu-luc-kiem-toan-csdl/run_dong_bo_tests.py` (57 ca).

@@ -1,7 +1,7 @@
-﻿D01   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: xuất bia theo FEFO qua hai lô, ba chỉ không lô
-      → BHN-260926:-132.0 BHN-261114:-8.0 -:-0.4
-D02   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: giữ tồn đã xuất hết, tồn bia 252 − 140, lượng đang giữ về 0
-      → 140.0,0.4|112.0|0.0
+D01   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: xuất bia theo FEFO qua hai lô, ba chỉ không lô
+      → BHN-261114:-87.0 BHN-T95:-53.0 -:-0.4
+D02   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: giữ tồn đã xuất hết, tồn bia 187 − 140, lượng đang giữ về 0
+      → 140.0,0.4|47.0|0.0
 D03   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Thanh toán đủ: order tự đóng, bàn B02 Chờ dọn
       → Đã đóng|Thanh toán|Chờ dọn
 D04   ĐẠT  KT-40  kỳ vọng nhận → Nhận: Tách hóa đơn: trả riêng phần bia, order vẫn mở, bàn vẫn có khách
@@ -104,7 +104,7 @@ S2    ĐẠT  —      Hóa đơn B05: tổng phải trả: 1018000
 S3    ĐẠT  —      Hóa đơn P02: tổng phải trả: 4927000
 S5    ĐẠT  —      Ca B: chênh lệch tiền mặt: -20000
 S7    ĐẠT  —      Mọi nguyên liệu: tồn sổ sách bằng tổng sổ cái: 0
-S8    ĐẠT  —      Xuất bán của seed do trigger ghi (6 dòng, đúng lô FEFO như biểu mẫu): BHN-260926:-21.0 TOM-261110:-0.1 NGO-261030:-0.1 BHN-260926:-85.0 TOM-261110:-0.4 NGO-261030:-1.0
+S8    ĐẠT  —      Xuất bán của B05, P02 do trigger ghi (đúng lô FEFO sau khi bán cả ngày 14/11): BHN-260926:-21.0 TOM-261114:-0.1 NGO-261030:-0.1 BHN-260926:-52.0 BHN-261114:-33.0 TOM-261114:-0.4 NGO-261030:-0.8 NGO-261115:-0.2
 S9    ĐẠT  —      Bàn có order mở mà không Đang phục vụ/Chờ thanh toán, hoặc ngược lại: 0
 
 Đạt 57/57

@@ -1,0 +1,33 @@
+K01   ĐẠT  Mẫu 05 §1    Số hóa đơn, lượt khách, tạm tính, giảm, phụ thu, hoàn, doanh thu thuần cả ngày: 62|218|49060000|1240000|980000|150000|48650000
+K02   ĐẠT  Mẫu 05 §1    Ca A: hóa đơn, khách, tạm tính, giảm, phụ thu: 14|41|7760000|110000|0
+K03   ĐẠT  Mẫu 05 §1    Ca B: hóa đơn, khách, tạm tính, giảm, phụ thu: 48|177|41300000|1130000|980000
+K04   ĐẠT  Mẫu 03 §3    Ca A: tiền mặt, chuyển khoản, thẻ theo từng khoản thanh toán: 1500000|5550000|600000
+K05   ĐẠT  Mẫu 03 §3    Ca B: tiền mặt, chuyển khoản, thẻ theo từng khoản thanh toán: 17850000|21400000|1900000
+K06   ĐẠT  Mẫu 05 §5    KM-11: số hóa đơn, tiền giảm: 19|820000
+K07   ĐẠT  QT-HD-02     Hóa đơn từ 1.000.000 đồng không áp KM-11, hoặc dưới mức mà được áp: 0
+K08   ĐẠT  QT-HD-02, 08 Tiền giảm KM-11 khác 5% tiền món ăn làm tròn 1.000 đồng: 0
+K09   ĐẠT  Mẫu 05 §5    Giảm ngoài chương trình: số hóa đơn, tiền, đều có đề nghị đã duyệt cùng số tiền: 3|420000|3
+K10   ĐẠT  QT-HD-03     Phụ thu phòng riêng khác 10% sau giảm, hoặc tính cho bàn ngoài khu P: 0
+K11   ĐẠT  Mẫu 03 §2    Phiếu hoàn HT-20261114-01: hóa đơn, bàn, món, tiền, trạng thái: HD-20261114-0039|S07|M034|150000|Đã duyệt
+K12   ĐẠT  Mẫu 05 §2    Số bán: nem, ngô, ba chỉ, lẩu, gà, mực, bia hơi, bia chai, coca: 38|31|23|22|19|7|240|186|41
+K13   ĐẠT  Mẫu 05 §4    Bar, Bếp, Bếp nướng: số món, số món trễ, giây trung bình: 512/4/130 214/17/700 86/5/785
+K14   ĐẠT  Mẫu 05 §4    Gà rang muối trễ, hạn trong 19:30–20:30: 6
+K15   ĐẠT  Mẫu 05 §4    Gọi mực bị chặn: số lần, lần đầu sau lúc hết tồn 20:31: 9|1
+K16   ĐẠT  Mẫu 05 §5    Hủy món sau chế biến: số lần, giá trị theo giá bán, người duyệt: 6|410000|2
+K17   ĐẠT  Mẫu 02 §3    Sổ cái lúc đếm 00:50: bia, coca, tôm, ngô, đậu phộng, mực, thịt: 174.0|67.0|1.4|0.8|6.0|0.0|0.0
+K18   ĐẠT  Mẫu 02 §2.2  Xuất bán theo lô ngày 14/11: BHN-260926:186.0 COC-261020:41.0 TOM-261110:0.6 TOM-261114:1.6 NGO-261030:3.1 DP-261101:4.0
+K19   ĐẠT  Mẫu 01 §3    Bia lúc 18:44 trước khi B05 gửi: sổ sách, bàn khác đang giữ: 334.0|66.0
+K20   ĐẠT  Mẫu 01 §3    Số phần đã gọi trước B05: lẩu lúc 18:45, ngô lúc 19:55 và 20:10 (còn bán 21, 19, 15): 21|19|15
+K21   ĐẠT  Mẫu 05       Báo cáo ngày đã chốt lệch số tính từ chứng từ: 0
+K22   ĐẠT  QT-BG-01     Hai order trùng giờ trên cùng một bàn: 0
+K23   ĐẠT  KT-59        Bảng còn trống sau seed: dong_ds_ban_chay,dong_order_tach,ds_ban_chay,order_ban_ghep
+T47a  ĐẠT  KT-39        kỳ vọng chặn → Chặn: Chụp tồn bia 174 khi sổ cái là 87
+      QT-KH-04: tồn sổ sách chụp lúc đếm phải bằng tổng sổ cái kho đến giờ đếm
+T47b  ĐẠT  KT-39        kỳ vọng nhận → Nhận: Chụp tồn bia 87 đúng sổ cái, đếm cả nguyên liệu
+T47c  ĐẠT  KT-39        kỳ vọng chặn → Chặn: Đếm theo lô BHN-260926 (đã hết) mà chụp tồn cả nguyên liệu
+      QT-KH-04: tồn sổ sách chụp lúc đếm phải bằng tổng sổ cái kho đến giờ đếm
+T47d  ĐẠT  KT-39        kỳ vọng nhận → Nhận: Đếm theo lô BHN-261114, chụp tồn của lô
+T47e  ĐẠT  KT-39        kỳ vọng chặn → Chặn: Sửa ảnh chụp của dòng tôm chờ duyệt
+      QT-KH-04: tồn sổ sách chụp lúc đếm phải bằng tổng sổ cái kho đến giờ đếm
+
+Đạt 28/28

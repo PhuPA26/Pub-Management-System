@@ -1,0 +1,50 @@
+C01   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Hai người cùng phụ trách bàn một ca
+      UNIQUE constraint failed: phan_ca.ngay, phan_ca.ca_lam_viec_id
+C02   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Gửi duyệt lịch ca B chỉ có thu ngân thanh toán
+      QT-NV-06: mỗi ca phải có đúng một thu ngân phụ trách bàn và một thu ngân thanh toán, đúng số người của ca
+C03   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Gửi duyệt lịch ca B một người giữ cả hai vai
+      QT-NV-06: mỗi ca phải có đúng một thu ngân phụ trách bàn và một thu ngân thanh toán, đúng số người của ca
+C04   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Gửi duyệt ca có quản lý ca mà chưa có thu ngân
+      QT-NV-06: mỗi ca phải có đúng một thu ngân phụ trách bàn và một thu ngân thanh toán, đúng số người của ca
+C05   ĐẠT  KT-21 kỳ vọng nhận → Nhận: Lịch đủ vai ca A và ca B: gửi, chủ quán duyệt
+      → Đã duyệt
+C06   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Quản lý ca tự duyệt lịch tuần
+      QT-NV-06: lịch ca tuần do chủ quán duyệt, có ghi giờ duyệt
+C07   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Duyệt lịch chưa xếp ca nào
+      F1.6.2: lịch ca tuần chưa xếp ca nào
+C08   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Lập lịch thẳng ở Đã duyệt
+      F1.6.2: lịch ca tuần lập ở Nháp, xếp ca rồi mới gửi duyệt
+C09   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Sửa dòng lịch sang ca trùng giờ (T06)
+      QT-NV-02: nhân viên đã có ca khác trùng giờ
+C10   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Sửa thẳng khu vực của lịch đã duyệt
+      QT-NV-06: lịch đã duyệt, đổi vai hoặc khu vực phải ghi điều chuyển trong ca
+C11   ĐẠT  KT-21 kỳ vọng nhận → Nhận: Điều chuyển do quản lý ca: phân công hiện hành tự đổi
+      → 1
+C12   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Thu ngân tự điều chuyển
+      QT-NV-06: chỉ quản lý ca được đổi vai, khu vực trong ca
+C13   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Điều chuyển ghi sai vai cũ
+      QT-NV-06: vai cũ, khu vực cũ phải đúng phân công đang có
+C14   ĐẠT  KT-21 kỳ vọng nhận → Nhận: Hằng và Hoa đổi vai cho nhau giữa ca
+      → Thanh toán|Phụ trách bàn
+C15   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Giao Hoa phụ trách bàn khi Hằng chưa thôi vai
+      UNIQUE constraint failed: phan_ca.ngay, phan_ca.ca_lam_viec_id
+C16   ĐẠT  KT-21 kỳ vọng chặn → Chặn: Sửa dòng điều chuyển đã ghi
+      NFR-03: điều chuyển trong ca chỉ được thêm; đổi lại thì ghi dòng mới
+C17   ĐẠT  KT-21 kỳ vọng nhận → Nhận: View báo thiếu người: ca B thứ Hai lịch mới thiếu 1 thu ngân
+      → 1
+C18   ĐẠT  KT-25 kỳ vọng chặn → Chặn: Nhập bia lần hai trong ngày với mã lô trùng
+      QT-KH-07: mã lô đã có ở nguyên liệu này; lần nhập sau trong ngày thêm số thứ tự, ví dụ BHN-261114-2
+C19   ĐẠT  KT-25 kỳ vọng nhận → Nhận: Lần nhập hai thêm số thứ tự
+      → 2
+C20   ĐẠT  KT-25 kỳ vọng chặn → Chặn: Mã lô viết thường, trùng lô cũ
+      CHECK constraint failed: ma_lo <> '' AND ma_lo = upper(trim(ma_lo))
+C21   ĐẠT  KT-25 kỳ vọng nhận → Nhận: Bàn mã S đặt ở khu phòng riêng: phụ thu theo khu, không theo mã
+      → 1
+C22   ĐẠT  KT-30 kỳ vọng nhận → Nhận: Chủ quán sửa tham số: nhật ký tự ghi giá trị cũ, mới
+      → 20|15|1
+C23   ĐẠT  KT-30 kỳ vọng chặn → Chặn: Quản lý ca sửa tham số
+      F1.0.6: chỉ chủ quán sửa tham số, có ghi người sửa và giờ sửa
+C24   ĐẠT  KT-30 kỳ vọng chặn → Chặn: Sửa tham số không ghi người, giờ
+      F1.0.6: chỉ chủ quán sửa tham số, có ghi người sửa và giờ sửa
+
+Đạt 24/24
