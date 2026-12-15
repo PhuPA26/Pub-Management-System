@@ -692,6 +692,8 @@ BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa dòng nhập đã ghi sổ; lập
 
 Mỗi lần xóa vẫn ghi `nhat_ky_thao_tac` (`hanh_dong = 'Xóa nháp'`, `du_lieu_cu` = bản ghi bị xóa), nên không mất dấu vết (NFR-03).
 
+Thêm hai trigger `AFTER DELETE` trên `dong_nhap`, `dong_xuat` tính lại `phieu_nhap.tong_tien`, `phieu_xuat.tong_gia_tri`, vì cache tổng phiếu trước đây chỉ tính lại khi thêm, sửa dòng.
+
 Cách khác nếu nhóm không muốn xóa: thêm trạng thái `Đã hủy` cho từng chứng từ. Cách này cần sửa nhiều `CHECK` và trigger chuyển trạng thái hơn, và các dòng bị bỏ khỏi bản nháp vẫn phải xóa.
 
 ### 7.4. S4 – Kết quả nhận hàng
@@ -699,10 +701,10 @@ Cách khác nếu nhóm không muốn xóa: thêm trạng thái `Đã hủy` cho
 ```sql
 ALTER TABLE dong_nhap ADD COLUMN ket_qua_nhan TEXT CHECK (ket_qua_nhan IN ('Đủ', 'Thiếu hoặc hỏng'));
 ALTER TABLE dong_nhap ADD COLUMN ghi_chu_nhan TEXT;
--- (nguoi_nhan_id IS NULL) = (ket_qua_nhan IS NULL); ket_qua_nhan = 'Thiếu hoặc hỏng' thì phải có ghi_chu_nhan
+-- ket_qua_nhan có thì phải có nguoi_nhan_id; ket_qua_nhan = 'Thiếu hoặc hỏng' thì phải có ghi_chu_nhan
 ```
 
-Vì SQLite không thêm được `CHECK` nhiều cột bằng `ALTER TABLE`, hai ràng buộc trong chú thích viết vào định nghĩa bảng trong `schema.sql` (tạo lại CSDL từ đầu).
+SQLite không thêm được `CHECK` nhiều cột bằng `ALTER TABLE`, nên hai ràng buộc trong chú thích là trigger `trg_dong_nhap_nhan_hang` (xem `backend/sql/bo-sung.sql`). Dữ liệu mẫu có dòng chỉ ghi người nhận, không có kết quả: hiểu là nhận đủ.
 
 ### 7.5. S5 – Phiếu trả nhà cung cấp
 
@@ -1153,6 +1155,8 @@ Nguồn: `v_dong_nhap` (`so_luong_nhap`, `so_luong_kho`, `thanh_tien`, `ma_lo`, 
 - Trả về: `201`, `PhieuNhap` (có `kiemTra`).
 - Lỗi riêng: 409 khi `maLo` đã có của nguyên liệu này (khóa chính `lo_hang`).
 
+Mã lô được chuẩn hóa trước khi lưu: bỏ khoảng trắng hai đầu, viết hoa (CHECK trên `lo_hang`, KT-25). Mã đã có ở nguyên liệu đó: 409 `QT-KH-07` (trigger `trg_lo_hang_trung_ma` gợi ý thêm số thứ tự, ví dụ `BHN-261114-2`). Áp dụng cho mọi trường `maLo` gửi lên (phiếu nhập, phiếu xuất, kiểm kê).
+
 **`PUT /kho/phieu-nhap/{id}`**: cùng nội dung `POST`, chỉ khi `Nháp`. Dòng có `id` sửa; dòng mới thêm; dòng cũ không gửi lên xóa cùng lô của nó (cần S3). Đổi mã lô của dòng: cập nhật `lo_hang.ma_lo` (lô chưa có giao dịch nên đổi khóa được).
 
 **`POST /kho/phieu-nhap/{id}/nhap-kho`** (thiết kế CSDL 7.9)
@@ -1350,7 +1354,7 @@ Ca thử bắt buộc: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, c�
 - Gửi lên: `{ "dong": [ { "nguyenLieuId": 1, "maLo": null, "soThucTe": 172, "lyDo": "Vỡ 2 chai khi bê két 21:10" } ] }`. `maLo` trống: đếm cả nguyên liệu (gộp mọi lô).
 - Với mỗi dòng, trong một giao dịch:
   1. Chưa có dòng (biên bản, nguyên liệu, lô): thêm mới. Đã có ở `Đếm lại`: cập nhật số đếm, `thoi_diem_dem` mới, → `Chờ duyệt` (trigger `trg_dong_kiem_ke_dem_lai`). Đã có ở `Chờ duyệt` hoặc không lệch, cùng người đếm: cập nhật. Đã `Đã duyệt`: 409.
-  2. Chụp `ton_so_sach`: tồn sổ sách của nguyên liệu, hoặc `ton_lo` nếu đếm theo lô.
+  2. Chụp `ton_so_sach` = Σ `giao_dich_kho.so_luong` của nguyên liệu (của lô, nếu đếm theo lô) có `thoi_diem ≤ thoi_diem_dem`. Trigger `trg_dong_kiem_ke_anh_chup_them`, `trg_dong_kiem_ke_anh_chup_sua` bắt buộc đúng như vậy (QT-KH-04, KT-39), nên không đọc cache `ton_so_sach` / `ton_lo`: dữ liệu mẫu có chứng từ sau giờ giả lập. Đếm lại thì chụp lại theo giờ đếm mới. Danh sách cần đếm cũng hiện tồn theo sổ cái đến bây giờ.
   3. Chụp `luong_da_ra_mon` = Σ `v_giu_ton.luong_con_giu` của các dòng order `Đang làm`, `Đã xong`, `Đã phục vụ` (đã lấy hàng khỏi kho, thiết kế CSDL 7.10). Đếm theo lô thì bằng 0 (lượng giữ không theo lô).
   4. `chenh = so_thuc_te − (ton_so_sach − luong_da_ra_mon)`; `gia_tri_chenh_lech = round(chenh × gia_von_binh_quan)`; `vuot_nguong = 1` khi `|chenh| > NGUONG_KK_TY_LE % × ton_so_sach` hoặc `|gia_tri| > NGUONG_KK_GIA_TRI` (QT-KH-04).
   5. Lệch khác 0: bắt buộc `lyDo` (CHECK), `trang_thai = 'Chờ duyệt'`, báo người duyệt (quản lý ca, hoặc chủ quán nếu cần chủ quán). Không lệch: `trang_thai = NULL`.
@@ -1361,7 +1365,7 @@ Ca thử bắt buộc: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, c�
 1. Dòng `Chờ duyệt`; người duyệt khác người đếm, đúng cấp (409 với thông báo cụ thể; trigger cũng chặn).
 2. `chenh` tính lại theo số đã chụp (không đổi). Kiểm tra `ton_so_sach hiện tại + chenh ≥ luong_dang_giu` (đếm theo lô: `ton_lo + chenh ≥ 0`). Không thỏa → 409 "Xử lý các dòng order đang giữ trước".
 3. Thêm `phieu_dieu_chinh` loại `Kiểm kê` ở `Nháp`: `dong_kiem_ke_id`, `ly_do` = lý do dòng kiểm kê, `nguoi_lap_id` = `nguoi_duyet_id` = người duyệt, `ngay_kd` = ngày kinh doanh hiện tại, `cap_so('ĐC', ngay_kd)`.
-4. Thêm `dong_dieu_chinh`: `so_luong_truoc` = tồn sổ sách **hiện tại** (hoặc `ton_lo` hiện tại), `so_luong_sau = so_luong_truoc + chenh`. Đếm cả nguyên liệu hàng có hạn: chọn lô để điều chỉnh, lệch âm trừ lô hết hạn trước, lệch dương cộng vào lô hạn xa nhất; lệch rải nhiều lô thì một phiếu cho mỗi lô (thiết kế CSDL 7.10 bước 3).
+4. Thêm `dong_dieu_chinh`: `so_luong_truoc` = tồn sổ sách **hiện tại** (hoặc `ton_lo` hiện tại), `so_luong_sau = so_luong_truoc + chenh`. Đếm cả nguyên liệu hàng có hạn: chọn lô để điều chỉnh, lệch âm trừ lô hết hạn trước, lệch dương cộng vào lô hạn xa nhất. Lệch rải nhiều lô thì **một phiếu, mỗi lô một dòng** (`dong_dieu_chinh.ma_lo`), vì `phieu_dieu_chinh.dong_kiem_ke_id` là `UNIQUE` nên không lập được nhiều phiếu cho một dòng kiểm kê (khác đề xuất ở thiết kế CSDL 7.10 bước 3).
 5. Phiếu → `Đã ghi sổ`; `ghi_so_cai(loai='Điều chỉnh', so_luong = chenh, gia_von = gia_von_binh_quan, ma_lo, dong_dieu_chinh_id)`.
 6. Dòng kiểm kê → `Đã duyệt`, `nguoi_duyet_id`, `thoi_diem_duyet`.
 7. Ngày của biên bản đã chốt báo cáo (`bao_cao_ngay.trang_thai = 'Đã chốt'`) → thêm `ghi_chu_bao_cao` cho ngày đó (`ngay_kd_phat_sinh` = ngày hiện tại, `loai_chung_tu = 'Phiếu điều chỉnh'`, `so_chung_tu`).
@@ -1490,7 +1494,7 @@ Ca thử bắt buộc: bia ngày 14/11: tồn đầu 240, nhập 120, xuất bá
 **`POST /kho/phieu-dieu-chinh`** (thiết kế CSDL 7.17)
 
 - Gửi lên: `{ "loai": "Sửa phiếu nhập" | "Sửa phiếu xuất", "phieuNhapId?", "phieuXuatId?", "lyDo", "dong": [ { "dongNhapId?", "dongXuatId?", "soLuongSau?", "donGiaSau?", "lyDo?" } ] }`.
-- Kiểm tra: chứng từ gốc đã ghi sổ (phiếu nhập `Đã nhập kho`; phiếu xuất `Đã xác nhận`, mọi loại kể cả xuất decor, vì BFD F1.4.15 nêu phiếu trả NCC và phiếu hủy, còn phiếu decor cũng là phiếu xuất đã ghi sổ); dòng thuộc chứng từ gốc; mỗi dòng sửa **đúng một** thứ: số lượng hoặc đơn giá (CHECK); sửa đơn giá chỉ với dòng nhập; `soLuongSau ≥ 0`.
+- Kiểm tra: chứng từ gốc đã ghi sổ (phiếu nhập `Đã nhập kho`; phiếu trả nhà cung cấp hoặc phiếu hủy `Đã xác nhận`. Phiếu xuất vật tư decor **không** sửa qua phiếu điều chỉnh: trigger `trg_phieu_dieu_chinh_them` chặn); dòng thuộc chứng từ gốc; mỗi dòng sửa **đúng một** thứ: số lượng hoặc đơn giá (CHECK); sửa đơn giá chỉ với dòng nhập; `soLuongSau ≥ 0`.
 - Xử lý: `cap_so('ĐC', ngay_kd)`; thêm `phieu_dieu_chinh` `Nháp` và các `dong_dieu_chinh` (backend điền `so_luong_truoc`, `don_gia_truoc`; dòng sửa giá thì `so_luong_sau = so_luong_truoc`).
 - Muốn sửa cả số lượng và giá của một dòng: gửi hai dòng.
 
@@ -1592,10 +1596,11 @@ Thêm, sửa vị trí, ca, định biên là F1.0.4 (chưa phân công, mục 1
 
 - Gửi lên: `{ "thayDoi": [ { "nhanVienId", "ngay", "caLamViecId" | null, "viTriId?", "vaiThuNgan?", "khuVucId?" } ] }`. `caLamViecId = null`: bỏ ca của nhân viên ngày đó (xóa dòng, cần S3).
 - Xử lý: với mỗi ô, thêm hoặc sửa `phan_ca` `Hiệu lực`. `viTriId` mặc định vị trí của nhân viên. Trigger `trg_phan_ca_them`, `trg_phan_ca_sua` kiểm tra lịch tuần đã có, thu ngân phải có vai, phục vụ phải có khu vực, không trùng giờ (QT-NV-02, 06).
+- Vai thu ngân (QT-BG-01, QT-NV-06, KT-21): mỗi ca tối đa một người `Phụ trách bàn` hoặc `Cả hai` (chỉ mục `ux_phan_ca_phu_trach_ban`). Không gửi `vaiThuNgan` thì backend tự gán: ca định biên một thu ngân → `Cả hai`; ca hai thu ngân → người đầu `Phụ trách bàn`, người sau vai còn trống. Ô xin vai phụ trách bàn khi ca đã có người giữ vai đó: lỗi `QT-BG-01` ở ô đó; đổi vai người kia trước.
 - Cả lần lưu là một giao dịch: có ô lỗi thì không lưu ô nào, trả 409 với `chiTiet` theo từng ô (`"truong": "thayDoi[3]"`). Màn sửa các ô lỗi rồi lưu lại.
 - Trả `LichCaTuan` mới (kèm `canhBao` tính lại).
 
-**`POST /nhan-vien/lich-ca/{id}/trinh-duyet`**: trả `canhBao` hiện có. Thiếu định biên không chặn trình duyệt, chủ quán thấy cảnh báo khi duyệt.
+**`POST /nhan-vien/lich-ca/{id}/trinh-duyet`**: trả `canhBao` hiện có. Thiếu định biên các vị trí khác không chặn trình duyệt (xem `v_lich_ca_thieu_nguoi`), chủ quán thấy cảnh báo khi duyệt. Riêng thu ngân bị chặn: trigger `trg_lich_ca_tuan_vai` đòi mỗi ca A, B đã có người phải có đúng một thu ngân phụ trách bàn, một thu ngân thanh toán và đủ số thu ngân theo định biên, thiếu thì 409 `QT-NV-06`.
 
 **`POST /nhan-vien/lich-ca/{id}/duyet`**: `trang_thai = 'Đã duyệt'`, `nguoi_duyet_id`, `thoi_diem_duyet`. Báo `Lịch ca đã công bố` cho mọi nhân viên có ca trong tuần. QT-NV-02: lịch nên duyệt trước 20:00 thứ Sáu tuần trước; duyệt muộn hơn vẫn được, trả `canhBao: ["Duyệt sau 20:00 thứ Sáu"]`.
 
@@ -1616,7 +1621,7 @@ Ca thử bắt buộc: thêm ca B cho nhân viên đã có ca A cùng ngày ch�
 
 - Gửi lên: `{ "phanCaId", "vaiMoi?": "Phụ trách bàn" | "Thanh toán" | "Cả hai", "khuVucMoiId?", "lyDo" }`.
 - Kiểm tra: dòng ca đang diễn ra; `vaiMoi` chỉ với thu ngân, `khuVucMoiId` chỉ với phục vụ; khác giá trị hiện tại.
-- Xử lý: thêm `dieu_chuyen_trong_ca` (`vai_cu`, `khu_vuc_cu_id` = giá trị hiện tại của `phan_ca`, `thoi_diem = bây giờ`, `nguoi_dieu_chuyen_id`); cập nhật `phan_ca.vai_thu_ngan` hoặc `phan_ca.khu_vuc_id` sang giá trị mới (vai, khu vực hiện tại luôn đọc từ `phan_ca`, phần Người 1 dùng để kiểm tra quyền xếp bàn và báo phục vụ theo khu, QT-BG-08).
+- Xử lý: thêm `dieu_chuyen_trong_ca` (`vai_cu`, `khu_vuc_cu_id` = giá trị hiện tại của `phan_ca`, `thoi_diem = bây giờ`, `nguoi_dieu_chuyen_id`); trigger `trg_dieu_chuyen_ap_dung` tự cập nhật `phan_ca.vai_thu_ngan` hoặc `phan_ca.khu_vuc_id` sang giá trị mới, backend không tự UPDATE (lịch đã duyệt thì `trg_phan_ca_doi_vai` chặn sửa thẳng). Đổi vai giữa hai thu ngân: ghi điều chuyển cho người thôi phụ trách bàn trước (vai, khu vực hiện tại luôn đọc từ `phan_ca`, phần Người 1 dùng để kiểm tra quyền xếp bàn và báo phục vụ theo khu, QT-BG-08).
 - Báo nhân viên được điều chuyển.
 
 ### 10.5. F1.6.4 Danh sách đóng quán
@@ -2105,7 +2110,7 @@ Các điểm dưới đây cần nhóm chốt. Cột "Tài liệu đang chọn" 
 | Bước | Nội dung | Điều kiện xong |
 | --- | --- | --- |
 | 0 | Gộp S1, S2 (và S3–S6 nếu nhóm đồng ý) vào nhánh `database`; dựng khung `backend/`, `app/chung/` (kết nối, đồng hồ, lỗi, nhật ký, thông báo, số chứng từ, việc tự động), `tests/conftest.py`, `GET /he-thong/dong-ho` | Chạy được máy chủ; `GET /he-thong/dong-ho` trả 14/11 với `GIO_GIA_LAP`; ca thử đổi lỗi trigger sang 409 |
-| 1 | `xac_thuc.py` tạm (Người 2 viết bản giả đọc token dạng `mock-<vai>` như lớp giả lập), chờ Người 1 thay bản thật | Các ca thử quyền chạy được |
+| 1 | `xac_thuc.py` tạm (Người 2 viết bản giả đọc token dạng `<ten_dang_nhap>` hoặc `<máy>@<thiết bị>#<người trực>`, xem `backend/README.md`), chờ Người 1 thay bản thật | Các ca thử quyền chạy được |
 | 2 | F1.3 Thực đơn | Ca thử 8.2, 8.3, 8.4 |
 | 3 | F1.4 danh mục, phiếu nhập, `ton_kho.py`, phiếu xuất | Ca thử 9.4, 9.7, 9.8, 9.9 |
 | 4 | F1.4 kiểm kê, điều chỉnh, tồn kho, thẻ kho, lô, hàng tươi; việc `kho.danh_dau_lo`, `kho.doi_chieu_cache` | Ca thử 9.11, 9.13, 9.16 |
