@@ -1,24 +1,25 @@
-"""Người gọi và kiểm tra quyền (thiết kế backend 4.6, 5.1).
+"""Đăng nhập, người gọi và kiểm tra quyền (thiết kế backend 4.6, 5.1, 16).
 
-FILE NÀY THUỘC NGƯỜI 1. Đây là BẢN TẠM do Người 2 viết để phát triển và kiểm thử phần của mình
-(thiết kế backend 15, bước 1). Người 1 thay phần đọc token (`nguoi_goi`) và `xac_minh_pin` bằng bản
-thật, giữ nguyên kiểu `NguoiGoi` và chữ ký các hàm công khai.
+Token gửi trong header `Authorization: Bearer <token>`: `<nội dung base64url>.<chữ ký HMAC-SHA256>`.
+Nội dung: loại (`nv` nhân viên, `kh` khách), tài khoản, thiết bị (tài khoản máy), dấu vân tay mật khẩu, hạn.
+Token không lưu ở CSDL: đổi mật khẩu hoặc khóa tài khoản thì token cũ bị từ chối ở lần gọi sau.
+Hạn token tính theo giờ thật, không theo đồng hồ giả lập.
 
-Token tạm (header `Authorization: Bearer <token>`):
-  - tài khoản cá nhân:  `<ten_dang_nhap>`                 ví dụ `nv002`
-  - tài khoản máy:      `<ten_dang_nhap_may>@<ma_thiet_bi>` ví dụ `may-kho@TB07`
-                        người trực lấy từ lượt trực đang mở của thiết bị;
-                        thêm `#<ten_dang_nhap nhân viên>` để chỉ định người trực (chỉ bản tạm).
+Người trực của tài khoản máy đọc từ lượt trực đang mở của thiết bị (`v_nguoi_truc_hien_tai`, QT-NV-07).
 """
 from __future__ import annotations
 
+import base64
 import hashlib
+import hmac
+import json
+import time
 from dataclasses import dataclass, field
 from typing import Callable
 
 from fastapi import Depends, Header
 
-from . import dong_ho
+from . import cau_hinh, dong_ho, mat_khau
 from .ket_noi import gia_tri, ket_noi, mot, nhieu
 from .loi import chua_dang_nhap, khong_du_quyen
 
@@ -73,33 +74,76 @@ def dung_nguoi_goi(conn, tai_khoan_id: int, thiet_bi_id: int | None = None,
     )
 
 
-def nguoi_goi(authorization: str | None = Header(default=None), conn=Depends(ket_noi)) -> NguoiGoi:
-    """Dependency FastAPI (BẢN TẠM). 401 khi chưa đăng nhập."""
+# ---------------------------------------------------------------------------------------------
+# Token
+# ---------------------------------------------------------------------------------------------
+def _b64(b: bytes) -> str:
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def _b64_doc(s: str) -> bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def _ky(noi_dung: str) -> str:
+    return _b64(hmac.new(cau_hinh.lay().bi_mat_token.encode(), noi_dung.encode(), hashlib.sha256).digest())
+
+
+def tao_token(loai: str, tai_khoan_id: int, mat_khau_bam: str | None, thiet_bi_id: int | None = None) -> str:
+    noi_dung = _b64(json.dumps({"k": loai, "tk": tai_khoan_id, "tb": thiet_bi_id,
+                                "v": mat_khau.dau_van_tay(mat_khau_bam),
+                                "e": int(time.time()) + cau_hinh.lay().gio_het_han_token * 3600},
+                               separators=(",", ":")).encode())
+    return f"{noi_dung}.{_ky(noi_dung)}"
+
+
+def doc_token(authorization: str | None, loai: str) -> dict:
+    """Kiểm chữ ký, hạn, loại token. Trả nội dung; sai thì 401."""
     if not authorization or not authorization.lower().startswith("bearer "):
         raise chua_dang_nhap()
     token = authorization[7:].strip()
-    truc = None
-    if "#" in token:
-        token, ten_truc = token.split("#", 1)
-        truc = gia_tri(conn, "SELECT nhan_vien_id FROM tai_khoan WHERE ten_dang_nhap = ? AND loai = 'Cá nhân'",
-                       (ten_truc,))
-    ten, _, ma_tb = token.partition("@")
-    tk_id = gia_tri(conn, "SELECT id FROM tai_khoan WHERE ten_dang_nhap = ?", (ten,))
-    if tk_id is None:
+    noi_dung, _, chu_ky = token.partition(".")
+    if not chu_ky or not hmac.compare_digest(chu_ky, _ky(noi_dung)):
         raise chua_dang_nhap()
-    tb_id = None
-    if ma_tb:
-        tb_id = gia_tri(conn, "SELECT id FROM thiet_bi WHERE ma = ? AND tai_khoan_id = ? AND dang_dung = 1",
-                        (ma_tb, tk_id))
-        if tb_id is None:
-            raise chua_dang_nhap("Thiết bị không thuộc tài khoản máy này")
-    return dung_nguoi_goi(conn, tk_id, tb_id, truc)
+    try:
+        d = json.loads(_b64_doc(noi_dung))
+    except ValueError:
+        raise chua_dang_nhap()
+    if d.get("k") != loai or d.get("e", 0) < time.time():
+        raise chua_dang_nhap()
+    return d
+
+
+def nguoi_goi(authorization: str | None = Header(default=None), conn=Depends(ket_noi)) -> NguoiGoi:
+    """Dependency FastAPI. 401 khi chưa đăng nhập, token sai, hết hạn, mật khẩu đã đổi hoặc tài khoản bị khóa."""
+    d = doc_token(authorization, "nv")
+    tk = mot(conn, "SELECT id, mat_khau_bam, trang_thai FROM tai_khoan WHERE id = ?", (d["tk"],))
+    if tk is None or tk["trang_thai"] != "Hoạt động" or mat_khau.dau_van_tay(tk["mat_khau_bam"]) != d["v"]:
+        raise chua_dang_nhap()
+    if d.get("tb") is not None and not gia_tri(
+            conn, "SELECT 1 FROM thiet_bi WHERE id = ? AND tai_khoan_id = ? AND dang_dung = 1", (d["tb"], d["tk"])):
+        raise chua_dang_nhap("Thiết bị đã ngừng dùng")
+    return dung_nguoi_goi(conn, d["tk"], d.get("tb"))
 
 
 # ---------------------------------------------------------------------------------------------
 # Kiểm tra quyền (thiết kế backend 4.6) – logic chung, Người 1 giữ nguyên khi thay bản thật
 # ---------------------------------------------------------------------------------------------
-_MAY = {"MAY_KHO": "Kho", "MAY_BEP": "Bếp", "MAY_BAR": "Quầy bar", "MAY_CHAM_CONG": "Chấm công"}
+_MAY = {"MAY_KHO": "Kho", "MAY_BEP": "Bếp", "MAY_BAR": "Quầy bar", "MAY_CHAM_CONG": "Chấm công",
+        "MAY_THU_NGAN": "Thu ngân", "MAY_PHUC_VU": "Phục vụ"}
+_VAI_TRONG_CA = {"THU_NGAN": ("THU_NGAN", "THU_NGAN", None),
+                 "THU_NGAN_BAN": ("THU_NGAN", "THU_NGAN", ("Phụ trách bàn", "Cả hai")),
+                 "THU_NGAN_TT": ("THU_NGAN", "THU_NGAN", ("Thanh toán", "Cả hai")),
+                 "PHUC_VU": ("PHUC_VU", "PHUC_VU", None),
+                 "BEP_BAR": ("BEP_BAR", None, None)}
+
+
+def phan_ca_hien_tai(conn, nguoi: NguoiGoi) -> dict | None:
+    """Dòng lịch ca đang hiệu lực của người thao tác (vai thu ngân, khu vực đọc ở đây, QT-NV-06)."""
+    if nguoi.phan_ca_id is None:
+        return None
+    return mot(conn, "SELECT p.*, v.ma AS ma_vi_tri FROM phan_ca p JOIN vi_tri v ON v.id = p.vi_tri_id WHERE p.id = ?",
+               (nguoi.phan_ca_id,))
 
 
 def co_quyen(conn, nguoi: NguoiGoi, ma: str) -> bool:
@@ -118,6 +162,13 @@ def co_quyen(conn, nguoi: NguoiGoi, ma: str) -> bool:
         if nguoi.loai_tai_khoan != "Máy" or nguoi.loai_may != _MAY[ma]:
             return False
         return ma == "MAY_CHAM_CONG" or nguoi.nhan_vien_id is not None
+    if ma in _VAI_TRONG_CA:
+        vai_tro, vi_tri, vai = _VAI_TRONG_CA[ma]
+        if vai_tro not in nguoi.vai_tro:
+            return False
+        p = phan_ca_hien_tai(conn, nguoi)
+        return p is not None and (vi_tri is None or p["ma_vi_tri"] == vi_tri) \
+            and (vai is None or p["vai_thu_ngan"] in vai)
     if ma.startswith("DONG_QUAN:"):
         if nguoi.nhan_vien_id is None:
             return False
@@ -145,21 +196,21 @@ def yeu_cau_quyen(*ma: str) -> Callable:
 
 
 # ---------------------------------------------------------------------------------------------
-# Hàm Người 1 cung cấp (BẢN TẠM)
+# Hàm Người 1 cung cấp cho Người 2 (thiết kế backend 5.1)
 # ---------------------------------------------------------------------------------------------
 def xac_minh_pin(conn, ten_dang_nhap: str, ma_pin: str) -> int:
-    """Trả nhan_vien_id. Bản tạm: PIN chưa đặt ('CHUA_DAT_PIN') thì nhận mọi PIN; đã đặt thì so SHA-256."""
+    """Trả nhan_vien_id của tài khoản cá nhân đang hoạt động có đúng PIN; sai thì 401."""
     tk = mot(conn, "SELECT nhan_vien_id, ma_pin_bam FROM tai_khoan WHERE ten_dang_nhap = ? AND loai = 'Cá nhân'"
-                   " AND trang_thai = 'Hoạt động'", (ten_dang_nhap,))
-    if tk is None or not ma_pin:
-        raise chua_dang_nhap("Sai tên đăng nhập hoặc mã PIN")
-    if tk["ma_pin_bam"] not in (None, "CHUA_DAT_PIN") and \
-            hashlib.sha256(ma_pin.encode()).hexdigest() != tk["ma_pin_bam"]:
+                   " AND trang_thai = 'Hoạt động'", ((ten_dang_nhap or "").strip().lower(),))
+    if tk is None or not mat_khau.kiem(tk["ma_pin_bam"], ma_pin):
         raise chua_dang_nhap("Sai tên đăng nhập hoặc mã PIN")
     return tk["nhan_vien_id"]
 
 
 def khoa_tai_khoan_cua_nhan_vien(conn, nhan_vien_id: int, ly_do: str) -> None:
-    """Bản tạm: khóa tài khoản cá nhân của nhân viên nghỉ việc."""
+    """Khóa tài khoản cá nhân của nhân viên nghỉ việc (QT-NV-01); đóng lượt trực máy đang mở của người đó."""
+    bay_gio = dong_ho.bay_gio(conn)
     conn.execute("UPDATE tai_khoan SET trang_thai = 'Đã khóa', thoi_diem_khoa = ? WHERE nhan_vien_id = ?"
-                 " AND trang_thai = 'Hoạt động'", (dong_ho.bay_gio(conn), nhan_vien_id))
+                 " AND trang_thai = 'Hoạt động'", (bay_gio, nhan_vien_id))
+    conn.execute("UPDATE luot_truc_may SET gio_giao = ? WHERE nhan_vien_id = ? AND gio_giao IS NULL AND gio_nhan < ?",
+                 (bay_gio, nhan_vien_id, bay_gio))

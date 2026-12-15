@@ -26,6 +26,10 @@ class Viec:
 
 
 DANH_SACH: dict[str, Viec] = {}
+# Việc quét: chạy ở mọi vòng của bộ chạy (mỗi CHU_KY_VIEC_GIAY giây), không ghi lan_chay_viec vì chạy liên tục.
+# Dùng cho các xử lý "mỗi phút" của thiết kế CSDL mục 8 (nhả đặt bàn quá giờ, báo món trễ...). Hàm phải chạy
+# lại được nhiều lần (idempotent): chỉ đổi dữ liệu đã đến hạn, thông báo dùng mot_lan_moi_ngay.
+QUET: dict[str, Viec] = {}
 
 
 def viec_dinh_ky(ma: str, ten: str, luc: str, ky: str = "ngay") -> Callable:
@@ -33,6 +37,24 @@ def viec_dinh_ky(ma: str, ten: str, luc: str, ky: str = "ngay") -> Callable:
         DANH_SACH[ma] = Viec(ma, ten, luc, ky, ham, ham.__module__)
         return ham
     return _dang_ky
+
+
+def viec_quet(ma: str, ten: str) -> Callable:
+    def _dang_ky(ham: Callable) -> Callable:
+        QUET[ma] = Viec(ma, ten, "", "quét", ham, ham.__module__)
+        return ham
+    return _dang_ky
+
+
+def quet(conn, ma: str | None = None, nguoi=None) -> dict:
+    """Chạy một việc quét (hoặc tất cả), mỗi việc một giao dịch. Trả {mã: kết quả}."""
+    if ma is not None and ma not in QUET:
+        raise khong_tim_thay(f"việc quét {ma}")
+    kq = {}
+    for v in ([QUET[ma]] if ma else list(QUET.values())):
+        with giao_dich(conn):
+            kq[v.ma] = v.ham(conn, dong_ho.bay_gio(conn), nguoi) or {}
+    return kq
 
 
 def ky_den_han(viec: Viec, bay_gio: str) -> str:
@@ -100,6 +122,9 @@ def tong_quan(conn) -> list[dict]:
         kq.append({"ma": v.ma, "ten": v.ten, "luc": v.luc, "ky": v.ky, "module": v.module,
                    "kyDenHan": ky, "daChayKyNay": bool(_so_lan(conn, v.ma, ky, "Xong")),
                    "lanGanNhat": lan_chay(conn, gan["id"]) if gan else None})
+    for v in sorted(QUET.values(), key=lambda v: v.ma):
+        kq.append({"ma": v.ma, "ten": v.ten, "luc": None, "ky": "quét", "module": v.module, "kyDenHan": None,
+                   "daChayKyNay": None, "lanGanNhat": None})
     return kq
 
 
@@ -120,6 +145,11 @@ def mot_vong(conn) -> None:
             log.info("Đã chạy %s kỳ %s", v.ma, ky)
         except Exception:
             log.exception("Việc %s kỳ %s lỗi", v.ma, ky)
+    for ma in QUET:
+        try:
+            quet(conn, ma)
+        except Exception:
+            log.exception("Việc quét %s lỗi", ma)
 
 
 class BoChay:

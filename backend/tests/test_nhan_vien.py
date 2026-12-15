@@ -115,9 +115,9 @@ def test_cham_cong_va_cong_thuc(may):
     r = may.post(MAY_CHAM_CONG, "/nhan-vien/cham-cong", {"tenDangNhap": MAI, "maPin": "123456", "kieu": "vao"})
     assert r.status_code == 200, r.text
     assert r.json()["diMuonPhut"] == 12 and "Đi muộn 12 phút" in r.json()["thongDiep"]
-    assert may.post(MAY_CHAM_CONG, "/nhan-vien/cham-cong", {"tenDangNhap": MAI, "maPin": "1", "kieu": "vao"}).status_code == 409
+    assert may.post(MAY_CHAM_CONG, "/nhan-vien/cham-cong", {"tenDangNhap": MAI, "maPin": "123456", "kieu": "vao"}).status_code == 409
     may.dat_gio("2026-11-16 00:14:00")
-    r = may.post(MAY_CHAM_CONG, "/nhan-vien/cham-cong", {"tenDangNhap": MAI, "maPin": "1", "kieu": "ra"}).json()
+    r = may.post(MAY_CHAM_CONG, "/nhan-vien/cham-cong", {"tenDangNhap": MAI, "maPin": "123456", "kieu": "ra"}).json()
     assert r["lamThemPhut"] == 14 and r["gioCongPhut"] == 468               # QT-NV-03: 16:12 → 24:00
     # công thức khớp dữ liệu mẫu: Nam 468 phút, Hoa (đóng quán xong 00:40) 520 phút
     from app.chung.ket_noi import mo_ket_noi

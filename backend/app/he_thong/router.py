@@ -39,6 +39,9 @@ class ChayViec(MoHinh):
 @router.post("/he-thong/viec-tu-dong/{ma}/chay")
 def chay_ngay(ma: str, body: ChayViec | None = None, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(CHU_QUAN)):
     body = body or ChayViec()
+    if ma in viec_tu_dong.QUET:
+        return {"maViec": ma, "kichHoat": "Bấm tay", "trangThai": "Xong",
+                "ketQua": viec_tu_dong.quet(conn, ma, nguoi)[ma]}
     return viec_tu_dong.chay(conn, ma, "Bấm tay", nguoi, body.ky, body.chay_lai)
 
 

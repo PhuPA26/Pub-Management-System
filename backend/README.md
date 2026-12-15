@@ -2,7 +2,22 @@
 
 Máy chủ FastAPI dùng chung của nhóm, đọc ghi SQLite. Thiết kế và contract API: [docs/design/thiet-ke-backend.md](../docs/design/thiet-ke-backend.md).
 
-Hiện có phần của **Người 2**: F1.3 Thực đơn, F1.4 Kho, F1.6 Nhân viên, F1.7 Báo cáo, cùng phần dùng chung trong `app/chung/` và `app/he_thong/`. Phần của Người 1 thêm module mới trong `app/`; `main.py` tự nạp, không phải sửa.
+Có đủ 78 form:
+
+| Module | Nhánh BFD |
+| --- | --- |
+| `app/quan_tri/` | F1.0 Quản trị hệ thống: đăng nhập, tài khoản, khu vực và bàn, ca, phương thức thanh toán, tham số |
+| `app/ban/` | F1.1 Bàn, đặt bàn, phòng VIP và decor |
+| `app/goi_mon/` | F1.2 Gọi món, bếp và bar |
+| `app/thuc_don/` | F1.3 Thực đơn |
+| `app/kho/` | F1.4 Kho |
+| `app/hoa_don/` | F1.5 Hóa đơn và thanh toán |
+| `app/nhan_vien/` | F1.6 Nhân viên |
+| `app/bao_cao/` | F1.7 Báo cáo |
+| `app/khach_hang/` | F1.8 Khách hàng thân thiết (app khách `/app-khach`, màn nhân viên `/khach-hang`) |
+| `app/chung/`, `app/he_thong/` | Dùng chung: kết nối, đồng hồ giả lập, lỗi, đăng nhập, nhật ký, thông báo, việc tự động |
+
+Module mới đặt trong `app/`; `main.py` tự nạp `router.py` và `viec_tu_dong.py`, không phải sửa.
 
 ## Chạy
 
@@ -28,24 +43,37 @@ uvicorn app.main:app --port 8080 --reload
 
 Mỗi ca thử dùng một CSDL mới chép từ dữ liệu mẫu, đồng hồ đặt ở `2026-11-14 20:00:00`, không chạy việc tự động nền.
 
-## Token tạm khi chưa có phần đăng nhập
+## Đăng nhập
 
-`app/chung/xac_thuc.py` là **bản tạm** (Người 1 sẽ thay phần đọc token và `xac_minh_pin`). Gửi header `Authorization: Bearer <token>`:
+Mọi tài khoản mẫu có mật khẩu `songque123` và PIN `123456` (đổi bằng `MAT_KHAU_MAU`, `PIN_MAU` trước khi chạy `tao_csdl.py`).
 
-| Token | Người gọi |
+| Cách đăng nhập | Ví dụ |
+| --- | --- |
+| Tài khoản cá nhân | `POST /api/auth/dang-nhap` `{"tenDangNhap": "nv002", "matKhau": "songque123"}` |
+| Máy dùng chung | `POST /api/auth/may` `{"may": "may-thu-ngan", "maDinhDanh": "DEV-POS-01", "matKhau": "songque123", "nguoiTruc": "nv005", "maPin": "123456"}` |
+| App khách | `POST /api/app-khach/dang-nhap` `{"sdt": "0900000001", "matKhau": "songque123"}`; đăng ký mới lấy mã OTP ở `POST /api/app-khach/otp` (khi `HIEN_MA_OTP=1` mã nằm trong phản hồi) |
+
+Gửi token nhận được trong header `Authorization: Bearer <token>`. Trên trang `/docs`, bấm **Authorize** và dán token.
+
+| Tên đăng nhập | Người, vai trong ca ngày 14/11 (giờ demo) |
 | --- | --- |
 | `nv001` | Chủ quán |
-| `nv002` | Đỗ Minh Tuấn, quản lý ca B (trong ca 16:00–24:00 ngày 14/11, 15/11) |
-| `nv003` | Bùi Thanh Sơn, quản lý ca A |
-| `nv011` | Bếp trưởng (ca 14:00–23:30 ngày 14/11) |
-| `nv007` | Trần Văn Nam, phục vụ |
-| `may-kho@TB07#nv013` | Máy kho, người trực Vũ Văn Hải |
-| `may-bep@TB05#nv011` | Máy bếp, người trực bếp trưởng |
-| `may-quay-bar@TB06#nv012` | Máy quầy bar, người trực Ngô Thị Lan |
-| `may-cham-cong@TB08` | Máy chấm công (PIN chưa đặt thì nhận mọi PIN) |
+| `nv002` | Đỗ Minh Tuấn, quản lý ca B (16:00–24:00) |
+| `nv003` | Bùi Thanh Sơn, quản lý ca A (10:00–16:00) |
+| `nv004` | Vũ Thị Ngân, thu ngân ca A (cả hai vai) |
+| `nv005` | Đặng Thu Hằng, thu ngân ca B phụ trách bàn |
+| `nv006` | Lê Thị Hoa, thu ngân ca B thanh toán |
+| `nv007` | Trần Văn Nam, phục vụ tầng 1 ca B |
+| `nv011` | Bếp trưởng (14:00–23:30) |
+| `nv012` | Ngô Thị Lan, pha chế |
+| `nv013` | Vũ Văn Hải, thủ kho (ca kho 07:00–15:00) |
 
-Quyền `QUAN_LY_CA`, `BEP_TRUONG` chỉ có khi người đó đang trong ca theo đồng hồ hệ thống (QT-NV-04). Gọi lúc ngoài ca sẽ nhận 403.
+Máy mẫu: `may-thu-ngan` (thiết bị `DEV-POS-01`, `DEV-POS-02`), `may-phuc-vu` (`DEV-TAB-T1`, `DEV-TAB-SAN`, `DEV-TAB-T2`), `may-bep` (`DEV-KDS-BEP`), `may-quay-bar` (`DEV-KDS-BAR`), `may-kho` (`DEV-PC-KHO`), `may-cham-cong` (`DEV-CHAMCONG`).
+
+Quyền theo ca (`QUAN_LY_CA`, `THU_NGAN_BAN`, `PHUC_VU`…) chỉ có khi người đó đang trong ca theo đồng hồ hệ thống (QT-NV-04). Gọi lúc ngoài ca sẽ nhận 403.
+
+Trong ca thử, fixture `may` dùng token viết tắt (`nv002`, `may-kho@TB07#nv013`) cho gọn; xem `tests/conftest.py`.
 
 ## Thay đổi schema
 
-`sql/bo-sung.sql` chứa thay đổi S1–S6 của tài liệu thiết kế (mục 7), chạy sau `db/schema.sql`. Phần S1 đổi 8 chỗ lấy giờ thật trong view, trigger sang `v_bay_gio` do `app/chung/bo_sung_csdl.py` làm. Khi Người 1 duyệt, chuyển các thay đổi này vào `db/schema.sql` trên nhánh `database`.
+`sql/bo-sung.sql` chứa thay đổi S1–S6 của tài liệu thiết kế (mục 7), chạy sau `db/schema.sql`. Phần S1 đổi 8 chỗ lấy giờ thật trong view, trigger sang `v_bay_gio` do `app/chung/bo_sung_csdl.py` làm. Khi nhóm duyệt, chuyển các thay đổi này vào `db/schema.sql` trên nhánh `database`.
