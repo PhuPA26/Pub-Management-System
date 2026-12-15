@@ -1,0 +1,73 @@
+/* =========================================================
+   Quy chuẩn thiết kế (design token) – Sông Quê
+   Theo docs/ui/de-xuat-thiet-ke-giao-dien.md §2–§4
+   ========================================================= */
+
+:root {
+  /* §2.1 Màu thương hiệu và màu nền */
+  --brand-700: #143D25;
+  --brand-600: #1B4E30;
+  --brand-500: #2A6B45;
+  --brand-100: #E6EFE9;
+  --accent-500: #FFB627;
+  --accent-600: #E89E0C;
+  --accent-100: #FFF4D6;
+  --bg: #F4F5F0;
+  --surface: #FFFFFF;
+  --border: #DCE2D8;
+  --border-strong: #CDD8CE;
+  --text: #222222;
+  --text-muted: #666666;
+  --text-on-brand: #FFFFFF;
+  --text-on-accent: #143D25;
+
+  /* §2.2 Màu trạng thái: nền nhãn / chữ / viền thẻ bếp */
+  --success-bg: #E3F4E8; --success: #1E7A3C; --success-line: #2E9E4F;
+  --info-bg: #E4EEFB;    --info: #1D5FB8;    --info-line: #2F74D0;
+  --warning-bg: #FFF1CC; --warning: #8A5A00; --warning-line: #F2A900;
+  --danger-bg: #FDE7E5;  --danger: #B3261E;  --danger-line: #D93025;
+  --neutral-bg: #EEEEEA; --neutral: #555555; --neutral-line: #9A9A94;
+
+  /* §3 Chữ */
+  --font: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+  --fs-display: 40px; --lh-display: 48px;
+  --fs-h1: 28px; --lh-h1: 36px;
+  --fs-h2: 22px; --lh-h2: 30px;
+  --fs-h3: 18px; --lh-h3: 26px;
+  --fs-body: 16px; --lh-body: 24px;
+  --fs-sm: 14px; --lh-sm: 20px;
+  --fs-caption: 12px; --lh-caption: 16px;
+  --fs-kds: 26px;
+  --fs-money-lg: 28px;
+
+  /* §4.1 Khoảng cách bước 4px */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+
+  /* §4.3 Bo góc */
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 12px; --radius-pill: 999px;
+
+  /* §4.4 Đổ bóng: chỉ cho phần tử nổi */
+  --shadow-float: 0 8px 24px rgba(20, 61, 37, .12);
+
+  /* §15.2 Hiệu ứng */
+  --t-fast: 120ms; --t-open: 200ms;
+}
+
+/* §2.3 Chế độ tối – bắt buộc cho màn bếp và bar */
+.theme-dark {
+  --bg: #101814;
+  --surface: #1A2620;
+  --border: #2B3A31;
+  --border-strong: #3A4C41;
+  --text: #F2F2EE;
+  --text-muted: #A9B5AD;
+}
+
+@media (max-width: 430px) {
+  :root { --fs-display: 32px; --lh-display: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-open: 0ms; }
+}

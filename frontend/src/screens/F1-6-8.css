@@ -1,0 +1,7 @@
+/* Kiểu riêng của màn, giới hạn trong .pg-F1-6-8 */
+.pg-F1-6-8 .me-hero { display: flex; gap: 18px; align-items: center; }
+  .pg-F1-6-8 .me-hero .avatar { width: 64px; height: 64px; font-size: 22px; background: var(--brand-700); color: var(--accent-500); }
+  .pg-F1-6-8 .next-shift { background: linear-gradient(135deg, #2A6B45, #143D25); color: #fff; border: 0; }
+  .pg-F1-6-8 .next-shift .k { color: rgba(255,255,255,.75) !important; } .pg-F1-6-8 .next-shift .v { color: var(--accent-500) !important; }
+  .pg-F1-6-8 .pane { display: none; } .pg-F1-6-8 .pane.on { display: block; }
+  .pg-F1-6-8 .tabs .tab { cursor: pointer; }
