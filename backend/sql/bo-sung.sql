@@ -195,3 +195,30 @@ WHEN OLD.trang_thai = 'Đã chốt'
 BEGIN
     SELECT RAISE(ABORT, 'QT-BC-04: báo cáo ngày đã chốt không sửa; ghi phát sinh vào ngày phát sinh');
 END;
+
+-- ---------------------------------------------------------------------
+-- S7. Mã OTP để khách không có tài khoản tra cứu đặt bàn (mục 20, F1.8.4, NFR-10)
+-- Tra cứu theo số điện thoại phải có mã gửi về số đó. SQLite không sửa được CHECK, nên dựng lại bảng
+-- (bảng chỉ chứa mã tạm, không có trigger, view hay khóa ngoại nào trỏ tới).
+-- ---------------------------------------------------------------------
+CREATE TABLE ma_xac_nhan_sms_moi (
+    id              INTEGER PRIMARY KEY,
+    sdt             TEXT NOT NULL,
+    muc_dich        TEXT NOT NULL CHECK (muc_dich IN ('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn', 'Tra cứu đặt bàn')),
+    dat_ban_id      INTEGER REFERENCES dat_ban(id),
+    ma_bam          TEXT NOT NULL,
+    thoi_diem_gui   TEXT NOT NULL,
+    het_han         TEXT NOT NULL,
+    so_lan_thu      INTEGER NOT NULL DEFAULT 0 CHECK (so_lan_thu BETWEEN 0 AND 5),
+    da_dung_luc     TEXT,
+    CHECK ((muc_dich = 'Hủy đặt bàn') = (dat_ban_id IS NOT NULL)),
+    CHECK (het_han > thoi_diem_gui),
+    CHECK (datetime(thoi_diem_gui) IS thoi_diem_gui),
+    CHECK (datetime(het_han) IS het_han),
+    CHECK (datetime(da_dung_luc) IS da_dung_luc)
+) STRICT;
+INSERT INTO ma_xac_nhan_sms_moi SELECT * FROM ma_xac_nhan_sms;
+DROP TABLE ma_xac_nhan_sms;
+ALTER TABLE ma_xac_nhan_sms_moi RENAME TO ma_xac_nhan_sms;
+CREATE INDEX ix_ma_sms ON ma_xac_nhan_sms (sdt, muc_dich, thoi_diem_gui);
+CREATE INDEX ix_ma_xac_nhan_sms_dat_ban_id ON ma_xac_nhan_sms(dat_ban_id);

@@ -90,22 +90,23 @@ INSERT INTO khu_vuc (id, ma, ten, loai_xep, la_phong_rieng, tien_to_ma_ban) VALU
 
 -- 30 bàn, khoảng 150 chỗ. B05 6 chỗ, P02 12 chỗ theo biểu mẫu; số chỗ các bàn khác (giả định).
 -- id 1–16: B01–B16, id 17–26: S01–S10, id 27–30: P01–P04.
+-- Mã QR cố định (sinh ngẫu nhiên một lần, khó đoán) để QR in dán ở bàn và đường dẫn demo không đổi khi dựng lại CSDL.
 INSERT INTO ban (id, ma, khu_vuc_id, so_cho, ma_qr) VALUES
-(1, 'B01', 1, 4, 'QR-' || hex(randomblob(6))), (2, 'B02', 1, 4, 'QR-' || hex(randomblob(6))),
-(3, 'B03', 1, 4, 'QR-' || hex(randomblob(6))), (4, 'B04', 1, 4, 'QR-' || hex(randomblob(6))),
-(5, 'B05', 1, 6, 'QR-' || hex(randomblob(6))), (6, 'B06', 1, 6, 'QR-' || hex(randomblob(6))),
-(7, 'B07', 1, 4, 'QR-' || hex(randomblob(6))), (8, 'B08', 1, 4, 'QR-' || hex(randomblob(6))),
-(9, 'B09', 1, 6, 'QR-' || hex(randomblob(6))), (10, 'B10', 1, 4, 'QR-' || hex(randomblob(6))),
-(11, 'B11', 1, 4, 'QR-' || hex(randomblob(6))), (12, 'B12', 1, 6, 'QR-' || hex(randomblob(6))),
-(13, 'B13', 1, 4, 'QR-' || hex(randomblob(6))), (14, 'B14', 1, 6, 'QR-' || hex(randomblob(6))),
-(15, 'B15', 1, 4, 'QR-' || hex(randomblob(6))), (16, 'B16', 1, 6, 'QR-' || hex(randomblob(6))),
-(17, 'S01', 2, 4, 'QR-' || hex(randomblob(6))), (18, 'S02', 2, 4, 'QR-' || hex(randomblob(6))),
-(19, 'S03', 2, 4, 'QR-' || hex(randomblob(6))), (20, 'S04', 2, 4, 'QR-' || hex(randomblob(6))),
-(21, 'S05', 2, 4, 'QR-' || hex(randomblob(6))), (22, 'S06', 2, 4, 'QR-' || hex(randomblob(6))),
-(23, 'S07', 2, 4, 'QR-' || hex(randomblob(6))), (24, 'S08', 2, 4, 'QR-' || hex(randomblob(6))),
-(25, 'S09', 2, 4, 'QR-' || hex(randomblob(6))), (26, 'S10', 2, 4, 'QR-' || hex(randomblob(6))),
-(27, 'P01', 3, 10, 'QR-' || hex(randomblob(6))), (28, 'P02', 3, 12, 'QR-' || hex(randomblob(6))),
-(29, 'P03', 3, 10, 'QR-' || hex(randomblob(6))), (30, 'P04', 3, 8, 'QR-' || hex(randomblob(6)));
+(1, 'B01', 1, 4, 'QR-EB1DBF3B57D9'), (2, 'B02', 1, 4, 'QR-4B976D9F2A80'),
+(3, 'B03', 1, 4, 'QR-5E5AD7D482B7'), (4, 'B04', 1, 4, 'QR-D2BCEE044033'),
+(5, 'B05', 1, 6, 'QR-400C2C4C9100'), (6, 'B06', 1, 6, 'QR-D0D98F482357'),
+(7, 'B07', 1, 4, 'QR-E81F0986D5CD'), (8, 'B08', 1, 4, 'QR-BD276AEE6184'),
+(9, 'B09', 1, 6, 'QR-0541E23C528D'), (10, 'B10', 1, 4, 'QR-93A78114FC25'),
+(11, 'B11', 1, 4, 'QR-D57D00A9E819'), (12, 'B12', 1, 6, 'QR-ED3FAB242F54'),
+(13, 'B13', 1, 4, 'QR-BE0223DCA12A'), (14, 'B14', 1, 6, 'QR-0C6999B68E8C'),
+(15, 'B15', 1, 4, 'QR-DBD6C6879E26'), (16, 'B16', 1, 6, 'QR-55A54F6E02B9'),
+(17, 'S01', 2, 4, 'QR-905FEB4138AB'), (18, 'S02', 2, 4, 'QR-3371A3547982'),
+(19, 'S03', 2, 4, 'QR-78838C599013'), (20, 'S04', 2, 4, 'QR-8A6D74EDB7B1'),
+(21, 'S05', 2, 4, 'QR-CC005BB039A8'), (22, 'S06', 2, 4, 'QR-7B49B34DCC4E'),
+(23, 'S07', 2, 4, 'QR-3C6210478B4D'), (24, 'S08', 2, 4, 'QR-DE70F3BA40CB'),
+(25, 'S09', 2, 4, 'QR-F6FC1C6C36E6'), (26, 'S10', 2, 4, 'QR-45F4CAEE0747'),
+(27, 'P01', 3, 10, 'QR-422DF9579B68'), (28, 'P02', 3, 12, 'QR-B639EF02C9E0'),
+(29, 'P03', 3, 10, 'QR-D05705219C2B'), (30, 'P04', 3, 8, 'QR-F23ECA3AD33C');
 
 -- Bàn ghép được (giả định), lưu một chiều (bàn id nhỏ trước); v_ban_lien_ke cho đủ hai chiều
 INSERT INTO ban_lien_ke (ban_id, ban_lien_ke_id) VALUES

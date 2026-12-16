@@ -102,7 +102,8 @@ def gui_otp(conn, sdt: str, muc_dich: str, dat_ban_id: int | None = None) -> dic
     return kq
 
 
-def _kiem_otp(conn, sdt: str, muc_dich: str, ma: str, dat_ban_id: int | None = None) -> None:
+def _kiem_otp(conn, sdt: str, muc_dich: str, ma: str, dat_ban_id: int | None = None, dung_mot_lan: bool = True) -> None:
+    """dung_mot_lan=False: mã còn dùng được tới khi hết hạn (tra cứu đặt bàn, xem lại sau khi hủy)."""
     bay_gio = dong_ho.bay_gio(conn)
     r = mot(conn, "SELECT * FROM ma_xac_nhan_sms WHERE sdt = ? AND muc_dich = ? AND dat_ban_id IS ? AND da_dung_luc IS NULL"
                   " AND het_han > ? AND so_lan_thu < 5 ORDER BY id DESC LIMIT 1", (sdt, muc_dich, dat_ban_id, bay_gio))
@@ -111,7 +112,8 @@ def _kiem_otp(conn, sdt: str, muc_dich: str, ma: str, dat_ban_id: int | None = N
     if not mat_khau.kiem(r["ma_bam"], ma):
         conn.execute("UPDATE ma_xac_nhan_sms SET so_lan_thu = so_lan_thu + 1 WHERE id = ?", (r["id"],))
         raise vi_pham("QT-KQ-01", "Mã xác nhận không đúng")
-    conn.execute("UPDATE ma_xac_nhan_sms SET da_dung_luc = ? WHERE id = ?", (bay_gio, r["id"]))
+    if dung_mot_lan:
+        conn.execute("UPDATE ma_xac_nhan_sms SET da_dung_luc = ? WHERE id = ?", (bay_gio, r["id"]))
 
 
 def dang_ky(conn, d: dict) -> tuple[str, int]:
@@ -326,12 +328,17 @@ def dat_ban_online(conn, khach_id: int | None, d: dict) -> int:
     return id_
 
 
-def tra_cuu_dat_ban(conn, sdt: str) -> list[dict]:
+def tra_cuu_dat_ban(conn, sdt: str, ma_otp: str) -> list[dict]:
+    """Khách không có tài khoản tra cứu đặt bàn bằng số điện thoại và mã gửi về số đó (S7, NFR-10): ai chỉ biết
+    số điện thoại thì không xem được lịch đặt bàn của người khác. Mã dùng được nhiều lần trong 5 phút."""
     from app.ban.dich_vu_dat_ban import chi_tiet
+    sdt = chuan_sdt(sdt)
+    with giao_dich(conn):
+        _kiem_otp(conn, sdt, "Tra cứu đặt bàn", ma_otp, dung_mot_lan=False)
     giu = ("id", "soPhieu", "loaiBan", "soKhach", "gioHen", "ban", "trangThai", "lyDoTuChoi", "goiDecorMongMuonId")
     ds = [chi_tiet(conn, r["id"]) for r in nhieu(
         conn, "SELECT id FROM dat_ban WHERE sdt_khach = ? AND gio_hen >= ? ORDER BY gio_hen",
-        (chuan_sdt(sdt), dong_ho.cong_phut(dong_ho.bay_gio(conn), -24 * 60)))]
+        (sdt, dong_ho.cong_phut(dong_ho.bay_gio(conn), -24 * 60)))]
     return [{**{k: d[k] for k in giu}, "coDecor": bool(d["yeuCauDecor"])} for d in ds]
 
 

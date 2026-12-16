@@ -601,6 +601,7 @@ Các thay đổi dưới đây sửa `db/schema.sql` trên nhánh `database`. Ng
 | S4 | Kết quả nhận hàng của bếp, bar | Nên | Nút "Báo thiếu hoặc hỏng" (F1.4.4) không lưu được |
 | S5 | Thủ kho tự xác nhận phiếu trả nhà cung cấp | Nên | Phiếu trả NCC phải chờ quản lý ca xác nhận, khác BFD |
 | S6 | Ghi chú của quản lý ca trên báo cáo ngày | Nên | Ô "Ghi chú của quản lý ca" (F1.7.6) không lưu được |
+| S7 | Mã OTP mục đích `Tra cứu đặt bàn` | Có | Khách không đăng nhập tra cứu đặt bàn chỉ bằng số điện thoại: ai biết số đều xem được lịch hẹn (NFR-10) |
 
 ### 7.1. S1 – Đồng hồ giả lập
 
@@ -719,6 +720,10 @@ ALTER TABLE bao_cao_ngay ADD COLUMN ghi_chu_quan_ly TEXT;
 ```
 
 Thêm `ghi_chu_quan_ly` vào danh sách cột của `trg_bao_cao_ngay_khoa`, để sau khi chốt không sửa được.
+
+### 7.7. S7 – Mã OTP tra cứu đặt bàn
+
+Thêm `'Tra cứu đặt bàn'` vào `CHECK (muc_dich IN (...))` của `ma_xac_nhan_sms`; mục đích này không gắn `dat_ban_id`. SQLite không sửa được `CHECK`, nên `bo-sung.sql` dựng lại bảng (chép dữ liệu, đổi tên, tạo lại hai chỉ mục); không có trigger, view hay khóa ngoại nào trỏ tới bảng này.
 
 ## 8. Contract API – F1.3 Thực đơn (`/thuc-don`)
 
@@ -2161,7 +2166,7 @@ Mã quyền thêm vào bảng 4.6:
 | `POST /auth/dang-nhap` | Ai cũng gọi được | `{ tenDangNhap, matKhau }` (chỉ tài khoản cá nhân) | `{ token, taiKhoan, thietBi, nguoiThaoTac, viTri, vaiTro, laBepTruong, caHienTai }`. Sai: 401 |
 | `POST /auth/may` | Thiết bị dùng chung | `{ may, maDinhDanh, matKhau, nguoiTruc?, maPin? }`. `may`: tên đăng nhập máy (`may-thu-ngan`) hoặc loại máy (`Thu ngân`). Thiết bị lạ: 401 (NFR-02) | Như trên, kèm `coTheTruc` |
 | `GET /auth/toi` | Đã đăng nhập | | Thông tin người gọi, ca hiện tại (vai thu ngân, khu vực) |
-| `GET /auth/may/co-the-truc` | Token máy | | 7.18 bước 2: người có lịch ca hôm nay ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa. Mỗi dòng kèm `tenDangNhap` để gọi `nhan-may` |
+| `GET /auth/may/co-the-truc` | Token máy | | 7.18 bước 2: người có lịch ca hôm nay ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa **với việc làm trên máy đó**: máy thu ngân nhận `Thanh toán bàn cuối`, `Chốt ca`; máy kho và máy quầy bar nhận `Kiểm kê`. `Hủy hàng tươi cuối ngày`, `Duyệt và chốt báo cáo` làm trên tài khoản cá nhân, không mở máy nào. `nhan-may` kiểm lại bằng chính danh sách này. Mỗi dòng kèm `tenDangNhap` để gọi `nhan-may` |
 | `POST /auth/may/nhan-may` | Token máy | `{ tenDangNhap, maPin \| matKhau }` theo `cach_doi_nguoi_truc` | Đóng lượt cũ (`gio_giao`), mở lượt mới (`can_cu` Lịch ca hoặc Danh sách đóng quán). Người không có quyền nhận máy: 409 `QT-NV-07` |
 | `POST /auth/may/giao-may` | Token máy | | Đóng lượt đang mở |
 | `POST /auth/mo-khoa` | Đã đăng nhập | `{ maPin }` | Mở màn hình tự khóa bằng PIN của người thao tác |
@@ -2271,10 +2276,10 @@ Module `app/khach_hang/`. App khách dùng tiền tố `/app-khach`, token loạ
 
 | Form | Đường dẫn | Xử lý chính |
 | --- | --- | --- |
-| F1.8.1 Đăng ký, đăng nhập | `POST /app-khach/otp` `{ sdt, mucDich, datBanId? }`, `POST /app-khach/dang-ky`, `POST /app-khach/dang-nhap`, `POST /app-khach/quen-mat-khau`, `DELETE /app-khach/toi` | OTP 6 số, sống 5 phút, tối đa 5 lần thử, 3 mã mỗi 10 phút; lưu bản băm. Chưa có cổng SMS: `HIEN_MA_OTP=1` trả `maThu` để demo. Số điện thoại của tài khoản thu ngân tạo nhanh: đăng ký là kích hoạt, giữ điểm. Đồng ý điều khoản bắt buộc (NFR-10). Xóa tài khoản: xóa thông tin cá nhân, hủy điểm còn lại, voucher còn hạn hết hiệu lực |
+| F1.8.1 Đăng ký, đăng nhập | `POST /app-khach/otp` `{ sdt, mucDich, datBanId? }` (`mucDich`: `Đăng ký`, `Quên mật khẩu`, `Hủy đặt bàn`, `Tra cứu đặt bàn`), `POST /app-khach/dang-ky`, `POST /app-khach/dang-nhap`, `POST /app-khach/quen-mat-khau`, `DELETE /app-khach/toi` | OTP 6 số, sống 5 phút, tối đa 5 lần thử, 3 mã mỗi 10 phút; lưu bản băm. Chưa có cổng SMS: `HIEN_MA_OTP=1` trả `maThu` để demo. Số điện thoại của tài khoản thu ngân tạo nhanh: đăng ký là kích hoạt, giữ điểm. Đồng ý điều khoản bắt buộc (NFR-10). Xóa tài khoản: xóa thông tin cá nhân, hủy điểm còn lại, voucher còn hạn hết hiệu lực |
 | F1.8.2 Tài khoản của tôi | `GET /app-khach/toi`, `GET /app-khach/thong-bao` | Hạng, chi tiêu 12 tháng (QT-KQ-04: tổng phải trả − phí decor + trừ cọc − tiền hoàn đã duyệt), mức còn thiếu lên hạng, điểm, sổ điểm, hóa đơn, mã QR (= mã thành viên) |
 | F1.8.3 Ví voucher, đổi điểm | `GET /app-khach/voucher`, `POST /app-khach/doi-diem/{mauId}` | Đổi điểm: voucher nguồn `Đổi điểm`, sổ điểm `Đổi voucher`, trừ `diem_con_lai` theo hạn gần nhất trước |
-| F1.8.4 Đặt bàn online | `GET /app-khach/khu-vuc`, `POST /app-khach/dat-ban`, `GET /app-khach/dat-ban`, `POST /app-khach/dat-ban/tra-cuu` `{ sdt }`, `POST /app-khach/dat-ban/{id}/huy` | Trước ít nhất `PHUT_DAT_ONLINE_TOI_THIEU` phút; `Chờ xác nhận`, kênh `Web`; báo thu ngân phụ trách bàn hoặc quản lý ca (VIP). Không đăng nhập thì tra cứu bằng số điện thoại (từ 24 giờ trước trở đi, không trả tên và ghi chú) và hủy bằng OTP `Hủy đặt bàn` |
+| F1.8.4 Đặt bàn online | `GET /app-khach/khu-vuc`, `POST /app-khach/dat-ban`, `GET /app-khach/dat-ban`, `POST /app-khach/dat-ban/tra-cuu` `{ sdt, maOtp }`, `POST /app-khach/dat-ban/{id}/huy` | Trước ít nhất `PHUT_DAT_ONLINE_TOI_THIEU` phút; `Chờ xác nhận`, kênh `Web`; báo thu ngân phụ trách bàn hoặc quản lý ca (VIP). Không đăng nhập thì tra cứu bằng số điện thoại kèm OTP `Tra cứu đặt bàn` (S7, NFR-10; mã dùng lại được tới khi hết hạn 5 phút để xem lại sau khi hủy, chỉ cho đúng số đó; trả đặt bàn từ 24 giờ trước trở đi, không trả tên và ghi chú) và hủy bằng OTP `Hủy đặt bàn` |
 | F1.8.5 Gọi món QR, trang thực đơn | `GET /app-khach/thuc-don` (công khai: ảnh, mô tả, còn hay hết, danh sách bán chạy; không trả số phần còn), `GET /app-khach/ban/{maQr}`, `POST .../goi-mon`, `POST .../dong/{id}/huy`, `POST .../goi-thanh-toan`, `.../huy-goi-thanh-toan` | 7.13: bàn phải đang có order mở; dòng `Chờ xác nhận`, nguồn QR, giữ tồn, báo phục vụ khu. Khách tự hủy dòng còn chờ xác nhận. Gọi thanh toán là thông báo `Khách gọi thanh toán`; hủy yêu cầu đánh dấu `da_huy` |
 | F1.8.6 Hồ sơ khách | `GET /khach-hang?tuKhoa=&hangId=&lauChuaQuayLaiNgay=`, `GET /khach-hang/{id}`, `POST /khach-hang/{id}/khoa`, `.../mo-khoa` | Xem: chủ quán, quản lý ca (số điện thoại che một phần, NFR-10). Khóa: chủ quán |
 | F1.8.7 Chính sách điểm | `GET /hang-thanh-vien`, `GET/POST /chinh-sach-diem`, `PATCH /chinh-sach-diem/{id}`, `POST /chinh-sach-diem/{id}/ban-hanh` | Nháp kèm ngưỡng (ghi một lần, ngưỡng không xóa); ban hành từ hôm nay trở đi, bản đã ban hành không sửa |
