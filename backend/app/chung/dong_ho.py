@@ -66,6 +66,24 @@ def dat_moc(conn, gio_gia_lap: str | None) -> None:
     )
 
 
+def moc_tiep_tuc(conn, gio_gia_lap: str | None) -> str | None:
+    """Mốc giả lập khi khởi động: CSDL đang dùng dở thì chạy tiếp từ lúc tắt (mốc do ghi_moc lưu lại).
+
+    Quay về đúng GIO_GIA_LAP thì giờ lùi lại trước dữ liệu đã ghi, không đổi được người trực máy.
+    """
+    if not gio_gia_lap:
+        return None
+    moc = gia_tri(conn, "SELECT moc_gia_lap FROM dong_ho_he_thong WHERE id = 1 AND moc_thuc IS NOT NULL")
+    dau = viet(doc(gio_gia_lap))
+    return max(dau, cong_phut(moc, 1)) if moc and moc > dau else dau
+
+
+def ghi_moc(conn) -> None:
+    """Dời mốc giả lập về hiện tại, không đổi giờ đang chạy; gọi ở mỗi vòng việc nền."""
+    if gia_tri(conn, "SELECT moc_gia_lap FROM dong_ho_he_thong WHERE id = 1"):
+        dat_moc(conn, bay_gio(conn))
+
+
 def thong_tin(conn) -> dict:
     d = mot(conn, "SELECT moc_gia_lap, moc_thuc FROM dong_ho_he_thong WHERE id = 1")
     t = mot(conn, "SELECT bay_gio, ngay_kd FROM v_bay_gio")

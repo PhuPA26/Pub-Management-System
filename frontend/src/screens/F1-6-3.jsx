@@ -1,157 +1,47 @@
-import { CtxLine } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, CtxLine, Dai, Nut, Seg, Tag, Tai, The, Trang, Truong, useLam } from "../shell";
+import { gio } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-3.html */
-export const meta = { screen: "F1.6.3", time: "20:10" };
+export const meta = { screen: "F1.6.3", api: true };
 
 export default function ScreenF1_6_3() {
+  const [chon, setChon] = useState(null);
+  const q = useApi(async () => { const [ca, khu] = await Promise.all([http.get("/nhan-vien/dieu-chuyen/ca-hien-tai"), http.get("/khu-vuc")]); return { ...ca, khu }; }, [], 60);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Điều chuyển vai và khu vực trong ca</h1>
-          <p className="ctx">
-            <CtxLine extra="Chỉ ca đang diễn ra" />
-          </p>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split-r">
-          <div className="stack-lg">
-            <div className="tbl-wrap">
-              <table className="tbl">
-                <thead>
-                  <tr>
-                    <th>Nhân viên</th>
-                    <th>Vị trí</th>
-                    <th>Vai trong ca / khu vực hiện tại</th>
-                    <th>Từ</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="b">Đặng Thu Hằng</td>
-                    <td>Thu ngân</td>
-                    <td>
-                      <span className="tag s-brand nodot">Phụ trách bàn</span>
-                    </td>
-                    <td>16:00</td>
-                    <td className="num">
-                      <button className="btn btn-text btn-sm">Điều chuyển</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="b">Lê Thị Hoa</td>
-                    <td>Thu ngân</td>
-                    <td>
-                      <span className="tag s-brand nodot">Thanh toán</span>
-                    </td>
-                    <td>16:00</td>
-                    <td className="num">
-                      <button className="btn btn-text btn-sm">Điều chuyển</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="b">Trần Văn Nam</td>
-                    <td>Phục vụ</td>
-                    <td>Tầng 1</td>
-                    <td>16:00</td>
-                    <td className="num">
-                      <button className="btn btn-text btn-sm">Điều chuyển</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="b">Phạm Thu Trang</td>
-                    <td>Phục vụ</td>
-                    <td>Tầng 1</td>
-                    <td>16:00</td>
-                    <td className="num">
-                      <button className="btn btn-text btn-sm">Điều chuyển</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="b">Nguyễn Thị Mai</td>
-                    <td>Phục vụ</td>
-                    <td>Sân</td>
-                    <td>16:00</td>
-                    <td className="num">
-                      <button className="btn btn-text btn-sm">Điều chuyển</button>
-                    </td>
-                  </tr>
-                  <tr className="sel">
-                    <td className="b">
-                      Đinh Thu Hà
-                      <span className="sub">bán thời gian</span>
-                    </td>
-                    <td>Phục vụ</td>
-                    <td>Tầng 2</td>
-                    <td>16:00</td>
-                    <td className="num">
-                      <span className="tag s-warning">Đang sửa</span>
-                    </td>
-                  </tr>
-                  <tr className="off">
-                    <td colSpan="5" className="center sm">
-                      … 3 phục vụ ca B khác
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+    <Trang tieuDe="Điều chuyển vai và khu vực trong ca" tb={tb} ctx={<CtxLine extra="Chỉ ca đang diễn ra" />}>
+      <Tai q={q}>{(d) => {
+        const n = d.nhanVien.find((x) => x.phanCaId === chon);
+        return (
+          <div className="split-r">
+            <div className="stack-lg">
+              <Bang khoa="phanCaId" chon={chon} onChon={(x) => setChon(x.phanCaId)} ds={d.nhanVien} trong="Không có ca nào đang diễn ra." cot={[
+                { t: "Nhân viên", b: 1, r: (x) => <>{x.hoTen}{x.hinhThuc !== "Chính thức" && <span className="sub">{x.hinhThuc.toLowerCase()}</span>}</> }, { t: "Vị trí", r: (x) => x.viTri },
+                { t: "Vai trong ca, khu vực", r: (x) => (x.vaiHienTai ? <Tag mau="s-brand nodot">{x.vaiHienTai}</Tag> : x.khuVucHienTai ? x.khuVucHienTai.ten : "—") }, { t: "Từ", r: (x) => x.tu }, { t: "", num: 1, r: () => <Nut nho loai="text">Điều chuyển</Nut> },
+              ]} />
+              <The tieuDe="Đã điều chuyển trong ca"><Bang gon khoa={(x, i) => i} ds={d.daDieuChuyen} trong="Chưa có điều chuyển nào trong ca." cot={[{ t: "Lúc", r: (x) => gio(x.thoiDiem) }, { t: "Nhân viên", b: 1, r: (x) => x.hoTen }, { t: "Từ → sang", r: (x) => `${x.vaiCu || x.khuVucCu || "—"} → ${x.vaiMoi || x.khuVucMoi}` }, { t: "Lý do", sm: 1, r: (x) => x.lyDo }, { t: "Người duyệt", sm: 1, r: (x) => x.nguoi.hoTen }]} /></The>
             </div>
-            <div className="card">
-              <div className="card-h">
-                <h3>Đã điều chuyển trong ca</h3>
-              </div>
-              <div className="card-b">
-                <div className="empty" style={{ padding: "16px" }}>
-                  <p>Chưa có điều chuyển nào trong ca B.</p>
-                </div>
-              </div>
-            </div>
+            {n ? <Doi key={n.phanCaId + (n.vaiHienTai || "") + (n.khuVucHienTai ? n.khuVucHienTai.id : "")} n={n} khu={d.khu} lam={lam} busy={busy} onDong={() => setChon(null)} /> : <div className="card"><div className="card-b muted">Bấm một nhân viên để điều chuyển.</div></div>}
           </div>
-          <div className="card">
-            <div className="card-h">
-              <h3>Đinh Thu Hà · phục vụ</h3>
-            </div>
-            <div className="card-b stack">
-              <div className="field">
-                <label>Khu vực hiện tại</label>
-                <input className="input" style={{ background: "var(--bg)" }} defaultValue="Tầng 2" />
-              </div>
-              <div className="field">
-                <label>
-                  Khu vực mới <span className="req">*</span>
-                </label>
-                <div className="seg">
-                  <span>Tầng 1</span>
-                  <span className="on">Sân</span>
-                  <span>Tầng 2</span>
-                </div>
-              </div>
-              <div className="field">
-                <label>
-                  Hiệu lực từ <span className="req">*</span>
-                </label>
-                <div className="select">20:15</div>
-              </div>
-              <div className="field">
-                <label>
-                  Lý do <span className="req">*</span>
-                </label>
-                <textarea className="textarea" defaultValue="Tầng 2 chỉ còn 1 phòng có khách, sân đang đông" />
-              </div>
-              <p className="hint">
-                Từ 20:15, app của Hà chỉ hiện bàn khu Sân và nhận thông báo của sân. Phòng tầng 2 còn khách cần giao cho
-                người khác bằng một lần điều chuyển nữa, ví dụ thêm Tầng 2 cho Phạm Thu Trang.
-              </p>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-text">Hủy</button>
-              <button className="btn btn-primary">Lưu điều chuyển</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Doi({ n, khu, lam, busy, onDong }) {
+  const tn = !!n.vaiHienTai;
+  const [moi, setMoi] = useState(null);
+  const [lyDo, setLyDo] = useState("");
+  const ds = tn ? ["Phụ trách bàn", "Thanh toán", "Cả hai"].filter((v) => v !== n.vaiHienTai).map((v) => [v, v]) : khu.filter((k) => !n.khuVucHienTai || k.id !== n.khuVucHienTai.id).map((k) => [k.id, k.ten]);
+  return (
+    <The tieuDe={`${n.hoTen} · ${n.viTri.toLowerCase()}`} lop="card-b stack" chan={<><Nut loai="text" onClick={onDong}>Hủy</Nut><span className="grow" /><Nut loai="primary" disabled={busy || !moi || !lyDo.trim()} onClick={async () => { if (await lam(() => http.post("/nhan-vien/dieu-chuyen", { phanCaId: n.phanCaId, [tn ? "vaiMoi" : "khuVucMoiId"]: moi, lyDo: lyDo.trim() }), `Đã điều chuyển ${n.hoTen}`)) onDong(); }}>Lưu điều chuyển</Nut></>}>
+      <Truong nhan={tn ? "Vai hiện tại" : "Khu vực hiện tại"}><b>{tn ? n.vaiHienTai : n.khuVucHienTai ? n.khuVucHienTai.ten : "Chưa có"}</b></Truong>
+      <Truong nhan={tn ? "Vai mới" : "Khu vực mới"} bb><Seg gt={moi} onDoi={setMoi} ds={ds} /></Truong>
+      <Truong nhan="Lý do" bb><Dai gt={lyDo} onDoi={setLyDo} /></Truong>
+      <p className="hint">{tn ? "Có hiệu lực ngay. Mỗi ca chỉ một người phụ trách bàn: muốn đổi chéo thì chuyển người đang phụ trách bàn trước." : "Có hiệu lực ngay: ứng dụng của nhân viên chỉ nhận thông báo của khu mới."}</p>
+    </The>
   );
 }

@@ -1,340 +1,177 @@
-import { useState } from "react";
-import { Icon } from "../shell";
-import "./F1-0-2.css";
+import { useEffect, useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Chon, Chu, Cong, DanhSach, Hop, Icon, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Tich, Trang, Truong, XacNhan, Bang, useForm, useLam } from "../shell";
+import { ngay, ngayGio } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-0-2.html */
-export const meta = { screen: "F1.0.2", time: "10:20" };
+export const meta = { screen: "F1.0.2", api: true };
+
+const ICON_MAY = { "Thu ngân": "monitor", "Phục vụ": "tablet-smartphone", "Bếp": "chef-hat", "Quầy bar": "beer", Kho: "package", "Chấm công": "fingerprint" };
+const maVai = (t) => t.vaiTro.map((v) => v.ma);
 
 export default function ScreenF1_0_2() {
-  const [tab, setTab] = useState("ca-nhan");
-  const tabProps = (p) => ({ className: "tab" + (tab === p ? " on" : ""), onClick: () => setTab(p) });
+  const [tab, setTab] = useState("Cá nhân");
+  const [chon, setChon] = useState(null);
+  const [hop, setHop] = useState(null);
+  const q = useApi(() => http.get("/quan-tri/tai-khoan"), []);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Tài khoản và phân quyền</h1>
-          <p className="ctx">23 tài khoản cá nhân · 5 tài khoản máy của quán</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="user-plus" />
-            Tạo tài khoản cá nhân
-          </button>
-          <button className="btn btn-secondary">
-            <Icon name="monitor-smartphone" />
-            Thêm máy
-          </button>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="tabs" id="tabs" style={{ border: "0" }}>
-          <span {...tabProps("ca-nhan")}>
-            Tài khoản cá nhân <span className="n">23</span>
-          </span>
-          <span {...tabProps("may")}>
-            Máy của quán <span className="n">5</span>
-          </span>
-        </div>
-      </div>
-      <div className="content">
-        <section className={"pane" + (tab === "may" ? " on" : "")} id="p-may">
+    <Trang tieuDe="Tài khoản và phân quyền" tb={tb} ctx="Mỗi người một tài khoản cá nhân; máy đặt tại quán dùng tài khoản máy"
+      acts={tab === "Máy" ? <Nut icon="monitor-smartphone" onClick={() => setHop("thiet-bi")}>Thêm máy</Nut> : <Nut icon="user-plus" onClick={() => setHop("tao")}>Tạo tài khoản cá nhân</Nut>}
+      toolbar={q.data && <Tabs gt={tab} onDoi={(k) => { setTab(k); setChon(null); }} ds={["Cá nhân", "Máy"].map((l) => [l, l === "Máy" ? "Máy của quán" : "Tài khoản cá nhân", q.data.duLieu.filter((t) => t.loai === l).length])} />}>
+      <Tai q={q}>{(d) => {
+        const ds = d.duLieu.filter((t) => t.loai === tab);
+        const t = ds.find((x) => x.id === chon) || ds[0];
+        return (
           <div className="split">
-            <div className="list">
-              <div className="list-h">Máy đặt tại quán</div>
-              <div className="li on">
-                <div className="t1">
-                  <span>
-                    <Icon name="monitor" className="ic-sm" /> Máy thu ngân
-                  </span>
-                  <span className="tag s-success">Đang mở</span>
-                </div>
-                <div className="t2">may.thungan · 2 máy tại quầy · trực: Lê Thị Hoa</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  <span>
-                    <Icon name="tablet-smartphone" className="ic-sm" /> Máy phục vụ
-                  </span>
-                  <span className="tag s-success">Đang mở</span>
-                </div>
-                <div className="t2">may.phucvu · 6 máy tính bảng</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  <span>
-                    <Icon name="chef-hat" className="ic-sm" /> Máy bếp
-                  </span>
-                  <span className="tag s-success">Đang mở</span>
-                </div>
-                <div className="t2">may.bep · màn bếp nóng, bếp nướng</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  <span>
-                    <Icon name="beer" className="ic-sm" /> Máy quầy bar
-                  </span>
-                  <span className="tag s-success">Đang mở</span>
-                </div>
-                <div className="t2">may.bar · 1 màn tại quầy bar</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  <span>
-                    <Icon name="package" className="ic-sm" /> Máy kho
-                  </span>
-                  <span className="tag s-neutral">Đã khóa máy</span>
-                </div>
-                <div className="t2">may.kho · máy tính phòng kho</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  <span>
-                    <Icon name="fingerprint" className="ic-sm" /> Máy chấm công
-                  </span>
-                  <span className="tag s-success">Đang mở</span>
-                </div>
-                <div className="t2">may.chamcong · tại quầy thu ngân · không có người trực, nhân viên chấm bằng tài khoản cá nhân</div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-h">
-                <div>
-                  <h2>Máy thu ngân</h2>
-                  <div className="muted sm">Tài khoản máy may.thungan · dùng chung cho thu ngân trong ca</div>
-                </div>
-                <span className="tag s-success">Đang mở</span>
-              </div>
-              <div className="card-b">
-                <div className="fs">
-                  <div className="fs-t">Thiết bị được đăng nhập</div>
-                </div>
-                <div className="tbl-wrap">
-                  <table className="tbl compact">
-                    <thead>
-                      <tr>
-                        <th>Thiết bị</th>
-                        <th>Vị trí</th>
-                        <th>Đăng nhập gần nhất</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="b">QUAY-01</td>
-                        <td>Quầy thu ngân, xếp bàn</td>
-                        <td>14/11 15:52 · Đặng Thu Hằng</td>
-                        <td className="right">
-                          <button className="btn btn-text btn-sm">Gỡ máy</button>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="b">QUAY-02</td>
-                        <td>Quầy thu ngân, thanh toán</td>
-                        <td>14/11 15:50 · Lê Thị Hoa</td>
-                        <td className="right">
-                          <button className="btn btn-text btn-sm">Gỡ máy</button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p className="hint mt-2">
-                  Tài khoản máy chỉ đăng nhập được trên thiết bị đã gắn ở đây. Máy lạ cần chủ quán gắn thêm.
-                </p>
-                <div className="fs mt-6">
-                  <div className="fs-t">Chức năng của máy</div>
-                </div>
-                <div className="row wrap" style={{ gap: "8px" }}>
-                  <span className="chip">Sơ đồ bàn và xếp bàn</span>
-                  <span className="chip">Đặt bàn và danh sách chờ</span>
-                  <span className="chip">Chuyển, gộp, tách bàn</span>
-                  <span className="chip">Hóa đơn và thanh toán</span>
-                  <span className="chip">Tách hóa đơn</span>
-                  <span className="chip">Tra cứu, in lại hóa đơn</span>
-                  <span className="chip">Hoàn tiền</span>
-                  <span className="chip">Thu và hoàn cọc decor</span>
-                  <span className="chip">Chốt ca thu ngân</span>
-                </div>
-                <div className="fs mt-6">
-                  <div className="fs-t">Người được trực máy</div>
-                </div>
-                <div className="form-grid">
-                  <div className="field c6">
-                    <label>
-                      Vị trí được nhận máy <span className="req">*</span>
-                    </label>
-                    <div className="select">Thu ngân</div>
-                    <span className="hint">
-                      Chỉ người có lịch ca vị trí này trong ngày mới chọn được tên khi nhận máy.
-                    </span>
-                  </div>
-                  <div className="field c6">
-                    <label>Khi đổi người trực</label>
-                    <div className="select">Nhập mã PIN cá nhân 4 số</div>
-                    <span className="hint">Mỗi thao tác ghi theo người đang trực máy.</span>
-                  </div>
-                  <div className="field c6">
-                    <label>Tự khóa màn hình khi không thao tác</label>
-                    <div className="row">
-                      <input className="input num" style={{ width: "90px" }} defaultValue="15" />
-                      <span className="sm muted">phút</span>
-                    </div>
-                  </div>
-                  <div className="field c6">
-                    <label>Mật khẩu của máy</label>
-                    <div className="row">
-                      <input type="password" className="input grow" placeholder="••••••••" />
-                      <button className="btn btn-secondary">
-                        <Icon name="key-round" />
-                        Đặt lại
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <p className="hint mt-3">
-                  Trong ca B, người phụ trách bàn và người thanh toán là hai người khác nhau theo lịch ca; quyền xếp bàn
-                  đi theo người trực có vai phụ trách bàn.
-                </p>
-              </div>
-              <div className="card-f">
-                <button className="btn btn-danger-o">
-                  <Icon name="lock" />
-                  Khóa máy
-                </button>
-                <span className="grow" />
-                <button className="btn btn-text">Hủy thay đổi</button>
-                <button className="btn btn-primary">Lưu</button>
-              </div>
-            </div>
+            <DanhSach tieuDe={tab === "Máy" ? "Máy đặt tại quán" : "Tài khoản cá nhân"} chon={t && t.id} onChon={setChon} ds={ds.map((x) => ({
+              k: x.id,
+              t1: tab === "Máy" ? <span><Icon name={ICON_MAY[x.loaiMay]} className="ic-sm" /> Máy {x.loaiMay.toLowerCase()}</span> : x.nhanVien.hoTen,
+              t2: tab === "Máy" ? `${x.tenDangNhap} · ${x.thietBi.filter((m) => m.dangDung).length} thiết bị` : `${x.tenDangNhap} · ${x.nhanVien.viTri}`,
+              tag: x.trangThai === "Hoạt động" ? (tab === "Máy" ? null : <span className="cap muted">{x.vaiTro.map((v) => v.ten).join(", ")}</span>) : <Tag>{x.trangThai}</Tag>,
+            }))} />
+            {t && (tab === "Máy" ? <May key={t.id} t={t} lam={lam} busy={busy} setHop={setHop} /> : <CaNhan key={t.id} t={t} vaiTro={d.vaiTro} lam={lam} busy={busy} setHop={setHop} />)}
+            {hop === "tao" && <TaoTaiKhoan d={d} lam={lam} busy={busy} onDong={() => setHop(null)} onXong={setChon} />}
+            {hop === "thiet-bi" && <ThemThietBi may={d.duLieu.filter((x) => x.loai === "Máy")} dau={t} lam={lam} busy={busy} onDong={() => setHop(null)} />}
+            {hop === "dat-lai" && <DatLai t={t} lam={lam} busy={busy} onDong={() => setHop(null)} />}
+            {hop === "khoa" && <XacNhan tieuDe={"Khóa tài khoản " + t.tenDangNhap} moTa="Tài khoản bị khóa không đăng nhập được, phiên đang mở bị ngắt. Dữ liệu cũ giữ nguyên." lyDo nut="Khóa" nguyHiem busy={busy} onDong={() => setHop(null)}
+              onOk={(lyDo) => lam(() => http.post(`/quan-tri/tai-khoan/${t.id}/khoa`, { lyDo }), "Đã khóa " + t.tenDangNhap)} />}
           </div>
-        </section>
-        <section className={"pane" + (tab === "ca-nhan" ? " on" : "")} id="p-ca-nhan">
-          <div className="split">
-            <div className="list">
-              <div className="list-h">Tài khoản cá nhân</div>
-              <div className="li">
-                <div className="t1">
-                  Phạm Quốc Hưng <span className="tag s-brand">Chủ quán</span>
-                </div>
-                <div className="t2">hung.pq</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  Đỗ Minh Tuấn <span className="tag s-info">Quản lý ca</span>
-                </div>
-                <div className="t2">tuan.dm</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  Bùi Thanh Sơn <span className="tag s-info">Quản lý ca</span>
-                </div>
-                <div className="t2">son.bt</div>
-              </div>
-              <div className="li on">
-                <div className="t1">
-                  Trần Văn Nam <span className="tag s-neutral">Nhân viên</span>
-                </div>
-                <div className="t2">nam.tv · Phục vụ</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  Lê Thị Hoa <span className="tag s-neutral">Nhân viên</span>
-                </div>
-                <div className="t2">hoa.lt · Thu ngân</div>
-              </div>
-              <div className="li">
-                <div className="t1">
-                  Hoàng Văn Bình <span className="tag s-neutral">Nhân viên</span>
-                </div>
-                <div className="t2">binh.hv · Bếp trưởng</div>
-              </div>
-              <div className="li">
-                <div className="t1 muted">
-                  Phạm Văn Đức <span className="tag s-danger">Đã khóa</span>
-                </div>
-                <div className="t2">duc.pv · nghỉ việc từ 31/10/2026</div>
-              </div>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function NutKhoa({ t, lam, busy, setHop }) {
+  return t.trangThai === "Hoạt động"
+    ? <Nut icon="lock" loai="danger-o" onClick={() => setHop("khoa")}>Khóa {t.loai === "Máy" ? "máy" : "tài khoản"}</Nut>
+    : <Nut icon="lock-open" disabled={busy} onClick={() => lam(() => http.post(`/quan-tri/tai-khoan/${t.id}/mo-khoa`), "Đã mở khóa " + t.tenDangNhap)}>Mở khóa</Nut>;
+}
+
+function CaNhan({ t, vaiTro, lam, busy, setHop }) {
+  const [vai, setVai] = useState(maVai(t));
+  const [bt, setBt] = useState(t.quyenBepTruong);
+  const doi = vai.slice().sort().join() !== maVai(t).sort().join() || bt !== t.quyenBepTruong;
+  return (
+    <The tieuDe={t.nhanVien.hoTen} phu={`Hồ sơ ${t.nhanVien.ma} · ${t.nhanVien.viTri} · ${t.nhanVien.trangThai}`} tag={<Tag>{t.trangThai}</Tag>}
+      chan={<>
+        <NutKhoa t={t} lam={lam} busy={busy} setHop={setHop} />
+        <Nut icon="key-round" onClick={() => setHop("dat-lai")}>Đặt lại mật khẩu, PIN</Nut>
+        <span className="grow" />
+        <Nut loai="primary" disabled={busy || !doi || !vai.length} onClick={() => lam(() => http.put(`/quan-tri/tai-khoan/${t.id}/vai-tro`, { vaiTro: vai, quyenBepTruong: bt }), "Đã lưu vai trò của " + t.nhanVien.hoTen)}>Lưu vai trò</Nut>
+      </>}>
+      <dl className="kv">
+        <dt>Tên đăng nhập</dt><dd>{t.tenDangNhap}</dd>
+        <dt>Mã PIN trực máy</dt><dd>{t.daDatPin ? "Đã đặt" : "Chưa đặt"}</dd>
+        <dt>Đăng nhập gần nhất</dt><dd>{t.lanDangNhapCuoi ? ngayGio(t.lanDangNhapCuoi) : "Chưa đăng nhập"}</dd>
+      </dl>
+      <div className="fs mt-6"><div className="fs-t">Vai trò</div></div>
+      <div className="checklist">
+        {vaiTro.map((v) => {
+          const cap = t.vaiTro.find((x) => x.ma === v.ma);
+          return (
+            <div className="ci" key={v.ma}>
+              <Tich gt={vai.includes(v.ma)} onDoi={(b) => { setVai((x) => (b ? [...x, v.ma] : x.filter((m) => m !== v.ma))); if (v.ma === "BEP_BAR" && !b) setBt(false); }}><b>{v.ten}</b> · {v.heThongCon}</Tich>
+              <span className="grow" />
+              <span className="cap muted">{cap ? "cấp " + ngay(cap.ngayCap) : ""}{v.gioiHanCa ? " · chỉ trong ca" : ""}</span>
             </div>
-            <div className="card">
-              <div className="card-h">
-                <div>
-                  <h2>Trần Văn Nam</h2>
-                  <div className="muted sm">Hồ sơ NV-011 · Phục vụ · vào làm 15/06/2024</div>
-                </div>
-                <span className="tag s-success">Hoạt động</span>
-              </div>
-              <div className="card-b">
-                <div className="form-grid">
-                  <div className="field c4">
-                    <label>
-                      Tên đăng nhập <span className="req">*</span>
-                    </label>
-                    <input className="input" defaultValue="nam.tv" />
-                  </div>
-                  <div className="field c4">
-                    <label>
-                      Loại tài khoản <span className="req">*</span>
-                    </label>
-                    <div className="seg">
-                      <span className="on">Nhân viên</span>
-                      <span>Quản lý ca</span>
-                      <span>Chủ quán</span>
-                    </div>
-                  </div>
-                  <div className="field c4">
-                    <label>Mã PIN trực máy</label>
-                    <input type="password" className="input" placeholder="••••" />
-                    <span className="hint">Dùng khi nhận máy của quán</span>
-                  </div>
-                </div>
-                <div className="fs mt-6">
-                  <div className="fs-t">Tài khoản nhân viên được xem</div>
-                </div>
-                <div className="checklist">
-                  <div className="ci">
-                    <span className="check on" />
-                    <span className="grow">Lịch làm đã công bố, xin đổi ca, đăng ký ca tuần sau</span>
-                  </div>
-                  <div className="ci">
-                    <span className="check on" />
-                    <span className="grow">Giờ công, lỗi đang ghi nhận (đi muộn, về sớm, quên chấm, hủy món)</span>
-                  </div>
-                  <div className="ci">
-                    <span className="check on" />
-                    <span className="grow">Chấm công trên máy chấm công tại quầy</span>
-                  </div>
-                </div>
-                <div className="fs mt-6">
-                  <div className="fs-t">Máy của quán được nhận</div>
-                </div>
-                <div className="row wrap" style={{ gap: "8px" }}>
-                  <span className="chip on">Máy phục vụ</span>
-                  <span className="chip">Máy thu ngân</span>
-                  <span className="chip">Máy bếp</span>
-                  <span className="chip">Máy quầy bar</span>
-                  <span className="chip">Máy kho</span>
-                  <span className="chip">Máy chấm công</span>
-                </div>
-                <p className="hint mt-2">
-                  Lấy theo vị trí trong hồ sơ; điều chuyển trong ca do quản lý ca làm trên lịch ca.
-                </p>
-              </div>
-              <div className="card-f">
-                <button className="btn btn-danger-o">
-                  <Icon name="lock" />
-                  Khóa tài khoản
-                </button>
-                <button className="btn btn-secondary">
-                  <Icon name="key-round" />
-                  Đặt lại mật khẩu
-                </button>
-                <span className="grow" />
-                <button className="btn btn-primary">Lưu tài khoản</button>
-              </div>
-            </div>
-          </div>
-        </section>
+          );
+        })}
+        <div className="ci"><Tich gt={bt} disabled={!vai.includes("BEP_BAR")} onDoi={setBt}>Quyền bếp trưởng (đề xuất định mức, thời gian chuẩn)</Tich></div>
       </div>
-    </>
+      <p className="hint mt-3">Chức năng của máy dùng chung đi theo loại máy và vị trí của người đang trực, không cấp ở đây.</p>
+    </The>
+  );
+}
+
+function May({ t, lam, busy, setHop }) {
+  const vt = useApi(() => http.get("/nhan-vien/vi-tri"), []);
+  const khongKhoa = ["Bếp", "Quầy bar"].includes(t.loaiMay), khongTruc = t.loaiMay === "Chấm công";
+  const [f, dat] = useForm({ phutTuKhoa: t.phutTuKhoa, cachDoiNguoiTruc: t.cachDoiNguoiTruc, viTri: (t.viTriNhanMay || []).map((v) => v.id) });
+  const luu = () => lam(() => http.patch(`/quan-tri/tai-khoan-may/${t.id}`, {
+    ...(khongKhoa || khongTruc ? {} : { phutTuKhoa: f.phutTuKhoa }),
+    ...(khongTruc ? {} : { cachDoiNguoiTruc: f.cachDoiNguoiTruc, viTriNhanMay: f.viTri }),
+  }), "Đã lưu máy " + t.tenDangNhap);
+  return (
+    <The tieuDe={"Máy " + t.loaiMay.toLowerCase()} phu={`Tài khoản máy ${t.tenDangNhap} · dùng chung trong ca`} tag={<Tag>{t.trangThai}</Tag>}
+      chan={<>
+        <NutKhoa t={t} lam={lam} busy={busy} setHop={setHop} />
+        <Nut icon="key-round" onClick={() => setHop("dat-lai")}>Đặt lại mật khẩu máy</Nut>
+        <span className="grow" />
+        {!khongTruc && <Nut loai="primary" disabled={busy || !f.viTri.length} onClick={luu}>Lưu</Nut>}
+      </>}>
+      <div className="fs"><div className="fs-t">Thiết bị được đăng nhập</div></div>
+      <Bang gon ds={t.thietBi} trong="Chưa gắn thiết bị nào." cot={[
+        { t: "Mã", b: 1, r: (x) => x.ma },
+        { t: "Tên thiết bị", r: (x) => x.ten },
+        { t: "Mã định danh", r: (x) => x.maDinhDanh },
+        { t: "Được dùng", r: (x) => <Cong nhan={"Dùng " + x.ma} gt={x.dangDung} disabled={busy} onDoi={(v) => lam(() => http.patch(`/quan-tri/thiet-bi/${x.id}`, { dangDung: v }), v ? `Đã cho ${x.ten} đăng nhập` : `Đã gỡ ${x.ten}`)} /> },
+      ]} />
+      <p className="hint mt-2">Tài khoản máy chỉ đăng nhập được trên thiết bị đã gắn ở đây. Lần đầu mở máy phải nhập mã định danh.</p>
+      {!khongTruc && (
+        <>
+          <div className="fs mt-6"><div className="fs-t">Người được trực máy</div></div>
+          <div className="row wrap" style={{ gap: 12 }}>
+            {(vt.data || []).map((v) => <Tich key={v.id} gt={f.viTri.includes(v.id)} onDoi={(b) => dat("viTri")(b ? [...f.viTri, v.id] : f.viTri.filter((x) => x !== v.id))}>{v.ten}</Tich>)}
+          </div>
+          <div className="form-grid mt-4">
+            <Truong nhan="Khi đổi người trực" c={6}><Chon gt={f.cachDoiNguoiTruc} onDoi={dat("cachDoiNguoiTruc")} ds={[["PIN cá nhân", "Nhập mã PIN cá nhân"], ["Mật khẩu cá nhân", "Nhập mật khẩu cá nhân"]]} /></Truong>
+            {!khongKhoa && <Truong nhan="Tự khóa màn hình khi không thao tác" c={6}><span className="row"><SoLuong gt={f.phutTuKhoa} onDoi={dat("phutTuKhoa")} /><span className="sm muted">phút</span></span></Truong>}
+          </div>
+        </>
+      )}
+      {khongTruc && <div className="mt-4"><Nhac>Máy chấm công không có người trực; nhân viên chấm bằng tài khoản cá nhân.</Nhac></div>}
+    </The>
+  );
+}
+
+function TaoTaiKhoan({ d, lam, busy, onDong, onXong }) {
+  const nv = useApi(() => http.get("/nhan-vien/ho-so", { soDong: 200 }), []);
+  const [f, dat] = useForm({ nhanVienId: null, tenDangNhap: "", matKhauTam: "", maPinTam: "", vaiTro: [], quyenBepTruong: false });
+  const chuaCo = (nv.data ? nv.data.duLieu : []).filter((n) => !n.taiKhoan && n.trangThai !== "Đã nghỉ");
+  return (
+    <Hop tieuDe="Tạo tài khoản cá nhân" nut="Tạo tài khoản" busy={busy} onDong={onDong} khoa={!f.nhanVienId || f.matKhauTam.length < 8 || !f.vaiTro.length}
+      onOk={async () => {
+        const r = await lam(() => http.post("/quan-tri/tai-khoan", { ...f, tenDangNhap: f.tenDangNhap.trim() || null, maPinTam: f.maPinTam || null }), (x) => "Đã tạo tài khoản " + x.tenDangNhap);
+        if (r) onXong(r.id);
+        return r;
+      }}>
+      <Truong nhan="Nhân viên" bb goi={nv.data && !chuaCo.length ? "Mọi nhân viên đang làm đã có tài khoản. Thêm hồ sơ ở màn Hồ sơ nhân viên trước." : null}>
+        <Chon gt={f.nhanVienId} onDoi={dat("nhanVienId")} ds={chuaCo.map((n) => [n.id, `${n.ma} · ${n.hoTen} · ${n.viTri.ten}`])} /></Truong>
+      <Truong nhan="Tên đăng nhập" goi="Để trống thì lấy mã nhân viên"><Chu gt={f.tenDangNhap} onDoi={dat("tenDangNhap")} autoComplete="off" /></Truong>
+      <div className="form-grid">
+        <Truong nhan="Mật khẩu tạm" bb c={6} goi="Ít nhất 8 ký tự"><Chu type="password" autoComplete="new-password" gt={f.matKhauTam} onDoi={dat("matKhauTam")} /></Truong>
+        <Truong nhan="Mã PIN tạm" c={6} goi="4–6 chữ số"><Chu type="password" autoComplete="new-password" inputMode="numeric" maxLength={6} gt={f.maPinTam} onDoi={(v) => dat("maPinTam")(v.replace(/\D/g, ""))} /></Truong>
+      </div>
+      <Truong nhan="Vai trò" bb>{d.vaiTro.map((v) => <Tich key={v.ma} gt={f.vaiTro.includes(v.ma)} onDoi={(b) => dat("vaiTro")(b ? [...f.vaiTro, v.ma] : f.vaiTro.filter((x) => x !== v.ma))}>{v.ten}</Tich>)}</Truong>
+      {f.vaiTro.includes("BEP_BAR") && <Tich gt={f.quyenBepTruong} onDoi={dat("quyenBepTruong")}>Quyền bếp trưởng</Tich>}
+    </Hop>
+  );
+}
+
+function ThemThietBi({ may, dau, lam, busy, onDong }) {
+  const [f, dat] = useForm({ ma: "", ten: "", maDinhDanh: "", taiKhoanId: dau && dau.loai === "Máy" ? dau.id : null });
+  return (
+    <Hop tieuDe="Gắn thêm máy" nut="Gắn máy" busy={busy} onDong={onDong} khoa={!f.ma.trim() || !f.ten.trim() || !f.maDinhDanh.trim() || !f.taiKhoanId}
+      onOk={() => lam(() => http.post("/quan-tri/thiet-bi", f), "Đã gắn " + f.ten)}>
+      <Truong nhan="Loại máy" bb><Chon gt={f.taiKhoanId} onDoi={dat("taiKhoanId")} ds={may.map((m) => [m.id, "Máy " + m.loaiMay.toLowerCase()])} /></Truong>
+      <div className="form-grid">
+        <Truong nhan="Mã thiết bị" bb c={4}><Chu gt={f.ma} onDoi={dat("ma")} placeholder="TB12" /></Truong>
+        <Truong nhan="Tên, vị trí đặt" bb c={8}><Chu gt={f.ten} onDoi={dat("ten")} placeholder="Máy POS quầy 2" /></Truong>
+      </div>
+      <Truong nhan="Mã định danh" bb goi="Nhập đúng mã này ở lần mở máy đầu tiên trên thiết bị"><Chu gt={f.maDinhDanh} onDoi={dat("maDinhDanh")} placeholder="DEV-POS-02" /></Truong>
+    </Hop>
+  );
+}
+
+function DatLai({ t, lam, busy, onDong }) {
+  const [f, dat] = useForm({ mk: "", pin: "" });
+  return (
+    <Hop tieuDe={"Đặt lại cho " + t.tenDangNhap} nut="Đặt lại" busy={busy} onDong={onDong} khoa={!f.mk && !f.pin}
+      onOk={() => lam(() => http.post(`/quan-tri/tai-khoan/${t.id}/dat-lai`, { matKhauMoi: f.mk || null, maPinMoi: f.pin || null }), "Đã đặt lại cho " + t.tenDangNhap)}>
+      <Truong nhan="Mật khẩu mới" goi="Ít nhất 8 ký tự; để trống nếu không đổi"><Chu type="password" autoComplete="new-password" gt={f.mk} onDoi={dat("mk")} /></Truong>
+      {t.loai !== "Máy" && <Truong nhan="Mã PIN mới" goi="4–6 chữ số; để trống nếu không đổi"><Chu type="password" autoComplete="new-password" inputMode="numeric" maxLength={6} gt={f.pin} onDoi={(v) => dat("pin")(v.replace(/\D/g, ""))} /></Truong>}
+    </Hop>
   );
 }

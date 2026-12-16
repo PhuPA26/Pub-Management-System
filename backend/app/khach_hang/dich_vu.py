@@ -326,6 +326,15 @@ def dat_ban_online(conn, khach_id: int | None, d: dict) -> int:
     return id_
 
 
+def tra_cuu_dat_ban(conn, sdt: str) -> list[dict]:
+    from app.ban.dich_vu_dat_ban import chi_tiet
+    giu = ("id", "soPhieu", "loaiBan", "soKhach", "gioHen", "ban", "trangThai", "lyDoTuChoi", "goiDecorMongMuonId")
+    ds = [chi_tiet(conn, r["id"]) for r in nhieu(
+        conn, "SELECT id FROM dat_ban WHERE sdt_khach = ? AND gio_hen >= ? ORDER BY gio_hen",
+        (chuan_sdt(sdt), dong_ho.cong_phut(dong_ho.bay_gio(conn), -24 * 60)))]
+    return [{**{k: d[k] for k in giu}, "coDecor": bool(d["yeuCauDecor"])} for d in ds]
+
+
 def dat_ban_cua_toi(conn, khach_id: int) -> list[dict]:
     from app.ban.dich_vu_dat_ban import chi_tiet
     return [chi_tiet(conn, r["id"]) for r in nhieu(conn, "SELECT id FROM dat_ban WHERE tai_khoan_khach_id = ? ORDER BY gio_hen DESC",
@@ -355,6 +364,23 @@ def ban_qr(conn, ma_qr: str) -> tuple[dict, dict | None]:
         raise khong_tim_thay("bàn (mã QR không hợp lệ)")
     o = mot(conn, "SELECT o.* FROM v_ban_dang_mo m JOIN don_goi_mon o ON o.id = m.don_goi_mon_id WHERE m.ban_id = ?", (b["id"],))
     return b, o
+
+
+def thuc_don_khach(conn) -> dict:
+    """Thực đơn khách xem: thêm ảnh, mô tả và lý do bán chạy; bỏ số phần còn lại, chỉ báo còn hay hết."""
+    from app.goi_mon.dich_vu import thuc_don
+    them_ = {r["id"]: r for r in nhieu(conn, "SELECT id, hinh_anh, mo_ta FROM mon")}
+    ban_chay = {r["mon_id"]: r for r in nhieu(conn, "SELECT * FROM v_ban_chay_hien_hanh")}
+    nhom = [{"nhom": n["nhom"], "loai": n["loai"], "mon": [
+        {"id": m["id"], "ten": m["ten"], "donViBan": m["donViBan"], "gia": m["gia"], "anh": them_[m["id"]]["hinh_anh"],
+         "moTa": them_[m["id"]]["mo_ta"], "conBan": m["trangThai"] == "Đang bán" and m["soPhanConBan"] != 0,
+         "banChay": ban_chay[m["id"]]["ly_do_hien_thi"] if m["id"] in ban_chay else None}
+        for m in n["mon"] if m["trangThai"] in ("Đang bán", "Tạm ngưng") and m["gia"] is not None]} for n in thuc_don(conn)]
+    tat_ca = {m["id"]: m for n in nhom for m in n["mon"]}
+    return {"nhom": [n for n in nhom if n["mon"]],
+            "banChay": [{**tat_ca[r["mon_id"]], "loaiNhom": r["loai_nhom"], "thuHang": r["thu_hang"]}
+                        for r in sorted(ban_chay.values(), key=lambda r: (r["loai_nhom"] != "Món ăn", r["thu_hang"]))
+                        if r["mon_id"] in tat_ca]}
 
 
 def trang_ban_qr(conn, ma_qr: str) -> dict:
@@ -501,7 +527,7 @@ def _khach_cua_dot(conn, dot: dict) -> list[dict]:
         dk.append("h.thu_tu >= (SELECT thu_tu FROM hang_thanh_vien WHERE id = ?)"); ts.append(dot["dk_hang_tu_id"])
     if dot["dk_khong_ghe_tu"]:
         dk.append("(k.lan_ghe_gan_nhat IS NULL OR k.lan_ghe_gan_nhat < ?)"); ts.append(dot["dk_khong_ghe_tu"])
-    ds = nhieu(conn, "SELECT k.id, k.ma_thanh_vien, k.ho_ten, h.ten AS hang, k.lan_ghe_gan_nhat FROM tai_khoan_khach k"
+    ds = nhieu(conn, "SELECT k.id, k.ma_thanh_vien, k.sdt, k.ho_ten, h.ten AS hang, k.lan_ghe_gan_nhat FROM tai_khoan_khach k"
                      " JOIN hang_thanh_vien h ON h.id = k.hang_thanh_vien_id WHERE " + " AND ".join(dk) + " ORDER BY k.id", ts)
     if dot["dk_chi_tieu_tu"]:
         ds = [k for k in ds if chi_tieu_12_thang(conn, k["id"]) >= dot["dk_chi_tieu_tu"]]
@@ -517,8 +543,8 @@ def dot_phat(conn, id_: int | None = None) -> list[dict]:
              "hanDung": d["han_dung"], "loiNhan": d["loi_nhan"], "trangThai": d["trang_thai"],
              "thoiDiemPhat": d["thoi_diem_phat"], "soKhachNhan": d["so_khach_nhan"]}
         if d["trang_thai"] == "Nháp":
-            x["khachDuKien"] = [{"id": k["id"], "maThanhVien": k["ma_thanh_vien"], "hoTen": k["ho_ten"], "hang": k["hang"],
-                                 "lanGheGanNhat": k["lan_ghe_gan_nhat"]} for k in _khach_cua_dot(conn, d)]
+            x["khachDuKien"] = [{"id": k["id"], "maThanhVien": k["ma_thanh_vien"], "sdt": k["sdt"], "hoTen": k["ho_ten"],
+                                 "hang": k["hang"], "chiTieu12Thang": chi_tieu_12_thang(conn, k["id"]), "lanGheGanNhat": k["lan_ghe_gan_nhat"]} for k in _khach_cua_dot(conn, d)]
         else:
             x["khachNhan"] = [{"id": r["tai_khoan_khach_id"], "hoTen": r["ho_ten"], "maVoucher": r["ma_voucher"]} for r in nhieu(
                 conn, "SELECT x.tai_khoan_khach_id, k.ho_ten, v.ma_voucher FROM dong_dot_phat x JOIN tai_khoan_khach k"
@@ -546,7 +572,20 @@ def ghi_dot_phat(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
     return id_
 
 
-def phat_dot(conn, ng: NguoiGoi, id_: int) -> int:
+def _khach_chon(conn, khach_ids: list[int]) -> list[dict]:
+    """Khách do chủ quán chọn đích danh: bớt khỏi danh sách lọc hoặc thêm bằng số điện thoại (QT-KQ-05)."""
+    ds = []
+    for kid in dict.fromkeys(khach_ids):
+        k = mot(conn, "SELECT id, ho_ten, ma_thanh_vien, trang_thai FROM tai_khoan_khach WHERE id = ?", (kid,))
+        if k is None:
+            raise khong_tim_thay("khách hàng")
+        if k["trang_thai"] != "Hoạt động":
+            raise vi_pham("QT-KQ-05", f"{k['ho_ten'] or k['ma_thanh_vien']}: tài khoản {k['trang_thai'].lower()}, không nhận voucher")
+        ds.append(k)
+    return ds
+
+
+def phat_dot(conn, ng: NguoiGoi, id_: int, khach_ids: list[int] | None = None) -> int:
     d = mot(conn, "SELECT * FROM dot_phat_voucher WHERE id = ?", (id_,))
     if d is None:
         raise khong_tim_thay("đợt phát voucher")
@@ -556,9 +595,9 @@ def phat_dot(conn, ng: NguoiGoi, id_: int) -> int:
         bay_gio = dong_ho.bay_gio(conn)
         if d["han_dung"] < bay_gio[:10]:
             raise vi_pham("F1.8.9", "Hạn dùng của đợt đã qua")
-        khach = _khach_cua_dot(conn, d)
+        khach = _khach_cua_dot(conn, d) if khach_ids is None else _khach_chon(conn, khach_ids)
         if not khach:
-            raise vi_pham("F1.8.9", "Không có khách thỏa điều kiện")
+            raise vi_pham("F1.8.9", "Không có khách thỏa điều kiện" if khach_ids is None else "Chọn ít nhất một khách")
         conn.execute("UPDATE dot_phat_voucher SET trang_thai = 'Đã phát', thoi_diem_phat = ? WHERE id = ?", (bay_gio, id_))
         mau = mot(conn, "SELECT * FROM mau_voucher WHERE id = ?", (d["mau_voucher_id"],))
         for k in khach:
@@ -566,7 +605,7 @@ def phat_dot(conn, ng: NguoiGoi, id_: int) -> int:
             them(conn, "dong_dot_phat", {"dot_phat_voucher_id": id_, "tai_khoan_khach_id": k["id"], "voucher_id": v,
                                          "da_gui_thong_bao": 1})
             gui_thong_bao_khach(conn, k["id"], "Voucher mới", d["loi_nhan"] or f"Bạn nhận voucher {mau['ten']}", "voucher", v)
-        nhat_ky.ghi(conn, ng, "dot_phat_voucher", id_, "Phát", moi={"soKhach": len(khach)})
+        nhat_ky.ghi(conn, ng, "dot_phat_voucher", id_, "Phát", moi={"soKhach": len(khach), "chonDichDanh": khach_ids is not None})
     return len(khach)
 
 

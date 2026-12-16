@@ -1,196 +1,54 @@
-import { Icon, useScreen } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, DanhSach, Nhac, Nut, Tag, Tai, The, Tim, Trang, XacNhan, useCham, useLam, useScreen } from "../shell";
+import { moTaVoucher } from "../shell/khach";
+import { ngay, so, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-6.html */
-export const meta = { screen: "F1.8.6", day: "Chủ nhật 15/11/2026", time: "10:00" };
+export const meta = { screen: "F1.8.6", api: true };
 
 export default function ScreenF1_8_6() {
   const { role } = useScreen();
+  const [tim, setTim] = useState("");
+  const [hang, setHang] = useState("");
+  const [chon, setChon] = useState(null);
+  const tk = useCham(tim).trim();
+  const h = useApi(() => http.get("/hang-thanh-vien"), []);
+  const q = useApi(() => http.get("/khach-hang", { tuKhoa: tk, hangId: typeof hang === "number" ? hang : "", lauChuaQuayLaiNgay: hang === "lau" ? 60 : "", soDong: 200 }), [tk, hang]);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Hồ sơ khách hàng</h1>
-          <p className="ctx">Chủ quán thao tác; quản lý ca chỉ xem</p>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="search">
-          <Icon name="search" />
-          <input className="input" defaultValue="0912" />
-        </div>
-        <div className="chips">
-          <span className="chip on">Mọi hạng</span>
-          <span className="chip">Thành viên</span>
-          <span className="chip">Bạc</span>
-          <span className="chip">Vàng</span>
-          <span className="chip">Chưa kích hoạt</span>
-        </div>
-      </div>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="list-h">3 khách khớp "0912"</div>
-            <div className="li on">
-              <div className="t1">
-                Nguyễn Quang Huy <span className="tag s-brand">Bạc</span>
-              </div>
-              <div className="t2">0912 345 678 · ghé 14/11</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                Phạm Thị Thu <span className="tag s-neutral">Thành viên</span>
-              </div>
-              <div className="t2">0912 008 315 · ghé 02/11</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                0912 771 204 <span className="tag s-warning">Chưa kích hoạt</span>
-              </div>
-              <div className="t2">Thu ngân tạo nhanh 13/11 · 31 điểm</div>
-            </div>
+    <Trang tieuDe="Hồ sơ khách hàng" tb={tb} ctx="Chủ quán thao tác; quản lý ca chỉ xem"
+      toolbar={<><Tim gt={tim} onDoi={setTim} goiY="Tìm số điện thoại, tên, mã thành viên" /><Chips gt={hang} onDoi={setHang} ds={[["", "Mọi hạng"], ...(h.data || []).map((x) => [x.id, x.ten]), ["lau", "Trên 60 ngày chưa ghé"]]} /></>}>
+      <Tai q={q}>{(d) => {
+        const k = d.duLieu.find((x) => x.id === chon) || d.duLieu[0];
+        return <div className="split"><DanhSach tieuDe={`${d.tongSo} khách`} chon={k && k.id} onChon={setChon} trong="Không có khách nào." ds={d.duLieu.map((x) => ({ k: x.id, t1: x.hoTen || x.sdt, tag: x.trangThai === "Hoạt động" ? <Tag mau={x.hang.laKhachQuen ? "s-brand" : "s-neutral"}>{x.hang.ten}</Tag> : <Tag>{x.trangThai}</Tag>, t2: `${x.sdt} · ${x.lanGheGanNhat ? "ghé " + ngay(x.lanGheGanNhat) : "chưa ghé lần nào"}` }))} />
+          {k ? <HoSo key={k.id + k.trangThai} id={k.id} cq={role === "chuquan"} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Không có khách nào.</div></div>}</div>;
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function HoSo({ id, cq, lam, busy }) {
+  const q = useApi(() => http.get("/khach-hang/" + id), [id]);
+  const [hop, setHop] = useState(false);
+  return (
+    <Tai q={q}>{(k) => {
+      const khoa = k.trangThai === "Đã khóa";
+      const M = ([a, b, c]) => <div className="kpi" style={{ padding: 0 }} key={a}><div className="k">{a}</div><div className="v">{b}</div><div className="d muted">{c}</div></div>;
+      return (
+        <div className="stack-lg">
+          <div className="card"><div className="card-h"><div><h2>{k.hoTen || "Chưa có tên"}</h2><div className="sm muted">{k.sdt} · {k.maThanhVien}{k.ngaySinh ? " · sinh " + ngay(k.ngaySinh) : ""} · {k.kenhTao.toLowerCase()} {ngay(k.ngayDangKy)}</div></div>
+            <div className="row"><Tag>{k.trangThai}</Tag>{cq && (khoa ? <Nut nho icon="lock-open" disabled={busy} onClick={() => lam(() => http.post(`/khach-hang/${id}/mo-khoa`), "Đã mở khóa tài khoản")}>Mở khóa</Nut> : <Nut nho loai="danger-o" icon="lock" onClick={() => setHop(true)}>Khóa tài khoản</Nut>)}</div></div>
+            <div className="card-b grid g4">{[["Hạng", k.hang.ten, k.hang.laKhachQuen ? "Khách quen" : ""], ["Chi tiêu 12 tháng", so(k.chiTieu12Thang), k.lenHang ? `Còn ${so(k.lenHang.conThieu)} để lên ${k.lenHang.hang}` : ""], ["Điểm", so(k.diemHienCo), ""], ["Hóa đơn", k.hoaDon.length, k.lanGheGanNhat ? "Gần nhất " + ngay(k.lanGheGanNhat) : ""]].map(M)}</div></div>
+          {k.trangThai === "Chưa kích hoạt" && <Nhac loai="warning">Tài khoản do thu ngân tạo nhanh. Khách đăng ký trên web bằng số này thì dùng được điểm và voucher.</Nhac>}
+          <div className="grid g2">
+            <The tieuDe="Sổ điểm"><Bang gon khoa={(x, i) => i} ds={k.soDiem} trong="Chưa có giao dịch điểm." cot={[{ t: "Ngày", r: (x) => ngay(x.thoiDiem) }, { t: "Nội dung", r: (x) => x.loai }, { t: "Điểm", num: 1, r: (x) => <span className={x.soDiem > 0 ? "success-t" : "danger-t"}>{x.soDiem > 0 ? "+" : "−"}{so(Math.abs(x.soDiem))}</span> }]} /></The>
+            <The tieuDe="Voucher"><Bang gon ds={k.voucher} trong="Chưa có voucher." cot={[{ t: "Voucher", r: (v) => <>{moTaVoucher(v)}<span className="sub">{v.ma}</span></> }, { t: "Nguồn", r: (v) => v.nguon }, { t: "Hạn", r: (v) => ngay(v.hanDung) }, { t: "Trạng thái", r: (v) => <Tag>{v.trangThai}</Tag> }]} /></The>
           </div>
-          <div className="stack-lg">
-            <div className="card">
-              <div className="card-h">
-                <div>
-                  <h2>Nguyễn Quang Huy</h2>
-                  <div className="sm muted">0912 345 678 · sinh 22/03/1994 · đăng ký 15/03/2026</div>
-                </div>
-                <div className="row">
-                  <span className="tag s-success">Đang hoạt động</span>
-                  {/* Chủ quán thao tác; quản lý ca chỉ xem */}
-                  {role === "chuquan" && (
-                    <button className="btn btn-danger-o btn-sm">
-                      <Icon name="lock" />
-                      Khóa tài khoản
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="card-b grid g4">
-                <div className="kpi" style={{ padding: "0" }}>
-                  <div className="k">Hạng</div>
-                  <div className="v">Bạc</div>
-                  <div className="d muted">từ 01/11/2026</div>
-                </div>
-                <div className="kpi" style={{ padding: "0" }}>
-                  <div className="k">Chi tiêu 12 tháng</div>
-                  <div className="v">7.850.000</div>
-                  <div className="d muted">Vàng từ 20.000.000</div>
-                </div>
-                <div className="kpi" style={{ padding: "0" }}>
-                  <div className="k">Điểm</div>
-                  <div className="v">270</div>
-                  <div className="d muted">40 hết hạn 30/11</div>
-                </div>
-                <div className="kpi" style={{ padding: "0" }}>
-                  <div className="k">Lần ghé · gần nhất</div>
-                  <div className="v">9</div>
-                  <div className="d muted">14/11/2026</div>
-                </div>
-              </div>
-            </div>
-            <div className="grid">
-              <div className="card">
-                <div className="card-h">
-                  <h3>Sổ điểm</h3>
-                </div>
-                <div className="card-b">
-                  <div className="tbl-wrap">
-                    <table className="tbl compact">
-                      <thead>
-                        <tr>
-                          <th>Ngày</th>
-                          <th>Nội dung</th>
-                          <th className="num">Điểm</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>14/11</td>
-                          <td>HD-20261114-0012</td>
-                          <td className="num success-t">+64</td>
-                        </tr>
-                        <tr>
-                          <td>10/11</td>
-                          <td>Đổi voucher 50.000 đ</td>
-                          <td className="num danger-t">−100</td>
-                        </tr>
-                        <tr>
-                          <td>07/11</td>
-                          <td>HD-20261107-0031</td>
-                          <td className="num success-t">+103</td>
-                        </tr>
-                        <tr>
-                          <td>24/10</td>
-                          <td>HD-20261024-0018</td>
-                          <td className="num success-t">+163</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-              <div className="card">
-                <div className="card-h">
-                  <h3>Voucher</h3>
-                </div>
-                <div className="card-b">
-                  <div className="tbl-wrap">
-                    <table className="tbl compact">
-                      <thead>
-                        <tr>
-                          <th style={{ minWidth: "170px" }}>Voucher</th>
-                          <th>Nguồn</th>
-                          <th>Hạn</th>
-                          <th>Trạng thái</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Giảm 50.000 đ</td>
-                          <td>Đổi điểm</td>
-                          <td>10/12</td>
-                          <td>
-                            <span className="tag s-success">Còn hiệu lực</span>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Giảm 10% tối đa 100.000</td>
-                          <td>Đợt phát</td>
-                          <td>30/11</td>
-                          <td>
-                            <span className="tag s-success">Còn hiệu lực</span>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Tặng 1 Nem chua rán</td>
-                          <td>Lên hạng</td>
-                          <td>31/12</td>
-                          <td>
-                            <span className="tag s-success">Còn hiệu lực</span>
-                          </td>
-                        </tr>
-                        <tr className="off">
-                          <td>Giảm 50.000 đ</td>
-                          <td>Đổi điểm</td>
-                          <td>—</td>
-                          <td>
-                            <span className="tag s-neutral">Đã dùng 24/10</span>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p className="hint">
-              Khóa tài khoản vi phạm cần nhập lý do; tài khoản bị khóa không tích, không dùng điểm và voucher.
-            </p>
-          </div>
+          <The tieuDe="Hóa đơn"><Bang gon khoa="soHoaDon" ds={k.hoaDon} trong="Chưa có hóa đơn gắn tài khoản." cot={[{ t: "Ngày", r: (x) => ngay(x.ngayKd) }, { t: "Số hóa đơn", b: 1, r: (x) => x.soHoaDon }, { t: "Thanh toán", num: 1, r: (x) => tien(x.tongPhaiTra) }, { t: "Điểm", num: 1, r: (x) => "+" + so(x.diemCong) }]} /></The>
+          {hop && <XacNhan tieuDe={"Khóa tài khoản " + (k.hoTen || k.sdt)} moTa="Tài khoản bị khóa không tích, không dùng được điểm và voucher." lyDo nut="Khóa" nguyHiem busy={busy} onDong={() => setHop(false)} onOk={(lyDo) => lam(() => http.post(`/khach-hang/${id}/khoa`, { lyDo }), "Đã khóa tài khoản")} />}
         </div>
-      </div>
-    </>
+      );
+    }}</Tai>
   );
 }

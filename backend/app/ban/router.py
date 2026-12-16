@@ -170,8 +170,9 @@ class SuaDecor(MoHinh):
 @router.get("/dat-ban")
 def ds_dat_ban(ngay: str | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
                loai_ban: str | None = Query(None, alias="loaiBan"), loai: str | None = None,
-               conn=Depends(ket_noi), _=Depends(XEM_DAT)):
-    ds = dvd.danh_sach(conn, ngay or dong_ho.ngay_kd(conn), trang_thai, loai_ban, loai)
+               tu_ngay: str | None = Query(None, alias="tuNgay"), conn=Depends(ket_noi), _=Depends(XEM_DAT)):
+    """Theo một ngày kinh doanh (mặc định hôm nay), hoặc tuNgay: mọi đặt bàn từ ngày đó trở đi (F1.1.5)."""
+    ds = dvd.danh_sach(conn, None if tu_ngay else ngay or dong_ho.ngay_kd(conn), trang_thai, loai_ban, loai, tu_ngay)
     return danh_sach(ds, 1, 200, demTheo=dem_theo(ds, "trangThai"))
 
 
@@ -296,6 +297,12 @@ def hoan_tat(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(QLC)):
 def tra_lai(id_: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = Depends(QLC)):
     dvc.tra_lai(conn, ng, id_, body.ly_do)
     return dvc.chi_tiet_viec(conn, id_)
+
+
+@router.get("/decor/phuc-vu")
+def ds_phuc_vu(conn=Depends(ket_noi), _=Depends(XEM_DECOR)):
+    """Phục vụ đang làm để giao việc decor (F1.1.7)."""
+    return dvc.phuc_vu(conn)
 
 
 @router.get("/decor/viec-cua-toi")

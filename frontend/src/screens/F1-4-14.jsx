@@ -1,130 +1,32 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Chu, Kpi, Nut, Tai, Trang, useLam } from "../shell";
+import { ngay, sl } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-14.html */
-export const meta = { screen: "F1.4.14", day: "Chủ nhật 15/11/2026", time: "08:00" };
+export const meta = { screen: "F1.4.14", api: true };
 
 export default function ScreenF1_4_14() {
+  const [nl, setNl] = useState(null);
+  const [tu, setTu] = useState("");
+  const [den, setDen] = useState("");
+  const ds = useApi(() => http.get("/kho/nguyen-lieu", { loai: "Tươi trong ngày", soDong: 200 }), []);
+  const tuoi = ds.data ? ds.data.duLieu : [];
+  const id = nl || (tuoi[0] && tuoi[0].id);
+  const q = useApi(() => (id ? http.get("/kho/bao-cao-hang-tuoi", { nguyenLieuId: id, tuNgay: tu, denNgay: den }) : null), [id, tu, den]);
+  const { lam, busy, tb } = useLam();
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Hủy hàng tươi và giờ hết tồn</h1>
-          <p className="ctx">Dùng để chỉnh lượng nhập hàng tươi theo ngày trong tuần</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-primary">
-            <Icon name="file-spreadsheet" />
-            Xuất Excel
-          </button>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="select">08/11/2026 – 14/11/2026</div>
-        <div className="chips">
-          <span className="chip on">Mực ống tươi</span>
-          <span className="chip">Thịt ba chỉ</span>
-          <span className="chip">Nghêu</span>
-          <span className="chip">Rau ăn lẩu</span>
-        </div>
-      </div>
-      <div className="content stack-lg">
-        <div className="grid g3">
-          <div className="card kpi">
-            <div className="k">Số ngày hết tồn trước 22:00</div>
-            <div className="v">3 / 7</div>
-            <div className="d muted">Thứ Sáu, Thứ Bảy, Chủ nhật</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Hủy cuối ngày cả tuần</div>
-            <div className="v">0,5 kg</div>
-            <div className="d muted">mực ống tươi</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Gọi bị chặn sau giờ hết tồn</div>
-            <div className="v danger-t">17</div>
-            <div className="d muted">lần, 3 ngày</div>
-          </div>
-        </div>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Ngày</th>
-                <th className="num">Nhập</th>
-                <th className="num">Xuất bán</th>
-                <th className="num">Hủy cuối ngày</th>
-                <th>Giờ hết tồn khả dụng</th>
-                <th className="num">Lần gọi bị chặn</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Chủ nhật 08/11</td>
-                <td className="num">2,1 kg</td>
-                <td className="num">2,1 kg</td>
-                <td className="num">0</td>
-                <td className="danger-t b">21:15</td>
-                <td className="num">5</td>
-              </tr>
-              <tr>
-                <td>Thứ Hai 09/11</td>
-                <td className="num">1,5 kg</td>
-                <td className="num">1,5 kg</td>
-                <td className="num">0</td>
-                <td>Không hết</td>
-                <td className="num">0</td>
-              </tr>
-              <tr>
-                <td>Thứ Ba 10/11</td>
-                <td className="num">1,5 kg</td>
-                <td className="num">1,2 kg</td>
-                <td className="num">0,3 kg</td>
-                <td>Không hết</td>
-                <td className="num">0</td>
-              </tr>
-              <tr>
-                <td>Thứ Tư 11/11</td>
-                <td className="num">1,5 kg</td>
-                <td className="num">1,5 kg</td>
-                <td className="num">0</td>
-                <td>Không hết</td>
-                <td className="num">0</td>
-              </tr>
-              <tr>
-                <td>Thứ Năm 12/11</td>
-                <td className="num">1,5 kg</td>
-                <td className="num">1,3 kg</td>
-                <td className="num">0,2 kg</td>
-                <td>Không hết</td>
-                <td className="num">0</td>
-              </tr>
-              <tr>
-                <td>Thứ Sáu 13/11</td>
-                <td className="num">2,1 kg</td>
-                <td className="num">2,1 kg</td>
-                <td className="num">0</td>
-                <td className="danger-t b">21:40</td>
-                <td className="num">3</td>
-              </tr>
-              <tr className="warn">
-                <td className="b">T7 14/11</td>
-                <td className="num">2,1 kg</td>
-                <td className="num">2,1 kg</td>
-                <td className="num">0</td>
-                <td className="danger-t b">20:31</td>
-                <td className="num">9</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="banner">
-          <Icon name="lightbulb" />
-          <div className="grow">
-            Ghi chú quản lý ca 14/11: tăng lượng nhập mực thứ Bảy lên 3,5 kg; giảm thịt ba chỉ thứ Bảy xuống 4,7 kg
-            (thừa 0,4 kg phải hủy).
-          </div>
-        </div>
-      </div>
-    </>
+    <Trang tieuDe="Hủy hàng tươi và giờ hết tồn" tb={tb} ctx="Dùng để chỉnh lượng nhập hàng tươi theo ngày trong tuần; mặc định 7 ngày gần nhất" acts={<Nut loai="primary" icon="file-spreadsheet" disabled={busy || !id} onClick={() => lam(() => http.taiFile("/kho/bao-cao-hang-tuoi", { nguyenLieuId: id, tuNgay: tu, denNgay: den, dinhDang: "xlsx" }))}>Xuất Excel</Nut>}
+      toolbar={<><Chu type="date" aria-label="Từ ngày" style={{ width: 160 }} gt={tu} onDoi={setTu} /><Chu type="date" aria-label="Đến ngày" style={{ width: 160 }} gt={den} onDoi={setDen} /><Chips gt={id} onDoi={setNl} ds={tuoi.map((x) => [x.id, x.ten])} /></>}>
+      <Tai q={q}>{(d) => {
+        const t = d.tomTat, dv = d.nguyenLieu.dvtKho;
+        return (
+          <>
+            <Kpi ds={[["Số ngày hết tồn trước 22:00", `${t.soNgayHetTruoc22h} / ${t.soNgay}`, t.ngayHet.join(", ") || "Không ngày nào"], ["Hủy cuối ngày cả kỳ", `${sl(t.huyCuoiNgay)} ${dv}`, d.nguyenLieu.ten.toLowerCase()], ["Gọi bị chặn sau giờ hết tồn", t.goiBiChanSauHetTon.soLan, `lần, ${t.goiBiChanSauHetTon.soNgay} ngày`, t.goiBiChanSauHetTon.soLan ? "danger-t" : ""], ["Lệch khi cân hủy", `${sl(t.lechKhiCan)} ${dv}`, "số cân so với sổ sách"]]} />
+            <Bang khoa="ngayKd" ds={d.ngay} cot={[{ t: "Ngày", b: 1, r: (x) => `${x.thu} ${ngay(x.ngayKd).slice(0, 5)}` }, { t: "Nhập", num: 1, r: (x) => `${sl(x.nhap)} ${dv}` }, { t: "Xuất bán", num: 1, r: (x) => `${sl(x.xuatBan)} ${dv}` }, { t: "Hủy cuối ngày", num: 1, r: (x) => `${sl(x.huyCuoiNgay)} ${dv}` }, { t: "Giờ hết tồn khả dụng", r: (x) => (x.gioHetTon ? <b className="danger-t">{x.gioHetTon}</b> : "Không hết") }, { t: "Lần gọi bị chặn", num: 1, r: (x) => x.lanGoiBiChan }]} />
+          </>
+        );
+      }}</Tai>
+    </Trang>
   );
 }

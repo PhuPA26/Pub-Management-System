@@ -312,7 +312,7 @@ flowchart LR
 | F1.8.6 | Hồ sơ khách hàng | Thao tác | Chủ quán, quản lý ca (xem) | Tra cứu khách theo số điện thoại, hạng, chi tiêu, lần ghé gần nhất; sổ điểm và voucher của khách; khóa tài khoản vi phạm. | QT-KQ-01, 04 |
 | F1.8.7 | Chính sách điểm và hạng thành viên | Danh mục MD | Chủ quán | Chính sách (tỷ lệ tích điểm, hạn điểm, kỳ xét hạng, ngày hiệu lực) – các hạng và ngưỡng chi tiêu, voucher tặng khi lên hạng. | QT-KQ-03, 04 |
 | F1.8.8 | Mẫu voucher | Danh mục | Chủ quán | Loại giảm, mức trần, hóa đơn tối thiểu, phạm vi món, số ngày hiệu lực, nguồn phát (đổi điểm, sinh nhật, lên hạng, đợt phát), số điểm đổi. | QT-KQ-05 |
-| F1.8.9 | Đợt phát voucher khách quen | Chứng từ MD | Chủ quán | Đợt phát (mẫu voucher, điều kiện lọc theo hạng, chi tiêu, lần ghé gần nhất) – danh sách khách nhận; phát và gửi thông báo trên app. | QT-KQ-05, YC-KQ-05 |
+| F1.8.9 | Đợt phát voucher khách quen | Chứng từ MD | Chủ quán | Đợt phát (mẫu voucher, điều kiện lọc theo hạng, chi tiêu, lần ghé gần nhất) – danh sách khách nhận, bỏ bớt hoặc thêm đích danh từng khách bằng số điện thoại; phát và gửi thông báo trên app. | QT-KQ-05, YC-KQ-05 |
 | F1.8.10 | Báo cáo khách hàng thân thiết | Báo cáo | Chủ quán | Thành viên theo hạng, khách quen lâu chưa quay lại, điểm phát và tiêu, voucher phát và dùng, giá trị giảm do voucher, doanh thu từ thành viên. | YC-KQ-08 |
 
 ## 4. Xử lý tự động gắn với form

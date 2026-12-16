@@ -1,384 +1,188 @@
 import { useState } from "react";
-import { Icon } from "../shell";
+import { useSearchParams } from "react-router-dom";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Chon, Chu, Dai, DanhSach, Hop, Kv, Nhac, Nut, SoLuong, Tag, Tai, The, Tich, Trang, Truong, XacNhan, useForm, useLam } from "../shell";
+import { gio, ngay, ngayGio, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-1-5.html */
-export const meta = { screen: "F1.1.5", persona: "qlA", day: "Thứ Năm 12/11/2026", time: "10:15" };
-
-/* Danh sách đặt phòng VIP sắp tới; dòng "online" là yêu cầu khách gửi từ F1.8.4 (QT-KQ-07) */
-const DANH_SACH = [
-  { ma: "DP-20261110-07", t: "P02 · CN 15/11 · 19:00", d: "Anh Huy · 12 khách · decor Sinh nhật", tag: ["s-info", "Chờ đến"] },
-  { ma: "DP-20261109-03", t: "P03 · T7 14/11 · 19:00", d: "Tiệc lớp 12A · 12 khách · decor Sinh nhật YCD-20261112-09", tag: ["s-info", "Chờ đến"] },
-  { ma: "online", t: "Phòng VIP · T7 28/11 · 19:00", d: "Nguyễn Quang Huy · 10 khách · decor Sinh nhật · gửi online", tag: ["s-warning", "Chờ xác nhận"] },
-];
-/* Sức chứa phòng VIP 10–12 chỗ (tổng quan §2; P02 12 chỗ như mẫu 06) */
-const PHONG = [["P01", 12], ["P02", 12], ["P03", 12], ["P04", 12]];
-
-function XacNhanOnline() {
-  const [phong, setPhong] = useState("P01");
-  const [lyDo, setLyDo] = useState("");
-  const [tuChoi, setTuChoi] = useState(false);
-  const [kq, setKq] = useState("");
-  if (kq)
-    return (
-      <div className={"banner " + (kq.startsWith("Đã xác nhận") ? "b-success" : "b-warning")}>
-        <Icon name={kq.startsWith("Đã xác nhận") ? "check-circle-2" : "alert-triangle"} />
-        <div className="grow">{kq}</div>
-      </div>
-    );
-  return (
-    <div className="card">
-      <div className="card-h">
-        <div>
-          <h2>Yêu cầu phòng VIP gửi online</h2>
-          <div className="sm muted">Nguyễn Quang Huy · 0912 345 678 · thành viên Bạc · gửi 20:05 11/11</div>
-        </div>
-        <span className="tag s-warning">Chờ xác nhận</span>
-      </div>
-      <div className="card-b stack">
-        <dl className="kv">
-          <dt>Giờ hẹn</dt><dd>19:00 Thứ Bảy 28/11/2026</dd>
-          <dt>Số khách</dt><dd>10</dd>
-          <dt>Decor</dt><dd>Gói Sinh nhật 800.000 đ · cọc 400.000 đ sau khi xác nhận</dd>
-        </dl>
-        <div className="field">
-          <label htmlFor="xn-phong">Chọn phòng <span className="req">*</span></label>
-          <select id="xn-phong" className="input" value={phong} onChange={(e) => setPhong(e.target.value)}>
-            {PHONG.map(([p, n]) => <option key={p} value={p}>{p} · {n} chỗ</option>)}
-          </select>
-          <span className="hint">Phòng trùng khung chuẩn bị decor đến giờ hẹn + 2 giờ thì máy chủ chặn khi lưu.</span>
-        </div>
-        {tuChoi && (
-          <div className="field">
-            <label htmlFor="xn-ly-do">Lý do từ chối <span className="req">*</span></label>
-            <textarea id="xn-ly-do" className="textarea" value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="Ví dụ: cả 4 phòng đã kín tối 28/11" />
-          </div>
-        )}
-      </div>
-      <div className="card-f">
-        {tuChoi ? (
-          <>
-            <button className="btn btn-text" onClick={() => setTuChoi(false)}>Thôi</button>
-            <button className="btn btn-danger" disabled={!lyDo.trim()} onClick={() => setKq(`Đã từ chối yêu cầu: ${lyDo.trim()}. Khách nhận thông báo qua số điện thoại và trên trang đặt bàn.`)}>Gửi từ chối</button>
-          </>
-        ) : (
-          <>
-            <button className="btn btn-danger-o" onClick={() => setTuChoi(true)}>Từ chối</button>
-            <button className="btn btn-primary" onClick={() => setKq(`Đã xác nhận ${phong} lúc 19:00 28/11 cho Nguyễn Quang Huy. Lập yêu cầu decor chờ cọc 400.000 đ, hạn cọc theo gói.`)}>
-              <Icon name="check" />
-              Xác nhận, giữ {phong}
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function PhieuMoi() {
-  const [f, setF] = useState({ ten: "", sdt: "", phong: "P01", ngay: "", gio: "19:00", soKhach: 10 });
-  const [xong, setXong] = useState(false);
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const sucChua = Object.fromEntries(PHONG)[f.phong];
-  const hopLe = f.ten.trim() && /^0\d{9}$/.test(f.sdt.replace(/\D/g, "")) && f.ngay && f.soKhach > 0 && f.soKhach <= sucChua;
-  if (xong)
-    return (
-      <div className="banner b-success">
-        <Icon name="check-circle-2" />
-        <div className="grow">Đã lập đặt phòng {f.phong} cho {f.ten} lúc {f.gio} {f.ngay.split("-").reverse().join("/")}. Thêm decor trên phiếu nếu khách cần.</div>
-      </div>
-    );
-  return (
-    <div className="card">
-      <div className="card-h"><h2>Lập đặt phòng VIP mới</h2></div>
-      <div className="card-b form-grid">
-        <div className="field c4"><label>Khách <span className="req">*</span></label><input className="input" value={f.ten} onChange={set("ten")} /></div>
-        <div className="field c4"><label>Số điện thoại <span className="req">*</span></label><input className="input" inputMode="tel" value={f.sdt} onChange={set("sdt")} /></div>
-        <div className="field c4">
-          <label>Phòng <span className="req">*</span></label>
-          <select className="input" value={f.phong} onChange={set("phong")}>{PHONG.map(([p, n]) => <option key={p} value={p}>{p} · {n} chỗ</option>)}</select>
-        </div>
-        <div className="field c4"><label>Ngày hẹn <span className="req">*</span></label><input className="input" type="date" min="2026-11-12" value={f.ngay} onChange={set("ngay")} /></div>
-        <div className="field c4"><label>Giờ hẹn <span className="req">*</span></label><input className="input" type="time" value={f.gio} onChange={set("gio")} /></div>
-        <div className="field c4">
-          <label>Số khách <span className="req">*</span></label>
-          <input className="input num" type="number" min="1" value={f.soKhach} onChange={(e) => setF((x) => ({ ...x, soKhach: +e.target.value }))} />
-          {f.soKhach > sucChua && <span className="errmsg"><Icon name="alert-circle" />{f.phong} chỉ có {sucChua} chỗ.</span>}
-        </div>
-      </div>
-      <div className="card-f">
-        <span className="grow" />
-        <button className="btn btn-primary" disabled={!hopLe} onClick={() => setXong(true)}>Lập đặt phòng</button>
-      </div>
-    </div>
-  );
-}
+/* /man-hinh/F1-1-5?id=<đặt bàn> */
+export const meta = { screen: "F1.1.5", api: true };
+const XONG = ["Đã hủy", "Bị từ chối", "Không đến", "Đã nhận bàn"];
 
 export default function ScreenF1_1_5() {
-  const [xem, setXem] = useState(DANH_SACH[0].ma);
-  const danhSach = (
-    <div className="card">
-      <div className="card-h">
-        <h3>Đặt phòng VIP sắp tới</h3>
-        <button className="btn btn-secondary btn-sm" onClick={() => setXem("moi")}>
-          <Icon name="plus" />
-          Lập đặt phòng mới
-        </button>
+  const [qs, setQs] = useSearchParams();
+  const [loc, setLoc] = useState("sap");
+  const [moi, setMoi] = useState(false);
+  const q = useApi(async () => {
+    const hom = (await http.get("/he-thong/dong-ho")).bayGio.slice(0, 10);
+    const tuNgay = loc === "cu" ? hom.slice(0, 8) + "01" : hom;
+    const [d, ban, goi, pk] = await Promise.all([http.get("/dat-ban", { tuNgay, loaiBan: "VIP" }), http.get("/ban"), http.get("/decor/goi"), http.get("/decor/phu-kien")]);
+    return { ds: d.duLieu, phong: ban.duLieu.filter((b) => b.khuVuc.loaiXep === "VIP"), goi: goi.filter((g) => g.dangDung), pk: pk.filter((p) => p.dangDung) };
+  }, [loc]);
+  const { lam, busy, tb } = useLam(q.reload);
+  return (
+    <Trang tieuDe="Đặt phòng VIP và yêu cầu decor" tb={tb} ctx="Quản lý ca lập, sửa đặt phòng và xác nhận yêu cầu phòng VIP gửi online" acts={<Nut loai="primary" icon="plus" onClick={() => setMoi(true)}>Lập đặt phòng mới</Nut>}
+      toolbar={<Chips gt={loc} onDoi={setLoc} ds={[["sap", "Sắp tới"], ["cu", "Cả tháng này"]]} />}>
+      <Tai q={q}>{(d) => {
+        const ds = d.ds.filter((x) => loc === "cu" || !XONG.includes(x.trangThai));
+        const p = ds.find((x) => x.id === Number(qs.get("id"))) || ds[0];
+        return (
+          <div className="split">
+            <DanhSach tieuDe="Đặt phòng VIP" trong="Không có đặt phòng nào." chon={p && p.id} onChon={(id) => setQs({ id }, { replace: true })} ds={ds.map((x) => ({
+              k: x.id, t1: `${x.ban || "Chưa chọn phòng"} · ${ngayGio(x.gioHen)}`, t2: [x.tenKhach, x.soKhach + " khách", x.yeuCauDecor && "decor " + x.yeuCauDecor.goi.ten].filter(Boolean).join(" · "),
+              tag: <Tag mau={x.trangThai === "Chờ đến" ? "s-info" : undefined}>{x.trangThai}</Tag>,
+            }))} />
+            {p ? <Phieu key={p.id + p.trangThai} p={p} d={d} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chưa có đặt phòng nào sắp tới.</div></div>}
+            {moi && <Lap d={d} lam={lam} busy={busy} onDong={() => setMoi(false)} onXong={(r) => setQs({ id: r.id }, { replace: true })} />}
+          </div>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Phieu({ p, d, lam, busy }) {
+  const [phong, setPhong] = useState(null);
+  const [hop, setHop] = useState(null);
+  const y = p.yeuCauDecor;
+  const u = `/dat-ban/${p.id}`;
+  const choXn = p.trangThai === "Chờ xác nhận", choDen = p.trangThai === "Chờ đến";
+  const goiMm = d.goi.find((g) => g.id === p.goiDecorMongMuonId);
+  return (
+    <div className="stack-lg">
+      <The tieuDe={`${p.ban ? "Phòng " + p.ban : "Yêu cầu phòng VIP gửi online"} · ${p.tenKhach}`} phu={`${p.soPhieu} · tiếp nhận ${ngayGio(p.thoiDiemGui)} qua ${p.kenh.toLowerCase()}`} tag={<Tag mau={choDen ? "s-info" : undefined}>{p.trangThai}</Tag>}
+        chan={choXn ? <>
+          <Nut loai="danger-o" onClick={() => setHop("tu-choi")}>Từ chối</Nut><span className="grow" />
+          <Nut loai="primary" icon="check" disabled={busy || !phong} onClick={() => lam(() => http.post(u + "/xac-nhan", { banId: phong }), (r) => `Đã xác nhận ${r.ban}${r.yeuCauDecor ? `, chờ cọc ${tien(r.yeuCauDecor.tienCoc)}` : ""}`)}>Xác nhận và giữ phòng</Nut>
+        </> : choDen ? <>
+          <Nut loai="danger-o" onClick={() => setHop("huy")}>Ghi nhận hủy</Nut><Nut onClick={() => setHop("khong-den")}>Khách không đến</Nut><span className="grow" /><Nut loai="primary" onClick={() => setHop("sua")}>Sửa đặt phòng</Nut>
+        </> : null}>
+        <Kv ds={[["Số điện thoại", p.sdtKhach], ["Giờ hẹn", `${gio(p.gioHen)} ngày ${ngay(p.gioHen)}`], ["Số khách", p.soKhach], ["Ghi chú", p.ghiChu],
+          ["Khung chặn đặt trùng", p.chanTu && `${gio(p.chanTu)} – ${gio(p.chanDen)}`], ["Decor mong muốn", !y && goiMm && `${goiMm.ten} · ${tien(goiMm.gia)}`], ["Lý do từ chối", p.lyDoTuChoi], ["Hủy", p.lyDoHuy && `${p.lyDoHuy} · ${p.benHuy}`]]} />
+        {choXn && <div className="mt-4"><Truong nhan="Chọn phòng" bb goi="Trùng khung chuẩn bị decor đến giờ hẹn + 2 giờ thì máy chủ chặn khi lưu."><Chon gt={phong} onDoi={setPhong} ds={d.phong.map((b) => [b.id, `${b.ma} · ${b.soCho} chỗ`])} /></Truong></div>}
+      </The>
+      {y && <Decor key={y.id + "-" + y.lichSuDoi.length + "-" + y.phuKien.length} y={y} d={d} p={p} lam={lam} busy={busy} />}
+      {hop === "tu-choi" && <XacNhan tieuDe="Từ chối yêu cầu phòng VIP" lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={(lyDo) => lam(() => http.post(u + "/tu-choi", { lyDo }), "Đã từ chối, khách được báo")} />}
+      {hop === "huy" && <Huy u={u} y={y} lam={lam} busy={busy} onDong={() => setHop(null)} />}
+      {hop === "khong-den" && <XacNhan tieuDe="Khách không đến" moTa={"Chỉ ghi được sau giờ hẹn quá thời gian giữ phòng và đã liên hệ khách." + (y ? " Cọc decor (nếu có) quán giữ." : "")} busy={busy} onDong={() => setHop(null)} onOk={() => lam(() => http.post(u + "/khong-den"), (r) => "Đã ghi khách không đến" + (r.xuLyCoc ? ". Cọc: " + r.xuLyCoc : ""))} />}
+      {hop === "sua" && <Sua p={p} d={d} lam={lam} busy={busy} onDong={() => setHop(null)} />}
+    </div>
+  );
+}
+
+function Huy({ u, y, lam, busy, onDong }) {
+  const [f, dat] = useForm({ benHuy: "Khách", lyDo: "" });
+  return (
+    <Hop tieuDe="Hủy đặt phòng" nut="Hủy đặt phòng" nguyHiem busy={busy} khoa={!f.lyDo.trim()} onDong={onDong} onOk={() => lam(() => http.post(u + "/huy", { benHuy: f.benHuy, lyDo: f.lyDo.trim() }), (r) => "Đã hủy đặt phòng" + (r.xuLyCoc ? ". Cọc: " + r.xuLyCoc : ""))}>
+      <Truong nhan="Bên hủy"><Chon gt={f.benHuy} onDoi={dat("benHuy")} ds={[["Khách", "Khách báo hủy"], ["Nhân viên", "Quán hủy"]]} /></Truong>
+      <Truong nhan="Lý do" bb><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong>
+      {y && y.phieuThuCoc && <Nhac loai="warning" icon="alert-triangle">Đã thu cọc {tien(y.phieuThuCoc.soTien)}. Hủy đủ sớm thì lập phiếu hoàn cọc; muộn hơn thì quán giữ cọc (QT-BG-11).</Nhac>}
+    </Hop>
+  );
+}
+
+function Sua({ p, d, lam, busy, onDong }) {
+  const [f, dat] = useForm({ tenKhach: p.tenKhach, sdtKhach: p.sdtKhach, soKhach: p.soKhach, ngay: p.gioHen.slice(0, 10), gio: gio(p.gioHen), ban: p.ban, ghiChu: p.ghiChu || "" });
+  const luu = () => {
+    const b = {};
+    ["tenKhach", "sdtKhach", "soKhach"].forEach((k) => { if (f[k] !== p[k]) b[k] = f[k]; });
+    if (f.ghiChu !== (p.ghiChu || "")) b.ghiChu = f.ghiChu;
+    if (f.ban !== p.ban) b.banId = d.phong.find((x) => x.ma === f.ban).id;
+    if (`${f.ngay} ${f.gio}:00` !== p.gioHen) b.gioHen = `${f.ngay} ${f.gio}:00`;
+    return lam(() => http.patch(`/dat-ban/${p.id}`, b), "Đã lưu đặt phòng");
+  };
+  return (
+    <Hop rong={640} tieuDe={"Sửa " + p.soPhieu} busy={busy} onDong={onDong} onOk={luu} khoa={!f.tenKhach.trim() || !(f.soKhach > 0)}>
+      <div className="form-grid">
+        <Truong nhan="Khách" c={6}><Chu gt={f.tenKhach} onDoi={dat("tenKhach")} /></Truong><Truong nhan="Số điện thoại" c={6}><Chu gt={f.sdtKhach} onDoi={dat("sdtKhach")} /></Truong>
+        <Truong nhan="Phòng" c={6}><Chon gt={f.ban} onDoi={dat("ban")} ds={d.phong.map((b) => [b.ma, `${b.ma} · ${b.soCho} chỗ`])} /></Truong><Truong nhan="Số khách" c={6}><SoLuong gt={f.soKhach} onDoi={dat("soKhach")} /></Truong>
+        <Truong nhan="Ngày hẹn" c={6}><Chu type="date" gt={f.ngay} onDoi={dat("ngay")} /></Truong><Truong nhan="Giờ hẹn" c={6} goi={p.yeuCauDecor ? "Có decor: muốn đổi giờ phải hủy và đặt lại" : null}><Chu type="time" gt={f.gio} onDoi={dat("gio")} /></Truong>
+        <Truong nhan="Ghi chú" c={12}><Dai gt={f.ghiChu} onDoi={dat("ghiChu")} /></Truong>
       </div>
-      <div className="list">
-        {DANH_SACH.map((x) => (
-          <button type="button" key={x.ma} className={"li" + (xem === x.ma ? " on" : "")} style={{ textAlign: "left", width: "100%", border: 0, background: "none", font: "inherit", cursor: "pointer" }} onClick={() => setXem(x.ma)}>
-            <div className="t1"><span>{x.t}</span><span className={"tag " + x.tag[0]}>{x.tag[1]}</span></div>
-            <div className="t2">{x.ma === "online" ? "" : x.ma + " · "}{x.d}</div>
-          </button>
-        ))}
+    </Hop>
+  );
+}
+
+function Decor({ y, d, p, lam, busy }) {
+  const sua = p.trangThai === "Chờ đến" && !["Đang làm", "Hoàn tất", "Đã hủy"].includes(y.trangThai);
+  const [f, dat] = useForm({ dip: y.dip || "", chuTheHien: y.chuTheHien || "", mauChuDao: y.mauChuDao || "", ghiChu: y.ghiChu || "" });
+  const [them, setThem] = useState([]);
+  const luu = () => {
+    const b = {};
+    Object.keys(f).forEach((k) => { if (f[k] !== (y[k] || "")) b[k] = f[k]; });
+    return lam(() => http.put(`/yeu-cau-decor/${y.id}`, { ...b, phuKienThem: them }), "Đã lưu yêu cầu decor");
+  };
+  return (
+    <The tieuDe={"Yêu cầu decor · gói " + y.goi.ten} phu={`${y.soPhieu} · chuẩn bị từ ${gio(y.gioBatDauChuanBi)}, xong trước ${gio(y.gioPhaiXong)}`} tag={<Tag>{y.trangThai}</Tag>}
+      chan={sua ? <><span className="grow" /><Nut loai="primary" disabled={busy} onClick={luu}>Lưu yêu cầu decor</Nut></> : null}>
+      <div className="form-grid">
+        <Truong nhan="Dịp" c={6}><Chu disabled={!sua} gt={f.dip} onDoi={dat("dip")} /></Truong><Truong nhan="Màu chủ đạo" c={6}><Chu disabled={!sua} gt={f.mauChuDao} onDoi={dat("mauChuDao")} /></Truong>
+        <Truong nhan="Chữ thể hiện" c={12}><Chu disabled={!sua} gt={f.chuTheHien} onDoi={dat("chuTheHien")} /></Truong><Truong nhan="Ghi chú" c={12}><Dai disabled={!sua} gt={f.ghiChu} onDoi={dat("ghiChu")} /></Truong>
+      </div>
+      <h4 className="mt-4">Phụ kiện thêm</h4>
+      <div className="mt-2"><Bang gon ds={y.phuKien} trong="Không có phụ kiện thêm." cot={[
+        { t: "Phụ kiện", b: 1, r: (k) => k.ten }, { t: "SL", num: 1, r: (k) => k.soLuong }, { t: "Đơn giá", num: 1, r: (k) => (k.gia == null ? "Chờ chủ quán" : tien(k.gia)) },
+        { t: "Nguồn giá", r: (k) => <><Tag mau={k.ngoaiBangGia ? undefined : "s-success"}>{k.ngoaiBangGia ? k.trangThaiDuyet : "Bảng giá"}</Tag>{k.lyDoTuChoi && <span className="sub">{k.lyDoTuChoi}</span>}</> },
+        { t: "Thành tiền", num: 1, r: (k) => (k.gia == null ? "" : tien(k.gia * k.soLuong)) },
+      ]} /></div>
+      {sua && <PhuKien ds={them} onDoi={setThem} pk={d.pk} />}
+      <div className="totals mt-4">
+        <div className="ln sum"><span>Phí decor</span><span>{tien(y.phiDecor)}</span></div>
+        <div className="ln"><span>Tiền cọc</span><b>{tien(y.tienCoc)}</b></div>
+        {!y.phieuThuCoc && y.hanCoc && <div className="ln"><span>Hạn cọc</span><span>{ngayGio(y.hanCoc)}</span></div>}
+        {y.phieuThuCoc && <div className="ln"><span>Phiếu thu cọc {y.phieuThuCoc.soPhieu}</span><Tag mau="s-info">{y.phieuThuCoc.trangThai}</Tag></div>}
+      </div>
+      {y.lichSuDoi.length > 0 && <><h4 className="mt-4">Lịch sử thay đổi</h4><div className="history mt-3">{y.lichSuDoi.map((l, i) => <div className="ev" key={i}><div className="t">{ngayGio(l.thoiDiem)} · {l.nguoiSua && l.nguoiSua.hoTen}</div>{l.noiDung}{l.phiTruoc !== l.phiSau ? ` · phí ${tien(l.phiTruoc)} → ${tien(l.phiSau)}` : ""}</div>)}</div></>}
+    </The>
+  );
+}
+
+/* Chọn phụ kiện trong bảng giá, hoặc ghi món ngoài bảng giá để chủ quán duyệt (F1.1.6) */
+function PhuKien({ ds, onDoi, pk }) {
+  const [f, dat, het] = useForm({ id: null, ten: "", sl: 1 });
+  const them = () => { onDoi([...ds, f.id === "ngoai" ? { tenNgoaiBangGia: f.ten.trim(), soLuong: f.sl } : { phuKienDecorId: f.id, soLuong: f.sl }]); het({ id: null, ten: "", sl: 1 }); };
+  return (
+    <div className="stack mt-3">
+      {ds.map((x, i) => <div className="row" key={i}><span className="grow">{x.tenNgoaiBangGia ? x.tenNgoaiBangGia + " (ngoài bảng giá)" : pk.find((k) => k.id === x.phuKienDecorId).ten} × {x.soLuong} <span className="muted sm">chưa lưu</span></span><Nut nho loai="text" onClick={() => onDoi(ds.filter((_, j) => j !== i))}>Bỏ</Nut></div>)}
+      <div className="row wrap">
+        <Chon nho style={{ width: 260 }} aria-label="Phụ kiện" gt={f.id} onDoi={dat("id")} trong="Thêm phụ kiện…" ds={[...pk.map((k) => [k.id, `${k.ten} · ${tien(k.gia)}`]), ["ngoai", "Ngoài bảng giá (chờ duyệt)"]]} />
+        {f.id === "ngoai" && <Chu nho style={{ width: 220 }} placeholder="Mô tả phụ kiện" gt={f.ten} onDoi={dat("ten")} />}
+        <SoLuong rong={70} gt={f.sl} onDoi={dat("sl")} aria-label="Số lượng" />
+        <Nut nho icon="plus" disabled={!f.id || !(f.sl > 0) || (f.id === "ngoai" && !f.ten.trim())} onClick={them}>Thêm</Nut>
       </div>
     </div>
   );
-  if (xem !== DANH_SACH[0].ma)
-    return (
-      <>
-        <header className="ph">
-          <div>
-            <h1>Đặt phòng VIP và yêu cầu decor</h1>
-            <p className="ctx">Quản lý ca lập, sửa đặt phòng P01–P04 và xác nhận yêu cầu phòng VIP gửi online</p>
-          </div>
-        </header>
-        <div className="content">
-          <div className="split-r">
-            {xem === "online" ? <XacNhanOnline /> : xem === "moi" ? <PhieuMoi /> : (
-              <div className="card"><div className="card-b sm muted">Phiếu {xem}: mở chi tiết cần dữ liệu từ máy chủ; bản mô phỏng có chi tiết của DP-20261110-07.</div></div>
-            )}
-            {danhSach}
-          </div>
-        </div>
-      </>
-    );
+}
+
+function Lap({ d, lam, busy, onDong, onXong }) {
+  const [f, dat] = useForm({ tenKhach: "", sdtKhach: "", kenh: "Điện thoại", banId: null, ngay: "", gio: "19:00", soKhach: 10, ghiChu: "", coDecor: false, goiDecorId: null, dip: "", mauChuDao: "", chuTheHien: "", phuKien: [] });
+  const phong = d.phong.find((b) => b.id === f.banId);
+  const goi = d.goi.find((g) => g.id === f.goiDecorId);
+  const sdt = f.sdtKhach.replace(/\s/g, "");
+  const gui = async () => {
+    const dc = f.coDecor ? { goiDecorId: f.goiDecorId, dip: f.dip || null, mauChuDao: f.mauChuDao || null, chuTheHien: f.chuTheHien || null, phuKien: f.phuKien } : {};
+    const r = await lam(() => http.post("/dat-phong", { tenKhach: f.tenKhach.trim(), sdtKhach: sdt, kenh: f.kenh, banId: f.banId, soKhach: f.soKhach, gioHen: `${f.ngay} ${f.gio}:00`, ghiChu: f.ghiChu.trim() || null, ...dc }),
+      (x) => `Đã lập ${x.soPhieu}${x.yeuCauDecor ? `, chờ cọc ${tien(x.yeuCauDecor.tienCoc)}` : ""}`);
+    if (r) onXong(r);
+    return r;
+  };
   return (
-    <>
-      <header className="ph">
-        <div>
-          <div className="breadcrumb">
-            Đặt phòng VIP › <b>DP-20261110-07</b>
-          </div>
-          <h1 className="mt-2">Phòng P02 · Chủ nhật 15/11/2026 · 19:00</h1>
-          <p className="ctx">Tiếp nhận 14:20 ngày 10/11/2026 qua điện thoại · yêu cầu decor YCD-20261110-07</p>
-        </div>
-        <div className="acts">
-          <span className="tag s-info">Đặt phòng · Chờ đến</span>
-          <span className="tag s-info">Decor · Đã xác nhận</span>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split-r">
-          <div className="stack-lg">
-            <div className="card">
-              <div className="card-b">
-                <div className="fs">
-                  <div className="fs-t">Đặt phòng</div>
-                </div>
-                <div className="form-grid">
-                  <div className="field c4">
-                    <label>
-                      Khách <span className="req">*</span>
-                    </label>
-                    <input className="input" defaultValue="Anh Huy" />
-                  </div>
-                  <div className="field c4">
-                    <label>
-                      Số điện thoại <span className="req">*</span>
-                    </label>
-                    <input className="input" defaultValue="0912 345 678" />
-                  </div>
-                  <div className="field c4">
-                    <label>
-                      Phòng <span className="req">*</span>
-                    </label>
-                    <div className="select">P02 · 12 chỗ</div>
-                  </div>
-                  <div className="field c4">
-                    <label>
-                      Ngày hẹn <span className="req">*</span>
-                    </label>
-                    <input className="input" defaultValue="15/11/2026" />
-                  </div>
-                  <div className="field c4">
-                    <label>
-                      Giờ hẹn <span className="req">*</span>
-                    </label>
-                    <div className="select">19:00</div>
-                  </div>
-                  <div className="field c4">
-                    <label>
-                      Số khách <span className="req">*</span>
-                    </label>
-                    <span className="stepper">
-                      <span>−</span>
-                      <b>12</b>
-                      <span>+</span>
-                    </span>
-                  </div>
-                </div>
-                <p className="hint mt-2">
-                  P02 bị chặn đặt trùng từ 17:30 (bắt đầu chuẩn bị decor) đến 21:00 (giờ hẹn + 2 giờ).
-                </p>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b">
-                <div className="row between">
-                  <div className="fs" style={{ margin: "0" }}>
-                    <div className="fs-t">Yêu cầu decor</div>
-                  </div>
-                  <span className="row sm">
-                    <span className="toggle on" />
-                    Có decor
-                  </span>
-                </div>
-                <div className="form-grid mt-3">
-                  <div className="field c12">
-                    <label>
-                      Gói decor <span className="req">*</span>
-                    </label>
-                    <div className="opt-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                      <span className="chip">Cơ bản · 300.000 đ · trước 4 giờ</span>
-                      <span className="chip on">Sinh nhật · 800.000 đ · trước 24 giờ</span>
-                      <span className="chip">Sự kiện · 1.500.000 đ · trước 48 giờ</span>
-                    </div>
-                    <span className="hint success-t">Đặt trước hơn 5 ngày, đủ tối thiểu 24 giờ của gói Sinh nhật.</span>
-                  </div>
-                  <div className="field c6">
-                    <label>Dịp</label>
-                    <input className="input" defaultValue="Sinh nhật 30 tuổi" />
-                  </div>
-                  <div className="field c6">
-                    <label>Màu chủ đạo</label>
-                    <input className="input" defaultValue="Xanh dương và trắng" />
-                  </div>
-                  <div className="field c12">
-                    <label>Chữ thể hiện</label>
-                    <input className="input" defaultValue="HAPPY BIRTHDAY MINH ANH" />
-                  </div>
-                  <div className="field c12">
-                    <label>Ghi chú</label>
-                    <textarea className="textarea" defaultValue="Khách mang bánh kem tới lúc 18:45, quán bảo quản tủ mát và mang ra lúc 20:00 kèm nến." />
-                  </div>
-                </div>
-                <div className="row between mt-4">
-                  <h4>Phụ kiện thêm</h4>
-                  <button className="btn btn-secondary btn-sm">
-                    <Icon name="plus" />
-                    Thêm phụ kiện
-                  </button>
-                </div>
-                <div className="tbl-wrap mt-2">
-                  <table className="tbl">
-                    <thead>
-                      <tr>
-                        <th>Phụ kiện</th>
-                        <th className="num">SL</th>
-                        <th className="num">Đơn giá</th>
-                        <th>Nguồn giá</th>
-                        <th className="num">Thành tiền</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="b">Bóng số "30" cỡ lớn</td>
-                        <td className="num">1</td>
-                        <td className="num">100.000 đ</td>
-                        <td>
-                          <span className="tag s-success">Bảng giá</span>
-                        </td>
-                        <td className="num">100.000 đ</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p className="hint mt-2">
-                  Phụ kiện ngoài bảng giá chuyển sang hàng chờ chủ quán duyệt; yêu cầu chỉ xác nhận được khi không còn
-                  dòng chờ.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="stack-lg">
-            <div className="card">
-              <div className="card-b">
-                <h3>Phí và cọc</h3>
-                <div className="totals mt-3">
-                  <div className="ln">
-                    <span>Gói Sinh nhật</span>
-                    <span>800.000 đ</span>
-                  </div>
-                  <div className="ln">
-                    <span>Phụ kiện thêm</span>
-                    <span>100.000 đ</span>
-                  </div>
-                  <div className="ln sum">
-                    <span>Phí decor</span>
-                    <span>900.000 đ</span>
-                  </div>
-                  <div className="ln">
-                    <span>Tiền cọc 50%</span>
-                    <b>450.000 đ</b>
-                  </div>
-                  <div className="ln">
-                    <span>Hạn cọc</span>
-                    <span>14:20 11/11/2026</span>
-                  </div>
-                  <div className="ln">
-                    <span>Phiếu thu cọc</span>
-                    <span>
-                      TC-20261110-01 <span className="tag s-info">Đang giữ</span>
-                    </span>
-                  </div>
-                </div>
-                <div className="banner mt-3">
-                  <Icon name="info" />
-                  <div className="grow">
-                    Hủy từ 19:00 14/11 trở về trước: hoàn đủ cọc. Sau mốc đó hoặc khách không đến: quán giữ cọc.
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b">
-                <h3>Lịch sử thay đổi</h3>
-                <div className="history mt-3">
-                  <div className="ev">
-                    <div className="t">12/11/2026 10:15 · Bùi Thanh Sơn</div>
-                    Đổi màu chủ đạo từ hồng sang xanh dương và trắng · phí không đổi
-                  </div>
-                  <div className="ev">
-                    <div className="t">10/11/2026 15:05 · Vũ Thị Ngân</div>
-                    Thu cọc 450.000 đ chuyển khoản · decor Đã xác nhận
-                  </div>
-                  <div className="ev">
-                    <div className="t">10/11/2026 14:20 · Bùi Thanh Sơn</div>
-                    Lập đặt phòng, decor Chờ cọc
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b stack">
-                <button className="btn btn-primary btn-block">Lưu thay đổi</button>{" "}
-                <button className="btn btn-secondary btn-block">
-                  <Icon name="phone-off" />
-                  Ghi nhận khách hủy
-                </button>{" "}
-                <button className="btn btn-danger-o btn-block is-disabled" disabled title="Mở sau 20:00 15/11">
-                  Xác nhận Không đến
-                </button>
-                <p className="hint">
-                  "Không đến" chỉ bấm được sau giờ hẹn + 60 phút (20:00 15/11) và sau khi đã liên hệ khách.
-                </p>
-              </div>
-            </div>
-            {danhSach}
-          </div>
-        </div>
+    <Hop rong={760} tieuDe="Lập đặt phòng VIP" nut="Lập đặt phòng" busy={busy} onDong={onDong} onOk={gui} khoa={!f.tenKhach.trim() || !/^0\d{9}$/.test(sdt) || !f.ngay || !phong || !(f.soKhach > 0 && f.soKhach <= phong.soCho) || (f.coDecor && !goi)}>
+      <div className="form-grid">
+        <Truong nhan="Khách" bb c={4}><Chu gt={f.tenKhach} onDoi={dat("tenKhach")} autoFocus /></Truong><Truong nhan="Số điện thoại" bb c={4}><Chu gt={f.sdtKhach} onDoi={dat("sdtKhach")} inputMode="tel" /></Truong>
+        <Truong nhan="Nguồn" c={4}><Chon gt={f.kenh} onDoi={dat("kenh")} ds={["Điện thoại", "Zalo", "Tại quầy"].map((k) => [k, k])} /></Truong>
+        <Truong nhan="Phòng" bb c={4}><Chon gt={f.banId} onDoi={dat("banId")} ds={d.phong.map((b) => [b.id, `${b.ma} · ${b.soCho} chỗ`])} /></Truong>
+        <Truong nhan="Ngày hẹn" bb c={4}><Chu type="date" gt={f.ngay} onDoi={dat("ngay")} /></Truong><Truong nhan="Giờ hẹn" bb c={4}><Chu type="time" gt={f.gio} onDoi={dat("gio")} /></Truong>
+        <Truong nhan="Số khách" bb c={4} goi={phong && f.soKhach > phong.soCho ? `${phong.ma} chỉ có ${phong.soCho} chỗ` : null}><SoLuong gt={f.soKhach} onDoi={dat("soKhach")} /></Truong>
+        <Truong nhan="Ghi chú" c={8}><Chu gt={f.ghiChu} onDoi={dat("ghiChu")} /></Truong>
       </div>
-    </>
+      <Tich gt={f.coDecor} onDoi={dat("coDecor")}>Có decor phòng</Tich>
+      {f.coDecor && <>
+        <div className="row wrap">{d.goi.map((g) => <button type="button" key={g.id} className={"chip" + (f.goiDecorId === g.id ? " on" : "")} onClick={() => dat("goiDecorId")(g.id)}>{g.ten} · {tien(g.gia)} · trước {g.datTruocToiThieuGio} giờ</button>)}</div>
+        {goi && <p className="hint">{goi.noiDung}</p>}
+        <div className="form-grid"><Truong nhan="Dịp" c={6}><Chu gt={f.dip} onDoi={dat("dip")} /></Truong><Truong nhan="Màu chủ đạo" c={6}><Chu gt={f.mauChuDao} onDoi={dat("mauChuDao")} /></Truong><Truong nhan="Chữ thể hiện" c={12}><Chu gt={f.chuTheHien} onDoi={dat("chuTheHien")} /></Truong></div>
+        <PhuKien ds={f.phuKien} onDoi={dat("phuKien")} pk={d.pk} />
+      </>}
+    </Hop>
   );
 }

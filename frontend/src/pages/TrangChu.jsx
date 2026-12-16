@@ -1,17 +1,28 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Icon } from "../shell";
+import { khach } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Icon, useNgayKd } from "../shell";
+import { nenMon } from "../shell/khach";
+import { congNgay, tien } from "../shell/tien";
 import "./TrangChu.css";
 
-/* Chuyển từ docs/ui/giao-dien/index.html */
-export const meta = { frame: "site" };
+export const meta = { frame: "site", api: true };
 
 /* Giờ đến trong giờ mở cửa, mỗi 30 phút, muộn nhất 22:30 (giống F1.8.4) */
 const GIO = Array.from({ length: 26 }, (_, i) => String(10 + Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"));
 
+const coAnh = (m) => (nenMon(m).backgroundImage ? 1 : 0);
+
 export default function TrangChu() {
   const navigate = useNavigate();
-  const [datNhanh, setDatNhanh] = useState({ ngay: "2026-11-21", gio: "19:00", soKhach: 6, khu: "Sân" });
+  const [datNhanh, setDatNhanh] = useState({ ngay: "", gio: "19:00", soKhach: 6, khu: "Sân" });
+  const homNay = useNgayKd();
+  const ngayDat = datNhanh.ngay || (homNay ? congNgay(homNay, 1) : "");
+  const td = useApi(() => khach.get("/app-khach/thuc-don"), []);
+  /* Chưa có danh sách bán chạy (quán mới mở, ít ngày số liệu): hiện vài món đang bán, ưu tiên món có ảnh */
+  const banChay = td.data ? td.data.banChay : [];
+  const mon = banChay.length ? banChay.slice(0, 6) : td.data ? td.data.nhom.flatMap((n) => n.mon.filter((m) => m.conBan)).sort((a, b) => coAnh(b) - coAnh(a)).slice(0, 6) : [];
   return (
     <>
       <section className="hero">
@@ -133,127 +144,21 @@ export default function TrangChu() {
         <div className="site-in">
           <div className="center-h">
             <div className="eyebrow">Món nhậu làm nên tên tuổi</div>
-            <h2 className="sec-title">Bán chạy nhất 30 ngày qua</h2>
-            <p className="sec-lead">Những món khách gọi nhiều nhất, xếp theo số phần bán ra trong 30 ngày gần nhất.</p>
+            <h2 className="sec-title">{banChay.length ? "Bán chạy nhất gần đây" : "Món ngon của quán"}</h2>
+            <p className="sec-lead">{banChay.length ? "Những món khách gọi nhiều nhất, tính từ số phần bán ra." : "Vài món trong thực đơn hôm nay."}</p>
           </div>
           <div className="foods">
-            <article className="food-card">
-              <div
-                className="photo"
-                style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=800&q=70&auto=format&fit=crop')",
-                }}
-              >
-                <span className="tag nodot">Top 1 món ăn</span>
-              </div>
-              <div className="fc-b">
-                <h3>Nem chua rán</h3>
-                <p>
-                  Nem chua Thanh Hóa chiên giòn vàng, chấm tương ớt, ăn kèm dưa chuột. Món gọi đầu tiên của mọi cuộc
-                  nhậu.
-                </p>
-                <div className="fc-f">
-                  <span className="price">65.000 đ</span>
-                  <span className="muted sm">/ đĩa</span>
+            {mon.map((m) => (
+              <article className="food-card" key={m.id}>
+                <div className="photo" style={nenMon(m)}>{m.banChay && <span className="tag nodot">{m.banChay}</span>}</div>
+                <div className="fc-b">
+                  <h3>{m.ten}</h3>
+                  <p>{m.moTa}</p>
+                  <div className="fc-f"><span className="price">{tien(m.gia)}</span><span className="muted sm">/ {m.donViBan}</span></div>
                 </div>
-              </div>
-            </article>
-            <article className="food-card">
-              <div
-                className="photo"
-                style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=800&q=70&auto=format&fit=crop')",
-                }}
-              >
-                <span className="tag nodot">Bán chạy nhất nhóm Lẩu</span>
-              </div>
-              <div className="fc-b">
-                <h3>Lẩu thái hải sản</h3>
-                <p>Nước lẩu chua cay sả ớt, tôm, mực, nghêu tươi, nấm và rau ăn kèm. Nồi đủ cho 4 người.</p>
-                <div className="fc-f">
-                  <span className="price">280.000 đ</span>
-                  <span className="muted sm">/ nồi</span>
-                </div>
-              </div>
-            </article>
-            <article className="food-card">
-              <div
-                className="photo"
-                style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=800&q=70&auto=format&fit=crop')",
-                }}
-              >
-                <span className="tag nodot">Cứ 10 bàn có 3 bàn gọi</span>
-              </div>
-              <div className="fc-b">
-                <h3>Gà rang muối (nửa con)</h3>
-                <p>Nửa con gà ta rang muối lá chanh, da giòn, thịt chắc, đậm vị. Gọi kèm bia hơi là hết sảy.</p>
-                <div className="fc-f">
-                  <span className="price">180.000 đ</span>
-                  <span className="muted sm">/ đĩa</span>
-                </div>
-              </div>
-            </article>
-            <article className="food-card">
-              <div
-                className="photo"
-                style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1558030006-450675393462?w=800&q=70&auto=format&fit=crop')",
-                }}
-              >
-                <span className="tag nodot">Top 3 món ăn</span>
-              </div>
-              <div className="fc-b">
-                <h3>Ba chỉ nướng</h3>
-                <p>Ba chỉ ướp mắc khén nướng than hoa, cháy cạnh thơm lừng, cuốn rau rừng chấm chẳm chéo.</p>
-                <div className="fc-f">
-                  <span className="price">120.000 đ</span>
-                  <span className="muted sm">/ đĩa</span>
-                </div>
-              </div>
-            </article>
-            <article className="food-card">
-              <div
-                className="photo"
-                style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=70&auto=format&fit=crop')",
-                }}
-              >
-                <span className="tag nodot">Cứ 10 bàn có 2 bàn gọi</span>
-              </div>
-              <div className="fc-b">
-                <h3>Mực nướng sa tế</h3>
-                <p>Mực ống tươi trong ngày, phết sa tế nướng lửa lớn. Mỗi ngày chỉ nhập có hạn, hết là hết.</p>
-                <div className="fc-f">
-                  <span className="price">150.000 đ</span>
-                  <span className="muted sm">/ đĩa</span>
-                </div>
-              </div>
-            </article>
-            <article className="food-card">
-              <div
-                className="photo"
-                style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1600788886242-5c96aabe3757?w=800&q=70&auto=format&fit=crop')",
-                }}
-              >
-                <span className="tag nodot">Top 1 đồ uống</span>
-              </div>
-              <div className="fc-b">
-                <h3>Bia hơi</h3>
-                <p>Bia hơi nhập mỗi sáng, giữ lạnh 2–4 độ, rót cốc vại bọt mịn. Bán theo cốc hoặc tháp 3 lít.</p>
-                <div className="fc-f">
-                  <span className="price">15.000 đ</span>
-                  <span className="muted sm">/ cốc</span>
-                </div>
-              </div>
-            </article>
+              </article>
+            ))}
+            {td.error && <p className="muted">Chưa tải được thực đơn. Vui lòng thử lại sau.</p>}
           </div>
           <div className="center-h mt-6">
             <Link className="btn btn-secondary btn-lg" to="/thuc-don">
@@ -359,7 +264,7 @@ export default function TrangChu() {
             </div>
             <div className="lv mt-6">Hạng Bạc</div>
             <div className="sm" style={{ opacity: ".8" }}>
-              Nguyễn Quang Huy · 0912 ••• 678
+              Thẻ thành viên minh họa
             </div>
             <div className="row between mt-4 sm">
               <span>Chi tiêu 12 tháng</span>
@@ -399,12 +304,12 @@ export default function TrangChu() {
               className="book-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                navigate("/man-hinh/F1-8-4", { state: datNhanh });
+                navigate("/man-hinh/F1-8-4", { state: { ...datNhanh, ngay: ngayDat } });
               }}
             >
               <div className="field">
                 <label htmlFor="dn-ngay">Ngày</label>
-                <input id="dn-ngay" className="input" type="date" min="2026-11-14" value={datNhanh.ngay} onChange={(e) => setDatNhanh((d) => ({ ...d, ngay: e.target.value }))} />
+                <input id="dn-ngay" className="input" type="date" min={homNay || undefined} value={ngayDat} onChange={(e) => setDatNhanh((d) => ({ ...d, ngay: e.target.value }))} />
               </div>
               <div className="field">
                 <label htmlFor="dn-gio">Giờ</label>
@@ -432,9 +337,9 @@ export default function TrangChu() {
           </div>
         </div>
       </section>
-      <a className="float-call" href="tel:0123456789">
+      <a className="float-call" href="tel:0123456789" aria-label="Gọi đặt bàn 0123 456 789">
         <Icon name="phone-call" />
-        0123 456 789
+        <span>0123 456 789</span>
       </a>
     </>
   );

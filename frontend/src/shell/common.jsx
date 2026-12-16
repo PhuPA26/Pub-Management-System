@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { USE_MOCK } from "../api/client";
 import { Icon } from "./Icon";
 
 /* Ngữ cảnh của màn đang mở: ngày, giờ, ca của người dùng, tài khoản đang dùng (khóa trong ROLES)
@@ -50,10 +51,16 @@ export function useClickAway(active, close) {
 }
 
 export const initials = (n) => {
-  const p = n.trim().split(/\s+/);
+  const p = n.replace(/\(.*?\)/g, "").trim().split(/\s+/);
   /* Chữ đầu của họ và tên (Trần Văn Nam → TN), giống thẻ hồ sơ và máy chấm công (UI-08) */
   return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase();
 };
+
+/* Màn chưa khai báo meta.api vẫn hiện số liệu viết sẵn trong JSX: ghi rõ khi đang chạy với máy chủ thật */
+export function NhanSoLieuMau({ meta }) {
+  if (USE_MOCK || meta.api) return null;
+  return <span className="tb-mau" title="Màn này chưa nối máy chủ: số liệu là mẫu, thao tác không được lưu.">Số liệu mẫu</span>;
+}
 
 export function Logo() {
   return (

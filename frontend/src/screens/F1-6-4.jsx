@@ -1,134 +1,56 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chon, Chu, Nhac, Nut, Tag, Tai, Trang, useLam, useNgayKd } from "../shell";
+import { gio, ngay, ngayGio, thuHai } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-4.html */
-export const meta = { screen: "F1.6.4", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:52" };
+export const meta = { screen: "F1.6.4", api: true };
+/* Việc được giao theo vị trí (QT-NV-04) */
+const VIEC = { THU_NGAN: ["Thanh toán bàn cuối", "Chốt ca"], PHA_CHE: ["Kiểm kê"], THU_KHO: ["Kiểm kê"], BEP_TRUONG: ["Hủy hàng tươi cuối ngày"], QUAN_LY_CA: ["Duyệt và chốt báo cáo", "Kiểm kê"] };
 
 export default function ScreenF1_6_4() {
+  const homNay = useNgayKd();
+  const [chonNgay, setNgay] = useState("");
+  const kd = chonNgay || homNay;
+  const q = useApi(async () => {
+    if (!kd) return null;
+    const [ds, lich] = await Promise.all([http.get("/nhan-vien/dong-quan", { ngayKd: kd }), http.get("/nhan-vien/lich-ca", { tuan: thuHai(kd) }).catch(() => null)]);
+    return { ds, nv: lich ? lich.nhanVien.filter((n) => VIEC[n.viTri] && n.o.some((o) => o.ngay === kd)) : [] };
+  }, [kd]);
+  const { lam, busy, tb } = useLam(q.reload);
+  return (
+    <Trang tieuDe="Danh sách đóng quán" tb={tb} ctx={q.data && q.data.ds.nguoiLap ? `Ngày kinh doanh ${ngay(kd)} · ${q.data.ds.nguoiLap.hoTen} lập` : "Người có tên được làm đúng việc được giao sau giờ kết thúc ca"}
+      acts={q.data && <Tag>{q.data.ds.trangThai}</Tag>} toolbar={<Chu type="date" aria-label="Ngày kinh doanh" style={{ width: 170 }} gt={kd} onDoi={setNgay} />}>
+      <Tai q={q}>{(d) => <Bang1 key={kd + JSON.stringify(d.ds.dong)} d={d} kd={kd} lam={lam} busy={busy} />}</Tai>
+    </Trang>
+  );
+}
+
+function Bang1({ d, kd, lam, busy }) {
+  const goc = Object.fromEntries(d.ds.dong.map((x) => [x.nhanVien.id, x.viec.map((v) => v.ten)]));
+  const [f, setF] = useState(goc);
+  const khoa = d.ds.trangThai === "Đã khóa";
+  const doi = JSON.stringify(f) !== JSON.stringify(goc);
+  const dong = Object.keys(f).map((id) => {
+    const co = d.ds.dong.find((x) => String(x.nhanVien.id) === id), n = d.nv.find((x) => String(x.id) === id);
+    return { id: Number(id), ten: co ? co.nhanVien.hoTen : n.hoTen, viTri: co ? co.viTri : n.viTri, viec: co ? co.viec : [], duoc: n ? VIEC[n.viTri] : f[id], trangThai: co && co.trangThai };
+  });
+  const bat = (id, v) => setF({ ...f, [id]: f[id].includes(v) ? f[id].filter((x) => x !== v) : [...f[id], v] });
+  const luu = () => lam(() => http.put("/nhan-vien/dong-quan", { ngayKd: kd, dong: Object.entries(f).filter(([, v]) => v.length).map(([id, viec]) => ({ nhanVienId: Number(id), viec })) }), "Đã lưu danh sách đóng quán");
   return (
     <>
-      <header className="ph">
-        <div>
-          <div className="breadcrumb">
-            Danh sách đóng quán › <b>Ngày kinh doanh 14/11/2026</b>
-          </div>
-          <h1 className="mt-2">Danh sách đóng quán</h1>
-          <p className="ctx">
-            Lập lúc 23:30 bởi Đỗ Minh Tuấn · người có tên được thao tác sau giờ ca đúng việc được giao
-          </p>
-        </div>
-        <div className="acts">
-          <span className="tag s-info">Đang hiệu lực</span>
-        </div>
-      </header>
-      <div className="content stack-lg">
-        <div className="banner b-info">
-          <Icon name="lock-keyhole" />
-          <div className="grow">
-            Quyền tạm tự khóa khi chốt báo cáo ngày hoặc lúc <b>02:00</b>, mốc nào đến trước.
-          </div>
-        </div>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Nhân viên</th>
-                <th>Việc được giao</th>
-                <th>Xong việc</th>
-                <th>Trạng thái</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="b">
-                  Đỗ Minh Tuấn
-                  <span className="sub">Quản lý ca B</span>
-                </td>
-                <td>
-                  <div className="chips">
-                    <span className="chip">Xác nhận hủy hàng tươi</span>
-                    <span className="chip">Nhận bàn giao chốt ca</span>
-                    <span className="chip">Kiểm kê</span>
-                    <span className="chip">Chốt báo cáo ngày</span>
-                  </div>
-                </td>
-                <td>—</td>
-                <td>
-                  <span className="tag s-warning">Đang làm</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td className="b">
-                  Lê Thị Hoa
-                  <span className="sub">Thu ngân thanh toán</span>
-                </td>
-                <td>
-                  <div className="chips">
-                    <span className="chip">Thanh toán bàn cuối</span>
-                    <span className="chip">Chốt ca</span>
-                  </div>
-                </td>
-                <td>00:40</td>
-                <td>
-                  <span className="tag s-success">Xong</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td className="b">
-                  Ngô Thị Lan
-                  <span className="sub">Pha chế</span>
-                </td>
-                <td>
-                  <div className="chips">
-                    <span className="chip">Kiểm kê đồ uống</span>
-                  </div>
-                </td>
-                <td>00:50</td>
-                <td>
-                  <span className="tag s-success">Xong</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td className="b">Hoàng Văn Bình <span className="sub">Bếp trưởng</span></td>
-                <td>
-                  <div className="chips">
-                    <span className="chip">Lập phiếu hủy hàng tươi</span>
-                  </div>
-                </td>
-                <td>23:45</td>
-                <td>
-                  <span className="tag s-success">Xong</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr className="new">
-                <td>
-                  <div className="select sm">
-                    <span className="ph-t">Thêm nhân viên ở lại</span>
-                  </div>
-                </td>
-                <td>
-                  <div className="select sm">
-                    <span className="ph-t">Chọn việc</span>
-                  </div>
-                </td>
-                <td />
-                <td />
-                <td />
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button className="btn btn-primary">
-            <Icon name="save" />
-            Lưu danh sách
-          </button>
-        </div>
-      </div>
+      <Nhac icon="lock-keyhole">{khoa ? <>Danh sách đã khóa lúc {ngayGio(d.ds.thoiDiemKhoa)}.</> : <>Quyền tạm tự khóa khi chốt báo cáo ngày hoặc lúc <b>{d.ds.gioKhoaDuKien}</b>, mốc nào đến trước.</>}</Nhac>
+      <Bang ds={dong} trong="Chưa có ai trong danh sách. Thêm nhân viên ở lại bên dưới." cot={[
+        { t: "Nhân viên", b: 1, r: (x) => <>{x.ten}<span className="sub">{x.viTri}</span></> },
+        { t: "Việc được giao", r: (x) => <div className="chips">{(khoa ? x.viec.map((v) => v.ten) : x.duoc).map((v) => { const xong = x.viec.find((y) => y.ten === v && y.gioXong); return <button type="button" key={v} disabled={khoa || !!xong} className={"chip" + (f[x.id].includes(v) ? " on" : "")} onClick={() => bat(x.id, v)}>{v}</button>; })}</div> },
+        { t: "Xong việc", r: (x) => x.viec.map((v) => <div key={v.ten} className="sm">{v.ten}: {v.gioXong ? gio(v.gioXong) : !khoa ? <Nut nho loai="text" disabled={busy || doi} onClick={() => lam(() => http.post(`/nhan-vien/dong-quan/${d.ds.id}/xong-viec`, { nhanVienId: x.id, viec: v.ten }), "Đã ghi xong việc")}>Đánh dấu xong</Nut> : "—"}</div>) },
+        { t: "Trạng thái", r: (x) => <Tag mau={x.trangThai === "Xong" ? "s-success" : "s-warning"}>{x.trangThai || "Mới thêm"}</Tag> },
+        !khoa && { t: "", num: 1, r: (x) => !x.viec.some((v) => v.gioXong) && <Nut nho loai="text" onClick={() => { const y = { ...f }; delete y[x.id]; setF(y); }}>Bỏ</Nut> },
+      ]} />
+      {!khoa && <div className="row between wrap">
+        <Chon aria-label="Thêm nhân viên ở lại" style={{ maxWidth: 340 }} gt={null} trong="+ Thêm nhân viên ở lại…" onDoi={(v) => v && setF({ ...f, [v]: [VIEC[d.nv.find((n) => n.id === v).viTri][0]] })} ds={d.nv.filter((n) => !f[n.id]).map((n) => [n.id, n.hoTen])} />
+        <Nut loai="primary" icon="save" disabled={busy || !doi} onClick={luu}>Lưu danh sách</Nut>
+      </div>}
     </>
   );
 }

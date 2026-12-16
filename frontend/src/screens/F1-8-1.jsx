@@ -1,239 +1,123 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Icon, store } from "../shell";
+import { khach, phienKhach } from "../api/client";
+import { screenPath } from "../data/bfd";
+import { Chu, Icon, Tich, Truong, useForm, useLam } from "../shell";
 import "./F1-8-1.css";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-1.html */
-export const meta = { screen: "F1.8.1", frame: "site" };
-
-/* Bản mô phỏng: số của khách mẫu (anh Huy, F1.8.2). Kiểm mã SMS, mật khẩu và số đã đăng ký là việc của máy chủ. */
-const SDT_MAU = "0912345678";
+export const meta = { screen: "F1.8.1", frame: "site", api: true };
 const chuSo = (s) => s.replace(/\D/g, "");
-const loiMatKhau = (pw) =>
-  pw.length < 8 ? "Mật khẩu cần ít nhất 8 ký tự." : !/[a-zA-Z]/.test(pw) || !/\d/.test(pw) ? "Mật khẩu cần có cả chữ và số." : "";
+const sdtOk = (s) => /^0\d{9}$/.test(chuSo(s));
 
-function DangKy({ onXong }) {
-  const [sdt, setSdt] = useState("");
-  const [daGuiMa, setDaGuiMa] = useState(false);
-  const [ma, setMa] = useState("");
-  const [ten, setTen] = useState("");
-  const [sinh, setSinh] = useState("");
-  const [pw, setPw] = useState("");
-  const [pw2, setPw2] = useState("");
-  const [dongY, setDongY] = useState(false);
-  const [thu, setThu] = useState(false);
-  const sdtOk = /^0\d{9}$/.test(chuSo(sdt));
-  const loi = [
-    !sdtOk && "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.",
-    chuSo(sdt) === SDT_MAU && "Số này đã có tài khoản. Hãy đăng nhập.",
-    !daGuiMa && "Bấm Gửi mã để nhận mã xác nhận qua SMS.",
-    daGuiMa && !/^\d{6}$/.test(ma) && "Mã xác nhận gồm 6 chữ số.",
-    !ten.trim() && "Nhập họ tên.",
-    loiMatKhau(pw),
-    pw2 !== pw && "Nhập lại mật khẩu chưa khớp.",
-    !dongY && "Cần đồng ý điều khoản thành viên.",
-  ].filter(Boolean);
-  const gui = (e) => {
-    e.preventDefault();
-    setThu(true);
-    if (!loi.length) onXong({ ten: ten.trim(), sdt: chuSo(sdt) });
-  };
+/* Lấy mã SMS. Chưa có cổng SMS thì máy chủ trả mã về (HIEN_MA_OTP=1) và trang hiện mã để thử */
+function GuiMa({ sdt, mucDich, lam, busy, daGui, setDaGui }) {
   return (
-    <form className="stack mt-4" onSubmit={gui} noValidate>
-      <div className="field">
-        <label htmlFor="dk-sdt">
-          Số điện thoại <span className="req">*</span>
-        </label>
-        <div className="row">
-          <input id="dk-sdt" className="input grow" inputMode="tel" placeholder="Ví dụ: 0987 654 321" value={sdt} onChange={(e) => { setSdt(e.target.value); setDaGuiMa(false); }} />
-          <button className="btn btn-secondary" type="button" disabled={!sdtOk} onClick={() => setDaGuiMa(true)}>
-            {daGuiMa ? "Gửi lại" : "Gửi mã"}
-          </button>
-        </div>
-        <span className="hint">
-          {daGuiMa ? "Đã gửi mã 6 số qua SMS tới số này." : "Mỗi số điện thoại chỉ có một tài khoản. Mã xác nhận gửi qua SMS."}
-        </span>
-      </div>
-      <div className="field">
-        <label htmlFor="dk-ma">
-          Mã xác nhận <span className="req">*</span>
-        </label>
-        <input id="dk-ma" className="input" inputMode="numeric" maxLength={6} placeholder="6 chữ số" disabled={!daGuiMa} value={ma} onChange={(e) => setMa(chuSo(e.target.value))} />
-      </div>
-      <div className="banner b-info">
-        <Icon name="gift" />
-        <div className="grow">
-          {chuSo(sdt) === "0987654321" ? (
-            <>
-              Số này đã được tích <b>58 điểm</b> khi bạn thanh toán ngày 07/11. Tạo tài khoản xong là dùng được ngay.
-            </>
-          ) : (
-            "Điểm đã tích theo số điện thoại khi thanh toán trước đây (nếu có) được chuyển vào tài khoản ngay khi tạo xong."
-          )}
-        </div>
-      </div>
-      <div className="form-grid">
-        <div className="field c7">
-          <label htmlFor="dk-ten">
-            Họ tên <span className="req">*</span>
-          </label>
-          <input id="dk-ten" className="input" value={ten} onChange={(e) => setTen(e.target.value)} />
-        </div>
-        <div className="field c5">
-          <label htmlFor="dk-sinh">Ngày sinh</label>
-          <input id="dk-sinh" className="input" type="date" value={sinh} onChange={(e) => setSinh(e.target.value)} />
-        </div>
-      </div>
-      <div className="field">
-        <label htmlFor="dk-pw">
-          Mật khẩu <span className="req">*</span>
-        </label>
-        <input id="dk-pw" type="password" className="input" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <span className="hint">Ít nhất 8 ký tự, có cả chữ và số.</span>
-      </div>
-      <div className="field">
-        <label htmlFor="dk-pw2">
-          Nhập lại mật khẩu <span className="req">*</span>
-        </label>
-        <input id="dk-pw2" type="password" className="input" value={pw2} onChange={(e) => setPw2(e.target.value)} />
-      </div>
-      <label className="row sm">
-        <input type="checkbox" checked={dongY} onChange={(e) => setDongY(e.target.checked)} />
-        Tôi đồng ý điều khoản thành viên và chính sách dữ liệu của quán
-      </label>
-      {thu && loi.length > 0 && (
-        <div className="errmsg">
-          <Icon name="alert-circle" />
-          <span>{loi[0]}</span>
-        </div>
-      )}
-      <button className="btn btn-primary btn-block btn-lg" type="submit">
-        Tạo tài khoản
-      </button>
-    </form>
+    <>
+      <button type="button" className="btn btn-secondary" disabled={busy || !sdtOk(sdt)} onClick={async () => { const r = await lam(() => khach.post("/app-khach/otp", { sdt: chuSo(sdt), mucDich })); if (r) setDaGui(r); }}>{daGui ? "Gửi lại mã" : "Gửi mã xác nhận"}</button>
+      {daGui && <span className="hint">{daGui.maThu ? <>Chế độ thử, chưa có cổng SMS. Mã của bạn: <b>{daGui.maThu}</b></> : "Đã gửi mã 6 số qua SMS."} Mã dùng trong {daGui.hetHanSauPhut} phút.</span>}
+    </>
   );
 }
+const Loi = ({ tb, loi }) => (loi || (tb && !tb.ok)) ? <div className="errmsg" role="alert"><Icon name="alert-circle" /><span>{loi || tb.text}</span></div> : null;
 
 export default function ScreenF1_8_1() {
   const { hash, state } = useLocation();
   const navigate = useNavigate();
   const [tab, setTab] = useState(hash === "#dang-nhap" ? "login" : "reg");
-  const [forgot, setForgot] = useState(false);
-  const [moi, setMoi] = useState(null);
-  const [sdt, setSdt] = useState("");
-  const [pw, setPw] = useState("");
-  const [loiDn, setLoiDn] = useState("");
   useEffect(() => { if (hash === "#dang-nhap") setTab("login"); }, [hash]);
-  const segProps = (t) => ({ type: "button", "aria-pressed": tab === t, className: tab === t ? "on" : undefined, onClick: () => setTab(t) });
-  /* Trang khách định mở trước khi bị yêu cầu đăng nhập (xem SiteFrame) */
-  const tiepTheo = (state && state.from) || "/man-hinh/F1-8-2";
-  const dangNhap = (e) => {
+  const vao = (r) => { phienKhach.ghi(r.token, r.taiKhoan.hoTen); navigate((state && state.from) || screenPath("F1.8.2")); };
+  const seg = (t) => ({ type: "button", "aria-pressed": tab === t, className: tab === t ? "on" : undefined, onClick: () => setTab(t) });
+  return (
+    <div className={"site-in join" + (tab === "reg" ? "" : " is-login")}>
+      <div className="join-art">
+        <div className="eyebrow" style={{ color: "var(--accent-500)" }}>Sông Quê Club</div>
+        <h1>Thành viên quán <em>ưu đãi mỗi lần ghé</em></h1>
+        <ul>
+          <li><Icon name="coins" />Tích điểm theo hóa đơn, đổi voucher ngay trên điện thoại</li>
+          <li><Icon name="cake" />Voucher sinh nhật trong tháng sinh</li>
+          <li><Icon name="key-round" />Đăng ký bằng số điện thoại và mật khẩu, không cần tải ứng dụng</li>
+        </ul>
+      </div>
+      <div className="panel"><div className="panel-b" style={{ padding: 32 }}>
+        <div className="seg seg-full" id="tabs"><button {...seg("reg")}>Đăng ký</button><button {...seg("login")}>Đăng nhập</button></div>
+        {tab === "reg" && <DangKy onXong={vao} />}
+        {tab === "login" && <DangNhap onXong={vao} onQuen={() => setTab("quen")} onDangKy={() => setTab("reg")} />}
+        {tab === "quen" && <QuenMatKhau onXong={vao} onHuy={() => setTab("login")} />}
+      </div></div>
+    </div>
+  );
+}
+
+function DangKy({ onXong }) {
+  const [f, dat] = useForm({ sdt: "", ma: "", ten: "", sinh: "", pw: "", pw2: "", dongY: false });
+  const [daGui, setDaGui] = useState(null);
+  const [loi, setLoi] = useState("");
+  const { lam, busy, tb } = useLam();
+  const gui = async (e) => {
     e.preventDefault();
-    if (!/^0\d{9}$/.test(chuSo(sdt))) return setLoiDn("Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.");
-    if (!pw) return setLoiDn("Nhập mật khẩu.");
-    if (chuSo(sdt) !== SDT_MAU && !(moi && chuSo(sdt) === moi.sdt)) return setLoiDn("Số điện thoại chưa đăng ký thành viên.");
-    if (moi && chuSo(sdt) === moi.sdt)
-      /* Tài khoản vừa tạo chưa có dữ liệu mẫu để hiện trang tài khoản; khi có máy chủ sẽ vào thẳng */
-      return setLoiDn("Đã nhận đăng nhập. Trang tài khoản của số mới cần dữ liệu từ máy chủ, bản mô phỏng chỉ có tài khoản mẫu 0912 345 678.");
-    store.set("sq-member", "Anh Huy");
-    navigate(tiepTheo);
+    const l = !sdtOk(f.sdt) ? "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0." : !daGui ? "Bấm Gửi mã xác nhận trước." : !/^\d{6}$/.test(f.ma) ? "Mã xác nhận gồm 6 chữ số." : !f.ten.trim() ? "Nhập họ tên." : f.pw.length < 8 || !/[a-zA-Z]/.test(f.pw) || !/\d/.test(f.pw) ? "Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số." : f.pw !== f.pw2 ? "Nhập lại mật khẩu chưa khớp." : !f.dongY ? "Cần đồng ý điều khoản thành viên." : "";
+    setLoi(l);
+    if (l) return;
+    const r = await lam(() => khach.post("/app-khach/dang-ky", { sdt: chuSo(f.sdt), maOtp: f.ma, matKhau: f.pw, hoTen: f.ten.trim(), ngaySinh: f.sinh || null, dongYDieuKhoan: true }));
+    if (r) onXong(r);
   };
   return (
     <>
-      <div className={"site-in join" + (tab === "login" ? " is-login" : "")}>
-        <div className="join-art">
-          <div className="eyebrow" style={{ color: "var(--accent-500)" }}>
-            Sông Quê Club
-          </div>
-          <h1>
-            Thành viên quán <em>ưu đãi mỗi lần ghé</em>
-          </h1>
-          <ul>
-            <li>
-              <Icon name="coins" />
-              10.000 đ được 1 điểm, đổi voucher ngay trên điện thoại
-            </li>
-            <li>
-              <Icon name="cake" />
-              Voucher sinh nhật giảm 15% trong cả tháng sinh
-            </li>
-            <li>
-              <Icon name="key-round" />
-              Đăng ký bằng số điện thoại và mật khẩu, không cần tải ứng dụng
-            </li>
-          </ul>
-        </div>
-        <div className="panel">
-          <div className="panel-b" style={{ padding: "32px" }}>
-            <div className="seg seg-full" id="tabs">
-              <button {...segProps("reg")}>Đăng ký</button>
-              <button {...segProps("login")}>Đăng nhập</button>
-            </div>
-            <div className="tab-reg">
-              <h2 className="mt-6">Tạo tài khoản thành viên</h2>
-              <p className="muted sm mt-2">
-                Chỉ cần khi bạn muốn tích điểm và nhận voucher. Đặt bàn thì{" "}
-                <Link to="/man-hinh/F1-8-4">không cần tài khoản</Link>.
-              </p>
-              {moi ? (
-                <div className="banner b-success mt-4">
-                  <Icon name="check-circle-2" />
-                  <div className="grow">
-                    Đã tạo tài khoản cho <b>{moi.ten}</b> · {moi.sdt.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3")}. Đăng nhập
-                    bằng số điện thoại và mật khẩu vừa đặt.
-                    <div className="mt-2">
-                      <button className="btn btn-primary btn-sm" type="button" onClick={() => { setSdt(moi.sdt); setTab("login"); }}>
-                        Đăng nhập ngay
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <DangKy onXong={setMoi} />
-              )}
-            </div>
-            <div className="tab-login" id="dang-nhap">
-              <h2 className="mt-6">Chào mừng bạn quay lại</h2>
-              <p className="muted sm mt-2">Đăng nhập bằng số điện thoại và mật khẩu đã đăng ký.</p>
-              <form className="stack mt-4" onSubmit={dangNhap} noValidate>
-                <div className="field">
-                  <label htmlFor="dn-sdt">Số điện thoại</label>
-                  <input id="dn-sdt" className="input" inputMode="tel" placeholder="Ví dụ: 0912 345 678" value={sdt} onChange={(e) => { setSdt(e.target.value); setLoiDn(""); }} />
-                </div>
-                <div className="field">
-                  <label htmlFor="dn-pw">Mật khẩu</label>
-                  <input id="dn-pw" type="password" className="input" value={pw} onChange={(e) => { setPw(e.target.value); setLoiDn(""); }} />
-                </div>
-                {loiDn && (
-                  <div className="errmsg">
-                    <Icon name="alert-circle" />
-                    <span>{loiDn}</span>
-                  </div>
-                )}
-                <div className="row between sm">
-                  <label className="row sm" style={{ gap: "6px" }}><input type="checkbox" defaultChecked /> Ghi nhớ đăng nhập</label>
-                  <a href="#" id="forgot" onClick={(e) => { e.preventDefault(); setForgot(true); }}>
-                    Quên mật khẩu?
-                  </a>
-                </div>
-                <p className="hint" id="forgot-msg" style={{ display: forgot ? "block" : "none" }}>
-                  Nhập số điện thoại, quán gửi mã xác nhận qua SMS để bạn đặt mật khẩu mới.
-                </p>
-                <button className="btn btn-primary btn-block btn-lg" type="submit">
-                  Đăng nhập
-                </button>
-                <p className="hint center">
-                  Chưa có tài khoản?{" "}
-                  <a href="#" onClick={(e) => { e.preventDefault(); setTab("reg"); }}>
-                    Đăng ký thành viên
-                  </a>{" "}
-                  · Nhân viên quán? <Link to="/man-hinh/F1-0-1">Đăng nhập hệ thống</Link>
-                </p>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
+      <h2 className="mt-6">Tạo tài khoản thành viên</h2>
+      <p className="muted sm mt-2">Chỉ cần khi bạn muốn tích điểm và nhận voucher. Đặt bàn thì <Link to={screenPath("F1.8.4")}>không cần tài khoản</Link>.</p>
+      <form className="stack mt-4" onSubmit={gui} noValidate>
+        <Truong nhan="Số điện thoại" bb goi="Mỗi số điện thoại chỉ có một tài khoản."><Chu aria-label="Số điện thoại" inputMode="tel" placeholder="Ví dụ: 0987 654 321" gt={f.sdt} onDoi={(v) => { dat("sdt")(v); setDaGui(null); }} /></Truong>
+        <GuiMa {...{ sdt: f.sdt, mucDich: "Đăng ký", lam, busy, daGui, setDaGui }} />
+        <Truong nhan="Mã xác nhận" bb><Chu aria-label="Mã xác nhận" inputMode="numeric" maxLength={6} disabled={!daGui} gt={f.ma} onDoi={(v) => dat("ma")(chuSo(v))} /></Truong>
+        <div className="form-grid"><Truong nhan="Họ tên" bb c={7}><Chu aria-label="Họ tên" autoComplete="name" gt={f.ten} onDoi={dat("ten")} /></Truong><Truong nhan="Ngày sinh" c={5}><Chu type="date" aria-label="Ngày sinh" gt={f.sinh} onDoi={dat("sinh")} /></Truong></div>
+        <Truong nhan="Mật khẩu" bb goi="Ít nhất 8 ký tự, có cả chữ và số."><Chu type="password" aria-label="Mật khẩu" autoComplete="new-password" gt={f.pw} onDoi={dat("pw")} /></Truong>
+        <Truong nhan="Nhập lại mật khẩu" bb><Chu type="password" aria-label="Nhập lại mật khẩu" autoComplete="new-password" gt={f.pw2} onDoi={dat("pw2")} /></Truong>
+        <div className="banner b-info"><Icon name="gift" /><div className="grow">Điểm đã tích theo số điện thoại khi thanh toán trước đây (nếu có) được giữ trong tài khoản này.</div></div>
+        <Tich gt={f.dongY} onDoi={dat("dongY")}>Tôi đồng ý điều khoản thành viên và chính sách dữ liệu của quán</Tich>
+        <Loi tb={tb} loi={loi} />
+        <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy}>Tạo tài khoản</button>
+      </form>
+    </>
+  );
+}
+
+function DangNhap({ onXong, onQuen, onDangKy }) {
+  const [sdt, setSdt] = useState("");
+  const [pw, setPw] = useState("");
+  const { lam, busy, tb } = useLam();
+  return (
+    <>
+      <h2 className="mt-6">Chào mừng bạn quay lại</h2>
+      <p className="muted sm mt-2">Đăng nhập bằng số điện thoại và mật khẩu đã đăng ký.</p>
+      <form className="stack mt-4" noValidate onSubmit={async (e) => { e.preventDefault(); const r = await lam(() => khach.post("/app-khach/dang-nhap", { sdt: chuSo(sdt), matKhau: pw })); if (r) onXong(r); }}>
+        <Truong nhan="Số điện thoại"><Chu aria-label="Số điện thoại" inputMode="tel" autoComplete="username" placeholder="Ví dụ: 0912 345 678" gt={sdt} onDoi={setSdt} /></Truong>
+        <Truong nhan="Mật khẩu"><Chu type="password" aria-label="Mật khẩu" autoComplete="current-password" gt={pw} onDoi={setPw} /></Truong>
+        <Loi tb={tb} />
+        <div className="right sm"><button type="button" className="btn btn-text btn-sm" onClick={onQuen}>Quên mật khẩu?</button></div>
+        <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy || !sdt || !pw}>Đăng nhập</button>
+        <p className="hint center">Chưa có tài khoản? <a href="#dang-ky" onClick={(e) => { e.preventDefault(); onDangKy(); }}>Đăng ký thành viên</a> · Nhân viên quán? <Link to={screenPath("F1.0.1")}>Đăng nhập hệ thống</Link></p>
+      </form>
+    </>
+  );
+}
+
+export function QuenMatKhau({ onXong, onHuy, sdtCo }) {
+  const [sdt, setSdt] = useState(sdtCo || "");
+  const [ma, setMa] = useState("");
+  const [pw, setPw] = useState("");
+  const [daGui, setDaGui] = useState(null);
+  const { lam, busy, tb } = useLam();
+  return (
+    <>
+      {!sdtCo && <><h2 className="mt-6">Đặt lại mật khẩu</h2><p className="muted sm mt-2">Quán gửi mã xác nhận về số điện thoại của bạn.</p></>}
+      <form className="stack mt-4" noValidate onSubmit={async (e) => { e.preventDefault(); const r = await lam(() => khach.post("/app-khach/quen-mat-khau", { sdt: chuSo(sdt), maOtp: ma, matKhauMoi: pw })); if (r) onXong(r); }}>
+        <Truong nhan="Số điện thoại" bb><Chu aria-label="Số điện thoại" inputMode="tel" disabled={!!sdtCo} gt={sdt} onDoi={(v) => { setSdt(v); setDaGui(null); }} /></Truong>
+        <GuiMa {...{ sdt, mucDich: "Quên mật khẩu", lam, busy, daGui, setDaGui }} />
+        <Truong nhan="Mã xác nhận" bb><Chu aria-label="Mã xác nhận" inputMode="numeric" maxLength={6} disabled={!daGui} gt={ma} onDoi={(v) => setMa(chuSo(v))} /></Truong>
+        <Truong nhan="Mật khẩu mới" bb goi="Ít nhất 8 ký tự, có cả chữ và số."><Chu type="password" aria-label="Mật khẩu mới" autoComplete="new-password" gt={pw} onDoi={setPw} /></Truong>
+        <Loi tb={tb} />
+        <div className="row"><button type="button" className="btn btn-text" onClick={onHuy}>Quay lại</button><span className="grow" /><button type="submit" className="btn btn-primary" disabled={busy || ma.length !== 6 || !pw}>Đặt mật khẩu mới</button></div>
+      </form>
     </>
   );
 }

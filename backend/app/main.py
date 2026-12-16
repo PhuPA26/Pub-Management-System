@@ -37,7 +37,7 @@ async def _vong_doi(_: FastAPI):
     logging.basicConfig(level=ch.muc_nhat_ky)
     conn = mo_ket_noi()
     try:
-        dong_ho.dat_moc(conn, ch.gio_gia_lap)
+        dong_ho.dat_moc(conn, dong_ho.moc_tiep_tuc(conn, ch.gio_gia_lap))
         log.info("Đồng hồ hệ thống: %s", dong_ho.thong_tin(conn))
     finally:
         conn.close()

@@ -1,117 +1,80 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chon, Dai, DanhSach, Nut, Seg, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useForm, useLam } from "../shell";
+import { ngayGio, sl, so } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-15.html */
-export const meta = { screen: "F1.4.15", day: "Thứ Hai 16/11/2026", time: "09:00" };
+export const meta = { screen: "F1.4.15", api: true };
+const dau = (n, f) => (n > 0 ? "+" : n < 0 ? "−" : "") + f(Math.abs(n));
 
 export default function ScreenF1_4_15() {
+  const [chon, setChon] = useState(null);
+  const q = useApi(() => http.get("/kho/phieu-dieu-chinh", { soDong: 100 }), []);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Phiếu điều chỉnh kho</h1>
-          <p className="ctx">Sửa sai của chứng từ gốc bằng phiếu mới; không sửa, không xóa chứng từ gốc</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="plus" />
-            Lập phiếu điều chỉnh
-          </button>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="list-h">Phiếu điều chỉnh</div>
-            <div className="li on">
-              <div className="t1">
-                ĐC-20261116-01 <span className="tag s-warning">Nháp</span>
-              </div>
-              <div className="t2">Đơn giá PN-20261114-03 · tôm sú</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                ĐC-20261114-01 <span className="tag s-success">Đã ghi sổ</span>
-              </div>
-              <div className="t2">Từ kiểm kê KK-20261114-01 · bia −2 chai · tự lập</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                ĐC-20261109-01 <span className="tag s-success">Đã ghi sổ</span>
-              </div>
-              <div className="t2">Số lượng PN-20261108-01 · thịt ba chỉ</div>
-            </div>
+    <Trang tieuDe="Phiếu điều chỉnh kho" tb={tb} ctx="Sửa sai của chứng từ gốc bằng phiếu mới; không sửa, không xóa chứng từ gốc" acts={<Nut loai="primary" icon="plus" onClick={() => setChon("moi")}>Lập phiếu điều chỉnh</Nut>}>
+      <Tai q={q}>{(d) => {
+        const id = chon || (d.duLieu[0] && d.duLieu[0].id);
+        return (
+          <div className="split">
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.duLieu.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.loai}${p.chungTuGoc ? " " + p.chungTuGoc.so : p.bienBanKiemKe ? " " + p.bienBanKiemKe.soBienBan : ""} · ${p.lyDo}` }))} />
+            {id === "moi" ? <Soan lam={lam} busy={busy} onXong={setChon} /> : id ? <Phieu key={id} id={id} d={d} lam={lam} busy={busy} onXong={setChon} /> : <div className="card"><div className="card-b muted">Chưa có phiếu điều chỉnh.</div></div>}
           </div>
-          <div className="card">
-            <div className="card-h">
-              <div>
-                <h2>ĐC-20261116-01</h2>
-                <div className="muted sm">Lập bởi Vũ Văn Hải · 16/11/2026 09:00</div>
-              </div>
-              <span className="tag s-warning">Nháp</span>
-            </div>
-            <div className="card-b">
-              <div className="form-grid">
-                <div className="field c6">
-                  <label>
-                    Chứng từ gốc bị ghi sai <span className="req">*</span>
-                  </label>
-                  <div className="select">PN-20261114-03</div>
-                  <span className="hint">Chọn phiếu nhập, phiếu trả nhà cung cấp hoặc phiếu hủy.</span>
-                </div>
-                <div className="field c6">
-                  <label>
-                    Loại điều chỉnh <span className="req">*</span>
-                  </label>
-                  <div className="seg">
-                    <span>Số lượng</span>
-                    <span className="on">Đơn giá</span>
-                  </div>
-                </div>
-                <div className="field c12">
-                  <label>
-                    Lý do <span className="req">*</span>
-                  </label>
-                  <textarea className="textarea" defaultValue="Nhà cung cấp xuất hóa đơn 370.000 đ/kg, phiếu nhập ghi nhầm 380.000 đ/kg" />
-                </div>
-              </div>
-              <div className="tbl-wrap mt-4">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Nguyên liệu</th>
-                      <th>Lô</th>
-                      <th className="num">Trên chứng từ gốc</th>
-                      <th className="num">Đúng</th>
-                      <th className="num">Chênh</th>
-                      <th className="num">Giá trị chênh</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="b">Tôm sú đông lạnh</td>
-                      <td>TOM-261114</td>
-                      <td className="num">380.000 đ/kg × 3,0</td>
-                      <td className="num edit b">370.000 đ/kg</td>
-                      <td className="num">−10.000 đ/kg</td>
-                      <td className="num">−30.000 đ</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="hint mt-2">
-                Ghi sổ phiếu điều chỉnh đơn giá thì giá vốn bình quân của tôm sú được tính lại.
-              </p>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-text">Xóa nháp</button>
-              <button className="btn btn-primary">
-                <Icon name="save" />
-                Lưu phiếu điều chỉnh
-              </button>
-            </div>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Phieu({ id, d, lam, busy, onXong }) {
+  const q = useApi(() => http.get(`/kho/phieu-dieu-chinh/${id}`), [id, d]);
+  const [xoa, setXoa] = useState(false);
+  return (
+    <Tai q={q}>{(p) => (
+      <The tieuDe={p.soPhieu} phu={`${p.loai}${p.chungTuGoc ? " " + p.chungTuGoc.so : ""} · ${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiem)}`} tag={<Tag>{p.trangThai}</Tag>}
+        chan={p.thaoTacDuocPhep.length ? <><Nut loai="text" onClick={() => setXoa(true)}>Xóa nháp</Nut><span className="grow" /><Nut loai="primary" icon="save" disabled={busy} onClick={() => lam(() => http.post(`/kho/phieu-dieu-chinh/${id}/ghi-so`), "Đã ghi sổ " + p.soPhieu)}>Ghi sổ</Nut></> : null}>
+        <p className="sm"><b>Lý do:</b> {p.lyDo}</p>
+        <div className="mt-3"><Bang ds={p.dong} cot={[
+          { t: "Nguyên liệu", b: 1, r: (x) => x.ten }, { t: "Lô", sm: 1, r: (x) => x.maLo || "—" }, { t: "Trước", num: 1, r: (x) => (x.donGiaSau != null ? `${so(x.donGiaTruoc)} đ/${x.dvtDonGia || x.dvtKho}` : `${sl(x.soLuongTruoc)} ${x.dvtKho}`) },
+          { t: "Đúng", num: 1, b: 1, r: (x) => (x.donGiaSau != null ? `${so(x.donGiaSau)} đ/${x.dvtDonGia || x.dvtKho}` : `${sl(x.soLuongSau)} ${x.dvtKho}`) }, { t: "Thay đổi tồn", num: 1, r: (x) => dau(x.thayDoiTon, sl) }, { t: "Giá trị chênh", num: 1, r: (x) => dau(x.giaTriChenh, so) + " đ" },
+        ]} /></div>
+        {xoa && <XacNhan tieuDe={"Xóa nháp " + p.soPhieu} nut="Xóa" nguyHiem busy={busy} onDong={() => setXoa(false)} onOk={async () => { const r = await lam(() => http.del(`/kho/phieu-dieu-chinh/${id}`), "Đã xóa nháp"); if (r) onXong(null); return r; }} />}
+      </The>
+    )}</Tai>
+  );
+}
+
+function Soan({ lam, busy, onXong }) {
+  const [f, dat, het] = useForm({ goc: "phieu-nhap", id: null, kieu: "sl", gt: {}, lyDo: "" });
+  const q = useApi(() => http.get("/kho/phieu-dieu-chinh/chung-tu-goc", { loai: f.goc }), [f.goc]);
+  const nhap = f.goc === "phieu-nhap";
+  return (
+    <Tai q={q}>{(d) => {
+      const c = d.duLieu.find((x) => x.id === f.id);
+      const k = nhap ? "dongNhapId" : "dongXuatId", cu = nhap ? "soLuongKho" : "soLuong";
+      const doi = c ? c.dong.filter((x) => f.gt[x[k]] != null && f.gt[x[k]] !== (f.kieu === "gia" ? x.donGia : x[cu])) : [];
+      const gui = async (ghiSo) => {
+        const r = await lam(async () => {
+          const p = await http.post("/kho/phieu-dieu-chinh", { loai: nhap ? "Sửa phiếu nhập" : "Sửa phiếu xuất", [nhap ? "phieuNhapId" : "phieuXuatId"]: f.id, lyDo: f.lyDo.trim(), dong: doi.map((x) => ({ [k]: x[k], [f.kieu === "gia" ? "donGiaSau" : "soLuongSau"]: f.gt[x[k]] })) });
+          onXong(p.id);
+          return ghiSo ? http.post(`/kho/phieu-dieu-chinh/${p.id}/ghi-so`) : p;
+        }, (p) => (ghiSo ? "Đã ghi sổ " : "Đã lưu nháp ") + p.soPhieu);
+        return r;
+      };
+      return (
+        <The tieuDe="Phiếu điều chỉnh mới" tag={<Tag>Nháp</Tag>} chan={<><span className="grow" /><Nut disabled={busy || !doi.length || !f.lyDo.trim()} onClick={() => gui(false)}>Lưu nháp</Nut><Nut loai="primary" icon="save" disabled={busy || !doi.length || !f.lyDo.trim()} onClick={() => gui(true)}>Lưu và ghi sổ</Nut></>}>
+          <div className="form-grid">
+            <Truong nhan="Chứng từ gốc" bb c={4}><Seg gt={f.goc} onDoi={(v) => het({ ...f, goc: v, id: null, kieu: "sl", gt: {} })} ds={[["phieu-nhap", "Phiếu nhập"], ["phieu-xuat", "Phiếu xuất"]]} /></Truong>
+            <Truong nhan="Phiếu bị ghi sai" bb c={5}><Chon gt={f.id} onDoi={(v) => het({ ...f, id: v, gt: {} })} ds={d.duLieu.map((x) => [x.id, `${x.so} · ${x.doiTac || x.loai}`])} /></Truong>
+            {nhap && <Truong nhan="Sửa" c={3}><Seg gt={f.kieu} onDoi={(v) => het({ ...f, kieu: v, gt: {} })} ds={[["sl", "Số lượng"], ["gia", "Đơn giá"]]} /></Truong>}
+            <Truong nhan="Lý do" bb c={12}><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong>
           </div>
-        </div>
-      </div>
-    </>
+          {c && <div className="mt-4"><Bang khoa={k} ds={c.dong} cot={[
+            { t: "Nguyên liệu", b: 1, r: (x) => x.ten }, { t: "Lô", sm: 1, r: (x) => x.maLo || "—" }, { t: "Trên chứng từ", num: 1, r: (x) => (f.kieu === "gia" ? `${so(x.donGia)} đ/${x.dvtDonGia}` : `${sl(x[cu])} ${x.dvtKho}`) },
+            { t: "Đúng", num: 1, r: (x) => (f.kieu === "gia" ? <Tien nho rong={130} aria-label={"Giá đúng " + x.ten} gt={f.gt[x[k]]} onDoi={(v) => dat("gt")({ ...f.gt, [x[k]]: v })} /> : <SoLuong nho aria-label={"Số đúng " + x.ten} gt={f.gt[x[k]]} onDoi={(v) => dat("gt")({ ...f.gt, [x[k]]: v })} />) },
+          ]} /><p className="hint mt-2">Chỉ nhập dòng cần sửa. Số lượng tính theo đơn vị kho. Đổi đơn giá thì giá vốn bình quân được tính lại.</p></div>}
+        </The>
+      );
+    }}</Tai>
   );
 }

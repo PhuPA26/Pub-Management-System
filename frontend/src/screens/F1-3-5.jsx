@@ -1,129 +1,35 @@
 import { useState } from "react";
-import { Icon, CtxLine, useScreen } from "../shell";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, CtxLine, Nut, Tag, Tai, Tim, Trang, XacNhan, useLam, useScreen } from "../shell";
+import { inThucDon, ngayGio } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-3-5.html */
-export const meta = { screen: "F1.3.5", time: "20:45" };
+export const meta = { screen: "F1.3.5", api: true };
+const sapHet = (m) => m.trangThai === "Đang bán" && m.soPhanConBan != null && m.soPhanConBan <= 5;
 
-/* Món trong ca; "Tự động" = tạm ngưng do hết tồn, không mở bán tay */
-const MON = [
-  { ten: "Mực nướng sa tế", tram: "Bếp nướng", con: 0, ngung: "Hết tồn · tự mở bán khi nhập thêm mực", luc: "20:31", tu: "Tự động" },
-  { ten: "Rau muống xào tỏi", tram: "Bếp nóng", con: 9, ngung: "Bếp báo hết · rau dập", luc: "19:40" },
-  { ten: "Lẩu riêu cua", tram: "Bếp nóng", con: 6, ngung: "Quản lý ca tạm ngưng · hỏng 1 bếp lẩu", luc: "20:05" },
-  { ten: "Gà rang muối (nửa con)", tram: "Bếp nóng", con: 3, ngung: "" },
-  { ten: "Lẩu thái hải sản", tram: "Bếp nóng", con: 4, ngung: "" },
-];
 export default function ScreenF1_3_5() {
-  const { time, role } = useScreen();
-  const [mon, setMon] = useState(MON);
-  const doi = (ten, x) => setMon((ds) => ds.map((m) => (m.ten === ten ? { ...m, ...x } : m)));
-  /* Hộp thoại tạm ngưng: đóng khi vào màn, mở bằng nút Tạm ngưng của từng món */
+  const { role } = useScreen();
+  const [loc, setLoc] = useState("chu-y");
+  const [tim, setTim] = useState("");
   const [hoi, setHoi] = useState(null);
-  const [lyDo, setLyDo] = useState("");
-  /* Chip lọc (CN-54): bảng chỉ liệt kê món cần chú ý (tạm ngưng hoặc còn ≤ 5 phần) */
-  const [loc, setLoc] = useState("tat-ca");
-  const soNgung = mon.filter((m) => m.ngung).length;
-  const sapHet = (m) => !m.ngung && m.con <= 5;
-  const hien = mon.filter((m) => (loc === "ngung" ? m.ngung : loc === "sap-het" ? sapHet(m) : true));
-  const chip = (k, ten, n) => (
-    <button type="button" aria-pressed={loc === k} className={"chip" + (loc === k ? " on" : "")} onClick={() => setLoc(k)}>
-      {ten} <span className="n">{n}</span>
-    </button>
-  );
+  const q = useApi(() => http.get("/thuc-don/tinh-trang-ban"), [], 15);
+  const { lam, busy, tb } = useLam(q.reload);
+  const tat = q.data ? q.data.duLieu : [];
+  const ngung = tat.filter((m) => m.trangThai === "Tạm ngưng"), sap = tat.filter(sapHet);
+  const tk = tim.trim().toLowerCase();
+  const ds = (tk || loc === "tat" ? tat : loc === "ngung" ? ngung : loc === "sap" ? sap : [...ngung, ...sap]).filter((m) => (m.ma + " " + m.ten).toLowerCase().includes(tk));
+  const sua = role === "quanly" || role === "beptruong";
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Tình trạng bán của món</h1>
-          <p className="ctx">
-            <CtxLine extra={`${110 - soNgung} đang bán · ${soNgung} tạm ngưng (110 món đang kinh doanh)`} />
-          </p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="printer" />
-            In thực đơn đang bán
-          </button>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="search">
-          <Icon name="search" />
-          <input className="input" placeholder="Tìm món" />
-        </div>
-        <div className="chips">
-          {chip("tat-ca", "Cần chú ý", mon.length)}
-          {chip("ngung", "Tạm ngưng", soNgung)}
-          {chip("sap-het", "Sắp hết (≤ 5 phần)", mon.filter(sapHet).length)}
-        </div>
-      </div>
-      <div className="content has-overlay" style={{ minHeight: "720px" }}>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Món</th>
-                <th>Trạm</th>
-                <th className="num">Số phần còn bán</th>
-                <th>Tình trạng</th>
-                <th>Lý do tạm ngưng</th>
-                <th>Từ</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {hien.map((m) => (
-                <tr key={m.ten} className={m.tu === "Tự động" ? "bad" : undefined}>
-                  <td className="b">{m.ten}</td>
-                  <td>{m.tram}</td>
-                  <td className={"num" + (m.con <= 5 && !m.ngung ? " warning-t b" : "")}>{m.con}</td>
-                  <td>
-                    {m.ngung ? <span className="tag s-danger">Tạm ngưng</span> : <span className="tag s-success nodot">Đang bán</span>}
-                  </td>
-                  <td className={m.ngung ? undefined : "muted"}>{m.ngung || "—"}</td>
-                  <td>{m.ngung ? m.luc : ""}</td>
-                  <td className="num">
-                    {m.tu === "Tự động" ? (
-                      <span className="sm muted">Tự động</span>
-                    ) : m.ngung ? (
-                      <button className="btn btn-secondary btn-sm" onClick={() => doi(m.ten, { ngung: "", luc: "" })}>Mở bán lại</button>
-                    ) : (
-                      <button className="btn btn-text btn-sm" onClick={() => { setHoi(m.ten); setLyDo(""); }}>Tạm ngưng</button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="hint mt-3">
-          Số phần còn bán = tồn khả dụng ÷ định mức. Món tạm ngưng do hết tồn hoặc lô hết hạn không mở bán tay được.
-        </p>
-        {hoi && (<div className="overlay" role="dialog" aria-modal="true" aria-labelledby="hoi-ngung">
-          <div className="modal">
-            <div className="modal-h">
-              <h3 id="hoi-ngung">Tạm ngưng {hoi} trong ca?</h3>
-              <button className="btn-icon" aria-label="Đóng" onClick={() => setHoi(null)}><Icon name="x" /></button>
-            </div>
-            <div className="modal-b stack">
-              <p className="sm">Phục vụ và khách sẽ thấy nhãn HẾT ngay. Các dòng đã gửi vẫn được làm tiếp.</p>
-              <div className="field">
-                <label>
-                  Lý do <span className="req">*</span>
-                </label>
-                <textarea className={"textarea" + (lyDo.trim() ? "" : " err")} placeholder="Ví dụ: bếp quá tải giờ cao điểm" value={lyDo} onChange={(e) => setLyDo(e.target.value)} />
-                {!lyDo.trim() && (<span className="errmsg">
-                  <Icon name="alert-circle" />
-                  Nhập lý do để phục vụ báo khách.
-                </span>)}
-              </div>
-            </div>
-            <div className="modal-f">
-              <button className="btn btn-text" onClick={() => setHoi(null)}>Giữ bán</button>
-              <button className="btn btn-danger" disabled={!lyDo.trim()} onClick={() => { doi(hoi, { ngung: (role === "beptruong" ? "Bếp trưởng" : "Quản lý ca") + " tạm ngưng · " + lyDo.trim(), luc: time }); setHoi(null); }}>Tạm ngưng món</button>
-            </div>
-          </div>
-        </div>)}
-      </div>
-    </>
+    <Trang tieuDe="Tình trạng bán của món" tb={tb} ctx={<CtxLine extra={q.data && `${q.data.demTheo["Đang bán"]} đang bán · ${q.data.demTheo["Tạm ngưng"]} tạm ngưng`} />}
+      acts={<Nut icon="printer" disabled={busy} onClick={async () => { const d = await lam(() => http.get("/thuc-don/thuc-don-dang-ban")); if (d) inThucDon(d); }}>In thực đơn đang bán</Nut>}
+      toolbar={<><Tim gt={tim} onDoi={setTim} goiY="Tìm món" /><Chips gt={loc} onDoi={setLoc} ds={[["chu-y", "Cần chú ý", ngung.length + sap.length], ["ngung", "Tạm ngưng", ngung.length], ["sap", "Sắp hết (≤ 5 phần)", sap.length], ["tat", "Tất cả", tat.length]]} /></>}>
+      <Tai q={q}>{() => <Bang khoa="monId" ds={ds} trong="Không có món nào cần chú ý." lop={(m) => (m.tuDong && m.trangThai === "Tạm ngưng" ? "bad" : "")} cot={[
+        { t: "Món", b: 1, r: (m) => `${m.ma} ${m.ten}` }, { t: "Trạm", r: (m) => m.noiCheBien }, { t: "Số phần còn bán", num: 1, r: (m) => (m.soPhanConBan == null ? "Không giới hạn" : <span className={sapHet(m) ? "warning-t b" : undefined}>{m.soPhanConBan}</span>) },
+        { t: "Tình trạng", r: (m) => <Tag>{m.trangThai}</Tag> }, { t: "Lý do tạm ngưng", r: (m) => m.lyDoTamNgung || <span className="muted">—</span> }, { t: "Từ", r: (m) => m.trangThai === "Tạm ngưng" && ngayGio(m.tuLuc) },
+        { t: "", num: 1, r: (m) => m.trangThai === "Đang bán" ? sua && <Nut nho loai="text" onClick={() => setHoi(m)}>Tạm ngưng</Nut> : m.tuDong ? <span className="sm muted">Tự mở khi có tồn</span> : sua && <Nut nho disabled={busy || !m.duocMoBanLai} onClick={() => lam(() => http.post(`/thuc-don/mon/${m.monId}/mo-ban-lai`), "Đã mở bán lại " + m.ten)}>Mở bán lại</Nut> },
+      ]} />}</Tai>
+      <p className="hint">Số phần còn bán = tồn khả dụng ÷ định mức. Món tạm ngưng do hết tồn hoặc lô hết hạn không mở bán tay được.</p>
+      {hoi && <XacNhan tieuDe={`Tạm ngưng ${hoi.ten} trong ca?`} moTa="Phục vụ và khách thấy nhãn HẾT ngay. Các dòng đã gửi vẫn được làm tiếp." lyDo nut="Tạm ngưng món" nguyHiem busy={busy} onDong={() => setHoi(null)} onOk={(lyDo) => lam(() => http.post(`/thuc-don/mon/${hoi.monId}/tam-ngung`, { lyDo }), "Đã tạm ngưng " + hoi.ten)} />}
+    </Trang>
   );
 }

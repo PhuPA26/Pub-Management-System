@@ -1,210 +1,58 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Icon, useScreen } from "../shell";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { screenPath } from "../data/bfd";
+import { Bang, Chu, Dai, Icon, Kpi, Kv, Nut, Tag, Tai, The, Trang, XacNhan, useLam, useNgayKd, useScreen } from "../shell";
+import { ngay, ngayGio, so } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-7-6.html */
-export const meta = { screen: "F1.7.6", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:53" };
+export const meta = { screen: "F1.7.6", api: true };
+const am = (n) => (n < 0 ? "−" + so(-n) : so(n));
 
 export default function ScreenF1_7_6() {
   const { role } = useScreen();
+  const ql = role === "quanly";
+  const homNay = useNgayKd();
+  const [chon, setNgay] = useState("");
+  const kd = chon || homNay;
+  const q = useApi(() => (kd ? http.get("/bao-cao/bao-cao-ngay/" + kd) : null), [kd], 60);
+  const { lam, busy, tb } = useLam(q.reload);
+  const [ghi, setGhi] = useState(null);
+  const [hop, setHop] = useState(false);
+  const d = q.data && q.data.ngayKd === kd ? q.data : null;
+  const daChot = d && d.trangThai === "Đã chốt";
+  const gc = ghi != null ? ghi : (d && d.ghiChuQuanLy) || "";
+  const chan = d ? d.viecConMo.filter((v) => v.chanChot && !v.xong) : [];
   return (
-    <>
-      <header className="ph">
-        <div>
-          <div className="breadcrumb">
-            Báo cáo ngày › <b>BC-01 · 14/11/2026</b>
-          </div>
-          <h1 className="mt-2">Chốt báo cáo ngày</h1>
-          <p className="ctx">Ngày kinh doanh 06:00 14/11 – 05:59 15/11 · lập tự động sau khi ca B chốt tiền</p>
-        </div>
-        <div className="acts">
-          <span className="tag s-warning">Chưa chốt</span>
-          <button className="btn btn-secondary">
-            <Icon name="file-down" />
-            Xuất PDF
-          </button>
-          <button className="btn btn-secondary">
-            <Icon name="file-spreadsheet" />
-            Xuất Excel
-          </button>
-          {/* Quản lý ca chốt; chủ quán chỉ xem (BFD F1.7.6) */}
-          {role === "quanly" ? (
-            <button className="btn btn-primary">
-              <Icon name="lock" />
-              Chốt và khóa
-            </button>
-          ) : (
-            <span className="sm muted">Quản lý ca B chốt báo cáo; chủ quán xem</span>
-          )}
-        </div>
-      </header>
-      <div className="content">
-        <div className="split-r">
-          <div className="stack-lg">
-            <div className="grid g4">
-              <div className="card kpi">
-                <div className="k">Doanh thu thuần</div>
-                <div className="v">48.650.000</div>
-              </div>
-              <div className="card kpi">
-                <div className="k">Hóa đơn · khách</div>
-                <div className="v">62 · 218</div>
-              </div>
-              <div className="card kpi">
-                <div className="k">Chênh lệch chốt ca</div>
-                <div className="v danger-t">−20.000</div>
-                <div className="d muted">Ca B</div>
-              </div>
-              <div className="card kpi">
-                <div className="k">Món trễ hạn</div>
-                <div className="v">26</div>
-              </div>
+    <Trang tieuDe="Chốt báo cáo ngày" tb={tb} ctx={daChot ? `${d.nguoiChot.hoTen} chốt ${ngayGio(d.thoiDiemChot)}` : "Ngày kinh doanh 06:00 – 05:59 hôm sau · quản lý ca B chốt, chủ quán xem"}
+      toolbar={<Chu type="date" aria-label="Ngày kinh doanh" style={{ width: 170 }} gt={kd} onDoi={(v) => { setNgay(v); setGhi(null); }} />}
+      acts={<>{d && <Tag mau={daChot ? "s-success" : "s-warning"}>{d.trangThai}</Tag>}<Nut icon="printer" onClick={() => window.print()}>In, lưu PDF</Nut><Nut icon="file-spreadsheet" disabled={busy || !kd} onClick={() => lam(() => http.taiFile("/bao-cao/bao-cao-ngay/" + kd, { dinhDang: "xlsx" }))}>Xuất Excel</Nut>{ql && d && !daChot && <Nut loai="primary" icon="lock" disabled={busy || chan.length > 0} onClick={() => setHop(true)}>Chốt và khóa</Nut>}</>}>
+      <Tai q={q}>{(x) => {
+        const s = x.soLieu, t = x.tomTatPhu;
+        return (
+          <div className="split-r">
+            <div className="stack-lg">
+              <Kpi ds={[["Doanh thu thuần", so(s.doanhThuThuan)], ["Hóa đơn · khách", `${s.soHoaDon} · ${s.luotKhach}`], ["Chênh lệch chốt ca", am(s.chenhLechChotCa), "", s.chenhLechChotCa ? "danger-t" : ""], ["Hủy món", so(s.giaTriHuyMon)]]} />
+              <The tieuDe="Doanh thu"><div className="grid g2"><Kv ds={[["Tạm tính", so(s.tamTinh)], ["Giảm giá", am(-s.giamGia)], ["Phụ thu", so(s.phuThu)], ["Phí decor", so(s.phiDecor)], ["Cọc decor bị giữ", so(s.cocBiGiu)], ["Hoàn tiền", am(-s.hoanTien)]]} /><Kv ds={[...s.theoPhuongThuc.map((p) => [p.ten, am(p.soTien)]), ...Object.entries(s.theoCa).filter(([c]) => c !== "null").map(([c, n]) => ["Ca " + c, so(n)]), ["Hủy kho", so(s.giaTriHuyKho)], ["Chênh lệch kiểm kê", am(s.giaTriChenhKiemKe)]]} /></div></The>
+              <The tieuDe="Món bán chạy, tồn kho, ra món, thất thoát" lop="list">
+                {[["F1.7.2", "Món bán chạy", t.monBanChay], ["F1.7.3", "Tồn kho", t.tonKho], ["F1.7.5", "Thời gian ra món", t.raMon], ["F1.7.4", "Kiểm soát thất thoát", t.thatThoat]].map(([c, n, v]) => {
+                  const nd = <div className="t1">{n}<span className="muted sm">{v || "Không có gì đáng chú ý"}</span></div>;
+                  return role === "chuquan" || !["F1.7.3", "F1.7.4"].includes(c) ? <Link key={c} className="li" to={screenPath(c)} style={{ display: "block", textDecoration: "none", color: "inherit" }}>{nd}</Link> : <div key={c} className="li">{nd}</div>;
+                })}
+              </The>
+              <The tieuDe="Ghi chú của quản lý ca" chan={ql && !daChot && <Nut icon="save" disabled={busy || ghi == null} onClick={async () => { if (await lam(() => http.put(`/bao-cao/bao-cao-ngay/${kd}/ghi-chu`, { ghiChu: gc.trim() || null }), "Đã lưu ghi chú")) setGhi(null); }}>Lưu ghi chú</Nut>}>
+                {ql && !daChot ? <Dai rows={4} aria-label="Ghi chú của quản lý ca" gt={gc} onDoi={setGhi} /> : <p style={{ whiteSpace: "pre-wrap" }}>{x.ghiChuQuanLy || <span className="muted">Không có ghi chú.</span>}</p>}
+              </The>
+              {x.ghiChuPhatSinh.length > 0 && <The tieuDe="Phát sinh sau khi chốt"><Bang gon khoa={(g, i) => i} ds={x.ghiChuPhatSinh} cot={[{ t: "Lúc", r: (g) => ngayGio(g.thoiDiem) }, { t: "Chứng từ", r: (g) => `${g.loaiChungTu} ${g.soChungTu}` }, { t: "Nội dung", r: (g) => g.noiDung }, { t: "Tính vào ngày", r: (g) => ngay(g.ngayKdPhatSinh) }]} /></The>}
             </div>
-            <div className="card">
-              <div className="card-h">
-                <h3>1. Doanh thu</h3>
-                <Link className="btn btn-text btn-sm" to="/man-hinh/F1-7-1">
-                  Chi tiết
-                </Link>
-              </div>
-              <div className="card-b">
-                <div className="grid g4 sm">
-                  <div>
-                    <div className="muted">Tiền mặt</div>
-                    <div className="b">19.200.000</div>
-                  </div>
-                  <div>
-                    <div className="muted">Chuyển khoản</div>
-                    <div className="b">26.950.000</div>
-                  </div>
-                  <div>
-                    <div className="muted">Thẻ</div>
-                    <div className="b">2.500.000</div>
-                  </div>
-                  <div>
-                    <div className="muted">Ca A · Ca B</div>
-                    <div className="b">7.650.000 · 41.000.000</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-h">
-                <h3>2–5. Món bán chạy, tồn kho, ra món, thất thoát</h3>
-              </div>
-              <div className="card-b">
-                <div className="list">
-                  <Link
-                    className="li"
-                    to="/man-hinh/F1-7-2"
-                    style={{ display: "block", textDecoration: "none", color: "inherit" }}
-                  >
-                    <div className="t1">
-                      Món bán chạy <span className="muted sm">Nem chua rán 38 đĩa · Bia hơi 240 cốc</span>
-                    </div>
-                  </Link>{" "}
-                  <Link
-                    className="li"
-                    to="/man-hinh/F1-7-3"
-                    style={{ display: "block", textDecoration: "none", color: "inherit" }}
-                  >
-                    <div className="t1">
-                      Tồn kho <span className="muted sm">Bia Hà Nội 172 chai · tôm sú chờ duyệt −0,6 kg</span>
-                    </div>
-                  </Link>{" "}
-                  <Link
-                    className="li"
-                    to="/man-hinh/F1-7-5"
-                    style={{ display: "block", textDecoration: "none", color: "inherit" }}
-                  >
-                    <div className="t1">
-                      Thời gian ra món <span className="muted sm">Bếp 17 trễ · Mực bị chặn 9 lần từ 20:31</span>
-                    </div>
-                  </Link>{" "}
-                  <Link
-                    className="li"
-                    to="/man-hinh/F1-7-4"
-                    style={{ display: "block", textDecoration: "none", color: "inherit" }}
-                  >
-                    <div className="t1">
-                      Kiểm soát thất thoát <span className="muted sm">Hủy món 410.000 · hoàn 150.000</span>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-h">
-                <h3>Ghi chú của quản lý ca</h3>
-              </div>
-              <div className="card-b">
-                <textarea className="textarea" style={{ minHeight: "110px" }} defaultValue="Mực nướng hết tồn lúc 20:31, có 9 lần khách gọi bị chặn, đề nghị tăng lượng nhập mực thứ Bảy lên 3,5 kg. Gà rang muối trễ nhiều trong giờ cao điểm, đề nghị bếp trưởng xếp thêm 1 phụ bếp ca B cuối tuần. Chênh lệch tôm sú cần bếp trưởng rà lại định mức lẩu thái. Thịt ba chỉ thừa 0,4 kg, đề nghị giảm lượng nhập thứ Bảy xuống 4,7 kg." />
-              </div>
+            <div className="stack-lg">
+              {!daChot && <The tieuDe="Việc còn mở trước khi chốt"><div className="checklist">{x.viecConMo.map((v) => <div className="ci" key={v.ma}><Icon name={v.xong ? "check-circle-2" : "alert-triangle"} className={v.xong ? "success-t" : v.chanChot ? "danger-t" : "warning-t"} /><span className="grow">{v.moTa}{!v.xong && <span className="cap muted"> · {v.chanChot ? "phải xong mới chốt được" : "không chặn chốt"}</span>}</span></div>)}</div></The>}
+              <The tieuDe="Khi bấm chốt"><ul className="sm" style={{ paddingLeft: 18, margin: 0 }}><li>Khóa số liệu của ngày; phát sinh sau đó ghi vào ngày phát sinh, kèm ghi chú ở đây.</li><li>Khóa quyền tạm của danh sách đóng quán.</li><li>Lập lại danh sách Bán chạy cho khách xem (khi đủ 7 ngày đã chốt).</li></ul></The>
             </div>
           </div>
-          <div className="stack-lg">
-            <div className="card">
-              <div className="card-h">
-                <h3>Việc còn mở trước khi chốt</h3>
-              </div>
-              <div className="card-b">
-                <div className="checklist">
-                  <div className="ci">
-                    <Icon name="check-circle-2" className="success-t" />
-                    <span className="grow">Ca A và ca B đã chốt tiền</span>
-                  </div>
-                  <div className="ci">
-                    <Icon name="check-circle-2" className="success-t" />
-                    <span className="grow">Không còn hóa đơn mở</span>
-                  </div>
-                  <div className="ci">
-                    <Icon name="check-circle-2" className="success-t" />
-                    <span className="grow">Phiếu hủy hàng tươi cuối ngày đã lập (HC-20261114-01)</span>
-                  </div>
-                  <div className="ci">
-                    <Icon name="check-circle-2" className="success-t" />
-                    <span className="grow">Bàn đều đã dọn, không còn order</span>
-                  </div>
-                  <div className="ci">
-                    <Icon name="alert-triangle" className="warning-t" />
-                    <span className="grow">
-                      Chênh lệch tôm sú −0,6 kg chờ chủ quán duyệt{" "}
-                      <span className="cap muted">· không chặn chốt, hiện riêng</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b">
-                <h3>Khi bấm chốt</h3>
-                <ul className="sm" style={{ paddingLeft: "18px", margin: "8px 0 0" }}>
-                  <li>Khóa số liệu ngày 14/11; sửa sau đó phải mở lại và ghi lý do.</li>
-                  <li>Khóa quyền tạm của danh sách đóng quán.</li>
-                  <li>Lập lại danh sách Bán chạy hiển thị.</li>
-                </ul>
-                <p className="hint mt-3">Chỉ quản lý ca B chốt; chủ quán xem.</p>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-h">
-                <h3>Lịch sử</h3>
-              </div>
-              <div className="card-b">
-                <div className="history">
-                  <div className="ev">
-                    <div className="t">00:46</div>
-                    Ca B chốt tiền, báo cáo được lập
-                  </div>
-                  <div className="ev">
-                    <div className="t">00:51</div>
-                    Đỗ Minh Tuấn thêm ghi chú
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+        );
+      }}</Tai>
+      {hop && <XacNhan tieuDe={"Chốt báo cáo ngày " + ngay(kd)} moTa="Chốt rồi không mở lại được. Số liệu ngày này sẽ bị khóa." nut="Chốt và khóa" busy={busy} onDong={() => setHop(false)} onOk={() => lam(() => http.post(`/bao-cao/bao-cao-ngay/${kd}/chot`, { ghiChu: gc.trim() || null }), (r) => "Đã chốt." + (r.danhSachBanChay.daLap ? " Đã lập lại danh sách bán chạy." : " Danh sách bán chạy chưa lập: " + r.danhSachBanChay.lyDo + "."))} />}
+    </Trang>
   );
 }

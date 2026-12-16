@@ -68,6 +68,13 @@ def lap_bien_ban(body: BienBanMoi, conn=Depends(ket_noi), nguoi: NguoiGoi = Depe
     return {**_bb(conn, bb_id, nguoi), "danhSachCanDem": kk.danh_sach_can_dem(conn, body.loai)}
 
 
+@router.get("/kho/kiem-ke/{bb_id}/can-dem")
+def can_dem(bb_id: int, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(DEM)):
+    """Mặt hàng cần đếm của biên bản đang làm dở; biên bản Giữa ca trả mọi mặt hàng để người đếm tự chọn."""
+    loai = _bb(conn, bb_id, nguoi)["loai"]
+    return kk.danh_sach_can_dem(conn, "Toàn bộ" if loai == "Giữa ca" else loai)
+
+
 @router.put("/kho/kiem-ke/{bb_id}/dong")
 def nhap_so_dem(bb_id: int, body: NhapSoDem, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(DEM)):
     kk.nhap_so_dem(conn, nguoi, bb_id, [d.model_dump() for d in body.dong])

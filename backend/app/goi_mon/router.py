@@ -132,7 +132,7 @@ def tu_choi_huy(huy_id: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = D
 @router.get("/bep/phieu")
 def phieu_che_bien(tram: Literal["Bếp", "Bar"] | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(BEP)):
     t = dv.tram_cua(ng, tram)
-    return {"tram": t, "phieu": dv.phieu_che_bien(conn, t)}
+    return {"tram": t, "phieu": dv.phieu_che_bien(conn, t), "mon": dv.mon_cua_tram(conn, t)}
 
 
 @router.post("/bep/dong/{dong_id}/bat-dau")

@@ -1,215 +1,70 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Icon } from "../shell";
-import "./F1-6-8.css";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { screenPath } from "../data/bfd";
+import { Bang, Chu, CtxLine, Icon, Kpi, Nut, Tabs, Tag, Tai, initials, useNgayKd, useScreen } from "../shell";
+import { congNgay, gio, gioPhut, ngay, thuHai, thuNgan } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-8.html */
-export const meta = { screen: "F1.6.8", time: "15:40" };
+export const meta = { screen: "F1.6.8", api: true };
+const phutSau = (p) => (p >= 1440 ? `sau ${Math.floor(p / 1440)} ngày` : p >= 60 ? "sau " + gioPhut(p) : `sau ${p} phút`);
 
 export default function ScreenF1_6_8() {
+  const { who } = useScreen();
   const { hash } = useLocation();
   const [tab, setTab] = useState("lich");
-  /* Mở thẳng tab bằng #lich hoặc #cong */
   useEffect(() => { if (hash === "#lich" || hash === "#cong") setTab(hash.slice(1)); }, [hash]);
-  const tabProps = (p) => ({ className: "tab" + (tab === p ? " on" : ""), onClick: () => setTab(p) });
+  const homNay = useNgayKd();
+  const q = useApi(() => http.get("/nhan-vien/cua-toi/tong-quan"), [], 60);
   return (
     <>
-      <header className="ph">
-        <div className="me-hero">
-          <span className="avatar">TN</span>
-          <div>
-            <h1>Trần Văn Nam</h1>
-            <p className="ctx">NV-011 · Phục vụ chính thức · khu Tầng 1 · vào làm 15/06/2024</p>
-          </div>
-        </div>
-        <div className="acts">
-          <Link className="btn btn-secondary" to="/man-hinh/F1-6-5#lap">
-            <Icon name="arrow-left-right" />
-            Xin đổi ca
-          </Link>
-          <Link className="btn btn-primary" to="/man-hinh/F1-6-10">
-            <Icon name="calendar-plus" />
-            Đăng ký ca tuần sau
-          </Link>
-        </div>
-      </header>
+      <header className="ph"><div className="me-hero"><span className="avatar">{initials(who || "?")}</span><div><h1>{who}</h1><p className="ctx"><CtxLine /></p></div></div>
+        <div className="acts"><Link className="btn btn-secondary" to={screenPath("F1.6.5") + "#lap"}><Icon name="arrow-left-right" />Xin đổi ca</Link><Link className="btn btn-primary" to={screenPath("F1.6.10")}><Icon name="calendar-plus" />Đăng ký ca tuần sau</Link></div></header>
       <div className="content stack-lg">
-        <div className="grid g4">
-          <div className="card kpi next-shift">
-            <div className="k">Ca tiếp theo</div>
-            <div className="v">16:00 hôm nay</div>
-            <div className="d">Ca B · Tầng 1 · bắt đầu sau 20 phút</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Giờ công tháng 11</div>
-            <div className="v">86 giờ 30</div>
-            <div className="d muted">11 ca, tính đến 13/11</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Lỗi tháng này</div>
-            <div className="v warning-t">2</div>
-            <div className="d muted">1 đi muộn · 1 hủy món</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Ca tuần này</div>
-            <div className="v">6 ca</div>
-            <div className="d muted">Nghỉ thứ Tư 11/11</div>
-          </div>
-        </div>
-        <div className="card">
-          <div className="card-h" style={{ paddingBottom: "0" }}>
-            <div className="tabs" id="tabs" style={{ border: "0", width: "100%" }}>
-              <span {...tabProps("lich")}>
-                Lịch làm
-              </span>
-              <span {...tabProps("cong")}>
-                Công và lỗi
-              </span>
-            </div>
-          </div>
-          <div className="card-b">
-            <section className={"pane" + (tab === "lich" ? " on" : "")} id="p-lich">
-              <div className="row between">
-                <h3>Tuần 09/11 – 15/11/2026</h3>
-                <div className="seg">
-                  <span>‹</span>
-                  <span className="on">Tuần này</span>
-                  <span>Tuần sau ›</span>
-                </div>
-              </div>
-              <div className="cal mt-3" style={{ gridTemplateColumns: "repeat(7,1fr)" }}>
-                <div className="ch">T2 09/11</div>
-                <div className="ch">T3 10/11</div>
-                <div className="ch">T4 11/11</div>
-                <div className="ch">T5 12/11</div>
-                <div className="ch">T6 13/11</div>
-                <div className="ch" style={{ background: "var(--accent-100)" }}>
-                  T7 14/11 · hôm nay
-                </div>
-                <div className="ch">CN 15/11</div>
-                <div>
-                  <span className="cell-pill">Ca B · Tầng 1</span>
-                  <span className="cap muted">16:00–24:00</span>
-                </div>
-                <div>
-                  <span className="cell-pill">Ca B · Tầng 1</span>
-                  <span className="cap muted">16:00–24:00</span>
-                </div>
-                <div>
-                  <span className="cell-pill off">Nghỉ</span>
-                </div>
-                <div>
-                  <span className="cell-pill">Ca B · Tầng 1</span>
-                  <span className="cap muted">16:00–24:00</span>
-                </div>
-                <div>
-                  <span className="cell-pill">Ca B · Tầng 1</span>
-                  <span className="cap muted">16:00–24:00</span>
-                </div>
-                <div style={{ background: "var(--accent-100)" }}>
-                  <span className="cell-pill">Ca B · Tầng 1</span>
-                  <span className="cap b">Bắt đầu sau 20 phút</span>
-                </div>
-                <div>
-                  <span className="cell-pill">Ca B · Tầng 1</span>
-                  <span className="cap muted">16:00–24:00</span>
-                </div>
-              </div>
-              <p className="hint mt-3">
-                Chỉ hiện lịch đã được chủ quán công bố. Muốn đổi ca, gửi phiếu xin đổi ca để quản lý ca duyệt.
-              </p>
-            </section>
-            <section className={"pane" + (tab === "cong" ? " on" : "")} id="p-cong">
-              <h3>Lỗi đang ghi nhận trong tháng 11</h3>
-              <div className="tbl-wrap mt-3">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Ngày</th>
-                      <th>Lỗi</th>
-                      <th>Chi tiết</th>
-                      <th>Ảnh hưởng</th>
-                      <th>Người ghi nhận</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="warn">
-                      <td>10/11</td>
-                      <td>
-                        <span className="tag s-warning">Đi muộn</span>
-                      </td>
-                      <td>Chấm vào 16:05, ca bắt đầu 16:00</td>
-                      <td>Trừ 5 phút công</td>
-                      <td className="sm">Hệ thống chấm công</td>
-                    </tr>
-                    <tr>
-                      <td>06/11</td>
-                      <td>
-                        <span className="tag s-danger">Hủy món sau chế biến</span>
-                      </td>
-                      <td>Gọi trùng 1 Ngô chiên bơ bàn B07</td>
-                      <td>Ghi nhận, không trừ công</td>
-                      <td className="sm">Đỗ Minh Tuấn duyệt</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <h3 className="mt-6">Chấm công gần đây</h3>
-              <div className="tbl-wrap mt-3">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Ngày</th>
-                      <th>Ca</th>
-                      <th>Vào</th>
-                      <th>Ra</th>
-                      <th className="num">Giờ công</th>
-                      <th>Ghi chú</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>13/11</td>
-                      <td>B · Tầng 1</td>
-                      <td>15:57</td>
-                      <td>00:03</td>
-                      <td className="num">8 giờ 00</td>
-                      <td />
-                    </tr>
-                    <tr>
-                      <td>12/11</td>
-                      <td>B · Tầng 1</td>
-                      <td>16:00</td>
-                      <td>23:58</td>
-                      <td className="num">7 giờ 58</td>
-                      <td />
-                    </tr>
-                    <tr className="warn">
-                      <td>10/11</td>
-                      <td>B · Tầng 1</td>
-                      <td>16:05</td>
-                      <td>00:01</td>
-                      <td className="num">7 giờ 55</td>
-                      <td>
-                        <span className="tag s-warning">Đi muộn 5 phút</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>09/11</td>
-                      <td>B · Tầng 1</td>
-                      <td>15:58</td>
-                      <td>00:00</td>
-                      <td className="num">8 giờ 00</td>
-                      <td />
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="hint mt-3">Thấy sai giờ chấm hoặc quên chấm? Báo quản lý ca để bổ sung kèm lý do.</p>
-            </section>
-          </div>
-        </div>
+        <Tai q={q}>{(d) => {
+          const c = d.caTiepTheo, l = d.loiThang, so = l.diMuon + l.veSom + l.quenCham + l.huyMon;
+          return <Kpi ds={[
+            [c && c.dangTrongCa ? "Đang trong ca" : "Ca tiếp theo", c ? `${c.gioBatDau} ${c.ngay === homNay ? "hôm nay" : thuNgan(c.ngay) + " " + ngay(c.ngay).slice(0, 5)}` : "Chưa có", c && [`Ca ${c.ca}`, c.khuVuc || c.vai, !c.dangTrongCa && "bắt đầu " + phutSau(c.batDauSauPhut)].filter(Boolean).join(" · ")],
+            ["Giờ công tháng " + Number(d.thang.thang.slice(5)), gioPhut(d.thang.gioCongPhut), `${d.thang.soCa} ca có trong lịch tháng`],
+            ["Lỗi tháng này", so, [[l.diMuon, "đi muộn"], [l.veSom, "về sớm"], [l.quenCham, "quên chấm"], [l.huyMon, "hủy món"]].filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ") || "Không có lỗi", so ? "warning-t" : ""],
+            ["Ca tuần này", d.caTuanNay.soCa + " ca", d.caTuanNay.ngayNghi.length ? "Nghỉ " + d.caTuanNay.ngayNghi.map((n) => `${thuNgan(n)} ${ngay(n).slice(0, 5)}`).join(", ") : ""],
+          ]} />;
+        }}</Tai>
+        <div className="card"><div className="card-h" style={{ paddingBottom: 0 }}><Tabs gt={tab} onDoi={setTab} ds={[["lich", "Lịch làm"], ["cong", "Công và lỗi"]]} /></div>
+          <div className="card-b">{homNay && (tab === "lich" ? <Lich homNay={homNay} /> : <Cong homNay={homNay} />)}</div></div>
       </div>
+    </>
+  );
+}
+
+function Lich({ homNay }) {
+  const [tuan, setTuan] = useState(thuHai(homNay));
+  const q = useApi(() => http.get("/nhan-vien/cua-toi/lich-ca", { tuan }), [tuan]);
+  return (
+    <>
+      <div className="row between"><h3>Tuần {ngay(tuan).slice(0, 5)} – {ngay(congNgay(tuan, 6))}</h3><span className="row"><Nut nho onClick={() => setTuan(congNgay(tuan, -7))}>Tuần trước</Nut><Nut nho onClick={() => setTuan(thuHai(homNay))}>Tuần này</Nut><Nut nho onClick={() => setTuan(congNgay(tuan, 7))}>Tuần sau</Nut></span></div>
+      <div className="mt-3"><Tai q={q}>{(d) => <div className="cal" style={{ gridTemplateColumns: "repeat(7,1fr)" }}>
+        {d.duLieu.map((n) => <div className="ch" key={n.ngay} style={n.ngay === homNay ? { background: "var(--accent-100)" } : undefined}>{thuNgan(n.ngay)} {ngay(n.ngay).slice(0, 5)}{n.ngay === homNay ? " · hôm nay" : ""}</div>)}
+        {d.duLieu.map((n) => <div key={n.ngay + "o"} style={n.ngay === homNay ? { background: "var(--accent-100)" } : undefined}>{n.nghi ? <span className="cell-pill off">Nghỉ</span> : n.ca.map((c) => <div key={c.phanCaId}><span className={"cell-pill" + (c.ca === "A" ? " a" : "")}>Ca {c.ca}{c.khuVuc || c.vai ? " · " + (c.khuVuc || c.vai) : ""}</span><span className="cap muted">{c.gioBatDau}–{c.gioKetThuc}</span></div>)}</div>)}
+      </div>}</Tai></div>
+      <p className="hint mt-3">Chỉ hiện lịch đã được chủ quán công bố. Muốn đổi ca, gửi phiếu xin đổi ca để quản lý ca duyệt.</p>
+    </>
+  );
+}
+
+function Cong({ homNay }) {
+  const [thang, setThang] = useState(homNay.slice(0, 7));
+  const q = useApi(async () => { const [loi, cong] = await Promise.all([http.get("/nhan-vien/cua-toi/loi", { thang }), http.get("/nhan-vien/cua-toi/cham-cong", { thang })]); return { loi: loi.duLieu, cong: cong.duLieu }; }, [thang]);
+  return (
+    <>
+      <Chu type="month" aria-label="Tháng" style={{ width: 180 }} gt={thang} onDoi={(v) => v && setThang(v)} />
+      <Tai q={q}>{(d) => <>
+        <h3 className="mt-4">Lỗi ghi nhận trong tháng</h3>
+        <div className="mt-3"><Bang khoa={(x, i) => i} ds={d.loi} trong="Không có lỗi nào trong tháng." cot={[{ t: "Ngày", r: (x) => ngay(x.ngay).slice(0, 5) }, { t: "Lỗi", r: (x) => <Tag mau="s-warning">{x.loai}</Tag> }, { t: "Chi tiết", r: (x) => x.chiTiet }, { t: "Ảnh hưởng", r: (x) => x.anhHuong }, { t: "Người ghi nhận", sm: 1, r: (x) => x.nguoiGhiNhan }]} /></div>
+        <h3 className="mt-6">Chấm công</h3>
+        <div className="mt-3"><Bang khoa={(x, i) => i} ds={d.cong.filter((x) => x.ngay <= homNay)} trong="Chưa có ca nào trong tháng." cot={[{ t: "Ngày", r: (x) => ngay(x.ngay).slice(0, 5) }, { t: "Ca", r: (x) => `${x.ca}${x.khuVuc ? " · " + x.khuVuc : ""}` }, { t: "Vào", r: (x) => gio(x.gioVao) || "—" }, { t: "Ra", r: (x) => gio(x.gioRa) || "—" }, { t: "Giờ công", num: 1, r: (x) => gioPhut(x.gioCongPhut) || "—" }, { t: "Ghi chú", sm: 1, r: (x) => [x.diMuonPhut && `Đi muộn ${x.diMuonPhut} phút`, x.veSomPhut && `Về sớm ${x.veSomPhut} phút`, x.boSung && "Bổ sung", x.ghiChu].filter(Boolean).join(" · ") }]} /></div>
+        <p className="hint mt-3">Thấy sai giờ chấm hoặc quên chấm? Báo quản lý ca để bổ sung kèm lý do.</p>
+      </>}</Tai>
     </>
   );
 }

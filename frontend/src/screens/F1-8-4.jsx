@@ -1,314 +1,150 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Icon, store, useSessionVersion } from "../shell";
+import { khach, phienKhach } from "../api/client";
+import { useApi } from "../api/useApi";
+import { screenPath } from "../data/bfd";
+import { Chu, Dai, Icon, Tag, Tai, Truong, useForm, useLam, useNgayKd, useSessionVersion } from "../shell";
+import { congNgay, ngay, ngayGio, tien } from "../shell/tien";
 import "./F1-8-4.css";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-4.html */
-export const meta = { screen: "F1.8.4", frame: "site" };
-
-/* Gói trang trí (F1.1.9); cọc = 50% phí gói (QT-BG-11) */
-const GOI = { "co-ban": ["Cơ bản", 300000], "sinh-nhat": ["Sinh nhật", 800000], "su-kien": ["Sự kiện", 1500000] };
-const KHU = { thuong: ["Tầng 1", "Sân", "Quán xếp giúp"], vip: ["Phòng VIP"] };
-/* Thành viên mẫu đang đăng nhập; khi có backend lấy từ phiên thành viên */
-const THANH_VIEN = { ten: "Nguyễn Quang Huy", sdt: "0912 345 678" };
-const DAT_CUA_THANH_VIEN = [
-  { t: "28/11 · 19:00 · 10 khách", tag: ["s-warning", "Chờ xác nhận"], d: "Phòng VIP · trang trí Sinh nhật", huy: "Hủy yêu cầu" },
-  { t: "21/11 · 19:30 · 6 khách", tag: ["s-success", "Đã xác nhận"], d: "Sân · bàn S04", huy: "Hủy đặt" },
-  { t: "07/11 · 18:30 · 4 khách", tag: ["s-neutral", "Đã đến"], d: "Tầng 1", cu: true },
-];
-/* Giờ đến trong giờ mở cửa 10:00–24:00, mỗi 30 phút, đến muộn nhất 22:30 */
-const GIO =Array.from({ length: 26 }, (_, i) => String(10 + Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"));
-const dong = (n) => n.toLocaleString("vi-VN") + " đ";
-const chuSo = (s) => s.replace(/\D/g, "");
+export const meta = { screen: "F1.8.4", frame: "site", api: true };
+const GIO = Array.from({ length: 26 }, (_, i) => String(10 + Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"));
+const chuSo = (s) => (s || "").replace(/\D/g, "");
+const Loi = ({ tb }) => (tb && !tb.ok ? <div className="errmsg" role="alert"><Icon name="alert-circle" /><span>{tb.text}</span></div> : null);
 
 export default function ScreenF1_8_4() {
   useSessionVersion();
-  const member = store.get("sq-member");
-  /* Mang sang từ form "Đặt bàn nhanh" ở trang chủ (nếu có) */
-  const tuTrangChu = useLocation().state || {};
-  const batDauThuong = KHU.thuong.includes(tuTrangChu.khu);
-  const [kind, setKindRaw] = useState(batDauThuong ? "thuong" : "vip");
-  const [pk, setPk] = useState("sinh-nhat");
-  const [khu, setKhu] = useState(batDauThuong ? tuTrangChu.khu : "Phòng VIP");
-  const [ngay, setNgay] = useState(tuTrangChu.ngay || "2026-11-28");
-  const [gio, setGio] = useState(tuTrangChu.gio || "19:00");
-  const [soKhach, setSoKhach] = useState(tuTrangChu.soKhach || 10);
-  const [minK, maxK] = kind === "vip" ? [10, 12] : [2, 12];
-  const khachNgoaiKhoang = soKhach < minK || soKhach > maxK;
-  /* Đổi loại chỗ thì khu vực mong muốn đổi theo, không giữ "Phòng VIP" cho bàn thường */
-  const setKind = (k) => { setKindRaw(k); setKhu(KHU[k][KHU[k].length - 1]); };
-  const kindProps = (k) => ({ className: "opt-card" + (kind === k ? " on" : ""), onClick: () => setKind(k) });
-  /* Bấm lại gói đang chọn để bỏ trang trí (trang trí không bắt buộc) */
-  const pkProps = (k) => ({ className: "pk" + (pk === k ? " on" : ""), onClick: () => setPk((cur) => (cur === k ? null : k)) });
-  const coc = pk ? GOI[pk][1] / 2 : 0;
-  /* Khách vãng lai tự nhập; chỉ thành viên đã đăng nhập mới được điền sẵn */
-  const [ten, setTen] = useState(member ? THANH_VIEN.ten : "");
-  const [sdt, setSdt] = useState(member ? THANH_VIEN.sdt : "");
-  const [sdtTra, setSdtTra] = useState(member ? THANH_VIEN.sdt : "");
-  const [daTra, setDaTra] = useState(!!member);
-  /* Hủy đặt bàn: gửi mã SMS về số đã đặt rồi nhập mã (gửi và kiểm mã là việc của máy chủ) */
-  const [huy, setHuy] = useState(null);
-  const [maHuy, setMaHuy] = useState("");
-  const [daHuy, setDaHuy] = useState({});
-  const ketQuaTra = daTra && chuSo(sdtTra) === chuSo(THANH_VIEN.sdt) ? DAT_CUA_THANH_VIEN : [];
+  const laTv = !!phienKhach.token();
+  const tu = useLocation().state || {};
+  const homNay = useNgayKd();
+  const dm = useApi(() => khach.get("/app-khach/khu-vuc"), []);
+  const toi = useApi(() => (laTv ? khach.get("/app-khach/toi") : null), [laTv]);
+  const cua = useApi(() => (laTv ? khach.get("/app-khach/dat-ban") : null), [laTv]);
+  const [moi, setMoi] = useState(null);
   return (
     <>
-      <section
-        className="page-hero"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&q=70&auto=format&fit=crop')",
-        }}
-      >
-        <div className="site-in" style={{ paddingBottom: "96px" }}>
-          <div className="eyebrow" style={{ color: "var(--accent-500)" }}>
-            Đặt bàn
-          </div>
-          <h1>Giữ chỗ trước, đến là có bàn</h1>
-          <p>
-            Không cần đăng nhập. Quán xác nhận qua điện thoại trong 15 phút trong giờ mở cửa; yêu cầu gửi ngoài giờ được
-            xử lý lúc 10:00 hôm sau.
-          </p>
-        </div>
+      <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&q=70&auto=format&fit=crop')" }}>
+        <div className="site-in" style={{ paddingBottom: 96 }}><div className="eyebrow" style={{ color: "var(--accent-500)" }}>Đặt bàn</div><h1>Giữ chỗ trước, đến là có bàn</h1><p>Không cần đăng nhập. Quán gọi lại để xác nhận; yêu cầu gửi ngoài giờ được xử lý khi quán mở cửa.</p></div>
       </section>
-      <div className={"site-in bk" + (kind === "vip" ? " is-vip" : "")} id="bk">
-        <div className="panel">
-          <div className="panel-b" style={{ padding: "28px" }}>
-            <div className="banner b-info" id="who-guest" style={member ? { display: "none" } : undefined}>
-              <Icon name="user-round" />
-              <div className="grow">
-                Bạn đang đặt bàn với tư cách <b>khách</b>.{" "}
-                <Link to="/man-hinh/F1-8-1#dang-nhap">Đăng nhập thành viên</Link> để tự điền thông tin và tích điểm khi
-                thanh toán.
-              </div>
-            </div>
-            <div className="banner b-success" id="who-member" style={{ display: member ? "flex" : "none" }}>
-              <Icon name="badge-check" />
-              <div className="grow">
-                Đặt bằng tài khoản <b>{THANH_VIEN.ten}</b> · Hạng Bạc. Thông tin liên hệ đã được điền sẵn.
-              </div>
-            </div>
-            <h2 className="sec-h mt-6">
-              <span>1</span>
-              Chọn loại chỗ
-            </h2>
-            <div className="grid g2 mt-3" id="kind">
-              <div {...kindProps("thuong")}>
-                <Icon name="armchair" />
-                <div>
-                  <b>Bàn thường</b>
-                  <small>Tầng 1 hoặc sân, 2–12 khách</small>
-                </div>
-              </div>
-              <div {...kindProps("vip")}>
-                <Icon name="door-open" />
-                <div>
-                  <b>Phòng VIP tầng 2</b>
-                  <small>10–12 khách, nhận trang trí tiệc</small>
-                </div>
-              </div>
-            </div>
-            <h2 className="sec-h mt-6">
-              <span>2</span>
-              Thời gian và số khách
-            </h2>
-            <div className="form-grid mt-3">
-              <div className="field c5">
-                <label>
-                  Ngày <span className="req">*</span>
-                </label>
-                <input className="input" type="date" min="2026-11-14" value={ngay} onChange={(e) => setNgay(e.target.value)} />
-              </div>
-              <div className="field c3">
-                <label>
-                  Giờ đến <span className="req">*</span>
-                </label>
-                <select className="input" value={gio} onChange={(e) => setGio(e.target.value)}>
-                  {GIO.map((g) => <option key={g}>{g}</option>)}
-                </select>
-              </div>
-              <div className="field c4">
-                <label>
-                  Số khách <span className="req">*</span>
-                </label>
-                <span className="stepper" style={{ width: "100%", justifyContent: "space-between" }}>
-                  <button type="button" aria-label="Bớt 1 khách" onClick={() => setSoKhach((n) => Math.max(1, n - 1))}>−</button>
-                  <b>{soKhach}</b>
-                  <button type="button" aria-label="Thêm 1 khách" onClick={() => setSoKhach((n) => n + 1)}>+</button>
-                </span>
-                {khachNgoaiKhoang && (
-                  <span className="errmsg">
-                    <Icon name="alert-circle" />
-                    {kind === "vip" ? "Phòng VIP nhận 10–12 khách; đông hơn hãy gọi hotline." : "Bàn thường nhận 2–12 khách; đông hơn hãy chọn phòng VIP hoặc gọi hotline."}
-                  </span>
-                )}
-              </div>
-              <div className="field c12" id="zone">
-                <label>Khu vực mong muốn</label>
-                <div className="opt-row">
-                  {KHU[kind].map((k) => (
-                    <button type="button" key={k} className={"chip" + (khu === k ? " on" : "")} onClick={() => setKhu(k)}>{k}</button>
-                  ))}
-                </div>
-                <span className="hint">Quán chọn bàn cụ thể khi xác nhận. Giờ đến phải sau lúc gửi ít nhất 1 giờ.</span>
-              </div>
-            </div>
-            <div className="vip-only">
-              <h2 className="sec-h mt-6">
-                <span>3</span>
-                Trang trí phòng{" "}
-                <span
-                  className="cap muted"
-                  style={{ background: "none", color: "var(--text-muted)", width: "auto", fontWeight: "500" }}
-                >
-                  không bắt buộc
-                </span>
-              </h2>
-              <div className="grid g3 mt-3" id="pk">
-                <div {...pkProps("co-ban")}>
-                  <b>Cơ bản</b>
-                  <div className="p">300.000 đ</div>
-                  <small>Đặt trước ít nhất 4 giờ</small>
-                </div>
-                <div {...pkProps("sinh-nhat")}>
-                  <b>Sinh nhật</b>
-                  <div className="p">800.000 đ</div>
-                  <small>Bóng, chữ, bàn bánh · đặt trước 24 giờ</small>
-                </div>
-                <div {...pkProps("su-kien")}>
-                  <b>Sự kiện</b>
-                  <div className="p">1.500.000 đ</div>
-                  <small>Backdrop, âm thanh · đặt trước 48 giờ</small>
-                </div>
-              </div>
-              <div className="field mt-3">
-                <label>Yêu cầu trang trí</label>
-                <textarea className="textarea" defaultValue="Chữ &quot;Happy Birthday Linh&quot;, bóng màu hồng và trắng" />
-              </div>
-              {pk ? (
-                <div className="banner b-warning mt-3">
-                  <Icon name="wallet" />
-                  <div className="grow">
-                    Gói {GOI[pk][0]} {dong(GOI[pk][1])}. Đặt cọc <b>{dong(coc)}</b> (50% phí trang trí) tại quầy hoặc chuyển
-                    khoản sau khi quán xác nhận. Hủy trước giờ hẹn từ 24 giờ được hoàn đủ cọc; hủy muộn hơn hoặc không đến thì
-                    quán giữ cọc.
-                  </div>
-                </div>
-              ) : (
-                <p className="hint mt-3">Không chọn trang trí thì không cần đặt cọc. Bấm vào một gói để chọn.</p>
-              )}
-            </div>
-            <h2 className="sec-h mt-6">
-              <span id="n4">{kind === "vip" ? "4" : "3"}</span>
-              Thông tin liên hệ
-            </h2>
-            <div className="form-grid mt-3">
-              <div className="field c6">
-                <label>
-                  Họ tên <span className="req">*</span>
-                </label>
-                <input className="input" value={ten} onChange={(e) => setTen(e.target.value)} placeholder="Ví dụ: Nguyễn Văn An" />
-              </div>
-              <div className="field c6">
-                <label>
-                  Số điện thoại <span className="req">*</span>
-                </label>
-                <input className="input" inputMode="tel" value={sdt} onChange={(e) => setSdt(e.target.value)} placeholder="Ví dụ: 0901 234 567" />
-              </div>
-              <div className="field c12">
-                <label>Ghi chú cho quán</label>
-                <textarea className="textarea" placeholder="Ví dụ: có người già, cần chỗ để xe ô tô" />
-              </div>
-            </div>
-            <button className="btn btn-primary btn-block btn-xl mt-6">
-              <Icon name="send" />
-              Gửi yêu cầu đặt bàn
-            </button>
-            <p className="hint center mt-2">Bấm gửi là bạn đồng ý để quán gọi điện xác nhận theo số điện thoại trên.</p>
-          </div>
+      <Tai q={dm}>{(d) => (
+        <div className="site-in bk">
+          <div className="panel"><div className="panel-b" style={{ padding: 28 }}>
+            {moi ? <DaGui d={moi} laTv={laTv} onTiep={() => setMoi(null)} /> : homNay && (!laTv || toi.data || toi.error) && <Form d={d} tu={tu} homNay={homNay} toi={laTv ? toi.data : null} onXong={(x) => { setMoi(x); cua.reload(); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
+          </div></div>
+          <aside className="stack-lg">
+            <div className="panel"><div className="panel-b"><h3>Đặt bàn của bạn</h3>
+              {laTv ? <Tai q={cua}>{(ds) => <DanhSach ds={ds} goi={d.goiDecor} onDoi={cua.reload} />}</Tai> : <TraCuu goi={d.goiDecor} moi={moi} />}</div></div>
+            <div className="panel"><div className="panel-b stack">
+              <div className="row"><Icon name="clock-3" className="success-t" /><div><b>Mở cửa 10:00 – 24:00</b><div className="sm muted">Tất cả các ngày trong tuần</div></div></div>
+              <div className="row"><Icon name="phone-call" className="success-t" /><div><b>0123 456 789</b><div className="sm muted">Gọi đặt bàn gấp trong vòng 1 giờ</div></div></div>
+              <div className="row"><Icon name="hourglass" className="success-t" /><div><b>Giữ bàn 15 phút</b><div className="sm muted">Quá giờ hẹn 15 phút bàn được nhường cho khách khác</div></div></div>
+            </div></div>
+          </aside>
         </div>
-        <aside className="stack-lg">
-          <div className="panel">
-            <div className="panel-b">
-              <h3>Đặt bàn của bạn</h3>
-              <p className="sm muted mt-2">
-                Nhập số điện thoại đã dùng khi đặt để xem trạng thái. Hủy cần mã xác nhận gửi về số đó.
-              </p>
-              <form className="row mt-3" onSubmit={(e) => { e.preventDefault(); setDaTra(true); }}>
-                <input className="input grow" inputMode="tel" value={sdtTra} onChange={(e) => { setSdtTra(e.target.value); setDaTra(false); }} placeholder="Số điện thoại đã đặt" />
-                <button className="btn btn-secondary" type="submit" disabled={chuSo(sdtTra).length < 10}>Tra cứu</button>
-              </form>
-              {daTra && (
-                ketQuaTra.length ? (
-                  <div className="list mt-4">
-                    {ketQuaTra.map((x) => (
-                      <div className="li" key={x.t}>
-                        <div className={"t1" + (x.cu ? " muted" : "")}>
-                          <span>{x.t}</span>
-                          <span className={"tag " + x.tag[0]}>{x.tag[1]}</span>
-                        </div>
-                        <div className="t2">
-                          {x.d}
-                          {x.huy && !daHuy[x.t] && (
-                            <>
-                              {" · "}
-                              <a href="#" onClick={(e) => { e.preventDefault(); setHuy(x.t); setMaHuy(""); }}>{x.huy}</a>
-                            </>
-                          )}
-                        </div>
-                        {daHuy[x.t] && (
-                          <div className="cap success-t mt-2">
-                            <Icon name="check-circle-2" /> Đã hủy lúc {daHuy[x.t]}. Hủy trước giờ hẹn từ 24 giờ trở lên nên tiền cọc (nếu đã đặt) được hoàn đủ.
-                          </div>
-                        )}
-                        {huy === x.t && !daHuy[x.t] && (
-                          <form className="stack mt-2" onSubmit={(e) => { e.preventDefault(); setDaHuy((m) => ({ ...m, [x.t]: "20:31 14/11" })); setHuy(null); }}>
-                            <label className="cap" htmlFor="ma-huy">
-                              Đã gửi mã xác nhận 6 số qua SMS tới {sdtTra}. Nhập mã để hủy.
-                            </label>
-                            <div className="row">
-                              <input id="ma-huy" className="input sm grow" inputMode="numeric" maxLength={6} placeholder="6 chữ số" value={maHuy} onChange={(e) => setMaHuy(chuSo(e.target.value))} />
-                              <button className="btn btn-danger btn-sm" type="submit" disabled={maHuy.length !== 6}>Xác nhận hủy</button>
-                              <button className="btn btn-text btn-sm" type="button" onClick={() => setHuy(null)}>Thôi</button>
-                            </div>
-                          </form>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="sm muted mt-4">Không có đặt bàn nào với số điện thoại này.</p>
-                )
-              )}
-            </div>
-          </div>
-          <div className="panel">
-            <div className="panel-b stack">
-              <div className="row">
-                <Icon name="clock-3" className="success-t" />
-                <div>
-                  <b>Mở cửa 10:00 – 24:00</b>
-                  <div className="sm muted">Tất cả các ngày trong tuần</div>
-                </div>
-              </div>
-              <div className="row">
-                <Icon name="phone-call" className="success-t" />
-                <div>
-                  <b>0123 456 789</b>
-                  <div className="sm muted">Gọi đặt bàn gấp trong vòng 1 giờ</div>
-                </div>
-              </div>
-              <div className="row">
-                <Icon name="hourglass" className="success-t" />
-                <div>
-                  <b>Giữ bàn 15 phút</b>
-                  <div className="sm muted">Quá giờ hẹn 15 phút bàn được nhường cho khách khác</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </div>
+      )}</Tai>
     </>
+  );
+}
+
+function Form({ d, tu, homNay, toi, onXong }) {
+  const khuTu = d.khuVuc.find((k) => k.ten === tu.khu);
+  const [f, dat, het] = useForm({ vip: tu.khu === "Phòng VIP", khu: khuTu ? khuTu.id : null, goi: null, ngay: tu.ngay && tu.ngay >= homNay ? tu.ngay : congNgay(homNay, 1), gio: tu.gio || "19:00", so: tu.soKhach || 4, ten: toi ? toi.hoTen : "", sdt: toi ? toi.sdt : "", ghi: "", trangTri: "" });
+  const { lam, busy, tb } = useLam();
+  const [min, max] = f.vip ? [1, 12] : [1, 12];
+  const ngoai = f.so < min || f.so > max;
+  const goi = d.goiDecor.find((g) => g.id === f.goi);
+  const loai = (vip) => ({ type: "button", "aria-pressed": f.vip === vip, className: "opt-card" + (f.vip === vip ? " on" : ""), style: { textAlign: "left", font: "inherit" }, onClick: () => het({ ...f, vip, khu: null, goi: null }) });
+  const gui = async (e) => {
+    e.preventDefault();
+    const r = await lam(() => khach.post("/app-khach/dat-ban", { gioHen: `${f.ngay} ${f.gio}:00`, soKhach: f.so, ...(f.vip ? { loaiBan: "VIP", goiDecorId: f.goi } : f.khu ? { khuVucMongMuonId: f.khu } : { loaiBan: "Thường" }), tenKhach: f.ten.trim(), sdtKhach: chuSo(f.sdt), ghiChu: [goi && f.trangTri.trim() && "Trang trí: " + f.trangTri.trim(), f.ghi.trim()].filter(Boolean).join(". ") || null }));
+    if (r) onXong(r);
+  };
+  const b = (n, t, phu) => <h2 className="sec-h mt-6"><span>{n}</span>{t}{phu && <small className="cap muted" style={{ fontWeight: 500 }}>{phu}</small>}</h2>;
+  return (
+    <form onSubmit={gui} noValidate>
+      {toi ? <div className="banner b-success"><Icon name="badge-check" /><div className="grow">Đặt bằng tài khoản <b>{toi.hoTen} · Hạng {toi.hang.ten}</b>. Thông tin liên hệ đã được điền sẵn.</div></div>
+        : <div className="banner b-info"><Icon name="user-round" /><div className="grow">Bạn đang đặt bàn với tư cách <b>khách</b>. <Link to={screenPath("F1.8.1") + "#dang-nhap"} state={{ from: screenPath("F1.8.4") }}>Đăng nhập thành viên</Link> để tự điền thông tin và theo dõi đặt bàn.</div></div>}
+      {b(1, "Chọn loại chỗ")}
+      <div className="grid g2 mt-3"><button {...loai(false)}><Icon name="armchair" /><div><b>Bàn thường</b><small>{d.khuVuc.filter((k) => k.loaiXep !== "VIP").map((k) => k.ten).join(" hoặc ")}</small></div></button><button {...loai(true)}><Icon name="door-open" /><div><b>Phòng VIP</b><small>Phòng riêng, nhận trang trí tiệc</small></div></button></div>
+      {b(2, "Thời gian và số khách")}
+      <div className="form-grid mt-3">
+        <Truong nhan="Ngày" bb c={5}><Chu type="date" aria-label="Ngày" min={homNay} gt={f.ngay} onDoi={dat("ngay")} /></Truong>
+        <Truong nhan="Giờ đến" bb c={3}><select className="input" aria-label="Giờ đến" value={f.gio} onChange={(e) => dat("gio")(e.target.value)}>{GIO.map((g) => <option key={g}>{g}</option>)}</select></Truong>
+        <Truong nhan="Số khách" bb c={4}><span className="stepper" style={{ width: "100%", justifyContent: "space-between" }}><button type="button" aria-label="Bớt 1 khách" onClick={() => dat("so")(Math.max(1, f.so - 1))}>−</button><b>{f.so}</b><button type="button" aria-label="Thêm 1 khách" onClick={() => dat("so")(f.so + 1)}>+</button></span>{ngoai && <span className="errmsg"><Icon name="alert-circle" />Nhóm trên {max} khách, hãy gọi hotline 0123 456 789.</span>}</Truong>
+        {!f.vip && <Truong nhan="Khu vực mong muốn" c={12} goi="Quán chọn bàn cụ thể khi xác nhận. Giờ đến phải sau lúc gửi ít nhất 1 giờ."><div className="opt-row">{[...d.khuVuc.filter((k) => k.loaiXep !== "VIP").map((k) => [k.id, k.ten]), [null, "Quán xếp giúp"]].map(([k, t]) => <button type="button" key={t} className={"chip" + (f.khu === k ? " on" : "")} onClick={() => dat("khu")(k)}>{t}</button>)}</div></Truong>}
+      </div>
+      {f.vip && <>{b(3, "Trang trí phòng", "không bắt buộc")}
+        <div className="grid g3 mt-3">{d.goiDecor.map((g) => <button type="button" key={g.id} aria-pressed={f.goi === g.id} className={"pk" + (f.goi === g.id ? " on" : "")} style={{ textAlign: "left", font: "inherit" }} onClick={() => dat("goi")(f.goi === g.id ? null : g.id)}><b>{g.ten}</b><div className="p">{tien(g.gia)}</div><small>{g.noiDung} · đặt trước {g.datTruocToiThieuGio} giờ</small></button>)}</div>
+        {goi ? <><div className="mt-3"><Truong nhan="Yêu cầu trang trí"><Dai gt={f.trangTri} onDoi={dat("trangTri")} placeholder="Ví dụ: chữ Happy Birthday Linh, bóng màu hồng và trắng" /></Truong></div>
+          <div className="banner b-warning mt-3"><Icon name="wallet" /><div className="grow">Gói {goi.ten} {tien(goi.gia)}. Đặt cọc <b>{tien(goi.gia / 2)}</b> (50% phí trang trí) sau khi quán xác nhận. Hủy trước giờ hẹn từ 24 giờ được hoàn đủ cọc; hủy muộn hơn hoặc không đến thì quán giữ cọc.</div></div></> : <p className="hint mt-3">Không chọn trang trí thì không cần đặt cọc.</p>}</>}
+      {b(f.vip ? 4 : 3, "Thông tin liên hệ")}
+      <div className="form-grid mt-3">
+        <Truong nhan="Họ tên" bb c={6}><Chu aria-label="Họ tên" autoComplete="name" gt={f.ten} onDoi={dat("ten")} /></Truong>
+        <Truong nhan="Số điện thoại" bb c={6}><Chu aria-label="Số điện thoại" inputMode="tel" autoComplete="tel" gt={f.sdt} onDoi={dat("sdt")} /></Truong>
+        <Truong nhan="Ghi chú cho quán" c={12}><Dai gt={f.ghi} onDoi={dat("ghi")} placeholder="Ví dụ: có người già, cần chỗ để xe ô tô" /></Truong>
+      </div>
+      <div className="mt-4"><Loi tb={tb} /></div>
+      <button type="submit" className="btn btn-primary btn-block btn-xl mt-4" disabled={busy || ngoai || !f.ten.trim() || chuSo(f.sdt).length !== 10 || !f.ngay}><Icon name="send" />Gửi yêu cầu đặt bàn</button>
+      <p className="hint center mt-2">Bấm gửi là bạn đồng ý để quán gọi điện xác nhận theo số điện thoại trên.</p>
+    </form>
+  );
+}
+
+function DaGui({ d, laTv, onTiep }) {
+  return (
+    <div className="center stack" style={{ padding: "24px 0" }}>
+      <div><Icon name="check-circle-2" className="success-t" style={{ width: 56, height: 56 }} /></div>
+      <h2>Đã gửi yêu cầu đặt bàn</h2>
+      <p>Số phiếu <b>{d.soPhieu}</b> · {ngay(d.gioHen)} lúc {d.gioHen.slice(11, 16)} · {d.soKhach} khách</p>
+      <p className="muted">Quán sẽ gọi {d.sdtKhach} để xác nhận. {laTv ? "Theo dõi ở mục Đặt bàn của bạn." : "Tra cứu hoặc hủy bằng số điện thoại này."}</p>
+      <div><button type="button" className="btn btn-secondary" onClick={onTiep}>Đặt thêm chỗ khác</button></div>
+    </div>
+  );
+}
+
+/* Khách không đăng nhập tra cứu bằng số điện thoại (QT-KQ-07); hủy cần mã gửi về số đó */
+function TraCuu({ goi, moi }) {
+  const [sdt, setSdt] = useState("");
+  const [kq, setKq] = useState(null);
+  const { lam, busy, tb } = useLam();
+  const tra = async (so) => setKq((await lam(() => khach.post("/app-khach/dat-ban/tra-cuu", { sdt: chuSo(so) }))) || null);
+  useEffect(() => { if (moi) { setSdt(moi.sdtKhach); tra(moi.sdtKhach); } }, [moi]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      <p className="sm muted mt-2">Nhập số điện thoại đã dùng khi đặt để xem trạng thái. Hủy cần mã xác nhận gửi về số đó.</p>
+      <form className="stack mt-3" onSubmit={(e) => { e.preventDefault(); tra(sdt); }}>
+        <div className="row"><Chu className="input grow" aria-label="Số điện thoại đã đặt" inputMode="tel" placeholder="Số điện thoại đã đặt" gt={sdt} onDoi={(v) => { setSdt(v); setKq(null); }} /><button type="submit" className="btn btn-secondary" disabled={busy || chuSo(sdt).length !== 10}>Tra cứu</button></div>
+        <Loi tb={tb} />
+      </form>
+      {kq && <DanhSach ds={kq} goi={goi} sdt={chuSo(sdt)} onDoi={() => tra(sdt)} />}
+    </>
+  );
+}
+
+function DanhSach({ ds, goi, sdt, onDoi }) {
+  const otp = !!sdt;
+  const [huy, setHuy] = useState(null);
+  const [ma, setMa] = useState(null);
+  const [nhap, setNhap] = useState("");
+  const { lam, busy, tb } = useLam();
+  const moHuy = async (x) => { setHuy(x.id); setNhap(""); setMa(null); if (otp) setMa(await lam(() => khach.post("/app-khach/otp", { sdt, mucDich: "Hủy đặt bàn", datBanId: x.id }))); };
+  if (!ds.length) return <p className="sm muted mt-4">Không có đặt bàn nào.</p>;
+  return (
+    <div className="list mt-4">{ds.map((x) => {
+      const g = goi.find((y) => y.id === x.goiDecorMongMuonId), y = x.yeuCauDecor || x.coDecor;
+      return (
+        <div className="li" key={x.id}>
+          <div className="t1"><span>{ngayGio(x.gioHen)} · {x.soKhach} khách</span><Tag>{x.trangThai}</Tag></div>
+          <div className="t2">{x.soPhieu} · {x.loaiBan === "VIP" ? "Phòng VIP" : "Bàn thường"}{x.ban ? " " + x.ban : ""}{y || g ? " · có trang trí" : ""}{x.lyDoTuChoi ? " · " + x.lyDoTuChoi : ""}</div>
+          {["Chờ xác nhận", "Đã xác nhận"].includes(x.trangThai) && huy !== x.id && <button type="button" className="btn btn-text btn-sm" disabled={busy} onClick={() => moHuy(x)}>Hủy đặt bàn</button>}
+          {huy === x.id && <form className="stack mt-2" onSubmit={async (e) => { e.preventDefault(); if (await lam(() => khach.post(`/app-khach/dat-ban/${x.id}/huy`, otp ? { sdt, maOtp: nhap } : {}))) { setHuy(null); onDoi(); } }}>
+            <span className="cap">{otp ? (ma ? (ma.maThu ? `Chế độ thử, chưa có cổng SMS. Mã của bạn: ${ma.maThu}` : `Đã gửi mã 6 số tới ${sdt}.`) : "Đang gửi mã…") : "Hủy đặt bàn này?"} {(y || g) && "Nếu đã cọc: hủy trước giờ hẹn từ 24 giờ được hoàn đủ, muộn hơn quán giữ cọc."}</span>
+            {otp && <Chu nho aria-label="Mã xác nhận hủy" inputMode="numeric" maxLength={6} placeholder="6 chữ số" gt={nhap} onDoi={(v) => setNhap(chuSo(v))} />}
+            <Loi tb={tb} />
+            <div className="row"><button type="submit" className="btn btn-danger btn-sm" disabled={busy || (otp && nhap.length !== 6)}>Xác nhận hủy</button><button type="button" className="btn btn-text btn-sm" onClick={() => setHuy(null)}>Thôi</button></div>
+          </form>}
+        </div>
+      );
+    })}</div>
   );
 }

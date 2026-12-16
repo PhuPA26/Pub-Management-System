@@ -175,6 +175,7 @@ class BoChay:
             try:
                 conn = mo_ket_noi()
                 mot_vong(conn)
+                dong_ho.ghi_moc(conn)
             except Exception:
                 log.exception("Vòng chạy việc tự động lỗi")
             finally:

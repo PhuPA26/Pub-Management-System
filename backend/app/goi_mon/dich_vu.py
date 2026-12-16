@@ -369,8 +369,17 @@ def phieu_che_bien(conn, tram: str) -> list[dict]:
         b = mot(conn, "SELECT b.ma FROM don_goi_mon o JOIN ban b ON b.id = o.ban_id WHERE o.id = ?", (d["don_goi_mon_id"],))
         kq.append({"id": d["id"], "ban": b["ma"], "mon": d["ten"], "noiCheBien": d["noi_che_bien"], "soLuong": d["so_luong_tinh"],
                    "ghiChu": d["ghi_chu"], "trangThai": d["trang_thai"], "thoiDiemGoi": d["thoi_diem_xac_nhan"] or d["thoi_diem_goi"],
-                   "hanRaMon": d["han_ra_mon"], "mau": _mau(conn, d, bay_gio)})
+                   "hanRaMon": d["han_ra_mon"], "thoiDiemXong": d["thoi_diem_xong"], "mau": _mau(conn, d, bay_gio)})
     return kq
+
+
+def mon_cua_tram(conn, tram: str) -> list[dict]:
+    """Món của trạm cho khối Báo hết món (F1.2.4); không kèm giá. Món tạm ngưng xếp trước."""
+    noi = TRAM[tram]
+    return [{"id": m["id"], "ten": m["ten"], "noiCheBien": m["noi_che_bien"], "trangThai": m["trang_thai"],
+             "lyDoTamNgung": m["ly_do_tam_ngung"]} for m in nhieu(
+        conn, "SELECT id, ten, noi_che_bien, trang_thai, ly_do_tam_ngung FROM mon WHERE trang_thai IN ('Đang bán', 'Tạm ngưng')"
+              f" AND noi_che_bien IN ({','.join('?' for _ in noi)}) ORDER BY trang_thai DESC, ma", noi)]
 
 
 def doi_trang_thai_che_bien(conn, ng: NguoiGoi, dong_id: int, moi: str) -> None:

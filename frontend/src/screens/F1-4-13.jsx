@@ -1,118 +1,33 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Icon } from "../shell";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { screenPath } from "../data/bfd";
+import { Bang, Chips, Icon, Tag, Tai, The, Trang, useScreen } from "../shell";
+import { ngay, ngayGio, sl } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-13.html */
-export const meta = { screen: "F1.4.13", time: "07:15" };
+export const meta = { screen: "F1.4.13", api: true };
 
 export default function ScreenF1_4_13() {
+  const { role } = useScreen();
+  const [loc, setLoc] = useState("");
+  const q = useApi(() => http.get("/kho/lo-hang/can-han"), [], 60);
+  const d = q.data;
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Lô cận hạn và hết hạn</h1>
-          <p className="ctx">Cập nhật lúc 07:15 đầu ngày kinh doanh 14/11/2026</p>
-        </div>
-        <div className="acts">
-          <Link className="btn btn-primary" to="/man-hinh/F1-4-7">
-            <Icon name="trash-2" />
-            Lập phiếu hủy lô hết hạn
-          </Link>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="chips">
-          <span className="chip on">
-            Tất cả <span className="n">2</span>
-          </span>
-          <span className="chip">
-            Hết hạn <span className="n">1</span>
-          </span>
-          <span className="chip">
-            Cận hạn <span className="n">1</span>
-          </span>
-        </div>
-      </div>
-      <div className="content stack-lg">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Nguyên liệu</th>
-                <th>Mã lô</th>
-                <th>Hạn sử dụng</th>
-                <th className="num">Còn lại</th>
-                <th className="num">Ngưỡng cảnh báo</th>
-                <th className="num">Lượng còn</th>
-                <th>Trạng thái</th>
-                <th>Việc cần làm</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="bad">
-                <td className="b">Đậu phộng rang túi 500 g</td>
-                <td>DP-260813</td>
-                <td>13/11/2026</td>
-                <td className="num danger-t b">Quá 1 ngày</td>
-                <td className="num">15 ngày</td>
-                <td className="num">2 túi</td>
-                <td>
-                  <span className="tag s-danger">
-                    <Icon name="lock" className="ic-sm" />
-                    Hết hạn
-                  </span>
-                </td>
-                <td className="sm">Lô đã khóa, không bán. Lập phiếu hủy.</td>
-              </tr>
-              <tr className="warn">
-                <td className="b">Coca-Cola lon</td>
-                <td>COC-261020</td>
-                <td>05/12/2026</td>
-                <td className="num warning-t b">21 ngày</td>
-                <td className="num">30 ngày</td>
-                <td className="num">60 lon</td>
-                <td>
-                  <span className="tag s-warning">Cận hạn</span>
-                </td>
-                <td className="sm">Pha chế bán lô này trước; sau 7 ngày chưa hết thì báo chủ quán.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="card">
-          <div className="card-b">
-            <h3>Lô bình thường sắp vào ngưỡng</h3>
-            <div className="tbl-wrap mt-2">
-              <table className="tbl compact">
-                <thead>
-                  <tr>
-                    <th>Nguyên liệu</th>
-                    <th>Mã lô</th>
-                    <th>Hạn sử dụng</th>
-                    <th className="num">Còn lại</th>
-                    <th className="num">Ngưỡng</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Ngô ngọt hạt đông lạnh</td>
-                    <td>NGO-261030</td>
-                    <td>30/11/2026</td>
-                    <td className="num">16 ngày</td>
-                    <td className="num">7 ngày</td>
-                  </tr>
-                  <tr>
-                    <td>Tôm sú đông lạnh</td>
-                    <td>TOM-261110</td>
-                    <td>10/12/2026</td>
-                    <td className="num">26 ngày</td>
-                    <td className="num">7 ngày</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+    <Trang tieuDe="Lô cận hạn và hết hạn" ctx={d ? "Cập nhật lúc " + ngayGio(d.capNhatLuc) : ""} acts={role === "kho" && <Link className="btn btn-primary" to={screenPath("F1.4.7") + "?moi=1"}><Icon name="trash-2" />Lập phiếu hủy lô hết hạn</Link>}
+      toolbar={d && <Chips gt={loc} onDoi={setLoc} ds={[["", "Tất cả", d.demTheo["Hết hạn"] + d.demTheo["Cận hạn"]], ["Hết hạn", "Hết hạn", d.demTheo["Hết hạn"]], ["Cận hạn", "Cận hạn", d.demTheo["Cận hạn"]]]} />}>
+      <Tai q={q}>{(x) => {
+        const sap = x.duLieu.filter((l) => !["Hết hạn", "Cận hạn"].includes(l.trangThai));
+        return (
+          <>
+            <Bang khoa={(l) => l.nguyenLieuId + l.maLo} ds={x.duLieu.filter((l) => !sap.includes(l) && (!loc || l.trangThai === loc))} trong="Không có lô nào cận hạn hay hết hạn." lop={(l) => (l.trangThai === "Hết hạn" ? "bad" : "warn")} cot={[
+              { t: "Nguyên liệu", b: 1, r: (l) => l.ten }, { t: "Mã lô", r: (l) => l.maLo }, { t: "Hạn sử dụng", r: (l) => ngay(l.hanSuDung) }, { t: "Còn lại", num: 1, b: 1, r: (l) => (l.soNgayConLai < 0 ? `Quá ${-l.soNgayConLai} ngày` : l.soNgayConLai + " ngày") },
+              { t: "Ngưỡng cảnh báo", num: 1, r: (l) => l.nguongCanHanNgay + " ngày" }, { t: "Lượng còn", num: 1, r: (l) => `${sl(l.tonLo)} ${l.dvtKho}` }, { t: "Trạng thái", r: (l) => <Tag>{l.trangThai}</Tag> }, { t: "Việc cần làm", sm: 1, r: (l) => l.viecCanLam },
+            ]} />
+            {sap.length > 0 && <The tieuDe="Lô bình thường sắp vào ngưỡng"><Bang gon khoa={(l) => l.nguyenLieuId + l.maLo} ds={sap} cot={[{ t: "Nguyên liệu", r: (l) => l.ten }, { t: "Mã lô", r: (l) => l.maLo }, { t: "Hạn sử dụng", r: (l) => ngay(l.hanSuDung) }, { t: "Còn lại", num: 1, r: (l) => l.soNgayConLai + " ngày" }, { t: "Ngưỡng", num: 1, r: (l) => l.nguongCanHanNgay + " ngày" }]} /></The>}
+          </>
+        );
+      }}</Tai>
+    </Trang>
   );
 }

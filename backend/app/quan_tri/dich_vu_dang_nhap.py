@@ -10,6 +10,10 @@ from app.chung.xac_thuc import NguoiGoi, dung_nguoi_goi, phan_ca_hien_tai, tao_t
 _SAI = "Sai tên đăng nhập hoặc mật khẩu"
 
 
+_TEN_DN = (" (SELECT t.ten_dang_nhap FROM tai_khoan t WHERE t.nhan_vien_id = nv.id AND t.loai = 'Cá nhân'"
+           " AND t.trang_thai = 'Hoạt động') AS ten_dang_nhap")
+
+
 def thong_tin_nguoi_goi(conn, ng: NguoiGoi) -> dict:
     """Trả cho màn hình biết ai đang thao tác, vai trò, ca hiện tại (vai thu ngân, khu vực phục vụ)."""
     tk = mot(conn, "SELECT id, loai, ten_dang_nhap, loai_may, phut_tu_khoa, cach_doi_nguoi_truc, lan_dang_nhap_cuoi"
@@ -71,19 +75,22 @@ def nguoi_co_the_truc(conn, ng: NguoiGoi) -> list[dict]:
         raise vi_pham("QT-NV-07", "Chỉ máy nghiệp vụ mới có người trực")
     bay_gio = dong_ho.bay_gio(conn)
     ngay = dong_ho.ngay_kd_cua(bay_gio)
-    theo_ca = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Lịch ca' AS can_cu FROM phan_ca p"
+    theo_ca = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Lịch ca' AS can_cu,"
+                          + _TEN_DN +
+                          " FROM phan_ca p"
                           " JOIN vi_tri_nhan_may m ON m.vi_tri_id = p.vi_tri_id AND m.tai_khoan_id = ?"
                           " JOIN nhan_vien nv ON nv.id = p.nhan_vien_id JOIN vi_tri v ON v.id = p.vi_tri_id"
                           " WHERE p.ngay = ? AND p.trang_thai = 'Hiệu lực' ORDER BY nv.ma", (ng.tai_khoan_id, ngay))
     co = {r["id"] for r in theo_ca}
-    dong_quan = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Danh sách đóng quán' AS can_cu"
+    dong_quan = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Danh sách đóng quán' AS can_cu,"
+                            + _TEN_DN +
                             " FROM danh_sach_dong_quan d JOIN dong_dong_quan x ON x.danh_sach_dong_quan_id = d.id"
                             " JOIN nhan_vien nv ON nv.id = x.nhan_vien_id JOIN vi_tri v ON v.id = nv.vi_tri_id"
                             " WHERE d.ngay_kd = ? AND (d.thoi_diem_khoa IS NULL OR d.thoi_diem_khoa > ?)"
                             " AND ? < datetime(d.ngay_kd, '+1 day', '+2 hours')", (ngay, bay_gio, bay_gio))
     dang_truc = ng.nhan_vien_id
-    return [{"nhanVien": kieu_nguoi(r["id"], r["ho_ten"]), "viTri": r["vi_tri"], "canCu": r["can_cu"],
-             "dangTruc": r["id"] == dang_truc} for r in theo_ca + [r for r in dong_quan if r["id"] not in co]]
+    return [{"nhanVien": kieu_nguoi(r["id"], r["ho_ten"]), "tenDangNhap": r["ten_dang_nhap"], "viTri": r["vi_tri"],
+             "canCu": r["can_cu"], "dangTruc": r["id"] == dang_truc} for r in theo_ca + [r for r in dong_quan if r["id"] not in co]]
 
 
 def _xac_thuc_ca_nhan(conn, cach: str, ten: str, ma_pin: str | None, mk: str | None) -> dict:

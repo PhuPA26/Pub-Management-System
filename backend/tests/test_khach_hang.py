@@ -104,3 +104,52 @@ def test_chinh_sach_mau_dot_phat_bao_cao_va_xet_hang(may):
     assert may.sql("SELECT hang_moi_id, chi_tieu_12_thang FROM lich_su_hang WHERE tai_khoan_khach_id = 1")[0]["hang_moi_id"] == 1
     r = may.post(CHU_QUAN, "/he-thong/viec-tu-dong/khach_hang.het_han/chay").json()
     assert r["ketQua"]["voucherHetHan"] == 1                                           # voucher đợt phát hạn 30/11
+
+
+def test_phat_voucher_dich_danh(may):
+    """QT-KQ-05: chủ quán bớt, thêm từng khách trước khi phát; tài khoản bị khóa không nhận."""
+    c = may.client
+    ids = []
+    for sdt, ten in (("0911000001", "Khách Một"), ("0911000002", "Khách Hai")):
+        otp = c.post("/api/app-khach/otp", json={"sdt": sdt}).json()["maThu"]
+        ids.append(c.post("/api/app-khach/dang-ky", json={"sdt": sdt, "maOtp": otp, "matKhau": "khach2026", "hoTen": ten,
+                                                          "dongYDieuKhoan": True}).json()["taiKhoan"]["id"])
+    mau = next(m for m in may.get(CHU_QUAN, "/mau-voucher").json() if m["nguon"] == "Đợt phát")["id"]
+    d = may.post(CHU_QUAN, "/dot-phat", {"mauVoucherId": mau, "hanDung": "2026-12-30"}).json()
+    assert len(d["khachDuKien"]) == 3
+    url = f"/dot-phat/{d['id']}/phat"
+    assert may.post(CHU_QUAN, url, {"khachIds": []}).status_code == 409
+    assert may.post(CHU_QUAN, url, {"khachIds": [9999]}).status_code == 404
+    may.post(CHU_QUAN, f"/khach-hang/{ids[0]}/khoa", {"lyDo": "Vi phạm"})
+    assert may.post(CHU_QUAN, url, {"khachIds": ids}).status_code == 409
+    r = may.post(CHU_QUAN, url, {"khachIds": [ids[1], ids[1]]}).json()
+    assert r["soKhachNhan"] == 1 and [k["hoTen"] for k in r["khachNhan"]] == ["Khách Hai"]
+
+
+def test_thuc_don_cong_khai_va_tra_cuu_dat_ban(may):
+    c = may.client
+    td = c.get("/api/app-khach/thuc-don").json()
+    assert td["nhom"] and all("soPhanConBan" not in m for n in td["nhom"] for m in n["mon"])
+    d = c.post("/api/app-khach/dat-ban", json={"gioHen": "2026-11-16 19:00:00", "soKhach": 4, "tenKhach": "Anh Tra",
+                                               "sdtKhach": "0911000003"}).json()
+    r = c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003"}).json()
+    assert [x["id"] for x in r] == [d["id"]] and "tenKhach" not in r[0]
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000004"}).json() == []
+
+
+def test_che_so_dien_thoai_voi_quan_ly_ca(may):
+    assert may.get(QLC_B, "/khach-hang/1").json()["sdt"] == "0900***001"                                  # NFR-10
+    assert may.get(CHU_QUAN, "/khach-hang/1").json()["sdt"] == "0900000001"
+
+
+def test_dong_ho_chay_tiep_sau_khi_khoi_dong_lai(may):
+    """Khởi động lại trên CSDL đang dùng dở thì giờ giả lập không lùi về GIO_GIA_LAP."""
+    from app.chung import dong_ho
+    from app.chung.ket_noi import mo_ket_noi
+    may.dat_gio("2026-11-14 21:30:00")
+    conn = mo_ket_noi(may.duong_dan)
+    dong_ho.ghi_moc(conn)
+    assert dong_ho.moc_tiep_tuc(conn, "2026-11-14 20:00:00") >= "2026-11-14 21:31:00"
+    assert dong_ho.moc_tiep_tuc(conn, "2026-11-20 08:00:00") == "2026-11-20 08:00:00"
+    assert dong_ho.moc_tiep_tuc(conn, None) is None
+    conn.close()

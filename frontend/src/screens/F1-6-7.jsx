@@ -1,124 +1,64 @@
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-6-7.html */
-export const meta = { screen: "F1.6.7", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:58" };
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Chu, Dai, Nut, Seg, SoLuong, Tag, Tai, The, Trang, Truong, useLam, useNgayKd } from "../shell";
+import { gio, gioPhut, ngay } from "../shell/tien";
+
+export const meta = { screen: "F1.6.7", api: true };
+const oGio = (t) => (t ? t.slice(0, 16).replace(" ", "T") : "");
+const maGio = (t) => (t ? t.replace("T", " ") + ":00" : null);
 
 export default function ScreenF1_6_7() {
+  const homNay = useNgayKd();
+  const [chonNgay, setNgay] = useState("");
+  const kd = chonNgay || homNay;
+  const [loc, setLoc] = useState("can");
+  const [chon, setChon] = useState(null);
+  const q = useApi(() => (kd ? http.get("/nhan-vien/cham-cong", { ngayKd: kd }) : null), [kd]);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Bổ sung chấm công và xác nhận làm thêm</h1>
-          <p className="ctx">Ca B · 14/11/2026 · mọi sửa đổi ghi lý do và người sửa</p>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="chips">
-          <span className="chip on">
-            Cần xử lý <span className="n">2</span>
-          </span>
-          <span className="chip">
-            Tất cả ca B <span className="n">21</span>
-          </span>
-        </div>
-      </div>
-      <div className="content">
-        <div className="split-r">
-          <div className="tbl-wrap">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>Nhân viên</th>
-                  <th>Vào</th>
-                  <th>Ra</th>
-                  <th>Giờ công tính</th>
-                  <th>Cần xử lý</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="sel">
-                  <td className="b">Nguyễn Thị Mai</td>
-                  <td className="danger-t b">—</td>
-                  <td>00:02</td>
-                  <td className="muted">Chưa tính</td>
-                  <td>
-                    <span className="tag s-danger">Thiếu giờ vào</span>
-                  </td>
-                </tr>
-                <tr className="warn">
-                  <td className="b">Trần Văn Nam</td>
-                  <td>16:12</td>
-                  <td>00:14</td>
-                  <td>7 giờ 48 phút</td>
-                  <td>
-                    <span className="tag s-warning">14 phút sau 24:00</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="b">Lê Thị Hoa</td>
-                  <td>15:50</td>
-                  <td>00:45</td>
-                  <td>8 giờ 40 phút</td>
-                  <td>
-                    <span className="tag s-success">Làm thêm đến 00:40 · đóng quán</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="b">Phạm Thu Trang</td>
-                  <td>15:55</td>
-                  <td>00:05</td>
-                  <td>8 giờ 00 phút</td>
-                  <td className="muted sm">—</td>
-                </tr>
-              </tbody>
-            </table>
+    <Trang tieuDe="Bổ sung chấm công và xác nhận làm thêm" tb={tb} ctx="Mọi sửa đổi ghi lý do và người sửa; giờ máy ghi lúc chấm được giữ nguyên"
+      toolbar={<><Chu type="date" aria-label="Ngày kinh doanh" style={{ width: 170 }} gt={kd} onDoi={(v) => { setNgay(v); setChon(null); }} />{q.data && <Chips gt={loc} onDoi={setLoc} ds={[["can", "Cần xử lý", q.data.demTheo["Cần xử lý"]], ["", "Tất cả", q.data.demTheo["Tất cả"]]]} />}</>}>
+      <Tai q={q}>{(d) => {
+        const ds = d.duLieu.filter((x) => !loc || x.canXuLy.length);
+        const x = d.duLieu.find((y) => y.phanCaId === chon) || ds[0];
+        return (
+          <div className="split-r">
+            <Bang khoa="phanCaId" chon={x && x.phanCaId} onChon={(y) => setChon(y.phanCaId)} ds={ds} trong="Không có dòng nào cần xử lý." lop={(y) => (y.canXuLy.length ? "warn" : "")} cot={[
+              { t: "Nhân viên", b: 1, r: (y) => y.nhanVien.hoTen }, { t: "Ca", r: (y) => y.ca }, { t: "Vào", r: (y) => gio(y.gioVao) || <span className="danger-t b">—</span> }, { t: "Ra", r: (y) => gio(y.gioRa) || "—" }, { t: "Giờ công tính", r: (y) => gioPhut(y.gioCongPhut) || <span className="muted">Chưa tính</span> },
+              { t: "Cần xử lý", r: (y) => <>{y.canXuLy.map((c) => <Tag key={c} mau={/Thiếu/.test(c) ? "s-danger" : "s-warning"}>{c}</Tag>)}{!y.canXuLy.length && <span className="sm muted">{y.lamThemDaXacNhan && y.lamThemPhut ? `Làm thêm ${y.lamThemPhut} phút` : y.laBoSung ? "Đã bổ sung" : "—"}</span>}</> },
+            ]} />
+            {x ? <Sua key={x.phanCaId + (x.gioVao || "") + (x.gioRa || "") + x.lamThemDaXacNhan} x={x} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Không có dòng nào.</div></div>}
           </div>
-          <div className="stack-lg">
-            <div className="card">
-              <div className="card-h">
-                <h3>Bổ sung giờ vào · Nguyễn Thị Mai</h3>
-              </div>
-              <div className="card-b stack">
-                <div className="field">
-                  <label>
-                    Giờ vào bổ sung <span className="req">*</span>
-                  </label>
-                  <div className="select">16:00</div>
-                </div>
-                <div className="field">
-                  <label>
-                    Lý do <span className="req">*</span>
-                  </label>
-                  <textarea className="textarea" defaultValue="Có mặt từ đầu ca, có camera" />
-                </div>
-                <p className="hint">Lưu lại người sửa (Đỗ Minh Tuấn) và giờ sửa; bảng công tháng đếm 1 lần bổ sung.</p>
-              </div>
-              <div className="card-f">
-                <button className="btn btn-primary">Lưu bổ sung</button>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-h">
-                <h3>Làm thêm · Trần Văn Nam</h3>
-              </div>
-              <div className="card-b stack">
-                <p className="sm">
-                  Chấm ra 00:14, sau giờ kết thúc ca 14 phút. Không có tên trong danh sách đóng quán.
-                </p>
-                <div className="opt-row" style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                  <span className="radio on">Không tính làm thêm</span>
-                  <span className="radio">Xác nhận làm thêm 14 phút</span>
-                </div>
-                <div className="field">
-                  <label>Ghi chú</label>
-                  <input className="input" placeholder="Ví dụ: ở lại dọn bàn theo yêu cầu" />
-                </div>
-              </div>
-              <div className="card-f">
-                <button className="btn btn-secondary">Lưu quyết định</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Sua({ x, lam, busy }) {
+  const thieuVao = !x.gioVao, thieuRa = x.canXuLy.includes("Thiếu giờ ra");
+  const [vao, setVao] = useState(oGio(x.gioVao || x.gioBatDauCa));
+  const [ra, setRa] = useState(oGio(x.gioRa || (thieuRa ? x.gioKetThucCa : "")));
+  const [lyDo, setLyDo] = useState("");
+  const [tinh, setTinh] = useState(x.lamThemDaXacNhan);
+  const [phut, setPhut] = useState(x.lamThemPhut);
+  const [ghi, setGhi] = useState(x.ghiChu || "");
+  const gui = { ...(maGio(vao) && maGio(vao) !== (x.gioVao && x.gioVao.slice(0, 16) + ":00") ? { gioVao: maGio(vao) } : {}), ...(ra && maGio(ra) !== (x.gioRa && x.gioRa.slice(0, 16) + ":00") ? { gioRa: maGio(ra) } : {}) };
+  return (
+    <div className="stack-lg">
+      <The tieuDe={`Bổ sung giờ chấm · ${x.nhanVien.hoTen}`} phu={`Ca ${x.ca} ${ngay(x.ngay)} · ${gio(x.gioBatDauCa)}–${gio(x.gioKetThucCa)}`} lop="card-b stack" chan={<Nut loai="primary" disabled={busy || !lyDo.trim() || !Object.keys(gui).length} onClick={() => lam(() => http.post(`/nhan-vien/cham-cong/${x.phanCaId}/bo-sung`, { ...gui, lyDo: lyDo.trim() }), "Đã lưu bổ sung")}>Lưu bổ sung</Nut>}>
+        <Truong nhan="Giờ vào" bb={thieuVao}><Chu type="datetime-local" gt={vao} onDoi={setVao} /></Truong>
+        <Truong nhan="Giờ ra" bb={thieuRa}><Chu type="datetime-local" gt={ra} onDoi={setRa} /></Truong>
+        <Truong nhan="Lý do" bb><Dai gt={lyDo} onDoi={setLyDo} placeholder="Ví dụ: có mặt từ đầu ca, quên chấm" /></Truong>
+        {x.lyDoBoSung && <p className="hint">Lần bổ sung trước: {x.lyDoBoSung}</p>}
+      </The>
+      {x.lamThemPhut > 0 && <The tieuDe="Làm thêm" lop="card-b stack" chan={<Nut disabled={busy || (tinh && !(phut > 0))} onClick={() => lam(() => http.post(`/nhan-vien/cham-cong/${x.phanCaId}/lam-them`, { xacNhan: tinh, ...(tinh ? { soPhut: Math.round(phut) } : {}), ghiChu: ghi.trim() || null }), "Đã lưu quyết định")}>Lưu quyết định</Nut>}>
+        <p className="sm">Chấm ra {gio(x.gioRa)}, sau giờ kết thúc ca {x.lamThemPhut} phút.</p>
+        <Seg gt={tinh} onDoi={setTinh} ds={[[false, "Không tính làm thêm"], [true, "Xác nhận làm thêm"]]} />
+        {tinh && <Truong nhan="Số phút được tính"><SoLuong gt={phut} onDoi={setPhut} /></Truong>}
+        <Truong nhan="Ghi chú"><Chu gt={ghi} onDoi={setGhi} placeholder="Ví dụ: ở lại dọn bàn theo yêu cầu" /></Truong>
+      </The>}
+    </div>
   );
 }

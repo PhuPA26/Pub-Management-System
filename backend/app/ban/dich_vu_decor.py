@@ -134,6 +134,12 @@ def lich(conn, ngay: str) -> list[dict]:
               " ORDER BY y.gio_bat_dau_chuan_bi", (ngay,))]
 
 
+def phuc_vu(conn) -> list[dict]:
+    return [kieu_nguoi(r["id"], r["ho_ten"]) for r in nhieu(
+        conn, "SELECT n.id, n.ho_ten FROM nhan_vien n JOIN vi_tri v ON v.id = n.vi_tri_id"
+              " WHERE v.ma = 'PHUC_VU' AND n.trang_thai = 'Đang làm' ORDER BY n.ho_ten")]
+
+
 def phan_cong(conn, ng: NguoiGoi, v_id: int, nhan_vien_ids: list[int]) -> None:
     v = _viec(conn, v_id)
     if v["thoi_diem_hoan_tat"]:

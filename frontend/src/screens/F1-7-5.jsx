@@ -1,144 +1,37 @@
-import { Icon, useScreen } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Nut, Tai, The, Trang, useKy, useLam, useScreen } from "../shell";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-7-5.html */
-export const meta = { screen: "F1.7.5", day: "Chủ nhật 15/11/2026", time: "09:30" };
+export const meta = { screen: "F1.7.5", api: true };
+const pt = (n) => (n == null ? "—" : n.toLocaleString("vi-VN") + "%");
+const tg = (s) => (s == null ? "—" : `${Math.floor(s / 60)} phút ${String(s % 60).padStart(2, "0")} giây`);
 
 export default function ScreenF1_7_5() {
-  /* Thủ kho chỉ xem phần món bị chặn do hết tồn (BFD F1.7.5) */
-  const laKho = useScreen().role === "kho";
+  const { role } = useScreen();
+  const laKho = role === "kho";
+  const ky = useKy();
+  const [noi, setNoi] = useState("");
+  const q = useApi(() => (ky.q ? http.get("/bao-cao/ra-mon", { ...ky.q, noiCheBien: noi }) : null), [ky.khoa, noi]);
+  const { lam, busy, tb } = useLam();
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Thời gian ra món và món bị chặn</h1>
-          <p className="ctx">Thời gian tính từ lúc gửi (hoặc phục vụ xác nhận dòng QR) đến lúc báo xong</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="file-spreadsheet" />
-            Xuất Excel
-          </button>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="select">Ngày 14/11/2026</div>
-        <div className="chips">
-          <span className="chip on">Tất cả trạm</span>
-          <span className="chip">Bếp</span>
-          <span className="chip">Bếp nướng</span>
-          <span className="chip">Bar</span>
-        </div>
-        <div className="select">Khung giờ: cả ngày</div>
-      </div>
-      <div className="content stack-lg">
-        {!laKho && (<>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Nơi làm</th>
-                <th className="num">Số món</th>
-                <th className="num">Thời gian trung bình</th>
-                <th className="num">Trễ hạn</th>
-                <th className="num">Tỷ lệ trễ</th>
-                <th>Trễ nhiều nhất</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="warn">
-                <td className="b">Bếp</td>
-                <td className="num">214</td>
-                <td className="num">11 phút 40 giây</td>
-                <td className="num b">17</td>
-                <td className="num">7,9%</td>
-                <td>Gà rang muối, 19:30–20:30 (6 lần)</td>
-              </tr>
-              <tr>
-                <td className="b">Bếp nướng</td>
-                <td className="num">86</td>
-                <td className="num">13 phút 05 giây</td>
-                <td className="num b">5</td>
-                <td className="num">5,8%</td>
-                <td>Mực nướng sa tế</td>
-              </tr>
-              <tr>
-                <td className="b">Bar</td>
-                <td className="num">512</td>
-                <td className="num">2 phút 10 giây</td>
-                <td className="num b">4</td>
-                <td className="num">0,8%</td>
-                <td className="muted">—</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>Cả quán</td>
-                <td className="num">812</td>
-                <td className="num" />
-                <td className="num">26</td>
-                <td className="num">3,2%</td>
-                <td />
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        </>)}
-        <div className={laKho ? undefined : "grid g2"}>
-          {!laKho && (<div className="card">
-            <div className="card-h">
-              <h3>Dòng trễ hạn theo khung giờ · Bếp</h3>
+    <Trang tieuDe="Thời gian ra món và món bị chặn" tb={tb} ctx="Tính từ lúc gửi (hoặc phục vụ xác nhận dòng QR) đến lúc bếp, bar báo xong" acts={!laKho && <Nut icon="file-spreadsheet" disabled={busy || !ky.q} onClick={() => lam(() => http.taiFile("/bao-cao/ra-mon", { ...ky.q, noiCheBien: noi, dinhDang: "xlsx" }))}>Xuất Excel</Nut>}
+      toolbar={<>{ky.o}{!laKho && <Chips gt={noi} onDoi={setNoi} ds={[["", "Tất cả trạm"], ["Bếp", "Bếp"], ["Bếp nướng", "Bếp nướng"], ["Bar", "Bar"]]} />}</>}>
+      <Tai q={q}>{(d) => {
+        const khung = d.treTheoKhungGio ? [...new Set(d.treTheoKhungGio.map((x) => x.khung))].map((k) => [k, d.treTheoKhungGio.filter((x) => x.khung === k).reduce((s, x) => s + x.soDong, 0)]) : [];
+        const max = Math.max(1, ...khung.map((x) => x[1]));
+        return (
+          <>
+            {d.theoTram && <Bang khoa="noiCheBien" ds={d.theoTram} trong="Chưa có món nào làm xong trong kỳ." lop={(x) => (x.tyLeTre > 5 ? "warn" : "")} cot={[{ t: "Nơi làm", b: 1, r: (x) => x.noiCheBien }, { t: "Số món", num: 1, r: (x) => x.soMon }, { t: "Thời gian trung bình", num: 1, r: (x) => tg(x.trungBinhGiay) }, { t: "Trễ hạn", num: 1, b: 1, r: (x) => x.treHan }, { t: "Tỷ lệ trễ", num: 1, r: (x) => pt(x.tyLeTre) }, { t: "Trễ nhiều nhất", r: (x) => (x.treNhieuNhat ? `${x.treNhieuNhat.mon}${x.treNhieuNhat.khung ? ", " + x.treNhieuNhat.khung : ""} (${x.treNhieuNhat.soLan} lần)` : "—") }]}
+              chan={d.caQuan.soMon > 0 && <tr><td>Cả quán</td><td className="num">{d.caQuan.soMon}</td><td className="num">{tg(d.caQuan.trungBinhGiay)}</td><td className="num">{d.caQuan.treHan}</td><td className="num">{pt(d.caQuan.tyLeTre)}</td><td /></tr>} />}
+            <div className={laKho ? undefined : "grid g2"}>
+              {khung.length > 0 && <The tieuDe={"Dòng trễ hạn theo khung giờ" + (noi ? " · " + noi : "")}><div className="bars" style={{ height: 140 }}>{khung.map(([k, n]) => <div key={k} className={"b" + (n === max ? " hi" : "")} style={{ height: (n / max) * 100 + "%" }} title={`${k}: ${n} dòng`}>{n > 0 && <span className="bars-v">{n}</span>}</div>)}</div><div className="bars-x">{khung.map(([k]) => <span key={k}>{k}</span>)}</div></The>}
+              <The tieuDe="Món bị chặn do hết tồn"><Bang gon khoa="monId" ds={d.monBiChan} trong="Không có lượt gọi nào bị chặn." cot={[{ t: "Món", b: 1, r: (x) => x.ten }, { t: "Lần bị chặn", num: 1, r: (x) => x.soLan }, { t: "Từ lúc", r: (x) => x.tuLuc }, { t: "Nguyên liệu thiếu", r: (x) => x.nguyenLieuThieu.join(", ") }, { t: "Nguồn", sm: 1, r: (x) => `Phục vụ ${x.nguon["Phục vụ"]} · QR ${x.nguon.QR}` }]} /></The>
             </div>
-            <div className="card-b">
-              <div className="bars" style={{ height: "140px" }}>
-                <div className="b" style={{ height: "6%" }} />
-                <div className="b" style={{ height: "12%" }} />
-                <div className="b" style={{ height: "30%" }} />
-                <div className="b hi" style={{ height: "100%" }} />
-                <div className="b" style={{ height: "42%" }} />
-                <div className="b" style={{ height: "18%" }} />
-              </div>
-              <div className="bars-x">
-                <span>16–18</span>
-                <span>18–19</span>
-                <span>19–19:30</span>
-                <span>19:30–20:30</span>
-                <span>20:30–22</span>
-                <span>22–24</span>
-              </div>
-              <p className="hint mt-3">Mốc vàng ở 80% thời gian chế biến chuẩn, đỏ khi quá hạn ra món.</p>
-            </div>
-          </div>)}
-          <div className="card">
-            <div className="card-h">
-              <h3>Món bị chặn do hết tồn</h3>
-              {!laKho && <span className="tag s-neutral">Thủ kho xem được phần này</span>}
-            </div>
-            <div className="card-b">
-              <div className="tbl-wrap">
-                <table className="tbl compact">
-                  <thead>
-                    <tr>
-                      <th>Món</th>
-                      <th className="num">Lần gọi bị chặn</th>
-                      <th>Từ lúc</th>
-                      <th>Nguyên liệu thiếu</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="bad">
-                      <td className="b">Mực nướng sa tế</td>
-                      <td className="num b">9</td>
-                      <td>20:31</td>
-                      <td>Mực ống tươi</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="hint mt-3">Gồm cả lượt gọi trên app phục vụ và qua QR.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+            {d.theoMon && d.theoMon.length > 0 && <The tieuDe="Theo món"><Bang gon khoa={(x) => x.ma + x.noiCheBien} ds={[...d.theoMon].sort((a, b) => b.treHan - a.treHan || b.soMon - a.soMon)} cot={[{ t: "Món", b: 1, r: (x) => x.ten }, { t: "Nơi làm", r: (x) => x.noiCheBien }, { t: "Số món", num: 1, r: (x) => x.soMon }, { t: "Trung bình", num: 1, r: (x) => tg(x.trungBinhGiay) }, { t: "Trễ hạn", num: 1, r: (x) => x.treHan }, { t: "Tỷ lệ trễ", num: 1, r: (x) => pt(x.tyLeTre) }]} /></The>}
+          </>
+        );
+      }}</Tai>
+    </Trang>
   );
 }

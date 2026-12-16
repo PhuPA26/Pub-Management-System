@@ -1,5 +1,6 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { phienKhach } from "../api/client";
 import { screenPath } from "../data/bfd";
 import { Icon } from "./Icon";
 import { BackLink, Logo, useBodyClass, useClickAway } from "./common";
@@ -38,7 +39,7 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
   const member = store.get("sq-member");
   const canDangNhap = meta.member && !member;
 
-  const memberOut = (e) => { e.preventDefault(); store.del("sq-member"); navigate("/"); };
+  const memberOut = (e) => { e.preventDefault(); phienKhach.xoa(); navigate("/"); };
   const crumbs = CRUMBS[id] || [[title]];
   const backFall = crumbs.length > 1 ? crumbs[crumbs.length - 2][1] : "/";
 
@@ -55,7 +56,7 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
           <a className="site-hot" href="tel:0123456789"><Icon name="phone-call" /><span><small>Hotline đặt bàn</small><b>0123 456 789</b></span></a>
           <div className="tb-pop-wrap">
             <button className="site-login" onClick={(e) => { e.stopPropagation(); setPop((v) => !v); }}>
-              <Icon name="user-round" />{member || "Đăng nhập"}<Icon name="chevron-down" />
+              <Icon name="user-round" /><span className="site-login-n">{member || "Đăng nhập"}</span><Icon name="chevron-down" />
             </button>
             <div className={"tb-pop" + (pop ? " show" : "")} onClick={(e) => e.stopPropagation()}>
               {member ? (
@@ -127,9 +128,15 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
   );
 }
 
-/* Gọi món qua QR tại bàn: đầu trang gọn, có số bàn */
-export function QrFrame({ meta = {}, scope, children }) {
+/* Gọi món qua QR tại bàn: đầu trang gọn; màn báo số bàn lên khung bằng useTenBan */
+const DatTenBan = createContext(() => {});
+export function useTenBan(ten) {
+  const dat = useContext(DatTenBan);
+  useEffect(() => { if (ten) dat(ten); }, [ten, dat]);
+}
+export function QrFrame({ scope, children }) {
   useBodyClass("is-site");
+  const [ban, setBan] = useState("Bàn");
   return (
     <>
       <header className="site-h is-qr">
@@ -137,10 +144,10 @@ export function QrFrame({ meta = {}, scope, children }) {
           <BackLink className="tb-btn" to="/" title="Quay lại" aria-label="Quay lại"><Icon name="arrow-left" /></BackLink>
           <Link className="site-logo" to="/"><Logo /></Link>
           <span className="grow" />
-          <span className="qr-table"><Icon name="armchair" />{meta.table || "Bàn"}</span>
+          <span className="qr-table"><Icon name="armchair" />{ban}</span>
         </div>
       </header>
-      <div className={"site-main " + scope}>{children}</div>
+      <div className={"site-main " + scope}><DatTenBan.Provider value={setBan}>{children}</DatTenBan.Provider></div>
     </>
   );
 }

@@ -1,112 +1,46 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Chu, CtxLine, DanhSach, Kv, Nhac, Nut, Seg, Tag, Tai, The, Trang, Truong, phutTu, useForm, useLam } from "../shell";
+import { ngayGio, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-7.html */
-export const meta = { screen: "F1.5.7", persona: "tnA", day: "Thứ Ba 10/11/2026", time: "15:05" };
+export const meta = { screen: "F1.5.7", api: true };
 
 export default function ScreenF1_5_7() {
+  const [chon, setChon] = useState(null);
+  const q = useApi(async () => { const [ds, pt] = await Promise.all([http.get("/coc/cho-thu"), http.get("/phuong-thuc-tt")]); return { ds, pt }; }, [], 20);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <div className="breadcrumb">
-            Phiếu thu cọc › <b>TC-20261110-01</b>
+    <Trang tieuDe="Phiếu thu cọc decor" tb={tb} ctx={<CtxLine extra="Tiền cọc chưa tính doanh thu cho tới khi tiệc thanh toán" />}>
+      <Tai q={q}>{({ ds, pt }) => {
+        const y = ds.find((x) => x.id === chon) || ds[0];
+        if (!y) return <div className="card"><div className="card-b muted">Không có yêu cầu decor nào chờ cọc.</div></div>;
+        return (
+          <div className="split">
+            <DanhSach tieuDe="Chờ thu cọc" chon={y.id} onChon={setChon} ds={ds.map((x) => ({ k: x.id, t1: x.datBan.tenKhach, tag: <span>{tien(x.tienCoc)}</span>, t2: `${x.datBan.soPhieu} · khách đến ${ngayGio(x.datBan.gioHen)} · hạn cọc ${ngayGio(x.hanCoc)}` }))} />
+            <Thu key={y.id} y={y} pt={pt} lam={lam} busy={busy} />
           </div>
-          <h1 className="mt-2">Phiếu thu cọc decor</h1>
-          <p className="ctx">Tiền cọc chưa tính doanh thu cho tới khi tiệc thanh toán</p>
-        </div>
-        <div className="acts">
-          <span className="tag s-warning">Nháp</span>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split-r">
-          <div className="card">
-            <div className="card-b">
-              <div className="form-grid">
-                <div className="field c6">
-                  <label>
-                    Đặt phòng VIP <span className="req">*</span>
-                  </label>
-                  <div className="select">DP-20261110-07 · P02 · 15/11 19:00 · anh Huy</div>
-                </div>
-                <div className="field c6">
-                  <label>Yêu cầu decor</label>
-                  <div className="input" style={{ background: "var(--bg)" }}>
-                    YCD-20261110-07 · Sinh nhật ·{" "}
-                    <span className="tag s-warning" style={{ marginLeft: "6px" }}>
-                      Chờ cọc
-                    </span>
-                  </div>
-                </div>
-                <div className="field c4">
-                  <label>Phí decor</label>
-                  <input className="input num" style={{ background: "var(--bg)" }} defaultValue="900.000 đ" />
-                </div>
-                <div className="field c4">
-                  <label>
-                    Tiền cọc 50% <span className="req">*</span>
-                  </label>
-                  <input className="input num" style={{ background: "var(--bg)" }} defaultValue="450.000 đ" />
-                  <span className="hint">Tự tính, không sửa tay.</span>
-                </div>
-                <div className="field c4">
-                  <label>Hạn cọc</label>
-                  <input className="input" style={{ background: "var(--bg)" }} defaultValue="14:20 11/11/2026" />
-                  <span className="hint success-t">Còn 23 giờ 15 phút</span>
-                </div>
-                <div className="field c6">
-                  <label>
-                    Phương thức <span className="req">*</span>
-                  </label>
-                  <div className="seg">
-                    <span>Tiền mặt</span>
-                    <span className="on">Chuyển khoản</span>
-                    <span>Thẻ</span>
-                  </div>
-                </div>
-                <div className="field c6">
-                  <label>
-                    Mã giao dịch <span className="req">*</span>
-                  </label>
-                  <input className="input" defaultValue="FT26314-7781" />
-                  <span className="hint">Nội dung chuyển khoản: DP20261110-07</span>
-                </div>
-              </div>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-text">Hủy</button>
-              <button className="btn btn-primary">
-                <Icon name="check" />
-                Thu cọc 450.000 đ
-              </button>
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-b">
-              <h3>Sau khi thu cọc</h3>
-              <div className="checklist mt-2 sm">
-                <div className="ci">
-                  <span className="tag s-info">Đang giữ</span>
-                  <span className="grow">Phiếu cọc, chưa là doanh thu</span>
-                </div>
-                <div className="ci">
-                  <span className="tag s-info">Đã xác nhận</span>
-                  <span className="grow">Yêu cầu decor YCD-20261110-07</span>
-                </div>
-                <div className="ci">
-                  <span className="tag s-info">Đã đặt</span>
-                  <span className="grow">Phòng P02 tối 15/11</span>
-                </div>
-                <div className="ci">
-                  <Icon name="package-search" />
-                  <span className="grow">Hệ thống kiểm tra tồn vật tư cho ngày tiệc, báo thủ kho nếu thiếu</span>
-                </div>
-              </div>
-              <p className="hint mt-3">Cọc thu bằng chuyển khoản cộng vào dòng chuyển khoản khi chốt ca.</p>
-            </div>
-          </div>
-        </div>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Thu({ y, pt, lam, busy }) {
+  const [f, dat] = useForm({ pt: pt[0] && pt[0].id, ma: "" });
+  const p = pt.find((x) => x.id === f.pt) || {};
+  const choDuyet = y.phuKien.some((k) => k.trangThaiDuyet === "Chờ duyệt");
+  const con = -phutTu(y.hanCoc);
+  return (
+    <The tieuDe={`Thu cọc ${y.soPhieu} · gói ${y.goi.ten}`} tag={<Tag>{y.trangThai}</Tag>}
+      chan={<><span className="grow" /><Nut loai="primary" icon="check" disabled={busy || choDuyet || con < 0 || !f.pt || (p.batBuocMaGd && !f.ma.trim())} onClick={() => lam(() => http.post(`/yeu-cau-decor/${y.id}/thu-coc`, { phuongThucTtId: f.pt, maGiaoDich: f.ma.trim() || null }), (r) => `Đã thu cọc ${tien(y.tienCoc)}, phiếu ${r.phieuThuCoc ? r.phieuThuCoc.soPhieu : ""}`)}>Thu cọc {tien(y.tienCoc)}</Nut></>}>
+      <Kv ds={[["Đặt phòng", `${y.datBan.soPhieu} · ${y.datBan.tenKhach} · ${y.datBan.sdtKhach}`], ["Khách đến", ngayGio(y.datBan.gioHen)], ["Phí decor", tien(y.phiDecor)], ["Tiền cọc", <b key="c">{tien(y.tienCoc)}</b>], ["Hạn cọc", <span key="h" className={con < 0 ? "danger-t" : undefined}>{ngayGio(y.hanCoc)}{con < 0 ? " · đã quá hạn" : ` · còn ${Math.floor(con / 60)} giờ ${con % 60} phút`}</span>]]} />
+      {choDuyet && <div className="mt-4"><Nhac loai="warning" icon="hourglass">Còn phụ kiện ngoài bảng giá chờ chủ quán duyệt giá nên chưa thu cọc được.</Nhac></div>}
+      <div className="form-grid mt-4">
+        <Truong nhan="Phương thức" bb c={6}><Seg gt={f.pt} onDoi={dat("pt")} ds={pt.map((x) => [x.id, x.ten])} /></Truong>
+        {p.batBuocMaGd && <Truong nhan="Mã giao dịch" bb c={6}><Chu gt={f.ma} onDoi={dat("ma")} /></Truong>}
       </div>
-    </>
+      <p className="hint mt-4">Thu cọc xong thì yêu cầu decor được xác nhận, việc decor hiện trên lịch để quản lý ca giao người. Số cọc cộng vào đúng phương thức khi chốt ca.</p>
+    </The>
   );
 }

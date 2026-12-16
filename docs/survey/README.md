@@ -340,7 +340,7 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | UC-15 | Tích điểm và dùng voucher | TV2 | Khách hàng, Thu ngân thanh toán | Có: gắn tài khoản, so ưu đãi, cộng điểm và đổi trạng thái voucher trong giao dịch thanh toán | — |
 | UC-16 | Đặt bàn online | TV2 | Khách hàng, Thu ngân phụ trách bàn, Quản lý ca | — | Xác nhận và chọn bàn theo QT-BG-01, QT-BG-02 (NV01, TV1) |
 | UC-17 | Gọi món qua QR tại bàn | TV2 | Khách hàng, Phục vụ | Có: kiểm tra và giữ tồn nhiều dòng, chờ phục vụ xác nhận | Giữ tồn (NV02), xác nhận dòng và màn hình bếp (NV01, TV1) |
-| UC-18 | Phát voucher cho khách quen | TV2 | Chủ quán | Có: đợt phát nhiều khách theo điều kiện lọc | — |
+| UC-18 | Phát voucher cho khách quen | TV2 | Chủ quán | Có: đợt phát nhiều khách theo điều kiện lọc, bớt hoặc thêm đích danh | — |
 
 ### 8.3. Quy tắc nghiệp vụ liên phân hệ
 

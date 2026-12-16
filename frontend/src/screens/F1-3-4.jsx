@@ -1,242 +1,89 @@
 import { useState } from "react";
-import { Icon, useScreen } from "../shell";
+import { useSearchParams } from "react-router-dom";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Chon, DanhSach, Nut, SoLuong, Tag, Tai, The, Tim, Trang, XacNhan, useCham, useLam, useScreen } from "../shell";
+import { gio, ngay, ngayGio, sl } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-3-4.html.
-   Lá F1.3.4: bếp trưởng lập, chủ quán duyệt (QT-TD-02). Trạng thái bản đề xuất giữ trong màn;
-   khi có backend, trạng thái và lịch sử duyệt lưu ở máy chủ. */
-export const meta = { screen: "F1.3.4", day: "Chủ nhật 15/11/2026", time: "09:40" };
-
-const TT = {
-  "cho-duyet": ["s-warning", "Chờ duyệt"],
-  "da-duyet": ["s-success", "Hiệu lực"],
-  "tu-choi": ["s-danger", "Bị từ chối"],
-  nhap: ["s-neutral", "Nháp"],
-};
+/* /man-hinh/F1-3-4?mon=<id> */
+export const meta = { screen: "F1.3.4", api: true };
 
 export default function ScreenF1_3_4() {
-  const { role, time } = useScreen();
-  const chuQuan = role === "chuquan";
-  const [tt, setTt] = useState("cho-duyet");
-  const [moTuChoi, setMoTuChoi] = useState(false);
-  const [lyDo, setLyDo] = useState("");
-  const [ketQua, setKetQua] = useState("");
-  const [tag, tenTt] = TT[tt];
-  const duyet = () => { setTt("da-duyet"); setKetQua(`Đã duyệt lúc ${time}: bản 3 có hiệu lực cho order gửi từ giờ; order đã gửi giữ định mức bản 2.`); };
-  const tuChoi = () => { setTt("tu-choi"); setMoTuChoi(false); setKetQua(`Đã từ chối lúc ${time}. Lý do: ${lyDo.trim()}. Bản 2 tiếp tục hiệu lực.`); };
-  const rutLai = () => { setTt("nhap"); setKetQua("Đã rút lại đề xuất, bản 3 trở về nháp."); };
-  const gui = () => { setTt("cho-duyet"); setKetQua(`Đã gửi chủ quán duyệt lúc ${time}.`); };
+  const { role } = useScreen();
+  const [qs, setQs] = useSearchParams();
+  const [tim, setTim] = useState("");
+  const [loc, setLoc] = useState("tat-ca");
+  const tk = useCham(tim);
+  const q = useApi(() => http.get("/thuc-don/dinh-muc", { loc, tuKhoa: tk.trim() }), [loc, tk]);
+  const nl = useApi(() => (role === "quanly" ? null : http.get("/kho/nguyen-lieu", { soDong: 200 })), [role]);
+  const { lam, busy, tb } = useLam(q.reload);
+  const dem = (q.data && q.data.demTheo) || {};
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Định mức món</h1>
-          <p className="ctx">Lượng nguyên liệu cho một đơn vị món; dùng để giữ tồn khi gọi và trừ kho khi thanh toán</p>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="search">
-          <Icon name="search" />
-          <input className="input" placeholder="Tìm món" />
-        </div>
-        <div className="chips">
-          <span className="chip on">Tất cả</span>
-          <span className="chip">
-            Chờ chủ quán duyệt <span className="n">{tt === "cho-duyet" ? 1 : 0}</span>
-          </span>
-          <span className="chip">
-            Chưa có định mức <span className="n">0</span>
-          </span>
-        </div>
-      </div>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="li on">
-              <div className="t1">
-                M041 Lẩu thái hải sản <span className={"tag " + tag}>{tenTt}</span>
-              </div>
-              <div className="t2">{tt === "da-duyet" ? "Bản 3 hiệu lực từ 15/11" : "Bản 3 đề xuất 15/11 · bản 2 đang hiệu lực"}</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                M034 Mực nướng sa tế <span className="tag s-success">Hiệu lực</span>
-              </div>
-              <div className="t2">Mực ống tươi 0,3 kg …</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                M015 Ngô chiên bơ <span className="tag s-success">Hiệu lực</span>
-              </div>
-              <div className="t2">Ngô ngọt hạt 0,1 kg …</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                M030 Ba chỉ nướng <span className="tag s-success">Hiệu lực</span>
-              </div>
-              <div className="t2">Thịt ba chỉ 0,2 kg …</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                D001 Bia Hà Nội chai <span className="tag s-success">Hiệu lực</span>
-              </div>
-              <div className="t2">Bia Hà Nội chai 1 chai</div>
-            </div>
+    <Trang tieuDe="Định mức món" tb={tb} ctx="Lượng nguyên liệu cho một đơn vị món; dùng để giữ tồn khi gọi và trừ kho khi thanh toán"
+      toolbar={<><Tim gt={tim} onDoi={setTim} goiY="Tìm món" /><Chips gt={loc} onDoi={setLoc} ds={[["tat-ca", "Tất cả"], ["cho-duyet", "Chờ chủ quán duyệt", dem["Chờ chủ quán duyệt"]], ["chua-co", "Chưa có định mức", dem["Chưa có định mức"]]]} /></>}>
+      <Tai q={q}>{(d) => {
+        const id = Number(qs.get("mon")) || (d.duLieu[0] && d.duLieu[0].monId);
+        return (
+          <div className="split">
+            <DanhSach chon={id} onChon={(k) => setQs({ mon: k }, { replace: true })} trong="Không có món nào." ds={d.duLieu.map((m) => ({ k: m.monId, t1: `${m.ma} ${m.ten}`, tag: <Tag>{m.banMoi ? m.banMoi.trangThai : m.soBanHieuLuc ? "Còn hiệu lực" : "Chưa có"}</Tag>, t2: m.tomTat || "Chưa có định mức" }))} />
+            {id ? <ChiTiet key={id} id={id} moi={d} role={role} nl={nl.data ? nl.data.duLieu : []} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chọn một món.</div></div>}
           </div>
-          <div className="card">
-            <div className="card-h">
-              <div>
-                <h2>Lẩu thái hải sản · bản 3</h2>
-                <div className="muted sm">Đơn vị món: 1 nồi · bếp trưởng lập 15/11/2026 09:30</div>
-              </div>
-              <span className={"tag " + tag}>{tenTt}</span>
-            </div>
-            <div className="card-b">
-              <div className="banner b-warning">
-                <Icon name="scale" />
-                <div className="grow">
-                  Kiểm kê 14/11 lệch tôm sú −0,6 kg (43%). Đề xuất tăng tôm từ 0,1 lên 0,12 kg / nồi theo cân thực tế 5
-                  nồi.
-                </div>
-              </div>
-              <div className="tbl-wrap mt-4">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Nguyên liệu</th>
-                      <th>Loại</th>
-                      <th>ĐVT kho</th>
-                      <th className="num">Bản 2 (hiệu lực)</th>
-                      <th className="num">Bản 3 (đề xuất)</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="warn">
-                      <td className="b">Tôm sú đông lạnh</td>
-                      <td>
-                        <span className="tag s-neutral nodot">Có HSD</span>
-                      </td>
-                      <td>kg</td>
-                      <td className="num">0,10</td>
-                      <td className="num edit b">0,12</td>
-                      <td className="num">
-                        <Icon name="x" className="ic-sm" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="b">Nghêu</td>
-                      <td>
-                        <span className="tag s-neutral nodot">Tươi</span>
-                      </td>
-                      <td>kg</td>
-                      <td className="num">0,20</td>
-                      <td className="num edit">0,20</td>
-                      <td className="num">
-                        <Icon name="x" className="ic-sm" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="b">Nấm kim châm</td>
-                      <td>
-                        <span className="tag s-neutral nodot">Tươi</span>
-                      </td>
-                      <td>kg</td>
-                      <td className="num">0,15</td>
-                      <td className="num edit">0,15</td>
-                      <td className="num">
-                        <Icon name="x" className="ic-sm" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="b">Cốt lẩu thái</td>
-                      <td>
-                        <span className="tag s-neutral nodot">Có HSD</span>
-                      </td>
-                      <td>gói</td>
-                      <td className="num">1</td>
-                      <td className="num edit">1</td>
-                      <td className="num">
-                        <Icon name="x" className="ic-sm" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="b">Rau ăn lẩu</td>
-                      <td>
-                        <span className="tag s-neutral nodot">Tươi</span>
-                      </td>
-                      <td>kg</td>
-                      <td className="num">0,30</td>
-                      <td className="num edit">0,30</td>
-                      <td className="num">
-                        <Icon name="x" className="ic-sm" />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <button className="btn btn-text btn-sm mt-2">
-                <Icon name="plus" />
-                Thêm nguyên liệu
-              </button>
-              <p className="hint mt-2">
-                Bản mới chỉ có hiệu lực sau khi chủ quán duyệt; order đã gửi trước đó giữ định mức cũ.
-              </p>
-              {ketQua && (
-                <div className={"banner mt-3 " + (tt === "tu-choi" ? "b-danger" : "b-success")}>
-                  <Icon name={tt === "tu-choi" ? "alert-triangle" : "check-circle-2"} />
-                  <div className="grow">{ketQua}</div>
-                </div>
-              )}
-              {chuQuan && moTuChoi && (
-                <div className="field mt-3">
-                  <label htmlFor="ly-do-tu-choi">Lý do từ chối <span className="req">*</span></label>
-                  <textarea id="ly-do-tu-choi" className="textarea" rows={2} value={lyDo} onChange={(e) => setLyDo(e.target.value)}
-                    placeholder="Ví dụ: cân lại 5 nồi nữa trước khi đổi định mức" />
-                </div>
-              )}
-            </div>
-            <div className="card-f">
-              {chuQuan ? (
-                tt === "cho-duyet" ? (
-                  moTuChoi ? (
-                    <>
-                      <span className="grow" />
-                      <button className="btn btn-text" onClick={() => setMoTuChoi(false)}>Hủy</button>
-                      <button className="btn btn-danger-o" disabled={!lyDo.trim()} onClick={tuChoi}>Xác nhận từ chối</button>
-                    </>
-                  ) : (
-                    <>
-                      <button className="btn btn-danger-o" onClick={() => setMoTuChoi(true)}>Từ chối</button>
-                      <span className="grow" />
-                      <button className="btn btn-primary" onClick={duyet}>
-                        <Icon name="check" />
-                        Duyệt bản 3
-                      </button>
-                    </>
-                  )
-                ) : (
-                  <span className="sm muted grow">Không có bản đề xuất nào chờ duyệt.</span>
-                )
-              ) : tt === "cho-duyet" ? (
-                <>
-                  <span className="sm muted grow">Đang chờ chủ quán duyệt.</span>
-                  <button className="btn btn-text" onClick={rutLai}>Rút lại đề xuất</button>
-                </>
-              ) : tt === "da-duyet" ? (
-                <span className="sm muted grow">Bản 3 đã có hiệu lực.</span>
-              ) : (
-                <>
-                  <span className="grow" />
-                  <button className="btn btn-primary" onClick={gui}>
-                    <Icon name="send" />
-                    Gửi chủ quán duyệt
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function ChiTiet({ id, moi, role, nl, lam, busy }) {
+  const q = useApi(() => http.get(`/thuc-don/mon/${id}/dinh-muc`), [id, moi]);
+  const [tuChoi, setTuChoi] = useState(false);
+  const [soan, setSoan] = useState(null);
+  const u = `/thuc-don/mon/${id}/dinh-muc/ban-moi`;
+  return (
+    <Tai q={q}>{(d) => {
+      const b = d.banMoi, hl = d.banHieuLuc;
+      const bt = role === "beptruong", chu = role === "chuquan";
+      const cu = (nlId) => { const x = hl && hl.dong.find((y) => y.nguyenLieuId === nlId); return x ? x.luongDung : null; };
+      const batDau = () => setSoan((b || hl || { dong: [] }).dong.map((x) => ({ nguyenLieuId: x.nguyenLieuId, luongDung: x.luongDung })));
+      if (soan) {
+        const n = (k) => nl.find((x) => x.id === k) || {};
+        const ok = soan.length > 0 && soan.every((x) => x.nguyenLieuId && x.luongDung > 0);
+        const luu = (viec, xong) => async () => { if (await lam(viec, xong)) setSoan(null); };
+        const body = { dong: soan };
+        return (
+          <The tieuDe={`${d.mon.ten} · soạn bản mới`} phu={"Đơn vị món: 1 " + d.mon.donViBan} tag={<Tag>Nháp</Tag>}
+            chan={<><Nut loai="text" onClick={() => setSoan(null)}>Hủy</Nut><span className="grow" />
+              <Nut disabled={busy || !ok} onClick={luu(() => http.put(u, body), "Đã lưu nháp")}>Lưu nháp</Nut>
+              {chu ? <Nut loai="primary" icon="check" disabled={busy || !ok} onClick={luu(() => http.put(u, { ...body, duyetNgay: true }), "Đã áp dụng định mức mới")}>Lưu và áp dụng</Nut> : <Nut loai="primary" icon="send" disabled={busy || !ok} onClick={luu(async () => { await http.put(u, body); return http.post(u + "/gui"); }, "Đã gửi chủ quán duyệt")}>Gửi chủ quán duyệt</Nut>}</>}>
+            <Bang khoa="nguyenLieuId" ds={soan} trong="Thêm nguyên liệu ở dưới." cot={[
+              { t: "Nguyên liệu", b: 1, r: (x) => n(x.nguyenLieuId).ten }, { t: "Loại", r: (x) => <Tag mau="s-neutral">{n(x.nguyenLieuId).loai}</Tag> }, { t: "ĐVT kho", r: (x) => n(x.nguyenLieuId).dvtKho }, { t: "Đang hiệu lực", num: 1, r: (x) => sl(cu(x.nguyenLieuId)) || "—" },
+              { t: "Bản mới", num: 1, r: (x) => <SoLuong nho aria-label={"Lượng " + n(x.nguyenLieuId).ten} gt={x.luongDung} onDoi={(v) => setSoan(soan.map((y) => (y === x ? { ...y, luongDung: v } : y)))} /> },
+              { t: "", r: (x) => <Nut nho loai="text" onClick={() => setSoan(soan.filter((y) => y !== x))}>Bỏ</Nut> },
+            ]} />
+            <div className="mt-3" style={{ maxWidth: 340 }}><Chon aria-label="Thêm nguyên liệu" gt={null} trong="+ Thêm nguyên liệu…" onDoi={(v) => v && setSoan([...soan, { nguyenLieuId: v, luongDung: null }])} ds={nl.filter((x) => x.loai !== "Vật tư" && x.dangDung && !soan.some((y) => y.nguyenLieuId === x.id)).map((x) => [x.id, `${x.ten} (${x.dvtKho})`])} /></div>
+            <p className="hint mt-2">Bản mới có hiệu lực từ đầu ngày kinh doanh kế tiếp hoặc lúc duyệt, tùy giờ nào muộn hơn. Order đã gửi giữ định mức cũ.</p>
+          </The>
+        );
+      }
+      const xem = b || hl;
+      return (
+        <The tieuDe={`${d.mon.ten}${xem ? " · bản " + xem.soBan : ""}`} phu={`Đơn vị món: 1 ${d.mon.donViBan}${xem && xem.nguoiLap ? " · " + xem.nguoiLap.hoTen + " lập" : ""}${xem ? ` · hiệu lực ${gio(xem.hieuLucTu)} ${ngay(xem.hieuLucTu)}` : ""}`} tag={<Tag>{b ? b.trangThai : hl ? "Còn hiệu lực" : "Chưa có"}</Tag>}
+          chan={<>
+            {b && b.trangThai === "Chờ duyệt" && chu && <><Nut loai="danger-o" onClick={() => setTuChoi(true)}>Từ chối</Nut><span className="grow" /><Nut loai="primary" icon="check" disabled={busy} onClick={() => lam(() => http.post(u + "/duyet"), `Đã duyệt bản ${b.soBan}`)}>Duyệt bản {b.soBan}</Nut></>}
+            {b && b.trangThai === "Chờ duyệt" && bt && <><span className="sm muted grow">Đang chờ chủ quán duyệt.</span><Nut loai="text" disabled={busy} onClick={() => lam(() => http.post(u + "/rut-lai"), "Đã rút về nháp")}>Rút lại đề xuất</Nut></>}
+            {b && b.trangThai === "Nháp" && (bt || chu) && <><Nut loai="text" disabled={busy} onClick={() => lam(() => http.del(u), "Đã xóa bản nháp")}>Xóa nháp</Nut><span className="grow" /><Nut onClick={batDau}>Sửa nháp</Nut>{bt && <Nut loai="primary" icon="send" disabled={busy} onClick={() => lam(() => http.post(u + "/gui"), "Đã gửi chủ quán duyệt")}>Gửi chủ quán duyệt</Nut>}</>}
+            {!b && (bt || chu) && <><span className="grow" /><Nut loai="primary" icon="pencil" disabled={!nl.length} onClick={batDau}>{hl ? "Soạn bản mới" : "Lập định mức"}</Nut></>}
+            {role === "quanly" && <span className="sm muted">Bếp trưởng lập, chủ quán duyệt.</span>}</>}>
+          <Bang ds={xem ? xem.dong : []} trong="Món chưa có định mức nên chưa trừ được kho." lop={(x) => (b && cu(x.nguyenLieuId) !== x.luongDung ? "warn" : "")} cot={[
+            { t: "Nguyên liệu", b: 1, r: (x) => x.ten }, { t: "Loại", r: (x) => <Tag mau="s-neutral">{x.loai}</Tag> }, { t: "ĐVT kho", r: (x) => x.dvtKho },
+            b && { t: "Đang hiệu lực", num: 1, r: (x) => (cu(x.nguyenLieuId) == null ? "—" : sl(cu(x.nguyenLieuId))) }, { t: b ? `Bản ${b.soBan} (đề xuất)` : "Lượng dùng", num: 1, b: 1, r: (x) => sl(x.luongDung) },
+          ]} />
+          {b && hl && hl.dong.filter((x) => !b.dong.some((y) => y.nguyenLieuId === x.nguyenLieuId)).map((x) => <p className="sm warning-t mt-2" key={x.id}>Bản mới bỏ {x.ten} ({sl(x.luongDung)} {x.dvtKho}).</p>)}
+          {d.biTuChoi.slice(0, 1).map((x, i) => <p className="sm muted mt-3" key={i}>Lần bị từ chối gần nhất: {x.lyDoTuChoi}</p>)}
+          {d.lichSu.length > 1 && <><h4 className="mt-4">Các bản đã duyệt</h4><div className="history mt-2">{d.lichSu.slice().reverse().map((x) => <div className="ev" key={x.soBan}><div className="t">Bản {x.soBan} · từ {ngayGio(x.hieuLucTu)}{x.hieuLucDen ? " đến " + ngayGio(x.hieuLucDen) : ""}</div>{x.dong.map((y) => `${y.ten} ${sl(y.luongDung)} ${y.dvtKho}`).join(", ")}</div>)}</div></>}
+          {tuChoi && <XacNhan tieuDe={`Từ chối bản ${b.soBan}`} moTa={hl ? `Bản ${hl.soBan} tiếp tục hiệu lực.` : null} lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setTuChoi(false)} onOk={(lyDo) => lam(() => http.post(u + "/tu-choi", { lyDo }), "Đã từ chối")} />}
+        </The>
+      );
+    }}</Tai>
   );
 }

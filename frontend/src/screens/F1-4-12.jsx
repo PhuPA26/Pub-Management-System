@@ -1,146 +1,47 @@
-import { Link } from "react-router-dom";
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Chon, Chu, Kpi, Nut, Tai, Trang, useLam } from "../shell";
+import { ngay, ngayGio, sl } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-12.html */
-export const meta = { screen: "F1.4.12", day: "Chủ nhật 15/11/2026", time: "07:30" };
+export const meta = { screen: "F1.4.12", api: true };
+const XUAT = [["ban", "bán"], ["haoHut", "hao hụt"], ["huy", "hủy"], ["traNcc", "trả NCC"], ["decor", "decor"], ["dieuChinh", "điều chỉnh"]];
 
 export default function ScreenF1_4_12() {
+  const [nl, setNl] = useState(null);
+  const [tu, setTu] = useState("");
+  const [den, setDen] = useState("");
+  const [lo, setLo] = useState("");
+  const ds = useApi(() => http.get("/kho/nguyen-lieu", { soDong: 200 }), []);
+  const id = nl || (ds.data && ds.data.duLieu[0] && ds.data.duLieu[0].id);
+  const q = useApi(async () => {
+    if (!id) return null;
+    const hom = tu && den ? null : (await http.get("/he-thong/dong-ho")).bayGio.slice(0, 10);
+    const t = { tuNgay: tu || hom, denNgay: den || hom };
+    return http.get("/kho/the-kho", { nguyenLieuId: id, ...t, maLo: lo });
+  }, [id, tu, den, lo]);
+  const { lam, busy, tb } = useLam();
+  const d = q.data;
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Thẻ kho</h1>
-          <p className="ctx">Nhập, xuất, tồn của một nguyên liệu theo từng chứng từ phát sinh</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="printer" />
-            In
-          </button>
-          <button className="btn btn-primary">
-            <Icon name="file-spreadsheet" />
-            Xuất Excel
-          </button>
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="select" style={{ minWidth: "280px" }}>
-          Bia Hà Nội chai 450 ml
-        </div>
-        <div className="select">Từ 14/11/2026</div>
-        <div className="select">Đến 14/11/2026</div>
-        <div className="chips">
-          <span className="chip on">Mọi lô</span>
-          <span className="chip">BHN-260926</span>
-          <span className="chip">BHN-261114</span>
-        </div>
-      </div>
-      <div className="content stack-lg">
-        <div className="grid g4">
-          <div className="card kpi">
-            <div className="k">Tồn đầu</div>
-            <div className="v">240</div>
-            <div className="d muted">chai</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Nhập</div>
-            <div className="v">+120</div>
-            <div className="d muted">1 phiếu nhập</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Xuất</div>
-            <div className="v">−188</div>
-            <div className="d muted">bán 186 · điều chỉnh 2</div>
-          </div>
-          <div className="card kpi">
-            <div className="k">Tồn cuối</div>
-            <div className="v">172</div>
-            <div className="d muted">khớp kiểm kê</div>
-          </div>
-        </div>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Thời điểm</th>
-                <th>Chứng từ</th>
-                <th>Diễn giải</th>
-                <th>Lô</th>
-                <th className="num">Nhập</th>
-                <th className="num">Xuất</th>
-                <th className="num">Tồn</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="off">
-                <td>14/11 06:00</td>
-                <td>—</td>
-                <td>Tồn đầu ngày kinh doanh</td>
-                <td />
-                <td className="num" />
-                <td className="num" />
-                <td className="num b">240</td>
-              </tr>
-              <tr>
-                <td>14/11 08:10</td>
-                <td>
-                  <Link to="/man-hinh/F1-4-4">PN-20261114-02</Link>
-                </td>
-                <td>Nhập Đại lý bia Minh Phát</td>
-                <td>BHN-261114</td>
-                <td className="num">120</td>
-                <td className="num" />
-                <td className="num">360</td>
-              </tr>
-              <tr>
-                <td>14/11 11:42</td>
-                <td>HD-20261114-0003</td>
-                <td>Xuất bán theo định mức</td>
-                <td>BHN-260926</td>
-                <td className="num" />
-                <td className="num">6</td>
-                <td className="num">354</td>
-              </tr>
-              <tr className="off">
-                <td colSpan="7" className="center sm">
-                  … 58 hóa đơn khác, xuất bán 159 chai …
-                </td>
-              </tr>
-              <tr>
-                <td>14/11 21:50</td>
-                <td>
-                  <Link to="/man-hinh/F1-5-3">HD-20261114-0047</Link>
-                </td>
-                <td>Xuất bán B05 (24 gọi, 3 trả lại)</td>
-                <td>BHN-260926</td>
-                <td className="num" />
-                <td className="num">21</td>
-                <td className="num">174</td>
-              </tr>
-              <tr>
-                <td>15/11 00:55</td>
-                <td>
-                  <Link to="/man-hinh/F1-4-15">ĐC-20261114-01</Link>
-                </td>
-                <td>Điều chỉnh sau kiểm kê: vỡ 2 chai</td>
-                <td>BHN-260926</td>
-                <td className="num" />
-                <td className="num">2</td>
-                <td className="num">172</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan="4">Cộng kỳ</td>
-                <td className="num">120</td>
-                <td className="num">188</td>
-                <td className="num">172</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        <p className="hint">Xuất bán trừ lô hết hạn trước: 186 chai đều trừ vào BHN-260926, lô mới chưa động tới.</p>
-      </div>
-    </>
+    <Trang tieuDe="Thẻ kho" tb={tb} ctx="Nhập, xuất, tồn của một nguyên liệu theo từng chứng từ phát sinh"
+      acts={<><Nut icon="printer" onClick={() => window.print()}>In</Nut><Nut loai="primary" icon="file-spreadsheet" disabled={busy || !d} onClick={() => lam(() => http.taiFile("/kho/the-kho", { nguyenLieuId: id, tuNgay: d.tuNgay, denNgay: d.denNgay, maLo: lo, dinhDang: "xlsx" }))}>Xuất Excel</Nut></>}
+      toolbar={<>
+        <Chon aria-label="Nguyên liệu" style={{ width: 280 }} gt={id} onDoi={(v) => { setNl(v); setLo(""); }} ds={(ds.data ? ds.data.duLieu : []).map((x) => [x.id, x.ten])} />
+        <Chu type="date" aria-label="Từ ngày" style={{ width: 160 }} gt={tu || (d && d.tuNgay)} onDoi={(v) => { setTu(v); if (!den && d) setDen(d.denNgay); }} /><Chu type="date" aria-label="Đến ngày" style={{ width: 160 }} gt={den || (d && d.denNgay)} onDoi={(v) => { setDen(v); if (!tu && d) setTu(d.tuNgay); }} />
+        {d && d.dsLo.length > 0 && <Chips gt={lo} onDoi={setLo} ds={[["", "Mọi lô"], ...d.dsLo.map((l) => [l, l])]} />}
+      </>}>
+      <Tai q={q}>{(t) => {
+        const dv = t.nguyenLieu.dvtKho;
+        return (
+          <>
+            <Kpi ds={[["Tồn đầu", sl(t.tonDau), dv], ["Nhập", "+" + sl(t.nhap), t.hoanNhap ? `thêm hoàn nhập ${sl(t.hoanNhap)}` : dv], ["Xuất", "−" + sl(t.xuat.tong), XUAT.filter(([k]) => t.xuat[k]).map(([k, n]) => `${n} ${sl(t.xuat[k])}`).join(" · ") || dv], ["Tồn cuối", sl(t.tonCuoi), dv]]} />
+            <Bang ds={t.dong} trong="Không có chứng từ nào trong kỳ." cot={[
+              { t: "Thời điểm", r: (x) => ngayGio(x.thoiDiem) }, { t: "Chứng từ", r: (x) => (x.chungTu ? x.chungTu.so : "—") }, { t: "Diễn giải", r: (x) => x.dienGiai }, { t: "Lô", sm: 1, r: (x) => x.maLo },
+              { t: "Nhập", num: 1, r: (x) => x.soLuong > 0 && sl(x.soLuong) }, { t: "Xuất", num: 1, r: (x) => x.soLuong < 0 && sl(-x.soLuong) }, { t: "Tồn", num: 1, b: 1, r: (x) => sl(x.tonSau) },
+            ]} chan={<tr><td colSpan="4">Cộng kỳ {ngay(t.tuNgay)} – {ngay(t.denNgay)}</td><td className="num">{sl(t.nhap + t.hoanNhap)}</td><td className="num">{sl(t.xuat.tong)}</td><td className="num">{sl(t.tonCuoi)}</td></tr>} />
+          </>
+        );
+      }}</Tai>
+    </Trang>
   );
 }

@@ -5,8 +5,8 @@ import { useApi } from "../api/useApi";
 import { CtxLine, Icon, useScreen } from "../shell";
 
 /* Màn mẫu lấy dữ liệu qua API (src/api/services.js → banApi).
-   Khi chưa có backend, dữ liệu đến từ src/api/mock/db.js. */
-export const meta = { screen: "F1.1.1", time: "18:40" };
+   Khi chưa có backend, dữ liệu đến từ src/api/mock/db.js. meta.api: màn đã nối máy chủ. */
+export const meta = { screen: "F1.1.1", time: "18:40", api: true };
 
 const TT = {
   trong: { card: "t-free", tag: "s-success", ten: "Trống" },
@@ -21,7 +21,7 @@ function metaLine(t, tables = []) {
   if (t.trangThai === "phuc-vu" && t.ghepVoi) return { cls: "meta muted", text: `Ghép với ${t.ghepVoi}` };
   if (t.trangThai === "phuc-vu" && t.gioVao) return { cls: "meta muted", text: `Vào ${t.gioVao}${t.soKhach ? ` · ${t.soKhach} khách` : ""}` };
   if (t.trangThai === "cho-tt" && t.gioVao) return { cls: "meta muted", text: `Vào ${t.gioVao}` };
-  if (t.trangThai === "dat") return t.sapDen ? { cls: "meta info-t b", text: `Khách hẹn ${t.gioHen}` } : { cls: "meta muted", text: `Hẹn ${t.gioHen}` };
+  if (t.trangThai === "dat" && t.gioHen) return t.sapDen ? { cls: "meta info-t b", text: `Khách hẹn ${t.gioHen}` } : { cls: "meta muted", text: `Hẹn ${t.gioHen}` };
   if (t.trangThai === "trong" && t.gioHen) return { cls: "meta info-t b", text: `Có đặt ${t.gioHen}` };
   /* Chỉ ghi bàn liền kề đang Trống, vì bàn đang phục vụ không ghép được (UI-15) */
   const ghepDuoc = t.trangThai === "trong" ? t.lienKe.filter((m) => (tables.find((x) => x.ma === m) || {}).trangThai === "trong") : [];
@@ -41,6 +41,7 @@ export default function ScreenF1_1_1() {
 
   const kv = useApi(() => banApi.khuVuc(), []);
   const ds = useApi(() => banApi.danhSach(khu), [khu]);
+  const choBan = useApi(() => banApi.soNhomCho(), []);
   const tables = ds.data || [];
   const sel = tables.find((t) => t.ma === chon) || null;
   const khuSel = (kv.data || []).find((k) => k.ma === khu);
@@ -100,7 +101,7 @@ export default function ScreenF1_1_1() {
         <div className="acts">
           <Link className="btn btn-secondary" to="/man-hinh/F1-1-2">
             <Icon name="list-checks" />
-            Danh sách chờ (1)
+            Danh sách chờ{choBan.data == null ? "" : ` (${choBan.data})`}
           </Link>
           <Link className="btn btn-secondary" to="/man-hinh/F1-1-3">
             <Icon name="git-merge" />
@@ -135,7 +136,7 @@ export default function ScreenF1_1_1() {
                 <span key={k} className={"tag " + TT[k].tag}>{TT[k].ten} {dem[k]}</span>
               ))}
             </div>
-            {ds.error && <div className="banner b-danger"><Icon name="alert-triangle" /><div className="grow">Không tải được sơ đồ bàn: {ds.error.message}</div></div>}
+            {ds.error && <div className="banner b-danger"><Icon name="alert-triangle" /><div className="grow">Không tải được sơ đồ bàn: {ds.error.message}</div><button className="btn btn-secondary btn-sm" onClick={() => { ds.reload(); kv.reload(); }}>Thử lại</button></div>}
             <div className="tables" style={ds.loading && !ds.data ? { opacity: 0.5 } : undefined}>
               {tables.map((t) => {
                 const s = TT[t.trangThai];
@@ -253,7 +254,7 @@ export default function ScreenF1_1_1() {
                     <div className="field">
                       <label>Khách đặt trước</label>
                       <div className="sm">
-                        <b>{sel.datTruoc ? sel.datTruoc.ten : "Khách đặt trước"}</b> · hẹn {sel.gioHen}
+                        <b>{sel.datTruoc ? sel.datTruoc.ten : "Khách đặt trước"}</b> {sel.gioHen ? ` · hẹn ${sel.gioHen}` : ""}
                         {sel.datTruoc && sel.datTruoc.soKhach ? ` · ${sel.datTruoc.soKhach} khách` : ""}
                       </div>
                       <label className="row sm mt-2" style={{ gap: "8px", cursor: "pointer" }}>
@@ -267,8 +268,8 @@ export default function ScreenF1_1_1() {
                   <p className="muted sm">Bàn không ở trạng thái Trống nên không xếp khách mới được.</p>
                 )}
                 <dl className="kv">
-                  <dt>Phục vụ</dt>
-                  <dd>{sel.phucVu.map((n, i) => <span key={n}>{i > 0 && <br />}{n}</span>)}</dd>
+                  {sel.phucVu.length > 0 && <dt>Phục vụ</dt>}
+                  {sel.phucVu.length > 0 && <dd>{sel.phucVu.map((n, i) => <span key={n}>{i > 0 && <br />}{n}</span>)}</dd>}
                   <dt>Đặt trước</dt>
                   <dd>{sel.gioHen ? `Khách hẹn ${sel.gioHen}` : "Không có trong 60 phút"}</dd>
                 </dl>

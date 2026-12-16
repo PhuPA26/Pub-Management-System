@@ -24,4 +24,4 @@
   .pg-F1-0-1 .demo-grid small { display: block; color: var(--text-muted); font-size: 12px; }
   .pg-F1-0-1 .pw-panel { display: none; }
   .pg-F1-0-1 .show-pw .pw-panel { display: block; } .pg-F1-0-1 .show-pw .lg-panel { display: none; }
-  @media (max-width: 900px) { .pg-F1-0-1 .login { grid-template-columns: 1fr; } .pg-F1-0-1 .login-art { min-height: 260px; padding: 28px; } .pg-F1-0-1 .login-art h2 { font-size: 30px; } }
+  @media (max-width: 900px) { .pg-F1-0-1 .login { grid-template-columns: 1fr; } .pg-F1-0-1 .login-art { min-height: 260px; padding: 28px; gap: 20px; } .pg-F1-0-1 .login-art h2 { font-size: 30px; } }

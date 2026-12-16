@@ -198,6 +198,12 @@ def lap_hoan_coc(t_id: int, body: ThuCoc, conn=Depends(ket_noi), ng: NguoiGoi = 
     return {"id": dv.lap_hoan_coc(conn, ng, t_id, body.phuong_thuc_tt_id, body.ma_giao_dich)}
 
 
+@router.get("/hoan-coc")
+def ds_hoan_coc(conn=Depends(ket_noi), _=Depends(THU_NGAN)):
+    """F1.5.8: cọc của đặt phòng đã hủy đủ sớm nhưng chưa lập phiếu hoàn, và các phiếu hoàn cọc."""
+    return dv.ds_hoan_coc(conn)
+
+
 @router.post("/hoan-coc/{id_}/{hanh_dong}")
 def xu_ly_hoan_coc(id_: int, hanh_dong: Literal["duyet", "tu-choi", "chi"], conn=Depends(ket_noi),
                    ng: NguoiGoi = Depends(yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN", "THU_NGAN_TT"))):
@@ -284,8 +290,8 @@ class PhuThu(MoHinh):
     loai: Literal["Phòng riêng", "Ngày lễ"] | None = None
     cach_tinh: Literal["%", "Số tiền"] | None = None
     gia_tri: float | None = Field(None, gt=0)
-    hieu_luc_tu: str | None = Field(None, pattern=THOI_DIEM)
-    hieu_luc_den: str | None = Field(None, pattern=THOI_DIEM)
+    hieu_luc_tu: str | None = Field(None, pattern=NGAY)
+    hieu_luc_den: str | None = Field(None, pattern=NGAY)
     dang_dung: bool | None = None
     khu_vuc_ids: list[int] | None = None
 

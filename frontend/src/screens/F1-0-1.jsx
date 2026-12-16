@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { authApi } from "../api/services";
+import { USE_MOCK } from "../api/client";
+import { MA_THIET_BI_MAU, TAI_KHOAN_MAU, authApi } from "../api/services";
 import { ROLES, screenPath } from "../data/bfd";
 import { Icon, Logo, store } from "../shell";
 import "./F1-0-1.css";
 
 /* Chuyển từ docs/ui/giao-dien/man-hinh/F1-0-1.html; đăng nhập gọi authApi (src/api/services.js) */
-export const meta = { screen: "F1.0.1", frame: "bare" };
+export const meta = { screen: "F1.0.1", frame: "bare", api: true };
 
 const keysOf = (kind) => Object.keys(ROLES).filter((k) => ROLES[k].kind === kind);
-const crewOf = (k) => (ROLES[k].crew || []).map((c) => c.split("|"));
-/* Người trực mặc định của máy; máy chấm công không có người trực */
-const firstCrew = (k) => (crewOf(k)[0] || [""])[0];
+const tenDangNhapCua = (k) => (USE_MOCK ? ROLES[k].user : TAI_KHOAN_MAU[k].user);
+/* Vào nhanh khi dùng thử: giả lập luôn có; với máy chủ thật cần mật khẩu mẫu trong .env.local và chỉ khi chạy dev */
+const MK_THU = USE_MOCK ? "x" : import.meta.env.DEV ? import.meta.env.VITE_DEMO_MAT_KHAU : "";
+const PIN_THU = USE_MOCK ? "0000" : import.meta.env.DEV ? import.meta.env.VITE_DEMO_PIN : "";
 
 export default function ScreenF1_0_1() {
   const navigate = useNavigate();
@@ -28,7 +30,12 @@ export default function ScreenF1_0_1() {
   const [busy, setBusy] = useState(false);
   const stations = keysOf("station");
   const [st, setSt] = useState(stations[0]);
-  const [sd, setSd] = useState(firstCrew(stations[0]));
+  const [tbi, setTbi] = useState(authApi.maThietBi(stations[0]));
+  const [sp, setSp] = useState("");
+  /* Mở máy hai bước: mật khẩu của máy, rồi người trực nhận máy bằng PIN (danh sách theo lịch ca do máy chủ trả) */
+  const [crew, setCrew] = useState(null);
+  const [sd, setSd] = useState("");
+  const [spin, setSpin] = useState("");
   const [pwOk, setPwOk] = useState(false);
   const [pwCu, setPwCu] = useState("");
   const [pwMoi, setPwMoi] = useState("");
@@ -42,9 +49,9 @@ export default function ScreenF1_0_1() {
     : pwLai !== pwMoi ? "Nhập lại mật khẩu mới chưa khớp."
     : "";
 
-  const go = (k, duty) => {
+  const doiMay = (k) => { setSt(k); setTbi(authApi.maThietBi(k)); setCrew(null); setSpin(""); setErr(""); };
+  const go = (k) => {
     store.set("sq-role", k);
-    if (duty) store.set("sq-duty-" + k, duty);
     /* Về màn định mở nếu tài khoản mới được dùng màn đó, nếu không thì về màn chính */
     const ok = tiepTheo && ROLES[k].leaves.includes(tiepTheo);
     navigate(screenPath(ok ? tiepTheo : ROLES[k].home));
@@ -54,19 +61,44 @@ export default function ScreenF1_0_1() {
     if (!u.trim() || !p) return setErr(!u.trim() ? "Nhập tên đăng nhập." : "Nhập mật khẩu.");
     setBusy(true);
     try {
-      const r = await authApi.dangNhap(u, p);
-      go(r.taiKhoan);
+      go(await authApi.dangNhap(u, p));
     } catch (ex) {
       setErr(ex.message || "Sai tên đăng nhập hoặc mật khẩu.");
     } finally {
       setBusy(false);
     }
   };
-  const loginStation = async (e) => {
-    e.preventDefault();
-    const r = await authApi.moMay(st, sd, "********");
-    go(r.taiKhoan, sd);
+  const chay = async (fn) => {
+    setBusy(true);
+    setErr("");
+    try { await fn(); } catch (ex) { setErr(ex.message); } finally { setBusy(false); }
   };
+  const loginStation = (e) => {
+    e.preventDefault();
+    if (!crew) {
+      if (!sp || !tbi.trim()) return setErr(!sp ? "Nhập mật khẩu của máy." : "Nhập mã thiết bị.");
+      return chay(async () => {
+        const ds = await authApi.moMay(st, tbi.trim(), sp);
+        if (!ds.length) return go(st);
+        setCrew(ds);
+        setSd((ds.find((c) => c.dangTruc) || ds[0]).tenDangNhap);
+      });
+    }
+    if (!/^\d{4,6}$/.test(spin)) return setErr("PIN gồm 4–6 chữ số.");
+    chay(async () => {
+      await authApi.nhanMay(st, crew.find((c) => c.tenDangNhap === sd), spin);
+      go(st);
+    });
+  };
+  const vaoNhanh = (k) => chay(async () => {
+    if (ROLES[k].kind === "personal") return go(await authApi.dangNhap(tenDangNhapCua(k), MK_THU));
+    const ds = await authApi.moMay(k, MA_THIET_BI_MAU[k], MK_THU);
+    if (ds.length) {
+      const nguoi = USE_MOCK ? ROLES[k].who.name : TAI_KHOAN_MAU[k].truc;
+      await authApi.nhanMay(k, ds.find((c) => c.tenDangNhap === nguoi) || ds[0], PIN_THU);
+    }
+    go(k);
+  });
 
   return (
     <div className={"login" + (showPw ? " show-pw" : "")}>
@@ -97,10 +129,10 @@ export default function ScreenF1_0_1() {
               Dành cho nhân viên quán. Khách hàng Sông Quê Club vui lòng <Link to="/man-hinh/F1-8-1#dang-nhap">đăng nhập tại đây</Link>.
             </p>
             <div className="seg seg-full mt-4">
-              <button type="button" aria-pressed={kind === "personal"} className={kind === "personal" ? "on" : undefined} onClick={() => setKind("personal")}>
+              <button type="button" aria-pressed={kind === "personal"} className={kind === "personal" ? "on" : undefined} onClick={() => { setKind("personal"); setErr(""); }}>
                 <Icon name="user-round" className="ic-xs" />Tài khoản cá nhân
               </button>
-              <button type="button" aria-pressed={kind === "station"} className={kind === "station" ? "on" : undefined} onClick={() => setKind("station")}>
+              <button type="button" aria-pressed={kind === "station"} className={kind === "station" ? "on" : undefined} onClick={() => { setKind("station"); setErr(""); }}>
                 <Icon name="monitor" className="ic-xs" />Máy của quán
               </button>
             </div>
@@ -112,7 +144,7 @@ export default function ScreenF1_0_1() {
                 </p>
                 <div className="field">
                   <label htmlFor="u">Tên đăng nhập</label>
-                  <div className="in-ic"><Icon name="user-round" /><input id="u" placeholder="Ví dụ: nam.tv" value={u} onChange={(e) => { setU(e.target.value); setErr(""); }} /></div>
+                  <div className="in-ic"><Icon name="user-round" /><input id="u" placeholder={"Ví dụ: " + tenDangNhapCua("nhanvien")} value={u} onChange={(e) => { setU(e.target.value); setErr(""); }} /></div>
                 </div>
                 <div className="field">
                   <label htmlFor="p">Mật khẩu</label>
@@ -135,65 +167,73 @@ export default function ScreenF1_0_1() {
                   <label htmlFor="st">Máy</label>
                   <div className="in-ic">
                     <Icon name="monitor" />
-                    <select id="st" value={st} onChange={(e) => { setSt(e.target.value); setSd(firstCrew(e.target.value)); }}>
-                      {stations.map((k) => <option key={k} value={k}>{ROLES[k].label} ({ROLES[k].user})</option>)}
+                    <select id="st" value={st} onChange={(e) => doiMay(e.target.value)}>
+                      {stations.map((k) => <option key={k} value={k}>{ROLES[k].label} ({tenDangNhapCua(k)})</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="field">
                   <label htmlFor="sp">Mật khẩu của máy</label>
-                  <div className="in-ic"><Icon name="lock-keyhole" /><input id="sp" type="password" placeholder="••••••••" /></div>
+                  <div className="in-ic"><Icon name="lock-keyhole" /><input id="sp" type="password" placeholder="••••••••" value={sp} disabled={!!crew} onChange={(e) => { setSp(e.target.value); setErr(""); }} /></div>
                   <span className="hint">Do chủ quán cấp cho từng máy.</span>
                 </div>
-                {crewOf(st).length ? (
+                {!USE_MOCK && (
+                  <div className="field">
+                    <label htmlFor="tbi">Mã thiết bị</label>
+                    <div className="in-ic"><Icon name="monitor" /><input id="tbi" value={tbi} disabled={!!crew} onChange={(e) => { setTbi(e.target.value); setErr(""); }} /></div>
+                    <span className="hint">Mã chủ quán đã đăng ký cho máy này ở Tài khoản và phân quyền.</span>
+                  </div>
+                )}
+                {crew ? (
                   <div className="field">
                     <label htmlFor="sd">Người trực máy</label>
                     <div className="in-ic">
                       <Icon name="user-check" />
                       <select id="sd" value={sd} onChange={(e) => setSd(e.target.value)}>
-                        {crewOf(st).map(([n, t]) => <option key={n} value={n}>{n} · {t}</option>)}
+                        {crew.map((c) => <option key={c.tenDangNhap} value={c.tenDangNhap}>{c.ten} · {c.viTri}</option>)}
                       </select>
                     </div>
                     <span className="hint">Lấy theo lịch ca hôm nay; đổi được ngay trên máy khi giao ca (nhập PIN cá nhân).</span>
                   </div>
                 ) : null}
-                {crewOf(st).length ? (
+                {crew ? (
                   <div className="field">
                     <label htmlFor="spin">Mã PIN cá nhân của người trực <span className="req">*</span></label>
                     <div className="in-ic">
                       <Icon name="key-round" />
-                      <input id="spin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
-                             placeholder="4 số" autoComplete="off" />
+                      <input id="spin" type="password" inputMode="numeric" maxLength={6}
+                             placeholder="4–6 số" autoComplete="off" autoFocus value={spin} onChange={(e) => { setSpin(e.target.value.replace(/\D/g, "")); setErr(""); }} />
                     </div>
                     <span className="hint">Xác nhận đúng người nhận máy; sai PIN thì không mở máy.</span>
                   </div>
-                ) : (
+                ) : ROLES[st].crew ? null : (
                   <p className="hint">Máy này không có người trực: mỗi nhân viên chấm công bằng tài khoản cá nhân của mình.</p>
                 )}
                 <div className="row sm"><label className="row" style={{ gap: "6px" }}><input type="checkbox" defaultChecked /> Giữ đăng nhập trên máy này</label></div>
-                <button className="btn btn-primary btn-block btn-lg" type="submit">Mở máy</button>
+                {err && <div className="errmsg"><Icon name="alert-circle" /><span>{err}</span></div>}
+                <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{crew ? "Nhận máy" : ROLES[st].crew ? "Tiếp tục" : "Mở máy"}</button>
               </form>
             )}
 
-            <div className="demo">
+            {MK_THU && PIN_THU && <div className="demo">
               <div className="row between">
                 <b className="sm">{kind === "personal" ? "Tài khoản cá nhân dùng thử" : "Máy của quán dùng thử"}</b>
                 <span className="cap muted">Bấm để vào ngay</span>
               </div>
               <div className="demo-grid">
                 {keysOf(kind).map((k) => (
-                  <button key={k} type="button" onClick={() => go(k)}>
+                  <button key={k} type="button" disabled={busy} onClick={() => vaoNhanh(k)}>
                     <Icon name={ROLES[k].icon} />
                     <span>
                       {ROLES[k].label}
-                      <small>{kind === "personal" ? ROLES[k].user + " · " + ROLES[k].who.name : ROLES[k].crew ? "Người trực: " + ROLES[k].who.name : ROLES[k].user}</small>
+                      <small>{tenDangNhapCua(k)}{USE_MOCK && (kind === "personal" || ROLES[k].crew) ? " · " + ROLES[k].who.name : ""}</small>
                     </span>
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
             {/* Máy chấm công cũng đăng nhập bằng tài khoản máy (may.chamcong), không mở thẳng */}
-            <a href="#" className="row sm mt-4" style={{ textDecoration: "none" }} onClick={(e) => { e.preventDefault(); setKind("station"); setSt("chamcong"); setSd(""); }}>
+            <a href="#" className="row sm mt-4" style={{ textDecoration: "none" }} onClick={(e) => { e.preventDefault(); setKind("station"); doiMay("chamcong"); }}>
               <Icon name="fingerprint" />Mở máy chấm công tại quầy
             </a>
           </div>

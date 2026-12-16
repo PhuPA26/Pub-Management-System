@@ -1,20 +1,77 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Icon } from "../shell";
+import { Link, useSearchParams } from "react-router-dom";
+import { goiMonApi } from "../api/services";
+import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
+import { Icon } from "../shell";
+import HopThoai, { ThongBao, useThaoTac } from "../shell/HopThoai";
+import { gio, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-2-2.html */
-export const meta = { screen: "F1.2.2", bell: "2", day: "Thứ Bảy 14/11/2026", time: "20:38" };
+/* Mở theo bàn: /man-hinh/F1-2-2?ban=B05 */
+export const meta = { screen: "F1.2.2", time: "20:38", api: true };
+
+const TAG = { "Chờ làm": "s-info", "Đang làm": "s-info", "Đã xong": "s-success", "Đã phục vụ": "s-neutral", "Đã hủy": "s-neutral", "Hủy sau chế biến": "s-danger" };
+const TAG_BAN = { "Chờ thanh toán": "s-warning" };
+const boDau = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+const bieuTuong = (m, loai) => (loai === "Đồ uống" ? "beer" : m.noiCheBien === "Bếp nướng" ? "flame" : /^lẩu/i.test(m.ten) ? "soup" : "utensils");
 
 export default function ScreenF1_2_2() {
-  /* Dòng Lạc rang tỏi: nhap → cho-lam (đã gửi, bếp chưa nhận) → huy (Hủy món khi còn Chờ làm) */
-  const [lac, setLac] = useState("nhap");
+  const [qs] = useSearchParams();
+  const ma = qs.get("ban");
+  if (!ma) {
+    return (
+      <div className="tab-body">
+        <h1>Order của bàn</h1>
+        <p className="muted mt-2">Chọn bàn ở màn Bàn trong khu vực để mở order.</p>
+        <Link className="btn btn-primary mt-4" to={screenPath("F1.2.1")}><Icon name="arrow-left" />Chọn bàn</Link>
+      </div>
+    );
+  }
+  return <OrderBan key={ma} ma={ma} />;
+}
+
+function OrderBan({ ma }) {
+  const [nhom, setNhom] = useState(null);
+  const [tim, setTim] = useState("");
+  /* Món chưa gửi, giữ ở máy tới khi bấm Gửi: { monId, ten, gia, soLuong, ghiChu, loi } */
+  const [gio_, setGio] = useState([]);
+  const [hop, setHop] = useState(null);
+  const td = useApi(() => goiMonApi.thucDon(), [], 30);
+  const od = useApi(() => goiMonApi.orderCuaBan(ma), [ma], 10);
+  const { busy, tb, setTb, chay } = useThaoTac();
+  const o = od.data;
+
+  const mon = (td.data || []).filter((n) => !nhom || n.nhom === nhom).flatMap((n) => n.mon.map((m) => ({ ...m, loai: n.loai })))
+    .filter((m) => !tim.trim() || boDau(m.ten).includes(boDau(tim.trim())));
+  const them = (m) => {
+    setTb(null);
+    setGio((g) => (g.some((x) => x.monId === m.id)
+      ? g.map((x) => (x.monId === m.id ? { ...x, soLuong: x.soLuong + 1, loi: null } : x))
+      : [...g, { monId: m.id, ten: m.ten, gia: m.gia, soLuong: 1, ghiChu: "", loi: null }]));
+  };
+  const sua = (monId, d) => setGio((g) => g.map((x) => (x.monId === monId ? { ...x, loi: null, ...d } : x)).filter((x) => x.soLuong > 0));
+  const taiLai = () => { od.reload(); td.reload(); };
+
+  const gui = async () => {
+    const r = await chay(() => goiMonApi.guiMon(o.id, gio_.map((x) => ({ monId: x.monId, soLuong: x.soLuong, ghiChu: x.ghiChu.trim() || null }))));
+    if (r) {
+      /* Dòng bị chặn vì thiếu tồn thì giữ lại để sửa (QT-BG-03) */
+      const chan = new Map(r.biChan.map((x) => [x.monId, x]));
+      setGio((g) => g.filter((x) => chan.has(x.monId)).map((x) => ({ ...x, loi: `${chan.get(x.monId).lyDo}, còn ${chan.get(x.monId).soPhanConLai} phần` })));
+      setTb(r.daGui.length ? { ok: true, text: `Đã gửi ${r.daGui.length} món xuống bếp, bar.` } : { ok: false, text: "Không gửi được món nào, xem dòng báo đỏ." });
+    }
+    taiLai();
+  };
+  const lam = async (fn, xong) => { await chay(fn, xong); taiLai(); };
+  const trongHop = (fn) => async (...a) => { await fn(...a); taiLai(); };
+
+  const qr = o ? o.dong.filter((d) => d.trangThai === "Chờ xác nhận") : [];
+  const daGui = o ? o.dong.filter((d) => d.trangThai !== "Chờ xác nhận") : [];
+  const tienGio = gio_.reduce((s, x) => s + x.gia * x.soLuong, 0);
+
   return (
     <>
-      <div
-        className="grid pv-grid"
-        style={{ gridTemplateColumns: "minmax(0,1fr) clamp(380px, 33vw, 460px)", gap: "0", alignItems: "stretch" }}
-      >
+      <div className="grid pv-grid" style={{ gridTemplateColumns: "minmax(0,1fr) clamp(380px, 33vw, 460px)", gap: "0", alignItems: "stretch" }}>
         <div className="tab-body" style={{ borderRight: "1px solid var(--border)" }}>
           <div className="row">
             <Link className="btn btn-text" to={screenPath("F1.2.1")}>
@@ -24,272 +81,135 @@ export default function ScreenF1_2_2() {
             <h2 className="grow">Thực đơn</h2>
             <div className="search" style={{ width: "260px" }}>
               <Icon name="search" />
-              <input className="input" placeholder="Tìm món" />
+              <input className="input" placeholder="Tìm món" value={tim} onChange={(e) => setTim(e.target.value)} />
             </div>
           </div>
           <div className="chips scroll mt-3">
-            <span className="chip">Tất cả</span>
-            <span className="chip on">Bán chạy</span>
-            <span className="chip">Bia và đồ uống</span>
-            <span className="chip">Mồi nhậu</span>
-            <span className="chip">Nướng</span>
-            <span className="chip">Lẩu</span>
-            <span className="chip">Hải sản</span>
-            <span className="chip">Rau – cơm</span>
+            <button type="button" className={"chip" + (nhom ? "" : " on")} onClick={() => setNhom(null)}>Tất cả</button>
+            {(td.data || []).map((n) => (
+              <button type="button" key={n.nhom} className={"chip" + (nhom === n.nhom ? " on" : "")} onClick={() => setNhom(n.nhom)}>{n.nhom}</button>
+            ))}
           </div>
-          <div
-            className="grid mt-4"
-            style={{ gap: "12px", gridTemplateColumns: "repeat(auto-fill,minmax(340px,1fr))" }}
-          >
-            <div className="dish">
-              <div className="ph">
-                <Icon name="utensils" />
-              </div>
-              <div>
-                <div className="nm">Nem chua rán</div>
-                <div className="pr">65.000 đ / đĩa</div>
-                <div className="left">Còn 18 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
-            <div className="dish">
-              <div className="ph">
-                <Icon name="utensils" />
-              </div>
-              <div>
-                <div className="nm">Ngô chiên bơ</div>
-                <div className="pr">50.000 đ / đĩa</div>
-                <div className="left">Còn 14 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
-            <div className="dish">
-              <div className="ph">
-                <Icon name="flame" />
-              </div>
-              <div>
-                <div className="nm">Ba chỉ nướng</div>
-                <div className="pr">120.000 đ / đĩa</div>
-                <div className="left">Còn 6 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
-            <div className="dish">
-              <div className="ph">
-                <Icon name="soup" />
-              </div>
-              <div>
-                <div className="nm">Lẩu thái hải sản</div>
-                <div className="pr">280.000 đ / nồi</div>
-                <div className="left">Còn 4 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
-            <div className="dish">
-              <div className="ph">
-                <Icon name="drumstick" />
-              </div>
-              <div>
-                <div className="nm">Gà rang muối (nửa con)</div>
-                <div className="pr">180.000 đ / đĩa</div>
-                <div className="left">Còn 3 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
-            <div className="dish off">
-              <div className="ph">
-                <Icon name="fish" />
-              </div>
-              <div>
-                <div className="nm">
-                  Mực nướng sa tế <span className="tag s-danger nodot">Hết món</span>
+          {td.error && <div className="mt-3"><ThongBao tb={{ ok: false, text: "Không tải được thực đơn: " + td.error.message }} onThuLai={td.reload} /></div>}
+          <div className="grid mt-4" style={{ gap: "12px", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))" }}>
+            {mon.map((m) => {
+              const het = m.trangThai !== "Đang bán" || m.soPhanConBan === 0;
+              return (
+                <div className={"dish" + (het ? " off" : "")} key={m.id}>
+                  <div className="ph"><Icon name={bieuTuong(m, m.loai)} /></div>
+                  <div>
+                    <div className="nm">{m.ten} {het && <span className="tag s-danger nodot">Hết món</span>}</div>
+                    <div className="pr">{tien(m.gia)} / {m.donViBan}</div>
+                    {m.soPhanConBan != null && <div className="left">Còn {m.soPhanConBan} phần</div>}
+                  </div>
+                  <button type="button" className="btn-icon add" aria-label={"Thêm " + m.ten} disabled={het || !o} onClick={() => them(m)}>+</button>
                 </div>
-                <div className="pr">150.000 đ / đĩa</div>
-                <div className="left">Còn 0 phần · từ 20:31</div>
-              </div>
-              <span className="btn-icon add" style={{ opacity: ".4" }}>
-                +
-              </span>
-            </div>
-            <div className="dish">
-              <div className="ph">
-                <Icon name="beer" />
-              </div>
-              <div>
-                <div className="nm">Bia hơi</div>
-                <div className="pr">15.000 đ / cốc</div>
-                <div className="left">Còn 96 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
-            <div className="dish">
-              <div className="ph">
-                <Icon name="beer" />
-              </div>
-              <div>
-                <div className="nm">Bia Hà Nội chai 450 ml</div>
-                <div className="pr">18.000 đ / chai</div>
-                <div className="left">Còn 120 phần</div>
-              </div>
-              <span className="btn-icon add">+</span>
-            </div>
+              );
+            })}
           </div>
+          {td.data && !mon.length && <p className="muted mt-4">Không có món nào khớp.</p>}
           <p className="hint mt-3">
-            Số phần còn bán = tồn khả dụng ÷ định mức; tồn khả dụng = tồn sổ sách − lượng đang giữ. Không hiện giá vốn.
+            Số phần còn bán = tồn khả dụng ÷ định mức; tồn khả dụng = tồn sổ sách − lượng đang giữ. Món không ghi số phần là món chưa theo dõi định mức.
           </p>
         </div>
         <div style={{ display: "flex", flexDirection: "column", background: "var(--surface)" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
             <div className="row between">
-              <h2>B05 · 4 khách</h2>
-              <span className="tag s-brand">Đang phục vụ</span>
+              <h2>{ma}{o ? ` · ${o.soKhach} khách` : ""}</h2>
+              {o && <span className={"tag " + (TAG_BAN[o.trangThaiBan] || "s-brand")}>{o.trangThaiBan}</span>}
             </div>
-            <div className="sm muted">Order OD-20261114-031 · vào 18:42</div>
+            {o && <div className="sm muted">Order {o.soOrder} · vào {gio(o.thoiDiemMo)}{o.banGhep.length ? ` · ghép ${o.banGhep.join(", ")}` : ""}</div>}
           </div>
           <div style={{ padding: "8px 20px", flex: "1" }}>
-            <div className="list-h" style={{ margin: "0 -20px" }}>
-              Khách gọi qua QR · 20:36
-            </div>
-            <div
-              className="ci row"
-              style={{ background: "var(--warning-bg)", margin: "0 -20px", padding: "12px 20px" }}
-            >
-              <div className="grow">
-                <b>Coca-Cola lon × 2</b>
-                <div className="cap">
-                  <span className="tag s-warning">Chờ xác nhận</span> đã giữ tồn
+            {od.error && <ThongBao tb={{ ok: false, text: od.error.message }} onThuLai={od.reload} />}
+            {qr.length > 0 && <div className="list-h" style={{ margin: "0 -20px" }}>Khách gọi qua QR</div>}
+            {qr.map((d) => (
+              <div className="ci row" key={d.id} style={{ background: "var(--warning-bg)", margin: "0 -20px", padding: "12px 20px" }}>
+                <div className="grow">
+                  <b>{d.ten} × {d.soLuongTinh}</b>
+                  <div className="cap"><span className="tag s-warning">Chờ xác nhận</span> {gio(d.thoiDiemGoi)} · đã giữ tồn{d.ghiChu ? " · " + d.ghiChu : ""}</div>
                 </div>
+                <button className="btn btn-danger-o btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.tuChoiQr(d.id))}>Từ chối</button>
+                <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.xacNhanQr(d.id))}>Xác nhận</button>
               </div>
-              <button className="btn btn-danger-o btn-sm">Từ chối</button>
-              <button className="btn btn-secondary btn-sm">Xác nhận</button>
-            </div>
-            <div className="list-h" style={{ margin: "0 -20px" }}>
-              Món đã gửi
-            </div>
+            ))}
+            <div className="list-h" style={{ margin: "0 -20px" }}>Món đã gửi</div>
             <div className="checklist">
-              <div className="ci">
-                <div className="grow">
-                  <b>Bia Hà Nội chai × 24</b>
-                  <div className="cap muted">18:44 · bar</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-                <button className="btn btn-text btn-sm">Trả lại</button>
-              </div>
-              <div className="ci">
-                <div className="grow">
-                  <b>Khăn lạnh × 4</b>
-                  <div className="cap muted">18:44 · bar</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-              </div>
-              <div className="ci">
-                <div className="grow">
-                  <b>Đá viên × 2</b>
-                  <div className="cap muted">18:44 · bar</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-              </div>
-              <div className="ci">
-                <div className="grow">
-                  <b>Lẩu thái hải sản × 1</b>
-                  <div className="cap muted">18:45 · ít cay</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-              </div>
-              <div className="ci">
-                <div className="grow">
-                  <b>Gà rang muối (nửa con) × 1</b>
-                  <div className="cap muted">18:45 · bếp nóng</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-              </div>
-              <div className="ci">
-                <div className="grow">
-                  <b>Nem chua rán × 2</b>
-                  <div className="cap muted">18:45 · bếp nóng</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-              </div>
-              <div className="ci">
-                <div className="grow">
-                  <b>Ngô chiên bơ × 1</b>
-                  <div className="cap muted">19:55</div>
-                </div>
-                <span className="tag s-neutral">Đã phục vụ</span>
-              </div>
-              <div className="ci">
-                <div className="grow muted">
-                  <b className="strike">Ngô chiên bơ × 1</b>
-                  <div className="cap">20:10 · khách gọi trùng · Đỗ Minh Tuấn duyệt 20:22</div>
-                </div>
-                <span className="tag s-danger">Hủy sau chế biến</span>
-              </div>
-              {lac === "cho-lam" && (
-                <div className="ci">
-                  <div className="grow">
-                    <b>Lạc rang tỏi × 1</b>
-                    <div className="cap muted">20:38 · bếp · hạn ra món 20:43</div>
+              {daGui.map((d) => {
+                const huy = d.trangThai === "Đã hủy" || d.trangThai === "Hủy sau chế biến";
+                return (
+                  <div className="ci" key={d.id} style={{ flexWrap: "wrap" }}>
+                    <div className={"grow" + (huy ? " muted" : "")}>
+                      <b className={huy ? "strike" : undefined}>{d.ten} × {huy ? d.soLuongGoi : d.soLuongTinh}</b>
+                      <div className="cap muted">
+                        {gio(d.thoiDiemGoi)} · {d.noiCheBien.toLowerCase()}
+                        {["Chờ làm", "Đang làm"].includes(d.trangThai) ? ` · hạn ${gio(d.hanRaMon)}` : ""}
+                        {d.ghiChu ? " · " + d.ghiChu : ""}
+                        {d.soLuongTraLai ? ` · gọi ${d.soLuongGoi}, trả lại ${d.soLuongTraLai}` : ""}
+                      </div>
+                    </div>
+                    <span className={"tag " + (d.mau === "Đỏ" ? "s-danger" : d.mau === "Vàng" ? "s-warning" : TAG[d.trangThai])}>{d.mau === "Đỏ" ? "Quá hạn" : d.trangThai}</span>
+                    {d.huyChoDuyet ? <span className="tag s-warning">Chờ duyệt hủy {d.huyChoDuyet}</span> : (
+                      <>
+                        {d.trangThai === "Đã xong" && <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.daPhucVu(d.id))}>Đã phục vụ</button>}
+                        {d.trangThai === "Chờ làm" && <button className="btn btn-danger-o btn-sm" onClick={() => setHop({ loai: "huy", d })}>Hủy món</button>}
+                        {d.loaiNhom === "Đồ uống" && ["Đã xong", "Đã phục vụ"].includes(d.trangThai) && d.soLuongTinh > 0 && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "tra", d })}>Trả lại</button>}
+                        {["Đang làm", "Đã xong", "Đã phục vụ"].includes(d.trangThai) && d.loaiNhom !== "Đồ uống" && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "de-nghi", d })}>Đề nghị hủy</button>}
+                      </>
+                    )}
                   </div>
-                  <span className="tag s-info">Chờ làm</span>
-                  <button className="btn btn-danger-o btn-sm" onClick={() => setLac("huy")}>Hủy món</button>
-                </div>
-              )}
-              {lac === "huy" && (
-                <div className="ci">
-                  <div className="grow muted">
-                    <b className="strike">Lạc rang tỏi × 1</b>
-                    <div className="cap">20:38 · hủy khi bếp chưa nhận, không cần duyệt, trả lượng giữ tồn</div>
-                  </div>
-                  <span className="tag s-neutral">Đã hủy</span>
-                </div>
-              )}
+                );
+              })}
+              {o && !daGui.length && <p className="sm muted mt-2">Chưa gửi món nào.</p>}
             </div>
-            <p className="hint">
-              Dòng Chờ làm: Hủy món. Dòng Đang làm, Đã xong: Đề nghị hủy kèm lý do. Dòng Đã xong: Đã phục vụ khi bưng
-              ra.
-            </p>
-            <div className="list-h" style={{ margin: "0 -20px" }}>
-              Chưa gửi
-            </div>
-            {lac === "nhap" && (
-              <div
-                className="ci row"
-                style={{ background: "var(--accent-100)", margin: "0 -20px", padding: "12px 20px" }}
-              >
+            <div className="list-h" style={{ margin: "0 -20px" }}>Chưa gửi</div>
+            {gio_.map((x) => (
+              <div className="ci row" key={x.monId} style={{ background: x.loi ? "var(--danger-bg)" : "var(--accent-100)", margin: "0 -20px", padding: "12px 20px" }}>
                 <div className="grow">
-                  <b>Lạc rang tỏi</b>
-                  <input className="input sm mt-2" placeholder="Thêm ghi chú" aria-label="Ghi chú món Lạc rang tỏi" />
+                  <b>{x.ten}</b>
+                  <input className="input sm mt-2" placeholder="Thêm ghi chú" aria-label={"Ghi chú món " + x.ten} value={x.ghiChu} onChange={(e) => sua(x.monId, { ghiChu: e.target.value })} />
+                  {x.loi && <div className="errmsg"><Icon name="alert-circle" />{x.loi}</div>}
                 </div>
                 <span className="stepper sm">
-                  <span>−</span>
-                  <b>1</b>
-                  <span>+</span>
+                  <button type="button" aria-label="Bớt 1" onClick={() => sua(x.monId, { soLuong: x.soLuong - 1 })}>−</button>
+                  <b>{x.soLuong}</b>
+                  <button type="button" aria-label="Thêm 1" onClick={() => sua(x.monId, { soLuong: x.soLuong + 1 })}>+</button>
                 </span>
               </div>
-            )}
-            <div className="ci row" style={{ background: "var(--danger-bg)", margin: "0 -20px", padding: "12px 20px" }}>
-              <div className="grow">
-                <b>Mực nướng sa tế</b>
-                <div className="errmsg">
-                  <Icon name="alert-circle" />
-                  Đã hết, còn 0 phần – bỏ dòng hoặc chọn món khác.
-                </div>
-              </div>
-              <button className="btn btn-text btn-sm">Bỏ dòng</button>
-            </div>
+            ))}
+            {!gio_.length && <p className="sm muted mt-2">Bấm + ở thực đơn để thêm món.</p>}
           </div>
-          <div style={{ padding: "16px 20px", borderTop: "1px solid var(--border)" }}>
-            <div className="row between sm">
+          <div style={{ padding: "16px 20px", borderTop: "1px solid var(--border)", position: "sticky", bottom: 0, background: "var(--surface)" }}>
+            <ThongBao tb={tb} />
+            <div className="row between sm mt-2">
               <span className="muted">Tạm tính (giá đã gồm thuế)</span>
-              <b>1.104.000 đ</b>
+              <b>{tien((o ? o.tamTinh : 0) + tienGio)}</b>
             </div>
-            <button className="btn btn-primary btn-block btn-lg mt-3" disabled={lac !== "nhap"} onClick={() => setLac("cho-lam")}>
+            <button className="btn btn-primary btn-block btn-lg mt-3" disabled={busy || !o || !gio_.length} onClick={gui}>
               <Icon name="send" />
-              {lac === "nhap" ? "Gửi bếp/bar (1 món)" : "Không còn món chưa gửi"}
+              {gio_.length ? `Gửi bếp/bar (${gio_.length} món)` : "Không còn món chưa gửi"}
             </button>
+            {o && o.trangThaiBan === "Đang phục vụ" && !gio_.length && o.tamTinh > 0 && (
+              <button className="btn btn-secondary btn-block mt-2" disabled={busy} onClick={() => lam(() => goiMonApi.yeuCauThanhToan(ma), "Đã báo thu ngân, bàn chờ thanh toán.")}>
+                <Icon name="receipt" />
+                Yêu cầu thanh toán
+              </button>
+            )}
           </div>
         </div>
       </div>
+      {hop && hop.loai === "huy" && (
+        <HopThoai tieuDe={"Hủy món " + hop.d.ten} moTa="Bếp chưa làm nên hủy ngay, không cần duyệt; lượng giữ tồn được trả lại." toiDa={hop.d.soLuongTinh} nut="Hủy món"
+          onOk={trongHop((sl, ly) => goiMonApi.huyDong(hop.d.id, sl, ly))} onDong={() => setHop(null)} />
+      )}
+      {hop && hop.loai === "de-nghi" && (
+        <HopThoai tieuDe={"Đề nghị hủy " + hop.d.ten} moTa="Món đã chế biến: quản lý ca duyệt thì mới bỏ khỏi hóa đơn." toiDa={hop.d.soLuongTinh} nut="Gửi đề nghị"
+          onOk={trongHop((sl, ly) => goiMonApi.deNghiHuy(hop.d.id, sl, ly))} onDong={() => setHop(null)} />
+      )}
+      {hop && hop.loai === "tra" && (
+        <HopThoai tieuDe={"Trả lại " + hop.d.ten} moTa="Chỉ nhận lại đồ uống chưa mở." toiDa={hop.d.soLuongTinh} canLyDo={false} nut="Trả lại"
+          onOk={trongHop((sl) => goiMonApi.traLai(hop.d.id, sl))} onDong={() => setHop(null)} />
+      )}
     </>
   );
 }

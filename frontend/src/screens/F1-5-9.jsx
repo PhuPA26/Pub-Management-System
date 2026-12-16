@@ -1,156 +1,119 @@
 import { useState } from "react";
-import { Icon, useScreen } from "../shell";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Chu, Dai, DanhSach, Hop, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useCham, useForm, useLam, useScreen } from "../shell";
+import { ngay, ngayGio, so, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-9.html */
-export const meta = { screen: "F1.5.9", persona: "qlB", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:40" };
+export const meta = { screen: "F1.5.9", api: true };
+const am = (n) => (n < 0 ? "−" + so(-n) : so(n));
 
 export default function ScreenF1_5_9() {
   const { role } = useScreen();
-  const [xacNhan, setXacNhan] = useState("");
+  const [ngayKd, setNgay] = useState("");
+  const [chon, setChon] = useState(null);
+  const [xt, setXt] = useState(0);
+  const q = useApi(async () => {
+    const [ds, ca] = await Promise.all([http.get("/chot-ca", { ngayKd }), role === "thungan" ? http.get("/chot-ca/xem-truoc").catch(() => null) : null]);
+    return { ds, ca };
+  }, [ngayKd, role, xt]);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <div className="breadcrumb">
-            Chốt ca › <b>CC-20261114-B</b>
+    <Trang tieuDe="Phiếu chốt ca thu ngân" tb={tb} ctx="Thu ngân đếm tiền và gửi phiếu; quản lý ca đếm lại rồi xác nhận nhận bàn giao" toolbar={<Chu type="date" aria-label="Ngày kinh doanh" gt={ngayKd} onDoi={(v) => { setNgay(v); setChon(null); }} style={{ width: 160 }} />}>
+      <Tai q={q}>{({ ds, ca }) => {
+        const moi = ca && !ca.daChot;
+        const c = chon === null ? (moi ? null : ds[ds.length - 1]) : ds.find((x) => x.id === chon);
+        return (
+          <div className="split">
+            <DanhSach trong="Chưa có phiếu chốt ca trong ngày." chon={c ? c.id : "moi"} onChon={(k) => setChon(k === "moi" ? -1 : k)} ds={[...(moi ? [{ k: "moi", t1: "Chốt ca của tôi", tag: <Tag mau="s-warning">Chưa chốt</Tag>, t2: `Ngày kinh doanh ${ngay(ca.ngayKd)} · ${ca.soHoaDon} hóa đơn` }] : []),
+              ...ds.map((x) => ({ k: x.id, t1: x.soPhieu, tag: <Tag>{x.trangThai}</Tag>, t2: `${x.thuNgan.hoTen} · ${x.soHoaDon} hóa đơn${x.chenhLech ? " · lệch " + am(x.chenhLech) : ""}` }))]} />
+            {c ? <Phieu key={c.id + c.trangThai} c={c} role={role} lam={lam} busy={busy} /> : moi ? <Chot lam={lam} busy={busy} onXong={(r) => { setChon(r.id); setXt(xt + 1); }} /> : <div className="card"><div className="card-b muted">Chưa có phiếu chốt ca.</div></div>}
           </div>
-          <h1 className="mt-2">Phiếu chốt ca B · 14/11/2026</h1>
-          <p className="ctx">Thu ngân Lê Thị Hoa · 48 hóa đơn đã thanh toán · quản lý ca nhận: Đỗ Minh Tuấn</p>
-        </div>
-        <div className="acts">
-          <span className="tag s-warning">Chờ quản lý ca xác nhận</span>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split-r">
-          <div className="card">
-            <div className="card-b">
-              <div className="tbl-wrap">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Chỉ tiêu</th>
-                      <th className="num">Số hệ thống</th>
-                      <th className="num">Thực tế</th>
-                      <th className="num">Chênh lệch</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Tiền đầu ca</td>
-                      <td className="num">2.000.000</td>
-                      <td />
-                      <td />
-                    </tr>
-                    <tr>
-                      <td>Tiền mặt thu theo hóa đơn</td>
-                      <td className="num">17.850.000</td>
-                      <td />
-                      <td />
-                    </tr>
-                    <tr>
-                      <td>Tiền mặt hoàn (HT-20261114-01)</td>
-                      <td className="num">−150.000</td>
-                      <td />
-                      <td />
-                    </tr>
-                    <tr>
-                      <td>Thu cọc decor bằng tiền mặt</td>
-                      <td className="num">0</td>
-                      <td />
-                      <td />
-                    </tr>
-                    <tr>
-                      <td>Hoàn cọc decor bằng tiền mặt</td>
-                      <td className="num">0</td>
-                      <td />
-                      <td />
-                    </tr>
-                    <tr className="bad">
-                      <td className="b">Tiền mặt phải có trong két</td>
-                      <td className="num b">19.700.000</td>
-                      <td className="num">
-                        <input className="input sm num" style={{ width: "140px", marginLeft: "auto" }} defaultValue="19.680.000" />
-                      </td>
-                      <td className="num danger-t b">−20.000</td>
-                    </tr>
-                    <tr>
-                      <td className="b">Chuyển khoản (gồm cọc thu, hoàn qua chuyển khoản)</td>
-                      <td className="num">21.400.000</td>
-                      <td className="num">
-                        <input className="input sm num" style={{ width: "140px", marginLeft: "auto" }} defaultValue="21.400.000" />
-                      </td>
-                      <td className="num">0</td>
-                    </tr>
-                    <tr>
-                      <td className="b">Thẻ</td>
-                      <td className="num">1.900.000</td>
-                      <td className="num">
-                        <input className="input sm num" style={{ width: "140px", marginLeft: "auto" }} defaultValue="1.900.000" />
-                      </td>
-                      <td className="num">0</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="field mt-4">
-                <label>
-                  Lý do chênh lệch <span className="req">*</span>
-                </label>
-                <textarea className="textarea" defaultValue="Thiếu 20.000 đ, nghi trả thừa tiền lẻ giờ cao điểm." />
-              </div>
-              <div className="row mt-3">
-                <button className="btn btn-text btn-sm">
-                  <Icon name="calculator" />
-                  Đếm tiền theo mệnh giá
-                </button>
-              </div>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-secondary">
-                <Icon name="printer" />
-                In phiếu
-              </button>
-              {xacNhan ? (
-                <span className="sm muted">
-                  <Icon name="check-circle-2" /> {xacNhan}
-                </span>
-              ) : role === "quanly" ? (
-                <>
-                  <button className="btn btn-text" onClick={() => setXacNhan("Đã trả lại thu ngân đếm lại.")}>Trả lại thu ngân đếm lại</button>
-                  <button className="btn btn-primary" onClick={() => setXacNhan("Đã xác nhận nhận bàn giao ca B lúc 00:40.")}>
-                    <Icon name="check" />
-                    Xác nhận nhận bàn giao
-                  </button>
-                </>
-              ) : (
-                <span className="sm muted">
-                  <Icon name="hourglass" /> Đã gửi phiếu, chờ quản lý ca Đỗ Minh Tuấn đếm lại và xác nhận.
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="stack-lg">
-            <div className="card kpi">
-              <div className="k">Chênh lệch tiền mặt</div>
-              <div className="v danger-t">−20.000 đ</div>
-              <div className="d muted">
-                Dưới ngưỡng 50.000 đ: không báo chủ quán ngay, vẫn hiện trên báo cáo kiểm soát
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b">
-                <h3>Sau khi xác nhận</h3>
-                <ul className="sm mt-2" style={{ paddingLeft: "18px", lineHeight: "24px", margin: "8px 0 0" }}>
-                  <li>Hóa đơn của ca B không hoàn tiền mặt được nữa.</li>
-                  <li>Việc "chốt ca" của Lê Thị Hoa trên danh sách đóng quán được đánh dấu xong 00:40.</li>
-                  <li>Số liệu chuyển sang chốt báo cáo ngày.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+/* Bảng số hệ thống và số đếm được; nhap(dong) trả ô nhập hoặc số đã ghi */
+function Bang({ dong, dauCa, thuc, nhap }) {
+  const gopTm = dong.find((d) => d.ma === "TM");
+  const chenh = (d) => (thuc(d) == null ? null : thuc(d) - d.soHeThong);
+  return (
+    <div className="tbl-wrap"><table className="tbl">
+      <thead><tr><th>Chỉ tiêu</th><th className="num">Số hệ thống</th><th className="num">Thực tế</th><th className="num">Chênh lệch</th></tr></thead>
+      <tbody>
+        <tr><td>Tiền đầu ca</td><td className="num">{so(dauCa)}</td><td /><td /></tr>
+        {gopTm && [["Tiền mặt thu theo hóa đơn", gopTm.thuHoaDon], ["Tiền mặt hoàn cho khách", -gopTm.hoanTien], ["Thu cọc decor bằng tiền mặt", gopTm.thuCoc], ["Hoàn cọc decor bằng tiền mặt", -gopTm.hoanCoc]].map(([t, n]) => <tr key={t}><td>{t}</td><td className="num">{am(n)}</td><td /><td /></tr>)}
+        {dong.map((d) => { const x = chenh(d); return (
+          <tr key={d.ma} className={x ? "bad" : undefined}><td className="b">{d.ma === "TM" ? "Tiền mặt phải có trong két" : d.ten + " (gồm cọc thu, hoàn)"}</td><td className="num b">{so(d.soHeThong)}</td><td className="num">{nhap(d)}</td><td className={"num" + (x ? " danger-t b" : "")}>{x == null ? "" : am(x)}</td></tr>
+        ); })}
+      </tbody>
+    </table></div>
+  );
+}
+
+const MENH_GIA = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+function DemTien({ onOk, onDong }) {
+  const [n, setN] = useState({});
+  const tong = MENH_GIA.reduce((s, m) => s + m * (n[m] || 0), 0);
+  return (
+    <Hop tieuDe="Đếm tiền theo mệnh giá" nut={"Dùng " + tien(tong)} onDong={onDong} onOk={() => { onOk(tong); return true; }}>
+      {MENH_GIA.map((m) => <div className="row between" key={m}><span>{so(m)}</span><span className="row"><SoLuong nho gt={n[m]} aria-label={"Số tờ " + so(m)} onDoi={(v) => setN({ ...n, [m]: v })} /><span className="num" style={{ width: 110 }}>{so(m * (n[m] || 0))}</span></span></div>)}
+    </Hop>
+  );
+}
+
+function useDem(dong) {
+  const [thuc, setThuc] = useState({});
+  const [dem, setDem] = useState(false);
+  const gt = (d) => (d.ma in thuc ? thuc[d.ma] : d.ma === "TM" ? null : d.soHeThong);
+  return {
+    gt, dem, setDem, datTm: (v) => setThuc((s) => ({ ...s, TM: v })),
+    nhap: (d) => <Tien nho rong={140} aria-label={"Thực tế " + d.ten} gt={gt(d)} onDoi={(v) => setThuc((s) => ({ ...s, [d.ma]: v }))} />,
+    du: dong.every((d) => gt(d) != null), lech: dong.some((d) => gt(d) != null && gt(d) !== d.soHeThong),
+    body: () => Object.fromEntries(dong.map((d) => [d.ma, gt(d)])),
+  };
+}
+
+function Chot({ lam, busy, onXong }) {
+  const [f, dat] = useForm({ dau: null, lyDo: "" });
+  const dau = useCham(f.dau || 0);
+  const q = useApi(() => http.get("/chot-ca/xem-truoc", { tienDauCa: dau }), [dau]);
+  const dong = q.data ? q.data.dong : [];
+  const d = useDem(dong);
+  const gui = async () => { const r = await lam(() => http.post("/chot-ca", { tienDauCa: f.dau || 0, soThucTe: d.body(), lyDoChenhLech: f.lyDo.trim() || null }), (x) => `Đã gửi ${x.soPhieu}, chờ quản lý ca nhận`); if (r) onXong(r); };
+  return (
+    <Tai q={q}>{(x) => (
+      <The tieuDe={"Chốt ca ngày kinh doanh " + ngay(x.ngayKd)} phu={`${x.soHoaDon} hóa đơn đã thanh toán`} chan={<><span className="grow" /><Nut loai="primary" icon="send" disabled={busy || f.dau == null || !d.du || (d.lech && !f.lyDo.trim())} onClick={gui}>Gửi phiếu chốt ca</Nut></>}>
+        <Truong nhan="Tiền đầu ca" bb goi="Số tiền lẻ nhận trong két khi vào ca"><Tien rong={180} gt={f.dau} onDoi={dat("dau")} /></Truong>
+        <div className="mt-4"><Bang dong={x.dong} dauCa={x.tienDauCa} thuc={d.gt} nhap={d.nhap} /></div>
+        <Nut nho loai="text" icon="calculator" onClick={() => d.setDem(true)}>Đếm tiền theo mệnh giá</Nut>
+        {d.lech && <div className="mt-4"><Truong nhan="Lý do chênh lệch" bb><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong></div>}
+        {d.dem && <DemTien onDong={() => d.setDem(false)} onOk={d.datTm} />}
+      </The>
+    )}</Tai>
+  );
+}
+
+function Phieu({ c, role, lam, busy }) {
+  const [tra, setTra] = useState(false);
+  const [lyDo, setLyDo] = useState(c.lyDoChenhLech || "");
+  const d = useDem(c.dong);
+  const suaLai = c.trangThai === "Trả lại" && role === "thungan";
+  const nhan = c.trangThai === "Chờ nhận" && role !== "thungan";
+  const thuc = suaLai ? d.gt : (x) => x.soThucTe;
+  return (
+    <The tieuDe={c.soPhieu} phu={`Thu ngân ${c.thuNgan.hoTen} · ${c.soHoaDon} hóa đơn · gửi ${ngayGio(c.thoiDiemChot)}${c.thoiDiemNhan ? " · nhận " + ngayGio(c.thoiDiemNhan) : ""}`} tag={<Tag>{c.trangThai}</Tag>}
+      chan={<><Nut icon="printer" onClick={() => window.print()}>In phiếu</Nut><span className="grow" />
+        {nhan && <><Nut loai="text" disabled={busy} onClick={() => setTra(true)}>Trả lại thu ngân đếm lại</Nut><Nut loai="primary" icon="check" disabled={busy} onClick={() => lam(() => http.post(`/chot-ca/${c.id}/nhan`), "Đã nhận bàn giao " + c.soPhieu)}>Xác nhận nhận bàn giao</Nut></>}
+        {suaLai && <Nut loai="primary" icon="send" disabled={busy || !d.du || (d.lech && !lyDo.trim())} onClick={() => lam(() => http.put(`/chot-ca/${c.id}`, { soThucTe: d.body(), lyDoChenhLech: lyDo.trim() || null }), "Đã gửi lại " + c.soPhieu)}>Gửi lại phiếu</Nut>}
+        {c.trangThai === "Chờ nhận" && role === "thungan" && <span className="sm muted">Chờ quản lý ca đếm lại và xác nhận.</span>}</>}>
+      {c.trangThai === "Trả lại" && c.traLai && <div className="banner b-warning" style={{ marginBottom: 16 }}><div className="grow">Trả lại: {c.traLai.lyDo}</div></div>}
+      <Bang dong={c.dong} dauCa={c.tienDauCa} thuc={thuc} nhap={suaLai ? d.nhap : (x) => so(x.soThucTe)} />
+      {suaLai && <><Nut nho loai="text" icon="calculator" onClick={() => d.setDem(true)}>Đếm tiền theo mệnh giá</Nut>{d.lech && <Truong nhan="Lý do chênh lệch" bb><Dai gt={lyDo} onDoi={setLyDo} /></Truong>}{d.dem && <DemTien onDong={() => d.setDem(false)} onOk={d.datTm} />}</>}
+      {!suaLai && c.lyDoChenhLech && <p className="mt-4"><b>Lý do chênh lệch:</b> {c.lyDoChenhLech}</p>}
+      {c.chenhLech !== 0 && <div className="mt-4"><Nhac loai="warning" icon="alert-triangle">Chênh lệch tiền mặt {am(c.chenhLech)} đ. {c.daBaoChuQuan ? "Vượt ngưỡng nên đã báo chủ quán." : "Dưới ngưỡng báo chủ quán, vẫn hiện trên báo cáo kiểm soát."}</Nhac></div>}
+      {tra && <XacNhan tieuDe={"Trả lại " + c.soPhieu} lyDo nut="Trả lại" busy={busy} onDong={() => setTra(false)} onOk={(x) => lam(() => http.post(`/chot-ca/${c.id}/tra-lai`, { lyDo: x }), "Đã trả lại để đếm lại")} />}
+    </The>
   );
 }

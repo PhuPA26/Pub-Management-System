@@ -1,165 +1,65 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Chon, Chu, Dai, DanhSach, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, useForm, useLam } from "../shell";
+import { tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-1-9.html */
-export const meta = { screen: "F1.1.9", time: "11:00" };
+export const meta = { screen: "F1.1.9", api: true };
+const MOI = { id: "moi", ma: "", ten: "", noiDung: "", gia: null, datTruocToiThieuGio: 24, thoiGianChuanBiPhut: 60, dangDung: true, vatTu: [], hangMuc: [""] };
 
 export default function ScreenF1_1_9() {
+  const [chon, setChon] = useState(null);
+  const q = useApi(async () => { const [goi, nl] = await Promise.all([http.get("/decor/goi"), http.get("/kho/nguyen-lieu", { soDong: 200 })]); return { goi, vatTu: nl.duLieu.filter((x) => x.loai === "Vật tư") }; }, []);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
+    <Trang tieuDe="Gói decor và danh mục vật tư" tb={tb} ctx="Giá gói dùng để tính phí decor và tiền cọc trên phiếu đặt phòng VIP" acts={<Nut icon="plus" onClick={() => setChon("moi")}>Thêm gói</Nut>}>
+      <Tai q={q}>{(d) => {
+        const g = chon === "moi" ? MOI : d.goi.find((x) => x.id === chon) || d.goi[0];
+        return (
+          <div className="split">
+            <DanhSach chon={g.id} onChon={setChon} ds={d.goi.map((x) => ({ k: x.id, t1: x.ten, tag: x.dangDung ? <span>{tien(x.gia)}</span> : <Tag>Ngừng dùng</Tag>, t2: `Đặt trước ${x.datTruocToiThieuGio} giờ · chuẩn bị ${x.thoiGianChuanBiPhut} phút` }))} />
+            <Goi key={g.id} g={g} vatTu={d.vatTu} lam={lam} busy={busy} onXong={setChon} />
+          </div>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Goi({ g, vatTu, lam, busy, onXong }) {
+  const moi = g.id === "moi";
+  const [f, dat] = useForm({ ma: g.ma, ten: g.ten, noiDung: g.noiDung || "", gia: g.gia, datTruocToiThieuGio: g.datTruocToiThieuGio, thoiGianChuanBiPhut: g.thoiGianChuanBiPhut, vatTu: g.vatTu.map((v) => ({ nguyenLieuId: v.nguyenLieuId, soLuongMoiLan: v.soLuongMoiLan })), hangMuc: g.hangMuc });
+  const sua = (k, i, v) => dat(k)(f[k].map((x, j) => (j === i ? v : x)));
+  const bo = (k, i) => dat(k)(f[k].filter((_, j) => j !== i));
+  const luu = async () => {
+    const d = { ...f, ten: f.ten.trim(), noiDung: f.noiDung.trim() || null, hangMuc: f.hangMuc.map((x) => x.trim()).filter(Boolean), vatTu: f.vatTu.filter((v) => v.nguyenLieuId && v.soLuongMoiLan > 0) };
+    if (!moi) delete d.ma;
+    const r = await lam(() => (moi ? http.post("/decor/goi", d) : http.patch(`/decor/goi/${g.id}`, d)), "Đã lưu gói " + d.ten);
+    if (r && moi) onXong(r.id);
+  };
+  const du = f.ten.trim() && (!moi || f.ma.trim()) && f.gia != null && f.datTruocToiThieuGio != null && f.thoiGianChuanBiPhut > 0;
+  return (
+    <The tieuDe={moi ? "Gói decor mới" : "Gói " + g.ten} tag={!moi && <Tag>{g.dangDung ? "Đang dùng" : "Ngừng dùng"}</Tag>}
+      chan={<>{!moi && <Nut loai="text" disabled={busy} onClick={() => lam(() => http.patch(`/decor/goi/${g.id}`, { dangDung: !g.dangDung }), g.dangDung ? "Đã ngừng dùng gói" : "Đã dùng lại gói")}>{g.dangDung ? "Ngừng dùng gói" : "Dùng lại gói"}</Nut>}<span className="grow" /><Nut loai="primary" disabled={busy || !du} onClick={luu}>Lưu gói decor</Nut></>}>
+      <div className="form-grid">
+        {moi && <Truong nhan="Mã gói" bb c={3}><Chu gt={f.ma} onDoi={(v) => dat("ma")(v.toUpperCase())} placeholder="GD04" /></Truong>}
+        <Truong nhan="Tên gói" bb c={3}><Chu gt={f.ten} onDoi={dat("ten")} /></Truong><Truong nhan="Giá gói (đ)" bb c={3}><Tien gt={f.gia} onDoi={dat("gia")} /></Truong>
+        <Truong nhan="Đặt trước tối thiểu" bb c={3}><span className="row"><SoLuong gt={f.datTruocToiThieuGio} onDoi={dat("datTruocToiThieuGio")} /><span className="sm muted">giờ</span></span></Truong>
+        <Truong nhan="Thời gian chuẩn bị" bb c={3}><span className="row"><SoLuong gt={f.thoiGianChuanBiPhut} onDoi={dat("thoiGianChuanBiPhut")} /><span className="sm muted">phút</span></span></Truong>
+        <Truong nhan="Nội dung gói (hiện cho khách)" c={12}><Dai gt={f.noiDung} onDoi={dat("noiDung")} /></Truong>
+      </div>
+      <div className="grid g2 mt-6">
         <div>
-          <h1>Gói decor và danh mục vật tư</h1>
-          <p className="ctx">Giá gói dùng để tính phí decor và cọc 50% trên phiếu đặt phòng VIP</p>
+          <div className="row between"><h4>Hạng mục cho việc decor</h4><Nut nho loai="text" onClick={() => dat("hangMuc")([...f.hangMuc, ""])}>+ Thêm</Nut></div>
+          <div className="stack mt-2">{f.hangMuc.map((h, i) => <div className="row" key={i}><span className="muted sm" style={{ width: 20 }}>{i + 1}</span><Chu nho gt={h} aria-label={"Hạng mục " + (i + 1)} onDoi={(v) => sua("hangMuc", i, v)} /><Nut nho loai="text" onClick={() => bo("hangMuc", i)}>Bỏ</Nut></div>)}</div>
+          <p className="hint mt-2">Phụ kiện thêm (ví dụ bóng số) tự thêm thành hạng mục riêng.</p>
         </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="plus" />
-            Thêm gói
-          </button>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="li">
-              <div className="t1">
-                Cơ bản <span>300.000 đ</span>
-              </div>
-              <div className="t2">Đặt trước 4 giờ · chuẩn bị 30 phút</div>
-            </div>
-            <div className="li on">
-              <div className="t1">
-                Sinh nhật <span>800.000 đ</span>
-              </div>
-              <div className="t2">Đặt trước 24 giờ · chuẩn bị 60 phút</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                Sự kiện <span>1.500.000 đ</span>
-              </div>
-              <div className="t2">Đặt trước 48 giờ · chuẩn bị 120 phút</div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-h">
-              <h2>Gói Sinh nhật</h2>
-              <span className="tag s-success">Đang dùng</span>
-            </div>
-            <div className="card-b">
-              <div className="form-grid">
-                <div className="field c3">
-                  <label>
-                    Tên gói <span className="req">*</span>
-                  </label>
-                  <input className="input" defaultValue="Sinh nhật" />
-                </div>
-                <div className="field c3">
-                  <label>
-                    Giá gói <span className="req">*</span>
-                  </label>
-                  <input className="input num" defaultValue="800.000 đ" />
-                </div>
-                <div className="field c3">
-                  <label>
-                    Đặt trước tối thiểu <span className="req">*</span>
-                  </label>
-                  <div className="row">
-                    <input className="input num" defaultValue="24" />
-                    <span className="sm muted">giờ</span>
-                  </div>
-                </div>
-                <div className="field c3">
-                  <label>
-                    Thời gian chuẩn bị <span className="req">*</span>
-                  </label>
-                  <div className="row">
-                    <input className="input num" defaultValue="60" />
-                    <span className="sm muted">phút</span>
-                  </div>
-                </div>
-                <div className="field c12">
-                  <label>Nội dung gói (hiện cho khách)</label>
-                  <textarea className="textarea" defaultValue="Gói cơ bản, cổng bóng, bộ chữ dán tên theo yêu cầu; bánh kem khách mang tới được bảo quản và mang ra theo giờ hẹn." />
-                </div>
-              </div>
-              <div className="grid g2 mt-6">
-                <div>
-                  <div className="row between">
-                    <div className="fs" style={{ margin: "0" }}>
-                      <div className="fs-t">Hạng mục cho việc decor</div>
-                    </div>
-                    <button className="btn btn-text btn-sm">+ Thêm</button>
-                  </div>
-                  <div className="tbl-wrap mt-2">
-                    <table className="tbl compact">
-                      <tbody>
-                        <tr>
-                          <td>1</td>
-                          <td>Khăn trải bàn, nến bàn</td>
-                        </tr>
-                        <tr>
-                          <td>2</td>
-                          <td>Bóng bay theo màu chủ đạo</td>
-                        </tr>
-                        <tr>
-                          <td>3</td>
-                          <td>Cổng bóng ở cửa phòng</td>
-                        </tr>
-                        <tr>
-                          <td>4</td>
-                          <td>Bộ chữ dán theo yêu cầu</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="hint mt-2">Phụ kiện thêm (ví dụ bóng số) tự thêm thành hạng mục riêng.</p>
-                </div>
-                <div>
-                  <div className="row between">
-                    <div className="fs" style={{ margin: "0" }}>
-                      <div className="fs-t">Vật tư tiêu hao mỗi lần dùng</div>
-                    </div>
-                    <button className="btn btn-text btn-sm">+ Thêm</button>
-                  </div>
-                  <div className="tbl-wrap mt-2">
-                    <table className="tbl compact">
-                      <thead>
-                        <tr>
-                          <th>Vật tư kho</th>
-                          <th className="num">Lượng</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Bóng bay theo màu chủ đạo (mã Bóng bay xanh dương, Bóng bay trắng…)</td>
-                          <td className="num">50 cái</td>
-                        </tr>
-                        <tr>
-                          <td>Nến bàn</td>
-                          <td className="num">6 cái</td>
-                        </tr>
-                        <tr>
-                          <td>Băng dính hai mặt</td>
-                          <td className="num">1 cuộn</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="hint mt-2">
-                    Bộ chữ dán, cổng bóng khung và khăn trải bàn là đồ dùng lại, không xuất kho.
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-text">Ngừng dùng gói</button>
-              <span className="grow" />
-              <button className="btn btn-text">Hủy thay đổi</button>
-              <button className="btn btn-primary">Lưu gói decor</button>
-            </div>
-          </div>
+        <div>
+          <div className="row between"><h4>Vật tư tiêu hao mỗi lần dùng</h4><Nut nho loai="text" onClick={() => dat("vatTu")([...f.vatTu, { nguyenLieuId: null, soLuongMoiLan: 1 }])}>+ Thêm</Nut></div>
+          <div className="stack mt-2">{f.vatTu.map((v, i) => <div className="row" key={i}><Chon nho aria-label={"Vật tư " + (i + 1)} gt={v.nguyenLieuId} onDoi={(x) => sua("vatTu", i, { ...v, nguyenLieuId: x })} ds={vatTu.map((n) => [n.id, `${n.ten} (${n.dvtKho})`])} /><SoLuong rong={70} gt={v.soLuongMoiLan} onDoi={(x) => sua("vatTu", i, { ...v, soLuongMoiLan: x })} aria-label="Lượng" /><Nut nho loai="text" onClick={() => bo("vatTu", i)}>Bỏ</Nut></div>)}</div>
+          <p className="hint mt-2">Bộ chữ dán, cổng bóng khung và khăn trải bàn là đồ dùng lại, không xuất kho.</p>
         </div>
       </div>
-    </>
+    </The>
   );
 }

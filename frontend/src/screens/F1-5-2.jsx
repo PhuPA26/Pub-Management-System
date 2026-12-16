@@ -1,249 +1,135 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { hoaDonApi, khachCuaHoaDon } from "../api/services";
+import { useApi } from "../api/useApi";
+import { screenPath } from "../data/bfd";
 import { Icon } from "../shell";
+import { ThongBao, useThaoTac } from "../shell/HopThoai";
+import { so, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-2.html */
-export const meta = { screen: "F1.5.2", time: "21:48" };
+/* /man-hinh/F1-5-2?order=<id>. Chia lại toàn bộ phần chưa thanh toán, lấy từ các hóa đơn tạm hiện có. */
+export const meta = { screen: "F1.5.2", time: "21:48", api: true };
 
 export default function ScreenF1_5_2() {
+  const navigate = useNavigate();
+  const [qs] = useSearchParams();
+  const orderId = Number(qs.get("order"));
+  const ve = screenPath("F1.5.1") + (orderId ? "?order=" + orderId : "");
+  const { data, error, reload } = useApi(async () => {
+    const b = (await hoaDonApi.banCho()).find((x) => x.orderId === orderId);
+    if (!b || !b.hoaDonTam.length) return { ban: b, hd: [] };
+    return { ban: b, hd: await Promise.all(b.hoaDonTam.map((t) => hoaDonApi.xem(t.id))) };
+  }, [orderId]);
+  const { busy, tb, chay } = useThaoTac();
+  const [soHd, setSoHd] = useState(2);
+  /* chia[dongOrderId] = số lượng ở hóa đơn 2, 3…; phần còn lại thuộc hóa đơn 1 nên tổng luôn khớp (QT-HD-10) */
+  const [chia, setChia] = useState({});
+
+  const dong = {};
+  (data ? data.hd : []).flatMap((h) => h.dong).forEach((d) => {
+    const x = (dong[d.dongOrderId] = dong[d.dongOrderId] || { id: d.dongOrderId, ten: d.ten, donGia: d.donGia, sl: 0 });
+    x.sl += d.soLuong;
+  });
+  const ds = Object.values(dong);
+  const cot = (d) => { const c = chia[d.id] || []; const sau = Array.from({ length: soHd - 1 }, (_, i) => c[i] || 0); return [d.sl - sau.reduce((s, n) => s + n, 0), ...sau]; };
+  const doi = (d, i, them) => {
+    const c = cot(d);
+    if (them > 0 ? c[0] < 1 : c[i] < 1) return;
+    setChia((m) => ({ ...m, [d.id]: c.slice(1).map((n, k) => (k === i - 1 ? n + them : n)) }));
+  };
+  const tong = Array.from({ length: soHd }, (_, i) => ds.reduce((s, d) => s + cot(d)[i] * d.donGia, 0));
+  const du = ds.length > 0 && tong.every((t) => t > 0);
+  const khach = data ? data.hd.find((h) => h.khach) : null;
+
+  const tach = async () => {
+    const t = tong.map((_, i) => ds.filter((d) => cot(d)[i] > 0).map((d) => ({ dongOrderId: d.id, soLuong: cot(d)[i] })));
+    const voucherId = khach && khach.voucher ? { voucherId: khach.voucher.id } : {};
+    if (await chay(() => hoaDonApi.lap(orderId, { ...khachCuaHoaDon(khach), ...voucherId, tach: t }))) navigate(ve);
+  };
+
   return (
     <>
       <header className="ph">
         <div>
-          <div className="breadcrumb">
-            Hóa đơn B05 › <b>Tách hóa đơn</b>
-          </div>
-          <h1 className="mt-2">Tách hóa đơn bàn B05</h1>
-          <p className="ctx">Trường hợp khách B05 xin trả riêng làm 2 hóa đơn. Hôm 14/11 khách B05 trả chung 1.018.000 đ (mẫu 03), không tách</p>
+          <div className="breadcrumb">Hóa đơn {data && data.ban ? data.ban.ban : ""} › <b>Tách hóa đơn</b></div>
+          <h1 className="mt-2">Tách hóa đơn {data && data.ban ? "bàn " + data.ban.ban : ""}</h1>
+          <p className="ctx">Món chưa chia nằm ở hóa đơn 1; bấm + ở hóa đơn khác để chuyển sang.</p>
         </div>
         <div className="acts">
-          <button className="btn btn-secondary btn-sm">
+          {soHd > 2 && <button className="btn btn-text btn-sm" onClick={() => setSoHd((n) => n - 1)}>Bớt hóa đơn</button>}
+          <button className="btn btn-secondary btn-sm" onClick={() => setSoHd((n) => Math.min(6, n + 1))}>
             <Icon name="plus" />
             Thêm hóa đơn
           </button>
         </div>
       </header>
       <div className="content stack-lg">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Món</th>
-                <th className="num">SL tính tiền</th>
-                <th className="num">Thành tiền</th>
-                <th className="num">Hóa đơn 1</th>
-                <th className="num">Hóa đơn 2</th>
-                <th>Kiểm tra</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="b">Lẩu thái hải sản</td>
-                <td className="num">1</td>
-                <td className="num">280.000</td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>1</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>0</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-              <tr>
-                <td className="b">Gà rang muối (nửa con)</td>
-                <td className="num">1</td>
-                <td className="num">180.000</td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>1</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>0</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-              <tr>
-                <td className="b">Nem chua rán</td>
-                <td className="num">2</td>
-                <td className="num">130.000</td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>0</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>2</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-              <tr>
-                <td className="b">Ngô chiên bơ</td>
-                <td className="num">1</td>
-                <td className="num">50.000</td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>0</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>1</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-              <tr>
-                <td className="b">Bia Hà Nội chai 450 ml</td>
-                <td className="num">21</td>
-                <td className="num">378.000</td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>0</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td className="num">
-                  <span className="stepper sm">
-                    <span>−</span>
-                    <b>21</b>
-                    <span>+</span>
-                  </span>
-                </td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-              <tr>
-                <td className="b">Khăn lạnh</td>
-                <td className="num">4</td>
-                <td className="num">12.000</td>
-                <td className="num">0</td>
-                <td className="num">4</td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-              <tr>
-                <td className="b">Đá viên</td>
-                <td className="num">2</td>
-                <td className="num">20.000</td>
-                <td className="num">0</td>
-                <td className="num">2</td>
-                <td>
-                  <Icon name="check" className="success-t" />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p className="hint">
-          Mỗi đơn vị món vào đúng một hóa đơn; tổng số lượng các hóa đơn bằng số lượng tính tiền của order.
-        </p>
-        <div className="grid g2">
-          <div className="card">
-            <div className="card-h">
-              <h3>Hóa đơn 1</h3>
-              <span className="tag s-warning">Tạm</span>
-            </div>
-            <div className="card-b totals">
-              <div className="ln">
-                <span>Tiền món (món ăn 460.000)</span>
-                <span>460.000 đ</span>
-              </div>
-              <div className="ln">
-                <span>KM-11 phân bổ theo món ăn</span>
-                <span>−23.000 đ</span>
-              </div>
-              <div className="ln">
-                <span>Phụ thu</span>
-                <span>0 đ</span>
-              </div>
-              <div className="ln">
-                <span>Nhận phí decor và trừ cọc</span>
-                <span className="muted">Bàn không có decor</span>
-              </div>
-              <div className="ln sum">
-                <span>Tổng phải trả</span>
-                <span>437.000 đ</span>
-              </div>
-            </div>
+        {error && <ThongBao tb={{ ok: false, text: error.message }} onThuLai={reload} />}
+        <ThongBao tb={tb} />
+        {data && !ds.length && (
+          <div className="banner b-warning">
+            <Icon name="info" />
+            <div className="grow">{orderId ? "Chưa có hóa đơn tạm để tách. Lập hóa đơn tạm ở màn Hóa đơn bàn trước." : "Chọn bàn ở màn Hóa đơn bàn rồi bấm Tách hóa đơn."}</div>
+            <Link className="btn btn-secondary btn-sm" to={ve}>Về hóa đơn bàn</Link>
           </div>
-          <div className="card">
-            <div className="card-h">
-              <h3>Hóa đơn 2</h3>
-              <span className="tag s-warning">Tạm</span>
+        )}
+        {ds.length > 0 && (
+          <>
+            <div className="tbl-wrap">
+              <table className="tbl">
+                <thead>
+                  <tr>
+                    <th>Món</th>
+                    <th className="num">SL tính tiền</th>
+                    <th className="num">Thành tiền</th>
+                    {tong.map((_, i) => <th className="num" key={i}>Hóa đơn {i + 1}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ds.map((d) => (
+                    <tr key={d.id}>
+                      <td className="b">{d.ten}</td>
+                      <td className="num">{d.sl}</td>
+                      <td className="num">{so(d.sl * d.donGia)}</td>
+                      {cot(d).map((n, i) => (
+                        <td className="num" key={i}>
+                          {i === 0 ? <b>{n}</b> : (
+                            <span className="stepper sm">
+                              <button type="button" aria-label={`Bớt ${d.ten} ở hóa đơn ${i + 1}`} onClick={() => doi(d, i, -1)}>−</button>
+                              <b>{n}</b>
+                              <button type="button" aria-label={`Thêm ${d.ten} vào hóa đơn ${i + 1}`} onClick={() => doi(d, i, 1)}>+</button>
+                            </span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div className="card-b totals">
-              <div className="ln">
-                <span>Tiền món (món ăn 180.000)</span>
-                <span>590.000 đ</span>
-              </div>
-              <div className="ln">
-                <span>KM-11 phân bổ · nhận phần lẻ làm tròn</span>
-                <span>−9.000 đ</span>
-              </div>
-              <div className="ln">
-                <span>Phụ thu</span>
-                <span>0 đ</span>
-              </div>
-              <div className="ln">
-                <span>Nhận phí decor và trừ cọc</span>
-                <span className="muted">—</span>
-              </div>
-              <div className="ln sum">
-                <span>Tổng phải trả</span>
-                <span>581.000 đ</span>
-              </div>
+            <div className="grid g2">
+              {tong.map((t, i) => (
+                <div className="card" key={i}>
+                  <div className="card-h"><h3>Hóa đơn {i + 1}</h3></div>
+                  <div className="card-b totals">
+                    <div className="ln sum"><span>Tiền món</span><span>{tien(t)}</span></div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
-        <div className="banner b-success">
-          <Icon name="check-circle-2" />
-          <div className="grow">
-            <b>437.000 + 581.000 = 1.018.000 đ</b>, bằng hóa đơn không tách. Điều kiện KM-11 xét trên cả order 1.050.000
-            đ. Order chỉ đóng khi cả hai hóa đơn đã thanh toán.
-          </div>
-        </div>
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          <Link className="btn btn-text" to="/man-hinh/F1-5-1">Hủy tách</Link>
-          <button className="btn btn-primary">
-            <Icon name="split" />
-            Tách thành 2 hóa đơn
-          </button>
-        </div>
+            <p className="hint">
+              Ưu đãi, phụ thu tính lại cho từng hóa đơn khi bấm Tách; điều kiện chương trình vẫn xét trên cả order. Khách đã gắn, phí decor và trừ cọc vào hóa đơn 1.
+              Order chỉ đóng khi mọi hóa đơn đã thanh toán.
+            </p>
+            <div className="row" style={{ justifyContent: "flex-end" }}>
+              <Link className="btn btn-text" to={ve}>Hủy tách</Link>
+              <button className="btn btn-primary" disabled={busy || !du} title={du ? undefined : "Mỗi hóa đơn cần ít nhất một món"} onClick={tach}>
+                <Icon name="split" />
+                Tách thành {soHd} hóa đơn
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

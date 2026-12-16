@@ -22,3 +22,7 @@ export function useSessionVersion() {
     () => version,
   );
 }
+
+/* Người thao tác và ca hiện tại do máy chủ trả khi đăng nhập (sq-phien): { hoTen, ca, chucDanh, phutTuKhoa } */
+export const docPhien = () => { try { return JSON.parse(store.get("sq-phien")); } catch { return null; } };
+export const ghiPhien = (p) => store.set("sq-phien", JSON.stringify(p));

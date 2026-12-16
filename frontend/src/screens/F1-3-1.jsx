@@ -1,176 +1,47 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chon, Chu, Cong, Hop, Nut, Tag, Tai, Trang, Truong, useForm, useLam } from "../shell";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-3-1.html */
-export const meta = { screen: "F1.3.1", time: "11:20" };
+export const meta = { screen: "F1.3.1", api: true };
+const LOAI = ["Món ăn", "Đồ uống", "Khác"].map((x) => [x, x]);
 
 export default function ScreenF1_3_1() {
+  const [sua, setSua] = useState(null);
+  const q = useApi(() => http.get("/thuc-don/nhom-mon"), []);
+  const { lam, busy, tb } = useLam(q.reload);
+  const doi = (ds, i, b) => { const x = ds.map((n) => n.id); [x[i], x[i + b]] = [x[i + b], x[i]]; return lam(() => http.put("/thuc-don/nhom-mon/thu-tu", { thuTu: x.map((id, j) => ({ id, thuTu: j + 1 })) })); };
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Nhóm món</h1>
-          <p className="ctx">Thứ tự nhóm là thứ tự nút lọc trên app gọi món của phục vụ và thực đơn của khách</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-primary">
-            <Icon name="plus" />
-            Thêm nhóm món
-          </button>
-        </div>
-      </header>
-      <div className="content">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th style={{ width: "60px" }}>Thứ tự</th>
-                <th>Nhóm món</th>
-                <th>Loại</th>
-                <th className="num">Số món đang bán</th>
-                <th>Hiện trên app</th>
-                <th>Trạng thái</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="off">
-                <td>
-                  <Icon name="lock" className="ic-sm" />
-                </td>
-                <td className="b">
-                  Bán chạy <span className="tag s-info nodot">Hệ thống</span>
-                </td>
-                <td>Tự lập</td>
-                <td className="num">8</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="sm muted">Lập sau khi chốt báo cáo ngày</td>
-              </tr>
-              <tr>
-                <td>
-                  <Icon name="grip-vertical" /> 1
-                </td>
-                <td className="b">Bia và đồ uống</td>
-                <td>Đồ uống</td>
-                <td className="num">30</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td>
-                  <Icon name="grip-vertical" /> 2
-                </td>
-                <td className="b">Mồi nhậu</td>
-                <td>Món ăn</td>
-                <td className="num">28</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr className="sel">
-                <td>
-                  <Icon name="grip-vertical" /> 3
-                </td>
-                <td>
-                  <input className="input sm" defaultValue="Nướng" />
-                </td>
-                <td>
-                  <div className="select sm">Món ăn</div>
-                </td>
-                <td className="num">18</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-warning">Đang sửa</span>
-                </td>
-                <td className="num">
-                  <button className="btn btn-secondary btn-sm">Lưu</button>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <Icon name="grip-vertical" /> 4
-                </td>
-                <td className="b">Lẩu</td>
-                <td>Món ăn</td>
-                <td className="num">10</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td>
-                  <Icon name="grip-vertical" /> 5
-                </td>
-                <td className="b">Hải sản</td>
-                <td>Món ăn</td>
-                <td className="num">14</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td>
-                  <Icon name="grip-vertical" /> 6
-                </td>
-                <td className="b">Rau – cơm</td>
-                <td>Món ăn</td>
-                <td className="num">10</td>
-                <td>
-                  <span className="toggle on" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="num dots">⋯</td>
-              </tr>
-              <tr>
-                <td>
-                  <Icon name="grip-vertical" /> 7
-                </td>
-                <td className="b">Khác</td>
-                <td>Đồ dùng tại bàn</td>
-                <td className="num">3</td>
-                <td>
-                  <span className="toggle" />
-                </td>
-                <td>
-                  <span className="tag s-success">Đang dùng</span>
-                </td>
-                <td className="sm muted">Khăn lạnh, đá viên… chỉ phục vụ gọi</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="banner mt-4">
-          <Icon name="shield-check" />
-          <div className="grow">
-            Quản lý ca được sửa thứ tự và tên nhóm theo quyết định của chủ quán; mỗi lần sửa ghi người sửa và giờ.
-          </div>
-        </div>
-      </div>
-    </>
+    <Trang tieuDe="Nhóm món" tb={tb} ctx="Thứ tự nhóm là thứ tự nút lọc trên app gọi món của phục vụ và thực đơn của khách" acts={<Nut loai="primary" icon="plus" onClick={() => setSua({})}>Thêm nhóm món</Nut>}>
+      <Tai q={q}>{(d) => {
+        const dung = d.duLieu.filter((n) => n.dangDung), ds = [...dung, ...d.duLieu.filter((n) => !n.dangDung)];
+        return (
+          <>
+            <Bang ds={ds} lop={(n) => (n.dangDung ? "" : "off")} cot={[
+              { t: "Thứ tự", w: 130, r: (n, i) => n.dangDung && <span className="row">{i + 1}<Nut nho loai="text" aria-label={"Đưa " + n.ten + " lên"} disabled={busy || i === 0} onClick={() => doi(dung, i, -1)}>↑</Nut><Nut nho loai="text" aria-label={"Đưa " + n.ten + " xuống"} disabled={busy || i === dung.length - 1} onClick={() => doi(dung, i, 1)}>↓</Nut></span> },
+              { t: "Nhóm món", b: 1, r: (n) => n.ten }, { t: "Loại", r: (n) => n.loai }, { t: "Số món đang bán", num: 1, r: (n) => n.soMonDangBan },
+              { t: "Hiện trên app", r: (n) => <Cong nhan={"Hiện " + n.ten + " trên app"} disabled={busy} gt={n.hienTrenApp} onDoi={(v) => lam(() => http.patch(`/thuc-don/nhom-mon/${n.id}`, { hienTrenApp: v }), v ? "Đã hiện " + n.ten : "Đã ẩn " + n.ten)} /> },
+              { t: "Trạng thái", r: (n) => <Tag>{n.dangDung ? "Đang dùng" : "Ngừng dùng"}</Tag> },
+              { t: "", r: (n) => <><Nut nho loai="text" onClick={() => setSua(n)}>Sửa</Nut><Nut nho loai="text" disabled={busy} onClick={() => lam(() => http.patch(`/thuc-don/nhom-mon/${n.id}`, { dangDung: !n.dangDung }), (n.dangDung ? "Đã ngừng dùng " : "Đã dùng lại ") + n.ten)}>{n.dangDung ? "Ngừng dùng" : "Dùng lại"}</Nut></> },
+            ]} />
+            {d.nhomHeThong.map((n) => <p className="hint" key={n.ten}>Nhóm <b>{n.ten}</b> do hệ thống tự lập ({n.moTa.toLowerCase()}), đang có {n.soMon} món.</p>)}
+          </>
+        );
+      }}</Tai>
+      {sua && <Sua n={sua} lam={lam} busy={busy} onDong={() => setSua(null)} />}
+    </Trang>
+  );
+}
+
+function Sua({ n, lam, busy, onDong }) {
+  const moi = !n.id;
+  const [f, dat] = useForm({ ma: "", ten: n.ten || "", loai: n.loai || "Món ăn" });
+  return (
+    <Hop tieuDe={moi ? "Thêm nhóm món" : "Sửa nhóm " + n.ten} busy={busy} khoa={!f.ten.trim() || (moi && !f.ma.trim())} onDong={onDong}
+      onOk={() => lam(() => (moi ? http.post("/thuc-don/nhom-mon", { ma: f.ma.trim(), ten: f.ten.trim(), loai: f.loai }) : http.patch(`/thuc-don/nhom-mon/${n.id}`, { ten: f.ten.trim(), loai: f.loai })), "Đã lưu nhóm " + f.ten)}>
+      {moi && <Truong nhan="Mã nhóm" bb><Chu gt={f.ma} onDoi={(v) => dat("ma")(v.toUpperCase())} placeholder="HAISAN" autoFocus /></Truong>}
+      <Truong nhan="Tên nhóm" bb><Chu gt={f.ten} onDoi={dat("ten")} /></Truong>
+      <Truong nhan="Loại"><Chon gt={f.loai} onDoi={dat("loai")} ds={LOAI} /></Truong>
+    </Hop>
   );
 }

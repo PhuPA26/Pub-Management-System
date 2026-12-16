@@ -150,6 +150,16 @@ def dat_ban(body: DatBanOnline, conn=Depends(ket_noi), kid: int | None = Depends
     return chi_tiet(conn, dv.dat_ban_online(conn, kid, body.model_dump()))
 
 
+class TraCuuDatBan(MoHinh):
+    sdt: str
+
+
+@router.post("/app-khach/dat-ban/tra-cuu")
+def tra_cuu_dat_ban(body: TraCuuDatBan, conn=Depends(ket_noi)):
+    """Khách không có tài khoản tra cứu bằng số điện thoại (QT-KQ-07); không trả tên, ghi chú."""
+    return dv.tra_cuu_dat_ban(conn, body.sdt)
+
+
 @router.get("/app-khach/dat-ban")
 def dat_ban_cua_toi(conn=Depends(ket_noi), kid: int = Depends(khach_goi)):
     return dv.dat_ban_cua_toi(conn, kid)
@@ -161,6 +171,12 @@ def huy_dat_ban(dat_id: int, body: HuyOnline | None = None, conn=Depends(ket_noi
     kq = dv.huy_dat_ban_online(conn, kid, dat_id, body.sdt, body.ma_otp)
     from app.ban.dich_vu_dat_ban import chi_tiet
     return {**chi_tiet(conn, dat_id), "xuLyCoc": kq["coc"]}
+
+
+@router.get("/app-khach/thuc-don")
+def thuc_don_cong_khai(conn=Depends(ket_noi)):
+    """Trang thực đơn công khai: món đang bán và tạm hết, danh sách bán chạy hiện hành."""
+    return dv.thuc_don_khach(conn)
 
 
 # --------------------------------------------------------------------------- F1.8.5 gọi món QR
@@ -232,11 +248,18 @@ def tra_cuu_nhanh(ma_thanh_vien: str | None = Query(None, alias="maThanhVien"), 
             if cach == "QR" else []}
 
 
+def _che_sdt(ng: NguoiGoi, k: dict) -> dict:
+    """NFR-10: trừ chủ quán, nhân viên chỉ thấy số điện thoại đã che một phần."""
+    if "CHU_QUAN" in ng.vai_tro or not k.get("sdt"):
+        return k
+    return {**k, "sdt": k["sdt"][:4] + "***" + k["sdt"][-3:]}
+
+
 @router.get("/khach-hang")
 def ds_khach(tu_khoa: str | None = Query(None, alias="tuKhoa"), hang_id: int | None = Query(None, alias="hangId"),
              lau_chua_quay_lai: int | None = Query(None, alias="lauChuaQuayLaiNgay"), trang: int = 1,
-             so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(XEM_KHACH)):
-    return danh_sach(dv.tim_khach(conn, tu_khoa, hang_id, lau_chua_quay_lai), trang, so_dong)
+             so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_KHACH)):
+    return danh_sach([_che_sdt(ng, k) for k in dv.tim_khach(conn, tu_khoa, hang_id, lau_chua_quay_lai)], trang, so_dong)
 
 
 @router.get("/khach-hang/bao-cao")
@@ -246,8 +269,8 @@ def bao_cao(tu_ngay: str = Query(alias="tuNgay", pattern=NGAY), den_ngay: str = 
 
 
 @router.get("/khach-hang/{kid}")
-def xem_khach(kid: int, conn=Depends(ket_noi), _=Depends(XEM_KHACH)):
-    return dv.ho_so(conn, kid)
+def xem_khach(kid: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_KHACH)):
+    return _che_sdt(ng, dv.ho_so(conn, kid))
 
 
 @router.post("/khach-hang/{kid}/khoa")
@@ -376,7 +399,11 @@ def sua_dot(id_: int, body: DotPhat, conn=Depends(ket_noi), ng: NguoiGoi = Depen
     return dv.dot_phat(conn, dv.ghi_dot_phat(conn, ng, id_, body.model_dump(exclude_unset=True)))[0]
 
 
+class PhatDot(MoHinh):
+    khach_ids: list[int] | None = None
+
+
 @router.post("/dot-phat/{id_}/phat")
-def phat(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
-    dv.phat_dot(conn, ng, id_)
+def phat(id_: int, body: PhatDot | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
+    dv.phat_dot(conn, ng, id_, body.khach_ids if body else None)
     return dv.dot_phat(conn, id_)[0]

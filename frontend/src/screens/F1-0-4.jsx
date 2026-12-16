@@ -1,161 +1,73 @@
-import { Icon } from "../shell";
+import { useState } from "react";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chon, Chu, DanhSach, Hop, Nhac, Nut, SoLuong, Tai, The, Tich, Trang, Truong, useForm, useLam } from "../shell";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-0-4.html */
-export const meta = { screen: "F1.0.4", time: "10:40" };
+export const meta = { screen: "F1.0.4", api: true };
+const gioHien = (c) => `${c.gioBatDau}–${c.gioKetThuc === "00:00" ? "24:00" : c.gioKetThuc}`;
 
 export default function ScreenF1_0_4() {
+  const [chon, setChon] = useState(null);
+  const [them, setThem] = useState(false);
+  const q = useApi(async () => { const [ca, viTri] = await Promise.all([http.get("/quan-tri/ca-lam-viec"), http.get("/nhan-vien/vi-tri")]); return { ca, viTri }; }, []);
+  const { lam, busy, tb } = useLam(q.reload);
   return (
-    <>
-      <header className="ph">
-        <div>
-          <h1>Ca làm việc và định biên</h1>
-          <p className="ctx">Ca dùng cho lịch ca tuần, chấm công và kiểm tra quyền thao tác theo ca</p>
-        </div>
-        <div className="acts">
-          <button className="btn btn-secondary">
-            <Icon name="plus" />
-            Thêm ca
-          </button>
-        </div>
-      </header>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="list-h">Ca làm việc</div>
-            <div className="li">
-              <div className="t1">
-                Ca A <span className="muted sm">10:00–16:00</span>
-              </div>
-              <div className="t2">Ca ngày</div>
-            </div>
-            <div className="li on">
-              <div className="t1">
-                Ca B <span className="muted sm">16:00–24:00</span>
-              </div>
-              <div className="t2">Ca chính, cao điểm 18:00–21:30</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                Ca kho <span className="muted sm">07:00–15:00</span>
-              </div>
-              <div className="t2">Thủ kho nhận hàng</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                Ca bếp trưởng <span className="muted sm">14:00–23:30</span>
-              </div>
-              <div className="t2">Bếp trưởng</div>
-            </div>
+    <Trang tieuDe="Ca làm việc và định biên" tb={tb} ctx="Ca dùng cho lịch ca tuần, chấm công và kiểm tra quyền thao tác theo ca" acts={<Nut icon="plus" onClick={() => setThem(true)}>Thêm ca</Nut>}>
+      <Tai q={q}>{(d) => {
+        const c = d.ca.find((x) => x.id === chon) || d.ca.find((x) => x.ma === "B") || d.ca[0];
+        return (
+          <div className="split">
+            <DanhSach tieuDe="Ca làm việc" chon={c.id} onChon={setChon} ds={d.ca.map((x) => ({ k: x.id, t1: x.ten, tag: <span className="muted sm">{gioHien(x)}</span>, t2: x.viTri ? "Riêng cho " + x.viTri.ten.toLowerCase() : x.coDsDongQuan ? "Ca đóng quán" : "Ca chung" }))} />
+            <Ca key={c.id} c={c} viTri={d.viTri} lam={lam} busy={busy} />
+            {them && <ThemCa viTri={d.viTri} lam={lam} busy={busy} onDong={() => setThem(false)} onXong={setChon} />}
           </div>
-          <div className="card">
-            <div className="card-h">
-              <h2>Ca B</h2>
-              <span className="tag s-success">Đang dùng</span>
-            </div>
-            <div className="card-b">
-              <div className="form-grid">
-                <div className="field c4">
-                  <label>
-                    Tên ca <span className="req">*</span>
-                  </label>
-                  <input className="input" defaultValue="Ca B" />
-                </div>
-                <div className="field c4">
-                  <label>
-                    Giờ bắt đầu <span className="req">*</span>
-                  </label>
-                  <div className="select">16:00</div>
-                </div>
-                <div className="field c4">
-                  <label>
-                    Giờ kết thúc <span className="req">*</span>
-                  </label>
-                  <div className="select">24:00</div>
-                </div>
-              </div>
-              <div className="row between mt-6">
-                <div className="fs" style={{ margin: "0" }}>
-                  <div className="fs-t">Định biên tối thiểu theo vị trí</div>
-                </div>
-                <div className="seg">
-                  <span className="on">Thứ Hai – Thứ Năm</span>
-                  <span>Thứ Sáu – Chủ nhật</span>
-                  <span>Ngày lễ</span>
-                </div>
-              </div>
-              <div className="tbl-wrap mt-3">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>Vị trí</th>
-                      <th className="num">Thứ Hai – Thứ Năm</th>
-                      <th className="num">Thứ Sáu – Chủ nhật</th>
-                      <th>Ghi chú</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="b">Quản lý ca</td>
-                      <td className="num">1</td>
-                      <td className="num">1</td>
-                      <td className="sm muted" />
-                    </tr>
-                    <tr>
-                      <td className="b">Thu ngân</td>
-                      <td className="num">2</td>
-                      <td className="num">2</td>
-                      <td className="sm muted">Một phụ trách bàn, một thanh toán</td>
-                    </tr>
-                    <tr className="sel">
-                      <td className="b">Phục vụ</td>
-                      <td className="num">
-                        <input className="input sm num" style={{ width: "70px", marginLeft: "auto" }} defaultValue="5" />
-                      </td>
-                      <td className="num">
-                        <input className="input sm num" style={{ width: "70px", marginLeft: "auto" }} defaultValue="7" />
-                      </td>
-                      <td className="sm muted">Chỗ thiếu bù bằng phục vụ bán thời gian</td>
-                    </tr>
-                    <tr>
-                      <td className="b">Phụ bếp</td>
-                      <td className="num">2</td>
-                      <td className="num">2</td>
-                      <td />
-                    </tr>
-                    <tr>
-                      <td className="b">Pha chế</td>
-                      <td className="num">1</td>
-                      <td className="num">1</td>
-                      <td />
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="fs mt-6">
-                <div className="fs-t">Đóng quán</div>
-              </div>
-              <div className="form-grid">
-                <div className="field c6">
-                  <label>Ca có danh sách đóng quán</label>
-                  <div className="row">
-                    <span className="toggle on" />
-                    <span className="sm">Có – quản lý ca B lập trên màn Danh sách đóng quán</span>
-                  </div>
-                </div>
-                <div className="field c6">
-                  <label>Giờ khóa quyền tạm</label>
-                  <input className="input" defaultValue="02:00" />
-                  <span className="hint">Lấy từ Tham số hệ thống.</span>
-                </div>
-              </div>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-text">Hủy thay đổi</button>
-              <button className="btn btn-primary">Lưu ca</button>
-            </div>
-          </div>
-        </div>
+        );
+      }}</Tai>
+    </Trang>
+  );
+}
+
+function Ca({ c, viTri, lam, busy }) {
+  const [f, dat] = useForm({ ten: c.ten, gioBatDau: c.gioBatDau, gioKetThuc: c.gioKetThuc, coDsDongQuan: c.coDsDongQuan });
+  const [db, setDb] = useState(() => Object.fromEntries(c.dinhBien.map((x) => [x.viTriId + x.loaiNgay, x.soToiThieu])));
+  const cu = Object.fromEntries(c.dinhBien.map((x) => [x.viTriId + x.loaiNgay, x.soToiThieu]));
+  const dongVt = viTri.filter((v) => (c.viTri ? v.id === c.viTri.id : v.ma !== "CHU_QUAN"));
+  const luu = () => lam(async () => {
+    const d = {};
+    ["ten", "gioBatDau", "gioKetThuc", "coDsDongQuan"].forEach((k) => { if (f[k] !== c[k]) d[k] = f[k]; });
+    if (Object.keys(d).length) await http.patch(`/quan-tri/ca-lam-viec/${c.id}`, d);
+    const dong = dongVt.flatMap((v) => ["Thường", "Cuối tuần"].filter((l) => db[v.id + l] != null && db[v.id + l] !== cu[v.id + l]).map((l) => ({ caLamViecId: c.id, viTriId: v.id, loaiNgay: l, soToiThieu: db[v.id + l] })));
+    if (dong.length) await http.put("/quan-tri/dinh-bien", { dong });
+    return true;
+  }, "Đã lưu " + c.ten);
+  const o = (l) => ({ t: l === "Thường" ? "Thứ Hai – Thứ Năm" : "Thứ Sáu – Chủ nhật", num: 1, r: (v) => <SoLuong nho rong={70} aria-label={`${v.ten}, ${l}`} gt={db[v.id + l]} onDoi={(n) => setDb((s) => ({ ...s, [v.id + l]: n }))} /> });
+  return (
+    <The tieuDe={c.ten} phu={gioHien(c)} chan={<><span className="grow" /><Nut loai="primary" disabled={busy || !f.ten.trim()} onClick={luu}>Lưu ca</Nut></>}>
+      <div className="form-grid">
+        <Truong nhan="Tên ca" bb c={4}><Chu gt={f.ten} onDoi={dat("ten")} /></Truong>
+        <Truong nhan="Giờ bắt đầu" bb c={4}><Chu type="time" gt={f.gioBatDau} onDoi={dat("gioBatDau")} /></Truong>
+        <Truong nhan="Giờ kết thúc" bb c={4} goi="00:00 là nửa đêm"><Chu type="time" gt={f.gioKetThuc} onDoi={dat("gioKetThuc")} /></Truong>
       </div>
-    </>
+      {c.daCoLich && <div className="mt-3"><Nhac>Ca đã có trong lịch. Đổi giờ ca chỉ áp dụng cho lịch lập sau; máy chủ từ chối nếu ảnh hưởng lịch đã công bố.</Nhac></div>}
+      <div className="fs mt-6"><div className="fs-t">Định biên tối thiểu theo vị trí</div></div>
+      <Bang ds={dongVt} cot={[{ t: "Vị trí", b: 1, r: (v) => v.ten }, o("Thường"), o("Cuối tuần")]} />
+      <div className="mt-4"><Tich gt={f.coDsDongQuan} onDoi={dat("coDsDongQuan")}>Ca có danh sách đóng quán do quản lý ca lập</Tich></div>
+    </The>
+  );
+}
+
+function ThemCa({ viTri, lam, busy, onDong, onXong }) {
+  const [f, dat] = useForm({ ma: "", ten: "", gioBatDau: "10:00", gioKetThuc: "16:00", viTriId: null, coDsDongQuan: false });
+  return (
+    <Hop tieuDe="Thêm ca" busy={busy} onDong={onDong} khoa={!f.ma.trim() || !f.ten.trim()} onOk={async () => { const r = await lam(() => http.post("/quan-tri/ca-lam-viec", f), "Đã thêm ca"); if (r) onXong(r.id); return r; }}>
+      <div className="form-grid">
+        <Truong nhan="Mã ca" bb c={6}><Chu gt={f.ma} onDoi={(v) => dat("ma")(v.toUpperCase())} placeholder="C" /></Truong>
+        <Truong nhan="Tên ca" bb c={6}><Chu gt={f.ten} onDoi={dat("ten")} placeholder="Ca C" /></Truong>
+        <Truong nhan="Giờ bắt đầu" bb c={6}><Chu type="time" gt={f.gioBatDau} onDoi={dat("gioBatDau")} /></Truong>
+        <Truong nhan="Giờ kết thúc" bb c={6}><Chu type="time" gt={f.gioKetThuc} onDoi={dat("gioKetThuc")} /></Truong>
+      </div>
+      <Truong nhan="Riêng cho vị trí" goi="Bỏ trống nếu là ca chung"><Chon gt={f.viTriId} onDoi={dat("viTriId")} trong="Ca chung" ds={viTri.map((v) => [v.id, v.ten])} /></Truong>
+      <Tich gt={f.coDsDongQuan} onDoi={dat("coDsDongQuan")}>Có danh sách đóng quán</Tich>
+    </Hop>
   );
 }

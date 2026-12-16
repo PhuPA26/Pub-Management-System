@@ -1,274 +1,299 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { goiMonApi, hoaDonApi, khachCuaHoaDon } from "../api/services";
+import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
-import { Icon, useScreen } from "../shell";
+import { CtxLine, Icon } from "../shell";
+import { ThongBao, useThaoTac } from "../shell/HopThoai";
+import { docSo, gio, inHoaDon, so, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-1.html.
-   Từ hóa đơn bàn: tách hóa đơn (F1.5.2), thanh toán (F1.5.3); đề nghị giảm giá ngoài chương trình
-   gửi sang hàng đợi duyệt của quản lý ca / chủ quán (F1.5.4, QT-HD-02). */
-export const meta = { screen: "F1.5.1", time: "21:48" };
+/* /man-hinh/F1-5-1?order=<id>. Từ hóa đơn bàn: tách (F1.5.2), thanh toán (F1.5.3); đề nghị giảm giá ngoài
+   chương trình gửi sang hàng đợi duyệt của quản lý ca hoặc chủ quán (F1.5.4, QT-HD-02). */
+export const meta = { screen: "F1.5.1", time: "21:48", api: true };
+
+const NHOM_LY_DO = ["Món lỗi", "Phục vụ chậm", "Sự cố", "Khác"];
 
 export default function ScreenF1_5_1() {
-  const { time } = useScreen();
+  const navigate = useNavigate();
+  const [qs, setQs] = useSearchParams();
+  const dsBan = useRef(null);
+  const ds = useApi(() => hoaDonApi.banCho(), [], 10);
+  const cho = ds.data || [];
+  const orderId = Number(qs.get("order")) || (cho[0] && cho[0].orderId);
+  const b = cho.find((x) => x.orderId === orderId);
+  const chonBan = (id) => { setQs({ order: id }, { replace: true }); };
+
+  /* Hóa đơn tạm của order; có nhiều hơn một khi đã tách */
+  const tamIds = b ? b.hoaDonTam.map((t) => t.id).join(",") : "";
+  const hds = useApi(() => Promise.all(tamIds ? tamIds.split(",").map((id) => hoaDonApi.xem(id)) : []), [tamIds]);
+  const [hdChon, setHdChon] = useState(null);
+  const hoaDon = (hds.data || []).filter((x) => x.orderId === orderId && x.trangThai === "Tạm");
+  const h = hoaDon.find((x) => x.id === hdChon) || hoaDon[0] || null;
+  const od = useApi(() => (orderId ? goiMonApi.order(orderId) : Promise.resolve(null)), [orderId, b && b.tamTinh]);
+  const o = od.data && od.data.id === orderId ? od.data : null;
+  const ud = useApi(() => (h ? hoaDonApi.uuDai(h.id) : Promise.resolve(null)), [h && h.id]);
+
+  const { busy, tb, setTb, chay } = useThaoTac();
+  const [khach, setKhach] = useState("");
   const [moDeNghi, setMoDeNghi] = useState(false);
   const [soTien, setSoTien] = useState("");
+  const [nhom, setNhom] = useState(NHOM_LY_DO[0]);
   const [lyDo, setLyDo] = useState("");
-  const [daGui, setDaGui] = useState(null);
-  const tien = Number(soTien.replace(/\D/g, "")) || 0;
-  const tyLe = tien / 1018000;
-  const hopLe = tien > 0 && tien < 1018000 && lyDo.trim();
-  /* Phím tắt (CN-57): F2 chuyển tới danh sách bàn chờ thanh toán, F9 mở màn thanh toán nếu không bị khóa */
-  const navigate = useNavigate();
-  const dsBan = useRef(null);
-  const khoaTT = !!daGui;
+  useEffect(() => { setTb(null); setKhach(""); setMoDeNghi(false); setSoTien(""); setLyDo(""); setHdChon(null); }, [orderId, setTb]);
+
+  const lam = async (fn, xong) => { const r = await chay(fn, xong); ds.reload(); hds.reload(); return r; };
+  const lap = (d, xong) => lam(() => hoaDonApi.lap(orderId, d), xong);
+
+  const deNghi = b ? b.deNghiGiam : null;
+  const choDuyet = !!deNghi && deNghi.trangThai === "Chờ duyệt";
+  const thanhToanDuoc = !!h && !choDuyet;
+  const daTach = hoaDon.length > 1;
+  const qrCho = o ? o.dong.filter((d) => d.trangThai === "Chờ xác nhận").length : 0;
+  const tienGiam = docSo(soTien);
+  const tyLe = b && b.tamTinh ? tienGiam / b.tamTinh : 0;
+
+  const moThanhToan = () => navigate(`${screenPath("F1.5.3")}?hd=${h.id}`);
+  const ganKhach = () => {
+    const v = khach.trim();
+    lap(/^0\d{9}$/.test(v) ? { sdt: v } : { maThanhVien: v }, "Đã gắn tài khoản khách.");
+  };
+  const taoNhanh = () => lam(async () => {
+    const sdt = khach.trim();
+    await hoaDonApi.taoKhachNhanh(sdt);
+    await hoaDonApi.lap(orderId, { sdt });
+  }, "Đã tạo tài khoản và gắn vào hóa đơn.");
+  const inTam = async () => { const r = await chay(() => hoaDonApi.in(h.id)); if (r) inHoaDon(r); };
+
+  /* Phím tắt (CN-57): F2 chuyển tới danh sách bàn, F9 mở màn thanh toán nếu không bị khóa */
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "F2") { e.preventDefault(); dsBan.current && dsBan.current.focus(); }
-      if (e.key === "F9" && !khoaTT) { e.preventDefault(); navigate(screenPath("F1.5.3")); }
+      if (e.key === "F9" && thanhToanDuoc) { e.preventDefault(); moThanhToan(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [khoaTT, navigate]);
+  });
+
+  const dong = h ? h.dong : o ? o.dong.filter((d) => d.soLuongTinh > 0).map((d) => ({ id: d.id, ten: d.ten, soLuong: d.soLuongTinh, donGia: d.gia, thanhTien: d.thanhTien, dongOrderId: d.id })) : [];
+  const goc = (id) => o && o.dong.find((d) => d.id === id);
+
   return (
     <>
       <header className="ph">
         <div>
-          <div className="breadcrumb">
-            Hóa đơn › <b>HD-20261114-0047</b>
-          </div>
-          <h1 className="mt-2">Hóa đơn bàn B05</h1>
-          <p className="ctx">Order OD-20261114-031 · 4 khách · vào 18:42 · phục vụ Trần Văn Nam</p>
+          <div className="breadcrumb">Hóa đơn › <b>{h ? h.soHoaDon : "chưa lập"}</b></div>
+          <h1 className="mt-2">{b ? `Hóa đơn bàn ${b.ban}` : "Hóa đơn bàn"}</h1>
+          <p className="ctx">{b ? `Order ${b.soOrder} · ${b.soKhach} khách · vào ${gio(b.gioVao)}` : <CtxLine />}</p>
         </div>
         <div className="acts">
-          <span className="tag s-warning">Tạm</span>
+          {h && <span className="tag s-warning">Tạm</span>}
           <span className="sm muted">F2 tìm bàn · F9 thanh toán</span>
         </div>
       </header>
-      <div className="content">
-        <div className="split-3">
-          <div className="list" ref={dsBan} tabIndex={-1} aria-label="Bàn chờ thanh toán">
-            <div className="list-h">Bàn chờ thanh toán</div>
-            <div className="li on">
-              <div className="t1">
-                B05 <span className="tag s-warning">Chờ thanh toán</span>
-              </div>
-              <div className="t2">4 khách · 1.050.000 đ</div>
+      <div className="content stack">
+        {ds.error && <ThongBao tb={{ ok: false, text: "Không tải được bàn: " + ds.error.message }} onThuLai={ds.reload} />}
+        <ThongBao tb={tb} />
+        {ds.data && !cho.length && <div className="card"><div className="card-b"><p className="muted">Không có bàn nào đang phục vụ hoặc chờ thanh toán.</p></div></div>}
+        {ds.data && cho.length > 0 && (
+          <div className="split-3">
+            <div className="list" ref={dsBan} tabIndex={-1} aria-label="Bàn đang mở">
+              <div className="list-h">Bàn đang mở</div>
+              {cho.map((x) => (
+                <div className={"li" + (x.orderId === orderId ? " on" : "")} key={x.orderId} style={{ cursor: "pointer" }} onClick={() => chonBan(x.orderId)}>
+                  <div className="t1">{x.ban} <span className={"tag " + (x.trangThaiBan === "Chờ thanh toán" ? "s-warning" : "s-brand")}>{x.trangThaiBan}</span></div>
+                  <div className="t2">{x.soKhach} khách · {tien(x.tamTinh)}</div>
+                </div>
+              ))}
             </div>
-            <div className="li">
-              <div className="t1">
-                S03 <span className="tag s-warning">Chờ thanh toán</span>
-              </div>
-              <div className="t2">6 khách · 1.420.000 đ</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                B12 <span className="tag s-warning">Chờ thanh toán</span>
-              </div>
-              <div className="t2">2 khách · 236.000 đ</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                P01 <span className="tag s-warning">Chờ thanh toán</span>
-              </div>
-              <div className="t2">10 khách · phòng VIP · 3.000.000 đ</div>
-            </div>
+            {!b ? <div className="card"><div className="card-b"><p className="muted">Order này đã đóng. Chọn bàn khác ở danh sách.</p></div></div> : (
+              <>
+                <div className="card">
+                  <div className="card-b">
+                    {daTach && (
+                      <div className="chips" style={{ marginBottom: 12 }}>
+                        {hoaDon.map((x) => (
+                          <button type="button" key={x.id} className={"chip" + (x.id === h.id ? " on" : "")} onClick={() => setHdChon(x.id)}>{x.soHoaDon.slice(-4)} <span className="n">{tien(x.tongPhaiTra)}</span></button>
+                        ))}
+                      </div>
+                    )}
+                    <div className="tbl-wrap">
+                      <table className="tbl compact">
+                        <thead>
+                          <tr><th>Món</th><th className="num">SL</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th></tr>
+                        </thead>
+                        <tbody>
+                          {dong.map((d) => {
+                            const g = goc(d.dongOrderId);
+                            return (
+                              <tr key={d.id}>
+                                <td>{d.ten}{g && g.soLuongTraLai ? <span className="sub">gọi {g.soLuongGoi}, trả lại {g.soLuongTraLai}</span> : null}</td>
+                                <td className="num">{d.soLuong}</td>
+                                <td className="num">{so(d.donGia)}</td>
+                                <td className="num">{so(d.thanhTien)}</td>
+                              </tr>
+                            );
+                          })}
+                          {o && !dong.length && <tr><td colSpan={4} className="muted">Order chưa có món tính tiền.</td></tr>}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="hint mt-2">Dòng lấy từ order, không thêm bớt món ở đây. Món đã hủy không tính.</p>
+                    {h ? (
+                      <div className="totals mt-4">
+                        <div className="ln"><span>Tiền món</span><span>{tien(h.tamTinh)}</span></div>
+                        <div className="ln">
+                          <span>Ưu đãi{h.voucher ? ` · voucher ${h.voucher.ma}` : h.chuongTrinh ? ` · ${h.chuongTrinh.ma} ${h.chuongTrinh.ten}` : ""}</span>
+                          <span>{h.tienGiamUuDai ? "−" : ""}{tien(h.tienGiamUuDai)}</span>
+                        </div>
+                        {h.tienGiamNgoaiCt > 0 && <div className="ln"><span>Giảm giá ngoài chương trình</span><span>−{tien(h.tienGiamNgoaiCt)}</span></div>}
+                        <div className="ln"><span>Phụ thu (phòng riêng, ngày lễ)</span><span>{tien(h.phuThuPhongRieng + h.phuThuNgayLe)}</span></div>
+                        <div className="ln">
+                          <span>Phí decor · trừ cọc</span>
+                          {h.phiDecor ? <span>{tien(h.phiDecor)} · −{tien(h.truCoc)}</span> : <span className="muted">Không có</span>}
+                        </div>
+                        <div className="ln big"><span>Tổng phải trả</span><span>{tien(h.tongPhaiTra)}</span></div>
+                        <div className="ln muted cap"><span>Giá đã gồm thuế</span><span /></div>
+                      </div>
+                    ) : (
+                      <div className="totals mt-4"><div className="ln big"><span>Tạm tính</span><span>{tien(b.tamTinh)}</span></div></div>
+                    )}
+                  </div>
+                </div>
+                <div className="stack">
+                  {!h ? (
+                    <div className="card">
+                      <div className="card-b stack">
+                        <p className="sm muted">Lập hóa đơn tạm để áp ưu đãi, gắn khách, in và thanh toán. Khách gọi thêm món thì hóa đơn tạm tự hủy, lập lại sau.</p>
+                        {qrCho > 0 && <ThongBao tb={{ ok: false, text: `Còn ${qrCho} món gọi qua QR chờ phục vụ xác nhận nên chưa lập được hóa đơn.` }} />}
+                        <button className="btn btn-primary btn-block btn-lg" disabled={busy || hds.loading || !b.tamTinh || qrCho > 0} onClick={() => lap({})}>
+                          <Icon name="receipt" />
+                          Lập hóa đơn tạm
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="card">
+                        <div className="card-b stack">
+                          <h3>Tài khoản khách</h3>
+                          {h.khach ? (
+                            <div className="row between">
+                              <div>
+                                <b>{h.khach.hoTen || h.khach.maThanhVien}</b>
+                                <div className="sm muted">{h.khach.hang} · {so(h.khach.diemHienCo)} điểm · gắn bằng {h.khach.cachGan}</div>
+                              </div>
+                              {!daTach && <button className="btn btn-text btn-sm" disabled={busy} onClick={() => lap({}, "Đã bỏ tài khoản khách.")}>Bỏ gắn</button>}
+                            </div>
+                          ) : daTach ? <p className="sm muted">Gắn khách trước khi tách hóa đơn.</p> : (
+                            <>
+                              <div className="row">
+                                <input className="input grow" placeholder="Số điện thoại hoặc quét mã TV-…" aria-label="Số điện thoại hoặc mã thành viên" value={khach} onChange={(e) => setKhach(e.target.value)}
+                                  onKeyDown={(e) => { if (e.key === "Enter" && khach.trim()) ganKhach(); }} />
+                                <button className="btn btn-secondary" disabled={busy || !khach.trim()} onClick={ganKhach}>Gắn</button>
+                              </div>
+                              <p className="sm muted">Gắn để khách tích điểm. Muốn dùng voucher phải quét mã thành viên.</p>
+                              <button className="btn btn-text btn-sm" style={{ alignSelf: "flex-start" }} disabled={busy || !/^0\d{9}$/.test(khach.trim())} onClick={taoNhanh}>
+                                <Icon name="user-plus" />
+                                Tạo nhanh tài khoản bằng số điện thoại
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="card">
+                        <div className="card-b stack">
+                          <h3>Ưu đãi · chỉ 1 ưu đãi</h3>
+                          <div className="checklist">
+                            <div className="ci">
+                              <span className={"radio" + (h.voucher ? "" : " on")} />
+                              <span className="grow">
+                                <b>{h.chuongTrinh ? `${h.chuongTrinh.ma} · −${tien(h.tienGiamUuDai)}` : h.voucher ? "Chương trình giảm giá" : "Không có chương trình đủ điều kiện"}</b>
+                                {h.chuongTrinh && <><br /><span className="cap muted">Tự áp · có lợi nhất cho khách</span></>}
+                              </span>
+                              {h.voucher && !daTach && <button className="btn btn-text btn-sm" disabled={busy} onClick={() => lap(khachCuaHoaDon(h))}>Bỏ voucher</button>}
+                            </div>
+                            {h.voucher && <div className="ci"><span className="radio on" /><b className="grow">Voucher {h.voucher.ma} · −{tien(h.tienGiamUuDai)}</b></div>}
+                            {ud.data && !h.voucher && ud.data.voucher.map((v) => (
+                              <div className="ci" key={v.id}>
+                                <span className="radio" />
+                                <span className="grow">
+                                  <b>Voucher {v.loaiGiam === "%" ? `${v.mucGiam}%` : tien(v.mucGiam)}</b>
+                                  <br />
+                                  <span className="cap muted">hóa đơn từ {tien(v.hoaDonToiThieu)} · hạn {v.hanDung.slice(0, 10).split("-").reverse().join("/")}</span>
+                                </span>
+                                <button className="btn btn-text btn-sm" disabled={busy || daTach || ud.data.chiDungVoucherKhiQuetQr}
+                                  title={ud.data.chiDungVoucherKhiQuetQr ? "Cần quét mã thành viên của khách" : undefined}
+                                  onClick={async () => {
+                                    const r = await lap({ ...khachCuaHoaDon(h), voucherId: v.id });
+                                    if (r) setTb(r[0].voucher ? { ok: true, text: "Đã áp voucher." } : { ok: false, text: "Giữ chương trình vì có lợi hơn cho khách, hoặc hóa đơn chưa đủ mức của voucher." });
+                                  }}>Dùng</button>
+                              </div>
+                            ))}
+                            {!h.khach && <div className="ci" style={{ opacity: ".5" }}><span className="radio" /><span className="grow"><b>Voucher của khách</b><br /><span className="cap muted">Cần gắn tài khoản</span></span></div>}
+                          </div>
+                          {deNghi && deNghi.trangThai === "Từ chối" && <ThongBao tb={{ ok: false, text: `Đề nghị giảm ${tien(deNghi.soTienGiam)} bị từ chối: ${deNghi.lyDoTuChoi}` }} />}
+                          {choDuyet ? (
+                            <div className="banner b-info">
+                              <Icon name="hourglass" />
+                              <div className="grow">
+                                Đã gửi đề nghị giảm {tien(deNghi.soTienGiam)} lúc {gio(deNghi.thoiDiem)}, chờ {deNghi.capDuyet.toLowerCase()} duyệt. Thanh toán sau khi có kết quả.
+                              </div>
+                            </div>
+                          ) : deNghi && deNghi.trangThai === "Đã duyệt" ? null : moDeNghi ? (
+                            <div className="stack">
+                              <div className="field">
+                                <label htmlFor="dn-tien">Số tiền giảm <span className="req">*</span></label>
+                                <input id="dn-tien" className="input" inputMode="numeric" value={soTien} onChange={(e) => setSoTien(docSo(e.target.value) ? so(docSo(e.target.value)) : "")} placeholder="Ví dụ: 50.000" />
+                                {tienGiam > 0 && <span className="hint">{(Math.round(tyLe * 1000) / 10).toLocaleString("vi-VN")}% tạm tính · {tyLe > 0.2 ? "trên 20% nên chủ quán duyệt" : "đến 20% nên quản lý ca duyệt"}</span>}
+                              </div>
+                              <div className="field">
+                                <label htmlFor="dn-nhom">Nhóm lý do</label>
+                                <select id="dn-nhom" className="input" value={nhom} onChange={(e) => setNhom(e.target.value)}>{NHOM_LY_DO.map((n) => <option key={n}>{n}</option>)}</select>
+                              </div>
+                              <div className="field">
+                                <label htmlFor="dn-lydo">Lý do <span className="req">*</span></label>
+                                <textarea id="dn-lydo" className="textarea" rows={2} value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="Ví dụ: món ra trễ, khách phàn nàn" />
+                              </div>
+                              <div className="row" style={{ justifyContent: "flex-end" }}>
+                                <button className="btn btn-text btn-sm" onClick={() => setMoDeNghi(false)}>Hủy</button>
+                                <button className="btn btn-primary btn-sm" disabled={busy || !(tienGiam > 0 && tienGiam < b.tamTinh && lyDo.trim())}
+                                  onClick={async () => { if (await lam(() => hoaDonApi.deNghiGiam(orderId, { loaiGiam: "Số tiền", mucGiam: tienGiam, nhomLyDo: nhom, lyDoChiTiet: lyDo.trim() }))) setMoDeNghi(false); }}>
+                                  <Icon name="send" />
+                                  Gửi duyệt
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <button className="btn btn-text btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setMoDeNghi(true)}>
+                              <Icon name="percent" />
+                              Đề nghị giảm giá ngoài chương trình
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="card">
+                        <div className="card-b stack">
+                          <button className="btn btn-secondary btn-block" disabled={busy} onClick={inTam}>
+                            <Icon name="printer" />
+                            In hóa đơn tạm 80 mm
+                          </button>
+                          <Link className="btn btn-secondary btn-block" to={`${screenPath("F1.5.2")}?order=${orderId}`}>
+                            <Icon name="split" />
+                            Tách hóa đơn
+                          </Link>
+                          <button className="btn btn-primary btn-block btn-lg" disabled={!thanhToanDuoc || busy} title={choDuyet ? "Đang chờ duyệt giảm giá" : undefined} onClick={moThanhToan}>
+                            <Icon name="wallet" />
+                            Thanh toán {tien(h.tongPhaiTra)}
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
           </div>
-          <div className="card">
-            <div className="card-b">
-              <div className="tbl-wrap">
-                <table className="tbl compact">
-                  <thead>
-                    <tr>
-                      <th>Món</th>
-                      <th className="num">SL</th>
-                      <th className="num">Đơn giá</th>
-                      <th className="num">Thành tiền</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Lẩu thái hải sản</td>
-                      <td className="num">1</td>
-                      <td className="num">280.000</td>
-                      <td className="num">280.000</td>
-                    </tr>
-                    <tr>
-                      <td>Gà rang muối (nửa con)</td>
-                      <td className="num">1</td>
-                      <td className="num">180.000</td>
-                      <td className="num">180.000</td>
-                    </tr>
-                    <tr>
-                      <td>Nem chua rán</td>
-                      <td className="num">2</td>
-                      <td className="num">65.000</td>
-                      <td className="num">130.000</td>
-                    </tr>
-                    <tr>
-                      <td>Ngô chiên bơ</td>
-                      <td className="num">1</td>
-                      <td className="num">50.000</td>
-                      <td className="num">50.000</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        Bia Hà Nội chai 450 ml
-                        <span className="sub">gọi 24, trả lại 3 chai chưa mở</span>
-                      </td>
-                      <td className="num">21</td>
-                      <td className="num">18.000</td>
-                      <td className="num">378.000</td>
-                    </tr>
-                    <tr>
-                      <td>Khăn lạnh</td>
-                      <td className="num">4</td>
-                      <td className="num">3.000</td>
-                      <td className="num">12.000</td>
-                    </tr>
-                    <tr>
-                      <td>Đá viên</td>
-                      <td className="num">2</td>
-                      <td className="num">10.000</td>
-                      <td className="num">20.000</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="hint mt-2">
-                Dòng lấy từ order, không thêm bớt món ở đây. Không tính: 1 ngô chiên bơ hủy sau chế biến.
-              </p>
-              <div className="totals mt-4">
-                <div className="ln">
-                  <span>Tiền món</span>
-                  <span>1.050.000 đ</span>
-                </div>
-                <div className="ln">
-                  <span>Giảm giá · KM-11 giảm 5% món ăn (5% × 640.000)</span>
-                  <span>−32.000 đ</span>
-                </div>
-                <div className="ln">
-                  <span>Phụ thu (phòng riêng, ngày lễ)</span>
-                  <span>0 đ</span>
-                </div>
-                <div className="ln">
-                  <span>Phí decor · trừ cọc</span>
-                  <span className="muted">Không có</span>
-                </div>
-                <div className="ln big">
-                  <span>Tổng phải trả</span>
-                  <span>1.018.000 đ</span>
-                </div>
-                <div className="ln muted cap">
-                  <span>Làm tròn đến 1.000 đ · giá đã gồm thuế</span>
-                  <span />
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="stack">
-            <div className="card">
-              <div className="card-b stack">
-                <h3>Tài khoản khách</h3>
-                <div className="row">
-                  <input className="input grow" placeholder="Số điện thoại khách" />
-                  <button className="btn btn-icon" aria-label="Quét QR thành viên">
-                    <Icon name="scan-line" />
-                  </button>
-                </div>
-                <p className="sm muted">Chưa gắn tài khoản. Gắn để khách tích điểm và dùng voucher.</p>
-                <button className="btn btn-text btn-sm" style={{ alignSelf: "flex-start" }}>
-                  <Icon name="user-plus" />
-                  Tạo nhanh tài khoản bằng số điện thoại
-                </button>
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b stack">
-                <h3>Ưu đãi · chỉ 1 ưu đãi</h3>
-                <div className="checklist">
-                  <div className="ci">
-                    <span className="radio on" />
-                    <span className="grow">
-                      <b>KM-11 · −32.000 đ</b>
-                      <br />
-                      <span className="cap muted">Tự áp · có lợi nhất cho khách</span>
-                    </span>
-                  </div>
-                  <div className="ci" style={{ opacity: ".5" }}>
-                    <span className="radio" />
-                    <span className="grow">
-                      <b>Voucher của khách</b>
-                      <br />
-                      <span className="cap muted">Cần gắn tài khoản</span>
-                    </span>
-                  </div>
-                </div>
-                {daGui ? (
-                  <div className="banner b-info">
-                    <Icon name="hourglass" />
-                    <div className="grow">
-                      Đã gửi đề nghị giảm {daGui.tien.toLocaleString("vi-VN")} đ lúc {daGui.luc}, chờ {daGui.nguoiDuyet} duyệt.
-                      Thanh toán sau khi có kết quả.{" "}
-                      <a href="#" onClick={(e) => { e.preventDefault(); setDaGui(null); }}>Rút lại</a>
-                    </div>
-                  </div>
-                ) : moDeNghi ? (
-                  <div className="stack">
-                    <div className="field">
-                      <label htmlFor="dn-tien">Số tiền giảm <span className="req">*</span></label>
-                      <input id="dn-tien" className="input" inputMode="numeric" value={soTien} onChange={(e) => setSoTien(e.target.value)} placeholder="Ví dụ: 50.000" />
-                      {tien > 0 && (
-                        <span className="hint">
-                          {(Math.round(tyLe * 1000) / 10).toLocaleString("vi-VN")}% hóa đơn · {tyLe > 0.2 ? "trên 20% nên chủ quán duyệt" : "đến 20% nên quản lý ca duyệt"}
-                        </span>
-                      )}
-                    </div>
-                    <div className="field">
-                      <label htmlFor="dn-lydo">Lý do <span className="req">*</span></label>
-                      <textarea id="dn-lydo" className="textarea" rows={2} value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="Ví dụ: món ra trễ, khách phàn nàn" />
-                    </div>
-                    <div className="row" style={{ justifyContent: "flex-end" }}>
-                      <button className="btn btn-text btn-sm" onClick={() => setMoDeNghi(false)}>Hủy</button>
-                      <button className="btn btn-primary btn-sm" disabled={!hopLe}
-                        onClick={() => { setDaGui({ tien, luc: time, nguoiDuyet: tyLe > 0.2 ? "chủ quán" : "quản lý ca" }); setMoDeNghi(false); }}>
-                        <Icon name="send" />
-                        Gửi duyệt
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button className="btn btn-text btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setMoDeNghi(true)}>
-                    <Icon name="percent" />
-                    Đề nghị giảm giá ngoài chương trình
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="card">
-              <div className="card-b stack">
-                <button className="btn btn-secondary btn-block">
-                  <Icon name="printer" />
-                  In hóa đơn tạm 80 mm
-                </button>{" "}
-                <Link className="btn btn-secondary btn-block" to={screenPath("F1.5.2")}>
-                  <Icon name="split" />
-                  Tách hóa đơn
-                </Link>{" "}
-                {daGui ? (
-                  <button className="btn btn-primary btn-block btn-lg" disabled title="Đang chờ duyệt giảm giá">
-                    <Icon name="wallet" />
-                    Thanh toán 1.018.000 đ
-                  </button>
-                ) : (
-                  <Link className="btn btn-primary btn-block btn-lg" to={screenPath("F1.5.3")}>
-                    <Icon name="wallet" />
-                    Thanh toán 1.018.000 đ
-                  </Link>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </>
   );

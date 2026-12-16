@@ -282,6 +282,6 @@ def lich_cua_toi(conn, nhan_vien_id: int, tuan: str) -> list[dict]:
                          " WHERE p.nhan_vien_id = ? AND p.ngay = ? AND p.trang_thai = 'Hiệu lực' AND p.trang_thai_lich = 'Đã duyệt'",
                    (nhan_vien_id, ngay))
         kq.append({"ngay": ngay, "thu": dong_ho.ten_thu(ngay), "nghi": not ca,
-                   "ca": [{"ca": c["ca"], "gioBatDau": c["gio_bat_dau"], "gioKetThuc": c["gio_ket_thuc"], "khuVuc": c["khu"],
+                   "ca": [{"phanCaId": c["id"], "ca": c["ca"], "gioBatDau": c["gio_bat_dau"], "gioKetThuc": c["gio_ket_thuc"], "khuVuc": c["khu"],
                            "vai": c["vai_thu_ngan"]} for c in ca]})
     return kq

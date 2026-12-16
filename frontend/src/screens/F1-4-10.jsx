@@ -1,250 +1,95 @@
 import { useState } from "react";
-import { Icon, useScreen } from "../shell";
+import { http } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bang, Chips, Chon, Chu, DanhSach, Hop, Nhac, Nut, SoLuong, Tag, Tai, The, Trang, Truong, XacNhan, useLam, useScreen } from "../shell";
+import { ngay, ngayGio, sl, so } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-4-10.html.
-   Duyệt dòng chênh lệch (QT-KH-04): trong ngưỡng quản lý ca duyệt, vượt ngưỡng chủ quán duyệt;
-   người đã đếm dòng nào không duyệt dòng đó. Dòng tôm sú vượt ngưỡng nên chờ chủ quán. */
-export const meta = { screen: "F1.4.10", day: "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026", time: "00:55" };
+export const meta = { screen: "F1.4.10", api: true };
+const dau = (n, f) => (n > 0 ? "+" : n < 0 ? "−" : "") + f(Math.abs(n));
 
 export default function ScreenF1_4_10() {
-  const { role, who, time } = useScreen();
-  const chuQuan = role === "chuquan";
-  /* cho | duyet | tu-choi */
-  const [tom, setTom] = useState("cho");
-  const [moTuChoi, setMoTuChoi] = useState(false);
-  const [lyDo, setLyDo] = useState("");
-  const choToi = chuQuan && tom === "cho" ? 1 : 0;
+  const { role } = useScreen();
+  const [chon, setChon] = useState(null);
+  const [lap, setLap] = useState(null);
+  const q = useApi(() => http.get("/kho/kiem-ke"), [], 30);
+  const { lam, busy, tb } = useLam(q.reload);
+  const dem = role !== "chuquan";
   return (
-    <>
-      <header className="ph">
-        <div>
-          <div className="breadcrumb">
-            Biên bản kiểm kê › <b>KK-20261114-01</b>
+    <Trang tieuDe="Biên bản kiểm kê" tb={tb} ctx="Người đếm không thấy tồn sổ sách trước khi nhập số, để không bị dẫn số" acts={dem && <Nut loai="primary" icon="plus" onClick={() => setLap("Cuối ngày")}>Lập biên bản</Nut>}>
+      <Tai q={q}>{(d) => {
+        const id = chon || (d.duLieu[0] && d.duLieu[0].id);
+        return (
+          <div className="split">
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có biên bản nào." ds={d.duLieu.map((b) => ({ k: b.id, t1: b.soBienBan, tag: b.tomTat.choDuyet ? <Tag mau="s-warning">{b.tomTat.choDuyet} chờ duyệt</Tag> : b.nguoiRaSoat ? <Tag mau="s-success">Đã rà soát</Tag> : null, t2: `${b.loai} · ngày ${ngay(b.ngayKd)} · ${b.tomTat.tatCa} dòng, ${b.tomTat.coChenhLech} lệch` }))} />
+            {id ? <BienBan key={id} id={id} d={d} dem={dem} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chưa có biên bản nào.</div></div>}
           </div>
-          <h1 className="mt-2">Biên bản kiểm kê cuối ngày 14/11/2026</h1>
-          <p className="ctx">Phạm vi: đồ uống, đồ đông lạnh, đồ khô, hàng tươi · đếm lúc 00:50</p>
-        </div>
-        <div className="acts">
-          {tom === "cho" ? <span className="tag s-warning">Còn 1 dòng chờ duyệt</span> : <span className="tag s-success">Đã duyệt hết</span>}
-        </div>
-      </header>
-      <div className="toolbar">
-        <div className="chips">
-          <span className="chip">
-            Tất cả <span className="n">7</span>
-          </span>
-          <span className="chip">
-            Có chênh lệch <span className="n">2</span>
-          </span>
-          <span className="chip on">
-            Chờ tôi duyệt <span className="n">{choToi}</span>
-          </span>
-          {!chuQuan && (
-            <span className="chip">
-              Chờ chủ quán <span className="n">{tom === "cho" ? 1 : 0}</span>
-            </span>
-          )}
-        </div>
-        <span className="grow" />
-        <span className="hint">Ngưỡng: 2% hoặc 200.000 đ giá vốn</span>
-      </div>
-      <div className="content">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Nguyên liệu · lô</th>
-                <th className="num">Tồn sổ sách</th>
-                <th className="num">Đang giữ đã ra món</th>
-                <th className="num">Thực tế</th>
-                <th className="num">Chênh lệch</th>
-                <th className="num">Giá trị lệch</th>
-                <th>Lý do</th>
-                <th>Người đếm</th>
-                <th>Duyệt</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="b">
-                  Bia Hà Nội chai
-                  <span className="sub">BHN-260926 · BHN-261114</span>
-                </td>
-                <td className="num">174</td>
-                <td className="num">0</td>
-                <td className="num">172</td>
-                <td className="num danger-t b">−2</td>
-                <td className="num">−24.444 đ</td>
-                <td className="sm">Vỡ 2 chai khi bê két 21:10</td>
-                <td className="sm">Ngô Thị Lan</td>
-                <td>
-                  <span className="tag s-success">Đã duyệt</span>
-                  <span className="sub">Đỗ Minh Tuấn · ĐC-20261114-01</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="b">
-                  Coca-Cola lon
-                  <span className="sub">COC-261020 · COC-261114</span>
-                </td>
-                <td className="num">67</td>
-                <td className="num">0</td>
-                <td className="num">67</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td />
-                <td className="sm">Ngô Thị Lan</td>
-                <td className="muted sm">Không lệch</td>
-              </tr>
-              <tr className="warn">
-                <td className="b">
-                  Tôm sú đông lạnh
-                  <span className="sub">TOM-261114</span>
-                </td>
-                <td className="num">1,4 kg</td>
-                <td className="num">0</td>
-                <td className="num">0,8 kg</td>
-                <td className="num danger-t b">−0,6 kg</td>
-                <td className="num">−228.000 đ</td>
-                <td className="sm">Chưa rõ, nghi ghi thiếu định mức tôm trong lẩu thái</td>
-                <td className="sm">Đỗ Minh Tuấn</td>
-                <td>
-                  {tom === "duyet" ? (
-                    <>
-                      <span className="tag s-success">Đã duyệt</span>
-                      <span className="sub">{chuQuan ? who : "Phạm Quốc Hưng"} · ĐC-20261115-01</span>
-                    </>
-                  ) : tom === "tu-choi" ? (
-                    <>
-                      <span className="tag s-danger">Đếm lại</span>
-                      <span className="sub">{lyDo}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="tag s-warning">Chờ duyệt</span>
-                      <span className="sub">
-                        {chuQuan ? "Vượt ngưỡng nên chủ quán duyệt." : role === "quanly" ? "Vượt ngưỡng → chủ quán. Bạn đã đếm dòng này nên không duyệt được." : "Vượt ngưỡng → chủ quán duyệt."}
-                      </span>
-                    </>
-                  )}
-                </td>
-              </tr>
-              <tr>
-                <td className="b">
-                  Ngô ngọt hạt đông lạnh
-                  <span className="sub">NGO-261030</span>
-                </td>
-                <td className="num">0,8 kg</td>
-                <td className="num">0</td>
-                <td className="num">0,8 kg</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td />
-                <td className="sm">Đỗ Minh Tuấn</td>
-                <td className="muted sm">Không lệch</td>
-              </tr>
-              <tr>
-                <td className="b">
-                  Đậu phộng rang túi 500 g<span className="sub">DP-261101</span>
-                </td>
-                <td className="num">6</td>
-                <td className="num">0</td>
-                <td className="num">6</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td />
-                <td className="sm">Đỗ Minh Tuấn</td>
-                <td className="muted sm">Không lệch</td>
-              </tr>
-              <tr>
-                <td className="b">Mực ống tươi</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td />
-                <td className="sm">Đỗ Minh Tuấn</td>
-                <td className="muted sm">Không lệch</td>
-              </tr>
-              <tr>
-                <td className="b">Thịt ba chỉ</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="num">0</td>
-                <td className="sm muted">Đã hủy 0,4 kg theo HC-20261114-01</td>
-                <td className="sm">Đỗ Minh Tuấn</td>
-                <td className="muted sm">Không lệch</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="grid g2 mt-4">
-          {choToi ? (
-            <div className="card">
-              <div className="card-h">
-                <div>
-                  <h3>Tôm sú đông lạnh · TOM-261114</h3>
-                  <div className="muted sm">Lệch −0,6 kg (43%) · −228.000 đ · người đếm Đỗ Minh Tuấn</div>
-                </div>
-                <span className="tag s-warning">Chờ tôi duyệt</span>
-              </div>
-              <div className="card-b">
-                <p className="sm">Duyệt thì hệ thống lập phiếu điều chỉnh tồn giảm 0,6 kg. Từ chối thì dòng trở về để đếm lại.</p>
-                {moTuChoi && (
-                  <div className="field mt-3">
-                    <label htmlFor="ly-do-kk">Lý do từ chối <span className="req">*</span></label>
-                    <textarea id="ly-do-kk" className="textarea" rows={2} value={lyDo} onChange={(e) => setLyDo(e.target.value)}
-                      placeholder="Ví dụ: đếm lại tủ đông số 2 trước khi duyệt" />
-                  </div>
-                )}
-              </div>
-              <div className="card-f">
-                {moTuChoi ? (
-                  <>
-                    <span className="grow" />
-                    <button className="btn btn-text" onClick={() => setMoTuChoi(false)}>Hủy</button>
-                    <button className="btn btn-danger-o" disabled={!lyDo.trim()} onClick={() => { setTom("tu-choi"); setMoTuChoi(false); }}>Xác nhận từ chối</button>
-                  </>
-                ) : (
-                  <>
-                    <button className="btn btn-danger-o" onClick={() => setMoTuChoi(true)}>Từ chối, đếm lại</button>
-                    <span className="grow" />
-                    <button className="btn btn-primary" onClick={() => setTom("duyet")}>
-                      <Icon name="check" />
-                      Duyệt chênh lệch
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="empty card">
-              <Icon name="check-check" />
-              <p className="mt-2">
-                {tom === "duyet" && chuQuan ? `Đã duyệt lúc ${time}, lập phiếu ĐC-20261115-01. ` : ""}Không còn dòng nào chờ bạn duyệt.
-              </p>
-            </div>
-          )}
-          <div className="card">
-            <div className="card-b">
-              <p className="sm">
-                Tồn sổ sách chỉ hiện sau khi đã nhập số thực tế, để người đếm không bị dẫn số. Duyệt một dòng thì hệ
-                thống lập phiếu điều chỉnh tồn; tồn sổ sách không bị sửa đè.
-              </p>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-secondary">In biên bản</button>
-              <button className="btn btn-primary">
-                <Icon name="save" />
-                Lưu biên bản
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+        );
+      }}</Tai>
+      {lap && <Hop tieuDe="Lập biên bản kiểm kê" nut="Bắt đầu đếm" busy={busy} onDong={() => setLap(null)} onOk={async () => { const r = await lam(() => http.post("/kho/kiem-ke", { loai: lap }), (x) => "Đã lập " + x.soBienBan); if (r) setChon(r.id); return r; }}>
+        <Truong nhan="Loại kiểm kê" goi="Cuối ngày: các mặt hàng kiểm hằng ngày. Toàn bộ: mọi mặt hàng. Giữa ca: tự chọn mặt hàng."><Chon gt={lap} onDoi={setLap} ds={["Cuối ngày", "Toàn bộ", "Giữa ca"].map((x) => [x, x])} /></Truong>
+      </Hop>}
+    </Trang>
+  );
+}
+
+function BienBan({ id, d, dem, lam, busy }) {
+  const [loc, setLoc] = useState("tat-ca");
+  const [tuChoi, setTuChoi] = useState(null);
+  const [nhap, setNhap] = useState(false);
+  const q = useApi(() => http.get(`/kho/kiem-ke/${id}`), [id, d]);
+  return (
+    <Tai q={q}>{(b) => {
+      const t = b.tomTat;
+      if (nhap) return <NhapDem b={b} lam={lam} busy={busy} onXong={() => setNhap(false)} />;
+      const ds = b.dong.filter((x) => ({ "tat-ca": true, lech: x.chenhLech !== 0, toi: x.duocDuyetBoiToi, cq: x.trangThai === "Chờ duyệt" && x.canChuQuanDuyet })[loc]);
+      const conCho = t.choDuyet || t.demLai;
+      return (
+        <The tieuDe={`${b.soBienBan} · ${b.loai.toLowerCase()} ${ngay(b.ngayKd)}`} phu={`${b.nguoiLap.hoTen} bắt đầu ${ngayGio(b.thoiDiemBatDau)} · ngưỡng ${sl(b.nguong.tyLe)}% hoặc ${so(b.nguong.giaTri)} đ${b.nguoiRaSoat ? ` · ${b.nguoiRaSoat.hoTen} rà soát` : ""}`}
+          chan={<><Nut icon="printer" onClick={() => window.print()}>In biên bản</Nut><span className="grow" />
+            {b.dong.length > 0 && !conCho && !b.nguoiRaSoat && <Nut disabled={busy} onClick={() => lam(() => http.post(`/kho/kiem-ke/${id}/ra-soat`), "Đã ghi người rà soát")}>Rà soát xong</Nut>}
+            {dem && !b.nguoiRaSoat && <Nut loai="primary" icon="clipboard-list" onClick={() => setNhap(true)}>{b.dong.length ? "Đếm tiếp, đếm lại" : "Nhập số đếm"}</Nut>}</>}>
+          <Chips gt={loc} onDoi={setLoc} ds={[["tat-ca", "Tất cả", t.tatCa], ["lech", "Có chênh lệch", t.coChenhLech], ["toi", "Chờ tôi duyệt", t.choToiDuyet], ["cq", "Chờ chủ quán", t.choChuQuan]]} />
+          <div className="mt-4"><Bang ds={ds} trong={b.dong.length ? "Không có dòng nào." : "Chưa nhập số đếm."} lop={(x) => (x.trangThai === "Chờ duyệt" || x.trangThai === "Đếm lại" ? "warn" : "")} cot={[
+            { t: "Nguyên liệu · lô", b: 1, r: (x) => <>{x.ten}{x.maLo && <span className="sub">{x.maLo}</span>}</> }, { t: "Tồn sổ sách", num: 1, r: (x) => `${sl(x.tonSoSach)} ${x.dvtKho}` }, { t: "Đang giữ đã ra món", num: 1, r: (x) => sl(x.luongDaRaMon) }, { t: "Thực tế", num: 1, r: (x) => sl(x.soThucTe) },
+            { t: "Chênh lệch", num: 1, r: (x) => <span className={x.chenhLech ? "danger-t b" : undefined}>{dau(x.chenhLech, sl)}</span> }, { t: "Giá trị lệch", num: 1, r: (x) => dau(x.giaTriChenhLech, so) }, { t: "Lý do", sm: 1, r: (x) => <>{x.lyDo}<span className="sub">{x.nguoiDem.hoTen} đếm</span></> },
+            { t: "Duyệt", r: (x) => !x.trangThai ? <span className="sm muted">Không lệch</span> : <><Tag>{x.trangThai}</Tag>{x.nguoiDuyet && <span className="sub">{x.nguoiDuyet.hoTen}{x.phieuDieuChinh ? " · " + x.phieuDieuChinh.soPhieu : ""}{x.lyDoTuChoi ? " · " + x.lyDoTuChoi : ""}</span>}{x.trangThai === "Chờ duyệt" && x.canChuQuanDuyet && !x.duocDuyetBoiToi && <span className="sub">Chủ quán duyệt</span>}
+              {x.duocDuyetBoiToi && <span className="row mt-2"><Nut nho loai="primary" disabled={busy} onClick={() => lam(() => http.post(`/kho/kiem-ke/dong/${x.id}/duyet`), (r) => `Đã duyệt, lập ${r.phieuDieuChinh.soPhieu}`)}>Duyệt</Nut><Nut nho loai="text" onClick={() => setTuChoi(x)}>Đếm lại</Nut></span>}</> },
+          ]} /></div>
+          <p className="hint mt-3">Duyệt một dòng thì hệ thống lập phiếu điều chỉnh tồn; tồn sổ sách không bị sửa đè. Người đếm không tự duyệt dòng của mình.</p>
+          {tuChoi && <XacNhan tieuDe={"Từ chối, đếm lại " + tuChoi.ten} lyDo nut="Trả về đếm lại" busy={busy} onDong={() => setTuChoi(null)} onOk={(lyDo) => lam(() => http.post(`/kho/kiem-ke/dong/${tuChoi.id}/tu-choi`, { lyDo }), "Đã trả về để đếm lại")} />}
+        </The>
+      );
+    }}</Tai>
+  );
+}
+
+/* Nhập số đếm: chỉ báo lệch sau khi đã nhập, rồi mới bắt ghi lý do */
+function NhapDem({ b, lam, busy, onXong }) {
+  const q = useApi(() => http.get(`/kho/kiem-ke/${b.id}/can-dem`), [b.id]);
+  const [gt, setGt] = useState({});
+  const [theoLo, setTheoLo] = useState({});
+  const [them, setThem] = useState([]);
+  const khoa = (nl, lo) => nl + "|" + (lo || "");
+  return (
+    <Tai q={q}>{(can) => {
+      const daDuyet = b.dong.filter((x) => x.trangThai === "Đã duyệt").map((x) => khoa(x.nguyenLieuId, x.maLo));
+      const nlHien = b.loai === "Giữa ca" ? can.filter((n) => them.includes(n.nguyenLieuId) || b.dong.some((x) => x.nguyenLieuId === n.nguyenLieuId)) : can;
+      const dong = nlHien.flatMap((n) => (theoLo[n.nguyenLieuId] ? n.lo.map((l) => ({ ...n, maLo: l.maLo, hanSuDung: l.hanSuDung, so: l.tonLo })) : [{ ...n, maLo: null, so: n.tonSoSach }])).map((x) => ({ ...x, k: khoa(x.nguyenLieuId, x.maLo), cu: b.dong.find((y) => y.nguyenLieuId === x.nguyenLieuId && (y.maLo || null) === x.maLo) }));
+      const dat = (k, v) => setGt((s) => ({ ...s, [k]: { sl: null, lyDo: "", ...s[k], ...v } }));
+      const gui = dong.filter((x) => gt[x.k] && gt[x.k].sl != null);
+      const lech = (x) => gt[x.k] && gt[x.k].sl != null && Math.abs(gt[x.k].sl - x.so) > 0.0005;
+      return (
+        <The tieuDe={"Nhập số đếm · " + b.soBienBan} chan={<><Nut loai="text" onClick={onXong}>Quay lại</Nut><span className="grow" /><Nut loai="primary" icon="save" disabled={busy || !gui.length || gui.some((x) => lech(x) && !gt[x.k].lyDo.trim())} onClick={async () => { if (await lam(() => http.put(`/kho/kiem-ke/${b.id}/dong`, { dong: gui.map((x) => ({ nguyenLieuId: x.nguyenLieuId, maLo: x.maLo, soThucTe: gt[x.k].sl, lyDo: gt[x.k].lyDo.trim() || null })) }), `Đã lưu ${gui.length} dòng`)) onXong(); }}>Lưu biên bản</Nut></>}>
+          <Bang khoa="k" ds={dong} trong="Chọn mặt hàng cần đếm ở dưới." cot={[
+            { t: "Nguyên liệu", b: 1, r: (x) => <>{x.ten}{x.maLo && <span className="sub">Lô {x.maLo} · {ngay(x.hanSuDung)}</span>}{!x.maLo && x.lo.length > 1 && <button type="button" className="btn btn-text btn-sm" onClick={() => setTheoLo({ ...theoLo, [x.nguyenLieuId]: true })}>Đếm theo từng lô</button>}</> },
+            { t: "Lần đếm trước", num: 1, r: (x) => (x.cu ? `${sl(x.cu.soThucTe)} ${x.dvtKho}` : "") },
+            { t: "Số đếm được", num: 1, r: (x) => (daDuyet.includes(x.k) ? <span className="sm muted">Đã duyệt</span> : <span className="row" style={{ justifyContent: "flex-end" }}><SoLuong nho aria-label={"Số đếm " + x.ten} gt={gt[x.k] ? gt[x.k].sl : null} onDoi={(v) => dat(x.k, { sl: v })} />{x.dvtKho}</span>) },
+            { t: "Lý do nếu lệch", r: (x) => lech(x) && <Chu nho aria-label={"Lý do lệch " + x.ten} placeholder="Khác sổ sách, ghi lý do" gt={gt[x.k].lyDo} onDoi={(v) => dat(x.k, { lyDo: v })} /> },
+          ]} />
+          {b.loai === "Giữa ca" && <div className="mt-3"><Chon aria-label="Thêm mặt hàng" style={{ maxWidth: 320 }} gt={null} trong="+ Thêm mặt hàng…" onDoi={(v) => v && setThem([...them, v])} ds={can.filter((n) => !nlHien.includes(n)).map((n) => [n.nguyenLieuId, n.ten])} /></div>}
+          <div className="mt-4"><Nhac icon="info">Bỏ trống mặt hàng chưa đếm. Khi đang có món đã ra mà chưa thanh toán, máy chủ tự trừ phần đó trước khi tính lệch.</Nhac></div>
+        </The>
+      );
+    }}</Tai>
   );
 }

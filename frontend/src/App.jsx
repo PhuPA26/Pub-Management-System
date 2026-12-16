@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useGlobalBehaviors } from "./shell/behaviors";
+import ChanLoi from "./shell/ChanLoi";
 import SiteFrame from "./shell/SiteFrame";
 import ScreenPage from "./shell/ScreenPage";
 import TrangChu, { meta as trangChuMeta } from "./pages/TrangChu";
@@ -21,8 +22,9 @@ function OldScreenLink() {
 
 export default function App() {
   useGlobalBehaviors();
+  const { pathname } = useLocation();
   return (
-    <Routes>
+    <ChanLoi key={pathname}><Routes>
       <Route path="/" element={
         <Titled title="Quán nhậu Sông Quê – Bia tươi mát lạnh, mồi ngon đậm vị quê">
           <SiteFrame id="trang-chu" meta={trangChuMeta} scope="pg-trang-chu"><TrangChu /></SiteFrame>
@@ -38,7 +40,7 @@ export default function App() {
       <Route path="/kiem-tra-bfd" element={<Titled title="Bảng đối chiếu BFD – Sông Quê"><KiemTraBfd /></Titled>} />
       <Route path="/man-hinh/:file" element={<ScreenOrOld />} />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+    </Routes></ChanLoi>
   );
 }
 

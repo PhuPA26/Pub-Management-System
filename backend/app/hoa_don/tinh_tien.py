@@ -241,7 +241,7 @@ def lap_hoa_don(conn, ng: NguoiGoi, order_id: int, tach: list[list[dict]] | None
 
 def chi_tiet(conn, h_id: int) -> dict:
     h = mot(conn, "SELECT h.*, b.ma AS ban, o.so_order, c.ma AS ma_ct, c.ten AS ten_ct, v.ma_voucher, k.ma_thanh_vien,"
-                  " k.ho_ten AS ten_khach, k.diem_hien_co, hv.ten AS hang, nv.ho_ten AS ten_lap FROM v_hoa_don h"
+                  " k.ho_ten AS ten_khach, k.sdt AS sdt_khach, k.diem_hien_co, hv.ten AS hang, nv.ho_ten AS ten_lap FROM v_hoa_don h"
                   " JOIN don_goi_mon o ON o.id = h.don_goi_mon_id JOIN ban b ON b.id = h.ban_id"
                   " LEFT JOIN chuong_trinh_giam_gia c ON c.id = h.chuong_trinh_giam_gia_id"
                   " LEFT JOIN voucher v ON v.id = h.voucher_id LEFT JOIN tai_khoan_khach k ON k.id = h.tai_khoan_khach_id"
@@ -268,7 +268,7 @@ def chi_tiet(conn, h_id: int) -> dict:
         "tienGiamUuDai": h["tien_giam_uu_dai"], "tienGiamNgoaiCt": h["tien_giam_ngoai_ct"],
         "phuThuPhongRieng": h["phu_thu_phong_rieng"], "phuThuNgayLe": h["phu_thu_ngay_le"], "phiDecor": h["phi_decor"],
         "truCoc": h["tru_coc"], "tongCong": h["tong_cong"], "tongPhaiTra": h["tong_phai_tra"],
-        "khach": {"id": h["tai_khoan_khach_id"], "maThanhVien": h["ma_thanh_vien"], "hoTen": h["ten_khach"], "hang": h["hang"],
+        "khach": {"id": h["tai_khoan_khach_id"], "maThanhVien": h["ma_thanh_vien"], "hoTen": h["ten_khach"], "sdt": h["sdt_khach"], "hang": h["hang"],
                   "diemHienCo": h["diem_hien_co"], "cachGan": h["cach_gan_tai_khoan"]} if h["tai_khoan_khach_id"] else None,
         "diemCong": h["diem_cong"], "nguoiLap": {"id": h["nguoi_lap_id"], "hoTen": h["ten_lap"]},
         "thoiDiemLap": h["thoi_diem_lap"], "thoiDiemThanhToan": h["thoi_diem_thanh_toan"], "phanCaId": h["phan_ca_id"],

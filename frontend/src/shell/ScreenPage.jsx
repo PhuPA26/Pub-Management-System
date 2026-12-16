@@ -46,7 +46,7 @@ export default function ScreenPage() {
   const page = <Comp />;
   switch (frame) {
     case "site": return <SiteFrame id={id} meta={meta} title={leaf.n} scope={scope}>{page}</SiteFrame>;
-    case "qr": return <QrFrame meta={meta} scope={scope}>{page}</QrFrame>;
+    case "qr": return <QrFrame scope={scope}>{page}</QrFrame>;
     case "kiosk": {
       /* Máy chấm công cũng là tài khoản máy: chỉ mở sau khi đăng nhập may.chamcong ở F1.0.1 */
       const r = ROLES[store.get("sq-role")];

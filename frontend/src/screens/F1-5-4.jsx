@@ -1,110 +1,127 @@
-import { Icon, CtxLine } from "../shell";
+import { useState } from "react";
+import { goiMonApi, hoaDonApi } from "../api/services";
+import { useApi } from "../api/useApi";
+import { CtxLine, Icon, useScreen } from "../shell";
+import { ThongBao, useThaoTac } from "../shell/HopThoai";
+import { gio, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-5-4.html */
-export const meta = { screen: "F1.5.4", time: "21:05" };
+export const meta = { screen: "F1.5.4", time: "21:05", api: true };
+const TAG = { "Chờ duyệt": "s-warning", "Đã duyệt": "s-success", "Từ chối": "s-danger" };
 
 export default function ScreenF1_5_4() {
+  const { role } = useScreen();
+  const chu = role === "chuquan";
+  const { data, error, reload } = useApi(() => hoaDonApi.giamGia(), [], 10);
+  const { busy, tb, chay } = useThaoTac();
+  const [loc, setLoc] = useState("toi");
+  const [chon, setChon] = useState(null);
+  const [lyDo, setLyDo] = useState("");
+  /* Quản lý ca duyệt đến ngưỡng; trên ngưỡng máy chủ đặt cấp duyệt là Chủ quán (QT-HD-02) */
+  const duocDuyet = (g) => g.trangThai === "Chờ duyệt" && (chu || g.capDuyet === "Quản lý ca");
+  const LOC = [
+    ["toi", "Chờ tôi duyệt", duocDuyet],
+    ...(chu ? [] : [["chu", "Chờ chủ quán", (g) => g.trangThai === "Chờ duyệt" && g.capDuyet === "Chủ quán"]]),
+    ["duyet", "Đã duyệt", (g) => g.trangThai === "Đã duyệt"],
+    ["tu-choi", "Đã từ chối", (g) => g.trangThai === "Từ chối"],
+  ];
+  const tat = data || [];
+  const ds = tat.filter(LOC.find(([k]) => k === loc)[2]);
+  const g = ds.find((x) => x.id === chon) || ds[0];
+  const tamTinh = useApi(() => (g ? goiMonApi.order(g.orderId).then((o) => ({ id: g.orderId, tien: o.tamTinh })) : Promise.resolve(null)), [g && g.orderId]);
+  const tt = g && tamTinh.data && tamTinh.data.id === g.orderId ? tamTinh.data.tien : null;
+  const xuLy = async (fn, xong) => { await chay(fn, xong); setLyDo(""); reload(); };
+
   return (
     <>
       <header className="ph">
         <div>
           <h1>Duyệt giảm giá ngoài chương trình</h1>
-          <p className="ctx">
-            <CtxLine extra="Bạn duyệt đến 20% tổng tạm tính; trên mức đó chuyển chủ quán" />
-          </p>
+          <p className="ctx"><CtxLine extra={chu ? "Chủ quán duyệt mọi mức giảm" : "Bạn duyệt đến 20% tổng tạm tính; trên mức đó chuyển chủ quán"} /></p>
         </div>
       </header>
       <div className="toolbar">
         <div className="chips">
-          <span className="chip on">
-            Chờ tôi duyệt <span className="n">1</span>
-          </span>
-          <span className="chip">
-            Chờ chủ quán <span className="n">0</span>
-          </span>
-          <span className="chip">
-            Đã duyệt trong ngày <span className="n">2</span>
-          </span>
-          <span className="chip">Đã từ chối</span>
+          {LOC.map(([k, ten, f]) => (
+            <button type="button" key={k} className={"chip" + (loc === k ? " on" : "")} onClick={() => { setLoc(k); setChon(null); setLyDo(""); }}>
+              {ten} <span className="n">{tat.filter(f).length}</span>
+            </button>
+          ))}
         </div>
       </div>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="li on">
-              <div className="t1">
-                S08 · −150.000 đ <span className="tag s-warning">Chờ duyệt</span>
-              </div>
-              <div className="t2">HD-20261114-0041 · 10,7% · món chậm 40 phút</div>
+      <div className="content stack">
+        {error && <ThongBao tb={{ ok: false, text: "Không tải được đề nghị: " + error.message }} onThuLai={reload} />}
+        <ThongBao tb={tb} />
+        {data && !ds.length && <div className="card"><div className="card-b"><p className="muted">Không có đề nghị nào.</p></div></div>}
+        {g && (
+          <div className="split">
+            <div className="list">
+              {ds.map((x) => (
+                <div className={"li" + (x.id === g.id ? " on" : "")} key={x.id} style={{ cursor: "pointer" }} onClick={() => { setChon(x.id); setLyDo(""); }}>
+                  <div className="t1">{x.ban} · −{tien(x.soTienGiam)} <span className={"tag " + (TAG[x.trangThai] || "s-neutral")}>{x.trangThai}</span></div>
+                  <div className="t2">{x.tyLeTrenTamTinh.toLocaleString("vi-VN")}% · {x.lyDoChiTiet}</div>
+                </div>
+              ))}
             </div>
-            <div className="li">
-              <div className="t1 muted">
-                B11 · −120.000 đ <span className="tag s-success">Đã duyệt</span>
+            <div className="card">
+              <div className="card-h">
+                <div>
+                  <h2>Bàn {g.ban}</h2>
+                  <div className="muted sm">Đề nghị bởi {g.nguoiDeNghi.hoTen} · {gio(g.thoiDiem)}</div>
+                </div>
+                <span className={"tag " + (TAG[g.trangThai] || "s-neutral")}>{g.trangThai}</span>
               </div>
-              <div className="t2">HD-20261114-0035 · Đỗ Minh Tuấn 20:15</div>
-            </div>
-            <div className="li">
-              <div className="t1 muted">
-                S01 · −150.000 đ <span className="tag s-success">Đã duyệt</span>
+              <div className="card-b">
+                <div className="grid g3">
+                  <div className="card kpi">
+                    <div className="k">Tổng tạm tính</div>
+                    <div className="v">{tt == null ? "…" : tien(tt)}</div>
+                  </div>
+                  <div className="card kpi">
+                    <div className="k">Mức giảm đề nghị</div>
+                    <div className="v">−{tien(g.soTienGiam)}</div>
+                    <div className="d muted">{g.tyLeTrenTamTinh.toLocaleString("vi-VN")}% · cấp duyệt {g.capDuyet.toLowerCase()}</div>
+                  </div>
+                  <div className="card kpi">
+                    <div className="k">Sau giảm</div>
+                    <div className="v">{tt == null ? "…" : tien(tt - g.soTienGiam)}</div>
+                    <div className="d muted">chưa kể chương trình và phụ thu</div>
+                  </div>
+                </div>
+                <dl className="kv mt-4">
+                  <dt>Nhóm lý do</dt>
+                  <dd>{g.nhomLyDo}</dd>
+                  <dt>Lý do</dt>
+                  <dd>{g.lyDoChiTiet}</dd>
+                  {g.lyDoTuChoi && <dt>Lý do từ chối</dt>}
+                  {g.lyDoTuChoi && <dd>{g.lyDoTuChoi}</dd>}
+                </dl>
+                <div className="banner b-info mt-4">
+                  <Icon name="info" />
+                  <div className="grow">
+                    Duyệt thì hóa đơn tạm bị hủy để thu ngân lập lại. Mức giảm này không dùng cùng voucher. Không nhận lý do
+                    "khách quen" – khách quen dùng voucher.
+                  </div>
+                </div>
+                {duocDuyet(g) && (
+                  <div className="field mt-4">
+                    <label htmlFor="tc">Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span></label>
+                    <textarea id="tc" className="textarea" value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="Ví dụ: chỉ giảm món bị chậm" />
+                  </div>
+                )}
               </div>
-              <div className="t2">HD-20261114-0022 · Đỗ Minh Tuấn 19:30</div>
+              {duocDuyet(g) && (
+                <div className="card-f">
+                  <button className="btn btn-danger-o" disabled={busy || !lyDo.trim()} onClick={() => xuLy(() => hoaDonApi.tuChoiGiam(g.id, lyDo.trim()), `Đã từ chối giảm giá bàn ${g.ban}.`)}>Từ chối</button>
+                  <span className="grow" />
+                  <button className="btn btn-primary" disabled={busy} onClick={() => xuLy(() => hoaDonApi.duyetGiam(g.id), `Đã duyệt giảm ${tien(g.soTienGiam)} cho bàn ${g.ban}.`)}>
+                    <Icon name="check" />
+                    Duyệt giảm {tien(g.soTienGiam)}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-          <div className="card">
-            <div className="card-h">
-              <div>
-                <h2>S08 · HD-20261114-0041</h2>
-                <div className="muted sm">Đề nghị bởi Lê Thị Hoa · 21:04</div>
-              </div>
-              <span className="tag s-warning">Chờ duyệt</span>
-            </div>
-            <div className="card-b">
-              <div className="grid g3">
-                <div className="card kpi">
-                  <div className="k">Tổng tạm tính</div>
-                  <div className="v">1.400.000 đ</div>
-                </div>
-                <div className="card kpi">
-                  <div className="k">Mức giảm đề nghị</div>
-                  <div className="v">−150.000 đ</div>
-                  <div className="d muted">10,7% · trong quyền quản lý ca</div>
-                </div>
-                <div className="card kpi">
-                  <div className="k">Sau giảm</div>
-                  <div className="v">1.250.000 đ</div>
-                  <div className="d muted">thay cho KM-11 −45.000 đ</div>
-                </div>
-              </div>
-              <dl className="kv mt-4">
-                <dt>Lý do</dt>
-                <dd>Khiếu nại món chậm: lẩu thái ra sau 40 phút</dd>
-                <dt>Bằng chứng</dt>
-                <dd>Dòng lẩu thái quá hạn 28 phút trên màn Theo dõi ra món</dd>
-              </dl>
-              <div className="banner b-info mt-4">
-                <Icon name="info" />
-                <div className="grow">
-                  Mỗi hóa đơn một ưu đãi: duyệt mức này thì KM-11 không áp nữa. Không nhận lý do "khách quen" – khách
-                  quen dùng voucher.
-                </div>
-              </div>
-              <div className="field mt-4">
-                <label>
-                  Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span>
-                </label>
-                <textarea className="textarea" placeholder="Ví dụ: chỉ giảm món bị chậm" />
-              </div>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-danger-o">Từ chối</button>
-              <span className="grow" />
-              <button className="btn btn-primary">
-                <Icon name="check" />
-                Duyệt giảm 150.000 đ
-              </button>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </>
   );

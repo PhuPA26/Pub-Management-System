@@ -31,10 +31,13 @@ def chi_tiet(conn, id_: int) -> dict:
             "yeuCauDecor": yeu_cau_decor(conn, y["id"]) if y else None}
 
 
-def danh_sach(conn, ngay: str | None, trang_thai: str | None, loai_ban: str | None, loai: str | None) -> list[dict]:
+def danh_sach(conn, ngay: str | None, trang_thai: str | None, loai_ban: str | None, loai: str | None,
+              tu_ngay: str | None = None) -> list[dict]:
     dk, ts = [], []
     if ngay:
         dk.append("(date(gio_hen, '-6 hours') = ? OR (trang_thai = 'Chờ xác nhận'))"); ts.append(ngay)
+    if tu_ngay:
+        dk.append("(date(gio_hen, '-6 hours') >= ? OR trang_thai = 'Chờ xác nhận')"); ts.append(tu_ngay)
     if trang_thai:
         dk.append("trang_thai = ?"); ts.append(trang_thai)
     if loai_ban:

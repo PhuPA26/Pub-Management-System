@@ -1,303 +1,77 @@
 import { useState } from "react";
-import { Icon } from "../shell";
+import { Link, useSearchParams } from "react-router-dom";
+import { khach } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Bao, Icon, Tag, Tai, useLam } from "../shell";
+import { nenMon } from "../shell/khach";
+import { useTenBan } from "../shell/SiteFrame";
+import { sl, so, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-8-5.html.
-   Ba tab của khách tại bàn: thực đơn, món đã gọi, gọi thanh toán (YC-KQ-07).
-   Khi có backend: món đã gọi lấy từ order của bàn; gọi thanh toán gửi thông báo cho phục vụ khu và thu ngân. */
-export const meta = { screen: "F1.8.5", frame: "qr", table: "Bàn B05" };
-
-/* Order bàn B05 (khớp F1.2.2): [món, số lượng, trạng thái] */
-const DA_GOI = [
-  ["Bia Hà Nội chai 450 ml", 24, "Đã phục vụ"],
-  ["Khăn lạnh", 4, "Đã phục vụ"],
-  ["Đá viên", 2, "Đã phục vụ"],
-  ["Lẩu thái hải sản", 1, "Đã phục vụ"],
-  ["Gà rang muối (nửa con)", 1, "Đã phục vụ"],
-  ["Nem chua rán", 2, "Đã phục vụ"],
-  ["Ngô chiên bơ", 1, "Đã phục vụ"],
-  ["Ngô chiên bơ", 1, "Đã hủy"],
-  ["Coca-Cola lon", 2, "Chờ xác nhận"],
-];
-const TAG = { "Đã phục vụ": "s-neutral", "Đã hủy": "s-danger", "Chờ xác nhận": "s-warning" };
+export const meta = { screen: "F1.8.5", frame: "qr", api: true };
 
 export default function ScreenF1_8_5() {
+  const ma = useSearchParams()[0].get("ban");
+  if (!ma) return (
+    <div className="qr-wrap"><div className="qr-body center" style={{ paddingTop: 80 }}><Icon name="qr-code" style={{ width: 56, height: 56 }} /><h2>Quét mã QR trên bàn</h2><p className="muted">Mỗi bàn có mã riêng để món được mang đến đúng chỗ. Mở camera điện thoại và quét mã dán trên bàn.</p><Link className="btn btn-secondary" to="/thuc-don">Xem thực đơn</Link></div></div>
+  );
+  return <TrangBan ma={ma} />;
+}
+
+function TrangBan({ ma }) {
+  const goc = "/app-khach/ban/" + encodeURIComponent(ma);
+  const q = useApi(() => khach.get(goc), [goc], 15);
+  const td = useApi(() => khach.get("/app-khach/thuc-don"), [], 60);
+  const { lam, busy, tb } = useLam(() => { q.reload(); td.reload(); });
   const [tab, setTab] = useState("thuc-don");
-  const [goiTT, setGoiTT] = useState(false);
-  const tabProps = (k) => ({ href: "#" + k, className: tab === k ? "on" : undefined, onClick: (e) => { e.preventDefault(); setTab(k); } });
+  const [nhom, setNhom] = useState(null);
+  const [gio, setGio] = useState({});
+  useTenBan(q.data && "Bàn " + q.data.ban);
   return (
-    <>
-      <div className="qr-wrap">
-        <div className="qr-body">
-          {tab === "da-goi" && (
-            <>
-              <h2>Món đã gọi</h2>
-              <div className="sm muted">Bàn B05 · món chờ xác nhận chưa tính vào tạm tính</div>
-              <div className="checklist">
-                {DA_GOI.map(([n, q, tt], i) => (
-                  <div className="ci" key={n + i}>
-                    <span className={"grow" + (tt === "Đã hủy" ? " muted strike" : "")}><b>{n}</b> × {q}</span>
-                    <span className={"tag " + TAG[tt]}>{tt}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="row between">
-                <span className="muted">Tạm tính (giá đã gồm thuế)</span>
-                <b>1.104.000 đ</b>
-              </div>
-            </>
-          )}
-          {tab === "thanh-toan" && (
-            <>
-              <h2>Gọi thanh toán</h2>
-              <div className="row between">
-                <span className="muted">Tạm tính</span>
-                <b>1.104.000 đ</b>
-              </div>
-              <p className="sm muted">
-                Hóa đơn chính thức do thu ngân lập, đã áp chương trình giảm giá hoặc voucher có lợi nhất cho bạn. Coca-Cola lon × 2
-                đang chờ xác nhận sẽ được tính nếu phục vụ xác nhận.
-              </p>
-              {goiTT ? (
-                <div className="banner b-success">
-                  <Icon name="check-circle-2" />
-                  <div className="grow">
-                    Đã báo phục vụ khu Tầng 1 và thu ngân. Nhân viên sẽ mang hóa đơn đến bàn.{" "}
-                    <a href="#" onClick={(e) => { e.preventDefault(); setGoiTT(false); }}>Hủy yêu cầu</a>
-                  </div>
-                </div>
-              ) : (
-                <button className="btn btn-primary btn-block btn-lg" onClick={() => setGoiTT(true)}>
-                  <Icon name="bell-ring" />
-                  Gọi nhân viên thanh toán
-                </button>
-              )}
-            </>
-          )}
-          {tab === "thuc-don" && (<>
-          <div className="row between">
-            <div>
-              <h2>Thực đơn</h2>
-              <div className="sm muted">Món gọi sẽ được phục vụ khu Tầng 1 xác nhận rồi chuyển bếp</div>
-            </div>
+    <div className="qr-wrap"><Tai q={q}>{(b) => <Tai q={td}>{(t) => {
+      const o = b.order, dong = o ? o.dong : [];
+      const cho = dong.filter((d) => d.trangThai === "Chờ xác nhận"), tienCho = cho.reduce((s, d) => s + d.thanhTien, 0); /* máy chủ cộng cả món chờ xác nhận vào tạm tính; khách thấy tách riêng */
+      const tam = o ? o.tamTinh - tienCho : 0;
+      const ds = [...(t.banChay.length ? [["Bán chạy", t.banChay]] : []), ...t.nhom.map((n) => [n.nhom, n.mon])];
+      const dang = ds.find(([n]) => n === nhom) || ds[0] || ["", []];
+      const mon = Object.fromEntries(t.nhom.flatMap((n) => n.mon).map((m) => [m.id, m]));
+      const chon = Object.entries(gio).filter(([id]) => mon[id]);
+      const tong = chon.reduce((s, [id, n]) => s + n * mon[id].gia, 0);
+      const them = (id, n) => setGio((g) => { const x = { ...g, [id]: Math.min(50, Math.max(0, (g[id] || 0) + n)) }; if (!x[id]) delete x[id]; return x; });
+      const gui = async () => {
+        const r = await lam(() => khach.post(goc + "/goi-mon", { dong: chon.map(([id, n]) => ({ monId: Number(id), soLuong: n })) }), (k) => (k.daGui.length ? `Đã gửi ${k.daGui.length} món, chờ phục vụ xác nhận. ` : "") + k.biChan.map((x) => `${x.ten}: không đủ, còn ${x.soPhanConLai} phần`).join("; "));
+        if (r) setGio(Object.fromEntries(r.biChan.map((x) => [x.monId, x.soPhanConLai]).filter(([, n]) => n > 0)));
+      };
+      const T = (k, i, n) => <a href={"#" + k} className={tab === k ? "on" : undefined} onClick={(e) => { e.preventDefault(); setTab(k); }}><Icon name={i} />{n}</a>;
+      return (
+        <>
+          <div className="qr-body">
+            {!b.dangPhucVu && <div className="banner b-warning"><Icon name="info" /><div className="grow">Bàn {b.ban} chưa được mở. Nhờ nhân viên xếp bàn, rồi bạn gọi món được ngay. Trong lúc chờ cứ xem thực đơn.</div></div>}
+            {tab === "da-goi" && <><div><h2>Món đã gọi</h2><div className="sm muted">Món chờ xác nhận chưa tính vào tạm tính</div></div>
+              <div className="checklist">{dong.map((d) => <div className="ci" key={d.id}><span className="grow"><b>{d.ten}</b> × {sl(d.soLuongTinh)}<span className="sub muted">{tien(d.thanhTien)}</span></span><Tag mau={d.trangThai === "Chờ xác nhận" ? "s-warning" : d.trangThai === "Đã phục vụ" ? "s-success" : "s-info"}>{d.trangThai}</Tag>{d.trangThai === "Chờ xác nhận" && d.nguon === "QR" && <button type="button" className="btn btn-text btn-sm" disabled={busy} onClick={() => lam(() => khach.post(`${goc}/dong/${d.id}/huy`), "Đã hủy món")}>Hủy</button>}</div>)}{!dong.length && <p className="muted">Bàn chưa gọi món nào.</p>}</div>
+              <div className="row between"><span className="muted">Tạm tính (giá đã gồm thuế)</span><b>{tien(tam)}</b></div></>}
+            {tab === "thanh-toan" && <><h2>Gọi thanh toán</h2><div className="row between"><span className="muted">Tạm tính</span><b>{tien(tam)}</b></div>
+              <p className="sm muted">Hóa đơn chính thức do thu ngân lập, đã áp chương trình giảm giá hoặc voucher có lợi nhất cho bạn.{cho.length > 0 && ` Còn ${cho.length} món chờ phục vụ xác nhận, được tính nếu phục vụ nhận.`}</p>
+              {o && o.dangGoiThanhToan ? <div className="banner b-success"><Icon name="check-circle-2" /><div className="grow">Đã báo phục vụ khu {b.khuVuc}. Nhân viên sẽ mang hóa đơn đến bàn. <button type="button" className="btn btn-text btn-sm" disabled={busy} onClick={() => lam(() => khach.post(goc + "/huy-goi-thanh-toan"), "Đã hủy yêu cầu")}>Hủy yêu cầu</button></div></div>
+                : <button type="button" className="btn btn-primary btn-block btn-lg" disabled={busy || !o || !dong.length} onClick={() => lam(() => khach.post(goc + "/goi-thanh-toan"), "Đã gọi nhân viên")}><Icon name="bell-ring" />Gọi nhân viên thanh toán</button>}</>}
+            {tab === "thuc-don" && <>
+              <div><h2>Thực đơn</h2><div className="sm muted">Món gọi được phục vụ khu {b.khuVuc} xác nhận rồi mới chuyển bếp</div></div>
+              {cho.length > 0 && <div className="banner b-warning"><Icon name="hourglass" /><div className="grow"><b>{cho.map((d) => `${d.ten} × ${sl(d.soLuongTinh)}`).join(", ")}</b> đang chờ phục vụ xác nhận. Quán đã giữ hàng cho bạn.</div></div>}
+              <div className="chips scroll">{ds.map(([n]) => <button type="button" key={n} className={"chip" + (dang[0] === n ? " on" : "")} onClick={() => setNhom(n)}>{n}</button>)}</div>
+              {dang[1].map((m) => <div className={"dish" + (m.conBan ? "" : " off")} key={m.id}>
+                <div className="ph img" style={nenMon(m)} />
+                <div className="grow"><div className="nm">{m.ten}{!m.conBan && <> <Tag mau="s-danger nodot">Hết món</Tag></>}</div><div className="pr">{tien(m.gia)} / {m.donViBan}</div>{m.banChay ? <div className="why"><Icon name="trending-up" />{m.banChay}</div> : m.moTa && <div className="left">{m.moTa}</div>}</div>
+                {gio[m.id] ? <span className="stepper sm"><button type="button" aria-label={"Bớt " + m.ten} onClick={() => them(m.id, -1)}>−</button><b>{gio[m.id]}</b><button type="button" aria-label={"Thêm " + m.ten} onClick={() => them(m.id, 1)}>+</button></span>
+                  : <button type="button" className="btn-icon sm add" aria-label={"Chọn " + m.ten} disabled={!m.conBan || !b.dangPhucVu} onClick={() => them(m.id, 1)}><Icon name="plus" /></button>}
+              </div>)}
+            </>}
           </div>
-          <div className="banner b-warning">
-            <Icon name="hourglass" />
-            <div className="grow">
-              <b>Coca-Cola lon × 2</b> đang chờ phục vụ xác nhận (gửi 20:36). Quán đã giữ hàng cho bạn.{" "}
-              <a href="#">Hủy món này</a>
-            </div>
+          <div className="qr-dock">
+            {chon.length > 0 ? <button type="button" className="btn btn-primary btn-block btn-lg" disabled={busy} onClick={gui}><Icon name="send" />Gửi {chon.reduce((s, [, n]) => s + n, 0)} phần · {tien(tong)}</button>
+              : <div className="qr-cart"><span>Tạm tính {tien(tam)}</span>{tienCho > 0 && <span className="sm" style={{ opacity: 0.85 }}>+ {so(tienCho)} đ chờ xác nhận</span>}</div>}
+            <div className="qr-tabs">{T("thuc-don", "book-open", "Thực đơn")}{T("da-goi", "list-checks", "Món đã gọi")}{T("thanh-toan", "receipt", "Gọi thanh toán")}</div>
           </div>
-          <div className="chips scroll">
-            <span className="chip on">Bán chạy</span>
-            <span className="chip">Bia và đồ uống</span>
-            <span className="chip">Mồi nhậu</span>
-            <span className="chip">Nướng</span>
-            <span className="chip">Lẩu</span>
-            <span className="chip">Hải sản</span>
-          </div>
-          <h3>Bán chạy</h3>
-          <p className="sm muted mt-2">Món ăn</p>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">1</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Nem chua rán</div>
-              <div className="pr">65.000 đ / đĩa</div>
-              <div className="why">
-                <Icon name="trending-up" />
-                Top 1 món ăn 30 ngày qua
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1562967914-608f82629710?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">2</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Ngô chiên bơ</div>
-              <div className="pr">50.000 đ / đĩa</div>
-              <div className="why">
-                <Icon name="trending-up" />
-                Top 2 món ăn 30 ngày qua
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1558030006-450675393462?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">3</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Ba chỉ nướng</div>
-              <div className="pr">120.000 đ / đĩa</div>
-              <div className="why">
-                <Icon name="trending-up" />
-                Top 3 món ăn 30 ngày qua
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">4</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Lẩu thái hải sản</div>
-              <div className="pr">280.000 đ / nồi</div>
-              <div className="why">
-                <Icon name="award" />
-                Bán chạy nhất nhóm Lẩu
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">5</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Gà rang muối (nửa con)</div>
-              <div className="pr">180.000 đ / đĩa</div>
-              <div className="why">
-                <Icon name="users" />
-                Cứ 10 bàn có 3 bàn gọi
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          <div className="dish off">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1544025162-d76694265947?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">6</span>
-            </div>
-            <div className="grow">
-              <div className="nm">
-                Mực nướng sa tế <span className="tag s-danger nodot">Hết món</span>
-              </div>
-              <div className="pr">150.000 đ / đĩa</div>
-              <div className="why">
-                <Icon name="users" />
-                Cứ 10 bàn có 2 bàn gọi
-              </div>
-            </div>
-          </div>
-          <p className="sm muted mt-4">Bia và đồ uống</p>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">1</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Bia hơi</div>
-              <div className="pr">15.000 đ / cốc</div>
-              <div className="why">
-                <Icon name="trending-up" />
-                Top 1 đồ uống 30 ngày qua
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          <div className="dish">
-            <div
-              className="ph img"
-              style={{
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1600788886242-5c96aabe3757?w=200&q=60&auto=format&fit=crop')",
-              }}
-            >
-              <span className="rank">2</span>
-            </div>
-            <div className="grow">
-              <div className="nm">Bia Hà Nội chai 450 ml</div>
-              <div className="pr">18.000 đ / chai</div>
-              <div className="why">
-                <Icon name="trending-up" />
-                Top 2 đồ uống 30 ngày qua
-              </div>
-            </div>
-            <span className="btn-icon sm add">
-              <Icon name="plus" />
-            </span>
-          </div>
-          </>)}
-        </div>
-        <div className="qr-dock">
-          <div className="qr-cart">
-            <span>Tạm tính 1.104.000 đ</span>
-            <span className="sm" style={{ opacity: ".85" }}>
-              + 40.000 đ chờ xác nhận
-            </span>
-          </div>
-          <div className="qr-tabs">
-            <a {...tabProps("thuc-don")}>
-              <Icon name="book-open" />
-              Thực đơn
-            </a>{" "}
-            <a {...tabProps("da-goi")}>
-              <Icon name="list-checks" />
-              Món đã gọi
-            </a>{" "}
-            <a {...tabProps("thanh-toan")}>
-              <Icon name="receipt" />
-              Gọi thanh toán
-            </a>
-          </div>
-        </div>
-      </div>
-    </>
+        </>
+      );
+    }}</Tai>}</Tai><Bao tb={tb} /></div>
   );
 }

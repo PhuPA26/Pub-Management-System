@@ -42,11 +42,15 @@ def ban_cho_thanh_toan(conn) -> list[dict]:
                          " WHERE o.trang_thai = 'Đang mở' AND b.trang_thai IN ('Chờ thanh toán', 'Đang phục vụ')"
                          " ORDER BY b.trang_thai DESC, o.thoi_diem_mo"):
         tam = nhieu(conn, "SELECT id, so_hoa_don FROM hoa_don WHERE don_goi_mon_id = ? AND trang_thai = 'Tạm'", (o["id"],))
+        g = mot(conn, "SELECT * FROM de_nghi_giam_gia WHERE don_goi_mon_id = ? ORDER BY id DESC LIMIT 1", (o["id"],))
         kq.append({"orderId": o["id"], "soOrder": o["so_order"], "ban": o["ban"], "trangThaiBan": o["tt_ban"],
                    "soKhach": o["so_khach"], "gioVao": o["thoi_diem_mo"],
                    "tamTinh": gia_tri(conn, "SELECT coalesce(sum(so_luong_tinh * gia_luc_goi), 0) FROM v_dong_order"
                                             " WHERE don_goi_mon_id = ?", (o["id"],)),
-                   "hoaDonTam": [{"id": t["id"], "soHoaDon": t["so_hoa_don"]} for t in tam]})
+                   "hoaDonTam": [{"id": t["id"], "soHoaDon": t["so_hoa_don"]} for t in tam],
+                   "deNghiGiam": {"id": g["id"], "soTienGiam": g["so_tien_giam"], "capDuyet": g["cap_duyet"],
+                                  "trangThai": g["trang_thai"], "lyDoTuChoi": g["ly_do_tu_choi"],
+                                  "thoiDiem": g["thoi_diem_de_nghi"]} if g else None})
     return kq
 
 
@@ -415,11 +419,36 @@ def lap_hoan_coc(conn, ng: NguoiGoi, t_id: int, phuong_thuc_tt_id: int, ma_giao_
         id_ = them(conn, "phieu_hoan_coc", {
             "so_phieu": so_chung_tu.cap_so(conn, "HCO", dong_ho.ngay_kd_cua(bay_gio), "phieu_hoan_coc"), "phieu_thu_coc_id": t_id,
             "thoi_diem_khach_huy": t["thoi_diem_huy"], "so_tien": t["so_tien"], "phuong_thuc_tt_id": phuong_thuc_tt_id,
-            "ma_giao_dich": ma_giao_dich, "han_hoan": dong_ho.cong_phut(bay_gio, 3 * 24 * 60), "nguoi_lap_id": ng.nhan_vien_id})
+            "ma_giao_dich": ma_giao_dich, "han_hoan": dong_ho.cong_phut(bay_gio, 3 * 24 * 60)[:10], "nguoi_lap_id": ng.nhan_vien_id})
         thong_bao.gui(conn, quan_ly_ca_trong_ca(conn), "Chờ duyệt", f"Phiếu hoàn cọc {t['so_tien']:,}đ chờ duyệt".replace(",", "."),
                       "phieu_hoan_coc", id_)
         nhat_ky.ghi(conn, ng, "phieu_hoan_coc", id_, "Thêm", moi={"phieuThuCoc": t["so_phieu"]})
     return id_
+
+
+def ds_hoan_coc(conn) -> dict:
+    ngu_canh = (" FROM phieu_thu_coc t JOIN yeu_cau_decor y ON y.id = t.yeu_cau_decor_id JOIN dat_ban d ON d.id = y.dat_ban_id"
+                " JOIN phuong_thuc_tt pt ON pt.id = t.phuong_thuc_tt_id LEFT JOIN ban b ON b.id = d.ban_id")
+    cot = ("t.id AS thu_id, t.so_phieu AS so_thu, t.so_tien AS tien_thu, t.thoi_diem AS luc_thu, pt.id AS pt_id, pt.ten AS pt_ten,"
+           " t.trang_thai AS tt_thu, d.so_phieu AS so_dat, d.ten_khach, d.sdt_khach, d.gio_hen, d.thoi_diem_huy, d.ly_do_huy, b.ma AS ban")
+
+    def thu(r) -> dict:
+        return {"phieuThuCoc": {"id": r["thu_id"], "soPhieu": r["so_thu"], "soTien": r["tien_thu"], "thoiDiem": r["luc_thu"],
+                                "phuongThuc": {"id": r["pt_id"], "ten": r["pt_ten"]}, "trangThai": r["tt_thu"]},
+                "datBan": {"soPhieu": r["so_dat"], "tenKhach": r["ten_khach"], "sdtKhach": r["sdt_khach"], "gioHen": r["gio_hen"],
+                           "ban": r["ban"], "thoiDiemHuy": r["thoi_diem_huy"], "lyDoHuy": r["ly_do_huy"]}}
+
+    can = nhieu(conn, f"SELECT {cot}{ngu_canh} WHERE t.trang_thai = 'Đang giữ' AND d.trang_thai = 'Đã hủy' AND d.ben_huy <> 'Hệ thống'"
+                      " AND NOT EXISTS (SELECT 1 FROM phieu_hoan_coc h WHERE h.phieu_thu_coc_id = t.id) ORDER BY d.thoi_diem_huy")
+    phieu = nhieu(conn, f"SELECT h.id, h.so_phieu, h.so_tien, h.ma_giao_dich, h.han_hoan, h.trang_thai, h.thoi_diem_duyet, h.thoi_diem_chi,"
+                        f" l.ho_ten AS nguoi_lap, n.ho_ten AS nguoi_duyet, p2.ten AS pt_hoan, {cot}{ngu_canh}"
+                        " JOIN phieu_hoan_coc h ON h.phieu_thu_coc_id = t.id JOIN phuong_thuc_tt p2 ON p2.id = h.phuong_thuc_tt_id"
+                        " JOIN nhan_vien l ON l.id = h.nguoi_lap_id LEFT JOIN nhan_vien n ON n.id = h.nguoi_duyet_id ORDER BY h.id DESC")
+    return {"canHoan": [thu(r) for r in can],
+            "phieu": [{"id": r["id"], "soPhieu": r["so_phieu"], "soTien": r["so_tien"], "maGiaoDich": r["ma_giao_dich"],
+                       "hanHoan": r["han_hoan"], "trangThai": r["trang_thai"], "thoiDiemDuyet": r["thoi_diem_duyet"],
+                       "thoiDiemChi": r["thoi_diem_chi"], "nguoiLap": r["nguoi_lap"], "nguoiDuyet": r["nguoi_duyet"],
+                       "phuongThucHoan": r["pt_hoan"], **thu(r)} for r in phieu]}
 
 
 def xu_ly_hoan_coc(conn, ng: NguoiGoi, id_: int, hanh_dong: str) -> None:

@@ -1,112 +1,83 @@
-import { Icon, CtxLine } from "../shell";
+import { useState } from "react";
+import { goiMonApi } from "../api/services";
+import { useApi } from "../api/useApi";
+import { CtxLine, Icon } from "../shell";
+import { ThongBao, useThaoTac } from "../shell/HopThoai";
+import { gio, tien } from "../shell/tien";
 
-/* Chuyển từ docs/ui/giao-dien/man-hinh/F1-2-3.html */
-export const meta = { screen: "F1.2.3", time: "20:21" };
+export const meta = { screen: "F1.2.3", time: "20:21", api: true };
+const TAG = { "Đã xong": "s-success", "Đang làm": "s-info" };
 
 export default function ScreenF1_2_3() {
+  const { data, error, reload } = useApi(() => goiMonApi.huyChoDuyet(), [], 10);
+  const { busy, tb, chay } = useThaoTac();
+  const [chon, setChon] = useState(null);
+  const [lyDo, setLyDo] = useState("");
+  const ds = data || [];
+  const h = ds.find((x) => x.id === chon) || ds[0];
+  const xuLy = async (fn, xong) => { await chay(fn, xong); setLyDo(""); reload(); };
+
   return (
     <>
       <header className="ph">
         <div>
           <h1>Duyệt hủy món sau chế biến</h1>
-          <p className="ctx">
-            <CtxLine extra="3 đề nghị chờ duyệt" />
-          </p>
+          <p className="ctx"><CtxLine extra={data ? `${ds.length} đề nghị chờ duyệt` : ""} /></p>
         </div>
       </header>
-      <div className="toolbar">
-        <div className="chips">
-          <span className="chip on">
-            Chờ duyệt <span className="n">3</span>
-          </span>
-          <span className="chip">
-            Đã duyệt trong ca <span className="n">2</span>
-          </span>
-          <span className="chip">
-            Đã từ chối <span className="n">0</span>
-          </span>
-        </div>
-      </div>
-      <div className="content">
-        <div className="split">
-          <div className="list">
-            <div className="li on">
-              <div className="t1">
-                B05 · Ngô chiên bơ × 1 <span className="tag s-success">Đã xong</span>
-              </div>
-              <div className="t2">Trần Văn Nam · 20:20 · khách gọi trùng</div>
+      <div className="content stack">
+        {error && <ThongBao tb={{ ok: false, text: "Không tải được đề nghị: " + error.message }} onThuLai={reload} />}
+        <ThongBao tb={tb} />
+        {data && !ds.length && <div className="card"><div className="card-b"><p className="muted">Không có đề nghị hủy món nào chờ duyệt.</p></div></div>}
+        {h && (
+          <div className="split">
+            <div className="list">
+              {ds.map((x) => (
+                <div className={"li" + (x.id === h.id ? " on" : "")} key={x.id} style={{ cursor: "pointer" }} onClick={() => { setChon(x.id); setLyDo(""); }}>
+                  <div className="t1">
+                    {x.ban} · {x.mon} × {x.soLuong} <span className={"tag " + (TAG[x.trangThaiDong] || "s-neutral")}>{x.trangThaiDong}</span>
+                  </div>
+                  <div className="t2">{x.nguoiDeNghi ? x.nguoiDeNghi.hoTen : ""} · {gio(x.thoiDiem)} · {x.lyDo}</div>
+                </div>
+              ))}
             </div>
-            <div className="li">
-              <div className="t1">
-                S03 · Gà rang muối × 1 <span className="tag s-info">Đang làm</span>
+            <div className="card">
+              <div className="card-h">
+                <div>
+                  <h2>{h.ban} · {h.mon} × {h.soLuong}</h2>
+                  <div className="muted sm">Order {h.soOrder}</div>
+                </div>
+                <span className={"tag " + (TAG[h.trangThaiDong] || "s-neutral")}>{h.trangThaiDong}</span>
               </div>
-              <div className="t2">Nguyễn Thị Mai · 20:17 · khách đổi ý, chờ lâu</div>
-            </div>
-            <div className="li">
-              <div className="t1">
-                B10 · Nem chua rán × 1 <span className="tag s-success">Đã xong</span>
+              <div className="card-b">
+                <dl className="kv">
+                  <dt>Người đề nghị</dt>
+                  <dd>{h.nguoiDeNghi ? h.nguoiDeNghi.hoTen : "—"} · {gio(h.thoiDiem)}</dd>
+                  <dt>Lý do</dt>
+                  <dd>{h.lyDo}</dd>
+                  <dt>Giá bán</dt>
+                  <dd>{tien(h.giaTriUocTinh)} · không tính vào hóa đơn nếu duyệt</dd>
+                </dl>
+                <p className="hint mt-4">
+                  Khi duyệt, lượng nguyên liệu đang giữ theo định mức chuyển thành xuất hao hụt. Khoản này hiện trên báo cáo
+                  kiểm soát thất thoát theo người đề nghị và người duyệt.
+                </p>
+                <div className="field mt-4">
+                  <label htmlFor="tc">Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span></label>
+                  <textarea id="tc" className="textarea" value={lyDo} onChange={(e) => setLyDo(e.target.value)} placeholder="Ví dụ: món còn nguyên, giữ lại tính tiền" />
+                </div>
               </div>
-              <div className="t2">Phạm Thu Trang · 20:12 · rơi khi bưng</div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-h">
-              <div>
-                <h2>B05 · Ngô chiên bơ × 1</h2>
-                <div className="muted sm">Order OD-20261114-031 · dòng 8 · gửi 20:10 · bếp xong 20:17</div>
+              <div className="card-f">
+                <button className="btn btn-danger-o" disabled={busy || !lyDo.trim()} onClick={() => xuLy(() => goiMonApi.tuChoiHuy(h.id, lyDo.trim()), `Đã từ chối hủy ${h.mon} bàn ${h.ban}.`)}>Từ chối</button>
+                <span className="grow" />
+                <button className="btn btn-primary" disabled={busy} onClick={() => xuLy(() => goiMonApi.duyetHuy(h.id), `Đã duyệt hủy ${h.mon} bàn ${h.ban}.`)}>
+                  <Icon name="check" />
+                  Duyệt hủy món
+                </button>
               </div>
-              <span className="tag s-success">Đã xong</span>
-            </div>
-            <div className="card-b">
-              <dl className="kv">
-                <dt>Người đề nghị</dt>
-                <dd>Trần Văn Nam (phục vụ tầng 1)</dd>
-                <dt>Lý do</dt>
-                <dd>Khách gọi trùng, món đã làm xong khi phát hiện</dd>
-                <dt>Giá bán</dt>
-                <dd>50.000 đ · không tính vào hóa đơn nếu duyệt</dd>
-              </dl>
-              <div className="fs mt-6">
-                <div className="fs-t">Ảnh hưởng kho khi duyệt</div>
-              </div>
-              <div className="tbl-wrap">
-                <table className="tbl compact">
-                  <thead>
-                    <tr>
-                      <th>Nguyên liệu theo định mức</th>
-                      <th className="num">Lượng</th>
-                      <th>Xử lý</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Ngô ngọt hạt đông lạnh</td>
-                      <td className="num">0,1 kg</td>
-                      <td className="sm">Lượng đang giữ chuyển thành xuất hao hụt</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="hint mt-2">
-                Khoản này hiện trên báo cáo kiểm soát thất thoát theo người đề nghị và người duyệt.
-              </p>
-              <div className="field mt-4">
-                <label>
-                  Lý do từ chối <span className="opt">(bắt buộc khi từ chối)</span>
-                </label>
-                <textarea className="textarea" placeholder="Ví dụ: món còn nguyên, giữ lại tính tiền" />
-              </div>
-            </div>
-            <div className="card-f">
-              <button className="btn btn-danger-o">Từ chối</button>
-              <span className="grow" />
-              <button className="btn btn-primary">
-                <Icon name="check" />
-                Duyệt hủy món
-              </button>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </>
   );
