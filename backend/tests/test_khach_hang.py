@@ -1,0 +1,106 @@
+"""Ca thử F1.8 Khách hàng thân thiết (thiết kế backend 20)."""
+from tests.conftest import CHU_QUAN, QLC_B
+
+TN_BAN, TN_TT, NAM = "nv005", "nv006", "nv007"
+
+
+def _hd(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_dang_ky_tao_nhanh_kich_hoat_va_doi_diem(may):
+    c = may.client
+    # thu ngân tạo nhanh → khách tích điểm ngay → tự kích hoạt trên app, giữ điểm
+    k = may.post(TN_TT, "/khach-hang/tao-nhanh", {"sdt": "0912 345 678"}).json()
+    assert k["trangThai"] == "Chưa kích hoạt" and k["maThanhVien"] == "TV-000002"
+    o = may.post(TN_BAN, "/ban/B02/xep", {"soKhach": 2}).json()["order"]["id"]
+    may.post(NAM, f"/order/{o}/gui-mon", {"dong": [{"monId": 7, "soLuong": 4}]})
+    h = may.post(TN_TT, f"/order/{o}/hoa-don", {"sdt": "0912345678"}).json()[0]
+    may.post(TN_TT, f"/hoa-don/{h['id']}/thanh-toan", {"phienBan": h["phienBan"], "khoan": [{"ma": "TM", "soTien": h["tongPhaiTra"]}]})
+    assert may.sql("SELECT diem_hien_co FROM tai_khoan_khach WHERE sdt = '0912345678'")[0]["diem_hien_co"] == 106
+    otp = c.post("/api/app-khach/otp", json={"sdt": "0912345678"}).json()["maThu"]
+    r = c.post("/api/app-khach/dang-ky", json={"sdt": "0912345678", "maOtp": "000000" if otp != "000000" else "111111",
+                                                "matKhau": "khach2026", "hoTen": "Phạm Hà", "dongYDieuKhoan": True})
+    assert r.status_code == 409
+    r = c.post("/api/app-khach/dang-ky", json={"sdt": "0912345678", "maOtp": otp, "matKhau": "khach2026", "hoTen": "Phạm Hà",
+                                                "ngaySinh": "1995-12-03", "dongYDieuKhoan": True})
+    assert r.status_code == 201, r.text
+    tk = r.json()
+    assert tk["taiKhoan"]["trangThai"] == "Hoạt động" and tk["taiKhoan"]["diemHienCo"] == 106
+    toi = c.get("/api/app-khach/toi", headers=_hd(tk["token"])).json()
+    assert toi["hang"]["ten"] == "Thành viên" and toi["lenHang"] == {"hang": "Bạc", "conThieu": 5000000 - 1064000}
+    r = c.post("/api/app-khach/doi-diem/1", headers=_hd(tk["token"]))
+    assert r.status_code == 201 and r.json()["mucGiam"] == 50000
+    assert c.get("/api/app-khach/toi", headers=_hd(tk["token"])).json()["diemHienCo"] == 6
+    assert c.post("/api/app-khach/doi-diem/1", headers=_hd(tk["token"])).status_code == 409   # không đủ điểm
+    assert c.get("/api/app-khach/toi", headers=_hd("nv001")).status_code == 401                # token nhân viên
+
+
+def test_dat_ban_online_va_xac_nhan(may):
+    c = may.client
+    r = c.post("/api/app-khach/dat-ban", json={"gioHen": "2026-11-14 20:30:00", "soKhach": 4, "tenKhach": "Anh Minh",
+                                                "sdtKhach": "0987654321"})
+    assert r.status_code == 409                                                     # dưới 60 phút
+    r = c.post("/api/app-khach/dat-ban", json={"gioHen": "2026-11-14 22:00:00", "soKhach": 4, "tenKhach": "Anh Minh",
+                                                "sdtKhach": "0987654321"})
+    assert r.status_code == 201 and r.json()["trangThai"] == "Chờ xác nhận" and r.json()["loaiBan"] == "Thường"
+    d = r.json()
+    assert may.post(QLC_B, f"/dat-ban/{d['id']}/xac-nhan", {"banId": 3}).status_code == 403   # bàn thường: thu ngân
+    r = may.post(TN_BAN, f"/dat-ban/{d['id']}/xac-nhan", {"banId": 3})
+    assert r.status_code == 200 and r.json()["trangThai"] == "Chờ đến" and r.json()["ban"] == "B03"
+    # khách không tài khoản hủy bằng OTP
+    otp = c.post("/api/app-khach/otp", json={"sdt": "0987654321", "mucDich": "Hủy đặt bàn", "datBanId": d["id"]}).json()["maThu"]
+    r = c.post(f"/api/app-khach/dat-ban/{d['id']}/huy", json={"sdt": "0987654321", "maOtp": otp})
+    assert r.status_code == 200 and r.json()["trangThai"] == "Đã hủy" and r.json()["benHuy"] == "Khách"
+
+
+def test_goi_mon_qr(may):
+    c = may.client
+    qr = may.sql("SELECT ma_qr FROM ban WHERE ma = 'B05'")[0]["ma_qr"]
+    assert c.post(f"/api/app-khach/ban/{qr}/goi-mon", json={"dong": [{"monId": 8, "soLuong": 2}]}).status_code == 409
+    may.post(TN_BAN, "/ban/B05/xep", {"soKhach": 4})
+    trang = c.get(f"/api/app-khach/ban/{qr}").json()
+    assert trang["ban"] == "B05" and all(m["trangThai"] == "Đang bán" for n in trang["thucDon"] for m in n["mon"])
+    r = c.post(f"/api/app-khach/ban/{qr}/goi-mon", json={"dong": [{"monId": 8, "soLuong": 2}, {"monId": 10, "soLuong": 1}]})
+    assert r.status_code == 200 and len(r.json()["daGui"]) == 2
+    dong = {d["ten"]: d for d in r.json()["ban"]["order"]["dong"]}
+    assert dong["Coca-Cola lon"]["trangThai"] == "Chờ xác nhận"
+    assert may.sql("SELECT count(*) AS n FROM thong_bao WHERE loai = 'Gọi món QR' AND nhan_vien_id = 7")[0]["n"] == 1
+    r = c.post(f"/api/app-khach/ban/{qr}/dong/{dong['Coca-Cola lon']['id']}/huy")
+    assert "Coca-Cola lon" not in {d["ten"] for d in r.json()["order"]["dong"]}
+    bia = dong["Bia Hà Nội chai 450 ml"]["id"]
+    o = may.get(NAM, "/ban/B05/order").json()["id"]
+    assert may.post(TN_TT, f"/order/{o}/hoa-don").status_code == 409              # còn dòng QR chờ xác nhận
+    assert may.post(NAM, f"/order/dong/{bia}/xac-nhan-qr").json()["dong"][0]["trangThai"] == "Chờ làm"
+    r = c.post(f"/api/app-khach/ban/{qr}/goi-thanh-toan")
+    assert r.json()["order"]["dangGoiThanhToan"] is True
+    assert may.get(NAM, "/phuc-vu/ban-cua-toi").json()["ban"][4]["order"]["khachGoiThanhToan"] is True
+    assert c.post(f"/api/app-khach/ban/{qr}/huy-goi-thanh-toan").json()["order"]["dangGoiThanhToan"] is False
+
+
+def test_chinh_sach_mau_dot_phat_bao_cao_va_xet_hang(may):
+    r = may.post(CHU_QUAN, "/chinh-sach-diem", {"soTienMoiDiem": 20000, "hanDiemThang": 6, "soThangXetHang": 12, "ngayXetHang": 1,
+                                                "hieuLucTu": "2026-12-01", "nguong": [
+                                                    {"hangId": 1, "chiTieuToiThieu": 0}, {"hangId": 2, "chiTieuToiThieu": 1000000},
+                                                    {"hangId": 3, "chiTieuToiThieu": 10000000, "mauVoucherLenHangId": 4}]})
+    assert r.status_code == 201 and r.json()["trangThai"] == "Nháp"
+    assert may.post(CHU_QUAN, f"/chinh-sach-diem/{r.json()['id']}/ban-hanh").json()["trangThai"] == "Đã ban hành"
+    r = may.post(CHU_QUAN, "/mau-voucher", {"ma": "MV06", "ten": "Tri ân 20%", "loaiGiam": "%", "mucGiam": 20, "giamToiDa": 100000,
+                                            "phamVi": "Món ăn", "soNgayHieuLuc": 10, "nguon": "Đợt phát"})
+    assert r.status_code == 201
+    d = may.post(CHU_QUAN, "/dot-phat", {"mauVoucherId": r.json()["id"], "hanDung": "2026-11-30", "loiNhan": "Tri ân"}).json()
+    assert [k["maThanhVien"] for k in d["khachDuKien"]] == ["TV-000001"]
+    r = may.post(CHU_QUAN, f"/dot-phat/{d['id']}/phat").json()
+    assert r["trangThai"] == "Đã phát" and r["soKhachNhan"] == 1
+    assert may.sql("SELECT count(*) AS n FROM thong_bao WHERE tai_khoan_khach_id = 1 AND loai = 'Voucher mới'")[0]["n"] == 1
+    bc = may.get(CHU_QUAN, "/khach-hang/bao-cao", params={"tuNgay": "2026-11-14", "denNgay": "2026-11-14"}).json()
+    assert bc["doanhThuThanhVien"]["soHoaDon"] == 1 and bc["thanhVienTheoHang"][0]["soThanhVien"] == 1
+    assert may.get(QLC_B, "/khach-hang", params={"tuKhoa": "0900"}).json()["tongSo"] == 1
+    assert may.post(QLC_B, "/khach-hang/1/khoa", {"lyDo": "x"}).status_code == 403
+    # xét hạng tháng 12 theo chính sách mới: khách mẫu chi 630.000 → vẫn Thành viên
+    may.dat_gio("2026-12-01 06:30:00")
+    r = may.post(CHU_QUAN, "/he-thong/viec-tu-dong/khach_hang.xet_hang/chay").json()
+    assert r["trangThai"] == "Xong" and r["ketQua"]["ky"] == "2026-12"
+    assert may.sql("SELECT hang_moi_id, chi_tieu_12_thang FROM lich_su_hang WHERE tai_khoan_khach_id = 1")[0]["hang_moi_id"] == 1
+    r = may.post(CHU_QUAN, "/he-thong/viec-tu-dong/khach_hang.het_han/chay").json()
+    assert r["ketQua"]["voucherHetHan"] == 1                                           # voucher đợt phát hạn 30/11
