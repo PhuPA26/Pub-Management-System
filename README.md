@@ -23,6 +23,7 @@ Kịch bản mô phỏng: Quán nhậu Sông Quê (tên giả định), 30 bàn,
 | | Mindmap 4W+1H | [docs/survey/mindmap-4w1h.md](docs/survey/mindmap-4w1h.md) |
 | | Biểu mẫu mô phỏng 01–06 | [docs/survey/forms/](docs/survey/forms/) |
 | Thiết kế | Thiết kế cơ sở dữ liệu (ERD, lược đồ quan hệ, ràng buộc, trigger) | [docs/design/thiet-ke-co-so-du-lieu.md](docs/design/thiet-ke-co-so-du-lieu.md) |
+| | Sơ đồ use case (6 sơ đồ) và sơ đồ hoạt động (19 sơ đồ, đủ 18 use case) | [docs/design/so-do-use-case-va-hoat-dong.md](docs/design/so-do-use-case-va-hoat-dong.md) |
 | | Thiết kế backend và contract API | [docs/design/thiet-ke-backend.md](docs/design/thiet-ke-backend.md) |
 | | Đề xuất thiết kế giao diện | [docs/ui/de-xuat-thiet-ke-giao-dien.md](docs/ui/de-xuat-thiet-ke-giao-dien.md) |
 | | Phân tích giao diện tham khảo, nội dung và luồng thao tác | [docs/ui/phan-tich-giao-dien-tham-khao.md](docs/ui/phan-tich-giao-dien-tham-khao.md), [docs/ui/phan-tich-noi-dung-va-luong-thao-tac.md](docs/ui/phan-tich-noi-dung-va-luong-thao-tac.md) |

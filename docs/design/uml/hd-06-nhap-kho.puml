@@ -1,0 +1,37 @@
+@startuml hd-06-nhap-kho
+!include _kieu.iuml
+title UC-06 Nhập kho (F1.4.3, F1.4.4, mục 7.9 thiết kế CSDL)
+' lan-bat-dau
+|Bếp và bar|
+|Thủ kho|
+|Hệ thống|
+' lan-ket-thuc
+|Bếp và bar|
+|Bếp và bar|
+|Bếp và bar|
+start
+:Lập phiếu đề nghị nhập:
+nguyên liệu, lượng cần, ngày cần;
+|Thủ kho|
+:Đặt hàng nhà cung cấp theo đề nghị;
+:Nhận hàng, lập phiếu nhập
+(số lượng, đơn giá, lô, hạn sử dụng);
+|Hệ thống|
+if (Hàng có hạn sử dụng thiếu lô?) then (có)
+  :Chặn, yêu cầu ghi lô;
+  stop
+endif
+:Tạo lô hàng, ghi sổ cái loại Nhập;
+:Tính lại giá vốn bình quân,
+cập nhật giá gần nhất của nhà cung cấp;
+:Mở bán lại món tạm ngưng vì hết tồn;
+|Bếp và bar|
+:Mở phiếu trên máy trạm,
+xác nhận đã nhận hàng;
+if (Thiếu hoặc hỏng?) then (có)
+  :Ghi rõ thiếu, hỏng gì;
+endif
+|Hệ thống|
+:Ghi người nhận, giờ nhận (không đổi tồn);
+stop
+@enduml

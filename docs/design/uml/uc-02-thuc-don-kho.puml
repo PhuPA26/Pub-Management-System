@@ -1,0 +1,48 @@
+@startuml uc-02-thuc-don-kho
+!include _kieu.iuml
+title Use case chi tiết TV1 (2/2) – Thực đơn và kho
+left to right direction
+
+actor "Chủ quán" as CQ
+actor "Thủ kho" as TK
+
+rectangle "Quản lý thực đơn và kho" {
+  usecase "UC-05 Quản lý thực đơn,\ngiá và định mức" as UC05
+  usecase "UC-06 Nhập kho" as UC06
+  usecase "UC-07 Kiểm kê và\nxử lý chênh lệch" as UC07
+  usecase "Lập định mức món" as DM
+  usecase "Ban hành giá bán" as GIA
+  usecase "Đề xuất thời gian\nchuẩn của món" as TGC
+  usecase "Lập phiếu đề nghị\nnhập hàng" as DNN
+  usecase "Ghi lô và\nhạn sử dụng" as LO
+  usecase "Xác nhận nhận hàng\ntại bếp, bar" as NHAN
+  usecase "Nhập số đếm" as DEM
+  usecase "Duyệt chênh lệch\nkiểm kê" as DUYETKK
+}
+
+actor "Bếp trưởng" as BT
+actor "Bếp và bar" as BEP
+actor "Quản lý ca" as QLC
+BEP <|-- BT
+
+CQ --> UC05
+TK --> UC06
+TK --> UC07
+
+UC05 ..> DM : <<include>>
+UC05 ..> GIA : <<include>>
+UC05 <.. TGC : <<extend>>
+UC06 <.. DNN : <<extend>>
+UC06 ..> LO : <<include>>
+UC06 <.. NHAN : <<extend>>
+UC07 ..> DEM : <<include>>
+UC07 <.. DUYETKK : <<extend>>
+
+DM <-- BT
+TGC <-- BT
+DNN <-- BEP
+NHAN <-- BEP
+DEM <-- BEP
+DUYETKK <-- QLC
+DUYETKK <-- CQ
+@enduml

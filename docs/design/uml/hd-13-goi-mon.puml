@@ -1,0 +1,43 @@
+@startuml hd-13-goi-mon
+!include _kieu.iuml
+title UC-13 Gọi món trên app (F1.2.1, F1.2.2, F1.2.4, mục 7.2 thiết kế CSDL)
+' lan-bat-dau
+|Phục vụ|
+|Bếp và bar|
+|Hệ thống|
+' lan-ket-thuc
+|Phục vụ|
+|Phục vụ|
+start
+:Chọn bàn đang phục vụ trong khu vực,
+mở màn order của bàn;
+:Chọn món, số lượng, ghi chú; gửi;
+|Hệ thống|
+if (Có ca và đúng khu vực,
+order Đang mở?) then (không)
+  :Từ chối;
+  stop
+endif
+:Lấy giá và định mức hiện hành,
+cộng nhu cầu theo nguyên liệu;
+:Khóa nguyên liệu, đọc tồn khả dụng;
+repeat :Xét từng dòng;
+  if (Đủ tồn?) then (đủ)
+    :Thêm dòng Chờ làm, hạn ra món,
+    giữ tồn;
+  else (thiếu)
+    :Chặn dòng, ghi nhật ký gọi bị chặn,
+    trả số phần còn;
+  endif
+repeat while (Còn dòng?) is (còn)
+:Món hết số phần chuyển Tạm ngưng;
+:Đẩy phiếu lên màn hình bếp, bar (≤ 3 giây);
+|Bếp và bar|
+:Nhận món, chuyển Đang làm;
+:Làm xong, chuyển Đã xong;
+|Phục vụ|
+:Bưng món, xác nhận Đã phục vụ;
+|Hệ thống|
+:Ghi giờ phục vụ cho báo cáo thời gian ra món;
+stop
+@enduml

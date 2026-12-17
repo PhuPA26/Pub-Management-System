@@ -1,0 +1,43 @@
+@startuml hd-02-xep-ban
+!include _kieu.iuml
+title UC-02 Đăng ký và xếp bàn (F1.1.2, F1.1.1, mục 7.1 thiết kế CSDL)
+' lan-bat-dau
+|Thu ngân phụ trách bàn|
+|Phục vụ|
+|Hệ thống|
+' lan-ket-thuc
+|Thu ngân phụ trách bàn|
+|Thu ngân phụ trách bàn|
+|Thu ngân phụ trách bàn|
+start
+:Khách đến quầy, báo số khách
+và đặt trước (nếu có);
+|Hệ thống|
+:Hiện sơ đồ bàn theo khu vực
+và trạng thái;
+|Thu ngân phụ trách bàn|
+if (Có bàn trống phù hợp?) then (không)
+  :Ghi khách vào danh sách chờ;
+  |Hệ thống|
+  :Báo thu ngân khi có bàn trống hợp số chỗ;
+  stop
+endif
+:Chọn bàn (ghép bàn liền kề nếu nhóm đông);
+|Hệ thống|
+:Kiểm tra quyền xếp loại bàn
+và bàn còn Trống hoặc Đã đặt đúng khách;
+if (Bàn có đặt trước trong 60 phút tới?) then (có)
+  |Thu ngân phụ trách bàn|
+  if (Vẫn xếp khách?) then (không)
+    stop
+  endif
+  |Hệ thống|
+endif
+:Mở order Đang mở, ghi lịch sử bàn;
+:Bàn chuyển Đang phục vụ,
+đặt bàn chuyển Đã nhận bàn;
+:Báo phục vụ của khu vực;
+|Phục vụ|
+:Nhận thông báo, ra bàn đón khách;
+stop
+@enduml

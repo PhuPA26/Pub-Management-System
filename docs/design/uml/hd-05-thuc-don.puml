@@ -1,0 +1,34 @@
+@startuml hd-05-thuc-don
+!include _kieu.iuml
+title UC-05 Quản lý thực đơn, giá và định mức (F1.3.2, F1.3.4, F1.3.3)
+' lan-bat-dau
+|Chủ quán|
+|Bếp trưởng|
+|Hệ thống|
+' lan-ket-thuc
+|Chủ quán|
+|Chủ quán|
+|Chủ quán|
+start
+:Thêm hoặc sửa món
+(nhóm, nơi chế biến, thời gian chuẩn);
+|Bếp trưởng|
+repeat
+  :Lập hoặc sửa định mức nguyên liệu cho món;
+  |Chủ quán|
+  :Xem định mức;
+repeat while (Duyệt định mức?) is (từ chối) not (đồng ý)
+|Hệ thống|
+:Định mức có hiệu lực từ ngày duyệt,
+bản cũ hết hiệu lực;
+|Chủ quán|
+:Lập phiếu ban hành giá:
+món, giá mới, giờ hiệu lực, lý do;
+:Ban hành phiếu;
+|Hệ thống|
+:Giá mới áp dụng từ giờ hiệu lực,
+giá cũ giữ nguyên trong lịch sử;
+:Dòng order gọi sau giờ hiệu lực
+dùng giá mới;
+stop
+@enduml

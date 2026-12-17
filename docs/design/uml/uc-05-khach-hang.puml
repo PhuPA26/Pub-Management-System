@@ -1,0 +1,45 @@
+@startuml uc-05-khach-hang
+!include _kieu.iuml
+title Use case chi tiết TV2 (3/3) – Khách hàng thân thiết
+left to right direction
+
+actor "Khách hàng" as KH
+actor "Thành viên" as TV
+actor "Chủ quán" as CQ
+KH <|-- TV
+
+rectangle "Quản lý khách hàng thân thiết" {
+  usecase "UC-16 Đặt bàn online" as UC16
+  usecase "UC-17 Gọi món qua QR\ntại bàn" as UC17
+  usecase "UC-18 Phát voucher\ncho khách quen" as UC18
+  usecase "Đăng ký, đăng nhập\ntài khoản khách" as DK
+  usecase "Tra cứu, hủy đặt bàn\nbằng mã OTP" as HUYDB
+  usecase "Xác nhận đặt bàn,\nchọn bàn" as XNDB
+  usecase "Kiểm tra và\ngiữ tồn" as GIU
+  usecase "Xác nhận dòng\nmón QR" as XNQR
+  usecase "Lập mẫu voucher" as MAU
+  usecase "Lọc khách theo\nhạng, lần ghé" as LOC
+  usecase "Xem điểm, hạng,\nví voucher" as VI
+}
+
+actor "Thu ngân\nphụ trách bàn" as TNB
+actor "Quản lý ca" as QLC
+actor "Phục vụ" as PV
+
+KH --> UC16
+KH --> UC17
+KH --> DK
+CQ --> UC18
+TV --> VI
+
+UC16 ..> XNDB : <<include>>
+UC16 <.. HUYDB : <<extend>>
+UC17 ..> GIU : <<include>>
+UC17 ..> XNQR : <<include>>
+UC18 ..> MAU : <<include>>
+UC18 ..> LOC : <<include>>
+
+XNDB <-- TNB
+XNDB <-- QLC
+XNQR <-- PV
+@enduml

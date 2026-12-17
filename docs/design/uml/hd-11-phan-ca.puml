@@ -1,0 +1,46 @@
+@startuml hd-11-phan-ca
+!include _kieu.iuml
+title UC-11 Phân ca và chấm công (F1.6.10, F1.6.2, F1.6.6, F1.6.7, mục 7.16 thiết kế CSDL)
+' lan-bat-dau
+|Nhân viên|
+|Quản lý ca|
+|Chủ quán|
+|Hệ thống|
+' lan-ket-thuc
+|Nhân viên|
+|Nhân viên|
+start
+:Gửi đăng ký ca mong muốn
+cho tuần sau (trước thứ Năm);
+|Quản lý ca|
+repeat
+  repeat
+    :Lập hoặc sửa lịch ca tuần:
+    người, vai, khu vực từng ca;
+    |Hệ thống|
+    :So với định biên, cảnh báo ca thiếu người;
+  repeat while (Ca A, B đủ thu ngân phụ trách bàn và thu ngân thanh toán?) is (chưa đủ) not (đủ)
+  |Quản lý ca|
+  :Gửi chủ quán duyệt;
+  |Chủ quán|
+  :Xem lịch ca;
+repeat while (Duyệt và công bố?) is (trả lại) not (duyệt)
+|Hệ thống|
+:Công bố lịch, nhân viên xem lịch của mình;
+|Nhân viên|
+:Chấm công vào bằng tên đăng nhập và PIN;
+|Hệ thống|
+:Tìm ca hiệu lực gần nhất,
+ghi giờ vào, tính đi muộn;
+:Mở quyền thao tác theo vai trong ca;
+|Nhân viên|
+:Chấm công ra;
+|Hệ thống|
+:Ghi giờ ra, tính về sớm, làm thêm, giờ công;
+if (Quên chấm hoặc cần xác nhận làm thêm?) then (có)
+  |Quản lý ca|
+  :Bổ sung giờ, ghi lý do
+  (không sửa giờ hệ thống);
+endif
+stop
+@enduml

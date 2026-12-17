@@ -1,0 +1,47 @@
+@startuml uc-03-hoa-don
+!include _kieu.iuml
+title Use case chi tiết TV2 (1/3) – Hóa đơn và thanh toán
+left to right direction
+
+actor "Thu ngân\nthanh toán" as TNT
+actor "Thành viên" as TV
+
+rectangle "Quản lý hóa đơn và thanh toán" {
+  usecase "UC-08 Lập hóa đơn\nvà thanh toán" as UC08
+  usecase "UC-15 Tích điểm\nvà dùng voucher" as UC15
+  usecase "UC-09 Hoàn tiền và\nđiều chỉnh hóa đơn" as UC09
+  usecase "UC-10 Chốt ca\nthu ngân" as UC10
+  usecase "Áp ưu đãi\n(chương trình, voucher)" as UD
+  usecase "Tách hóa đơn" as TACHHD
+  usecase "Duyệt giảm giá\nngoài chương trình" as GG
+  usecase "Đổi điểm\nlấy voucher" as DOI
+  usecase "Tra cứu hóa đơn" as TRACUU
+  usecase "Duyệt phiếu\nhoàn tiền" as DUYETHT
+  usecase "Nhận bàn giao\nchốt ca" as NHANCC
+}
+
+actor "Quản lý ca" as QLC
+actor "Chủ quán" as CQ
+
+TNT --> UC08
+TNT --> UC15
+TNT --> UC09
+TNT --> UC10
+TV --> UC15
+
+UC08 ..> UD : <<include>>
+UC08 <.. TACHHD : <<extend>>
+UC08 <.. GG : <<extend>>
+UC08 <.. UC15 : <<extend>>
+UC15 <.. DOI : <<extend>>
+UC09 ..> TRACUU : <<include>>
+UC09 ..> DUYETHT : <<include>>
+UC10 ..> NHANCC : <<include>>
+
+GG <-- QLC
+GG <-- CQ
+DOI <-- TV
+DUYETHT <-- QLC
+DUYETHT <-- CQ
+NHANCC <-- QLC
+@enduml

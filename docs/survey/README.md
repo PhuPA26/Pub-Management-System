@@ -342,6 +342,8 @@ Checklist yêu cầu ≥8 use case cho cả nhóm, mỗi thành viên ≥4, tron
 | UC-17 | Gọi món qua QR tại bàn | TV2 | Khách hàng, Phục vụ | Có: kiểm tra và giữ tồn nhiều dòng, chờ phục vụ xác nhận | Giữ tồn (NV02), xác nhận dòng và màn hình bếp (NV01, TV1) |
 | UC-18 | Phát voucher cho khách quen | TV2 | Chủ quán | Có: đợt phát nhiều khách theo điều kiện lọc, bớt hoặc thêm đích danh | — |
 
+Sơ đồ use case và sơ đồ hoạt động của 18 use case: [Sơ đồ use case và sơ đồ hoạt động](../design/so-do-use-case-va-hoat-dong.md).
+
 ### 8.3. Quy tắc nghiệp vụ liên phân hệ
 
 | Quy tắc | Phân hệ TV2 | Phân hệ TV1 | Nội dung nối |

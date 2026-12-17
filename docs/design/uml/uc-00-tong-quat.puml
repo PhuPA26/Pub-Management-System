@@ -1,0 +1,85 @@
+@startuml uc-00-tong-quat
+!include _kieu.iuml
+title Sơ đồ use case tổng quát – Hệ thống quản lý quán nhậu Sông Quê
+left to right direction
+
+actor "Nhân viên" as NV
+actor "Chủ quán" as CQ
+actor "Quản lý ca" as QLC
+actor "Thu ngân\nphụ trách bàn" as TNB
+actor "Thu ngân\nthanh toán" as TNT
+actor "Phục vụ" as PV
+actor "Bếp và bar" as BEP
+actor "Thủ kho" as TK
+actor "Khách hàng" as KH
+actor "Thành viên" as TV
+
+CQ -up-|> NV
+QLC -up-|> NV
+TNB -up-|> NV
+TNT -up-|> NV
+PV -up-|> NV
+BEP -up-|> NV
+TK -up-|> NV
+KH <|-- TV
+
+rectangle "Hệ thống quản lý quán nhậu" {
+  usecase "UC-01 Đăng nhập\nvà phân quyền" as UC01
+  package "Phân hệ TV1: bàn, gọi món, thực đơn, kho" {
+    usecase "UC-02 Đăng ký\nvà xếp bàn" as UC02
+    usecase "UC-03 Chuyển, gộp,\ntách bàn" as UC03
+    usecase "UC-04 Hủy món\nvà duyệt hủy" as UC04
+    usecase "UC-13 Gọi món\ntrên app" as UC13
+    usecase "UC-14 Đặt phòng VIP\nkèm yêu cầu decor" as UC14
+    usecase "UC-05 Quản lý thực đơn,\ngiá và định mức" as UC05
+    usecase "UC-06 Nhập kho" as UC06
+    usecase "UC-07 Kiểm kê và\nxử lý chênh lệch" as UC07
+  }
+  package "Phân hệ TV2: hóa đơn, nhân viên, báo cáo, khách hàng" {
+    usecase "UC-08 Lập hóa đơn\nvà thanh toán" as UC08
+    usecase "UC-09 Hoàn tiền và\nđiều chỉnh hóa đơn" as UC09
+    usecase "UC-10 Chốt ca\nthu ngân" as UC10
+    usecase "UC-11 Phân ca\nvà chấm công" as UC11
+    usecase "UC-12 Lập báo cáo doanh thu,\nmón bán chạy, tồn kho" as UC12
+    usecase "UC-15 Tích điểm\nvà dùng voucher" as UC15
+    usecase "UC-16 Đặt bàn online" as UC16
+    usecase "UC-17 Gọi món qua QR\ntại bàn" as UC17
+    usecase "UC-18 Phát voucher\ncho khách quen" as UC18
+  }
+}
+
+NV --> UC01
+NV --> UC11
+TNB --> UC02
+TNB --> UC03
+QLC --> UC02
+QLC --> UC03
+QLC --> UC04
+QLC --> UC14
+QLC --> UC09
+QLC --> UC10
+QLC --> UC12
+PV --> UC13
+PV --> UC04
+PV --> UC17
+PV --> UC14
+BEP --> UC13
+BEP --> UC05
+BEP --> UC06
+CQ --> UC05
+CQ --> UC07
+CQ --> UC12
+CQ --> UC18
+TK --> UC06
+TK --> UC07
+TNT --> UC08
+TNT --> UC09
+TNT --> UC10
+TNT --> UC14
+TNT --> UC15
+UC16 <-- KH
+UC17 <-- KH
+UC15 <-- TV
+
+UC15 .> UC08 : <<extend>>
+@enduml

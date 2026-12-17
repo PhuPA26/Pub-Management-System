@@ -1,0 +1,47 @@
+@startuml hd-17-goi-mon-qr
+!include _kieu.iuml
+title UC-17 Gọi món qua QR tại bàn (F1.8.5, F1.2.2, mục 7.13 thiết kế CSDL)
+' lan-bat-dau
+|Khách hàng|
+|Phục vụ|
+|Hệ thống|
+' lan-ket-thuc
+|Khách hàng|
+|Khách hàng|
+start
+:Quét mã QR dán ở bàn;
+|Hệ thống|
+if (Bàn Đang phục vụ và có order mở?) then (không)
+  :Báo chưa mở bàn, không hiện thực đơn;
+  stop
+endif
+:Hiện thực đơn đang bán,
+nhóm Bán chạy kèm dòng lý do;
+|Khách hàng|
+:Chọn món, số lượng; gửi;
+|Hệ thống|
+:Kiểm tra và giữ tồn như gọi món trên app;
+:Dòng Chờ xác nhận, nguồn QR;
+:Báo phục vụ khu vực;
+note right
+  Dòng chờ quá 5 phút
+  thì báo quản lý ca
+end note
+|Khách hàng|
+if (Tự hủy dòng khi còn Chờ xác nhận?) then (có)
+  |Hệ thống|
+  :Dòng Đã hủy, trả tồn giữ;
+  stop
+endif
+|Phục vụ|
+:Xem dòng QR của bàn;
+if (Xác nhận?) then (có)
+  |Hệ thống|
+  :Dòng Chờ làm, tính hạn ra món;
+  :Đẩy lên màn hình bếp, bar;
+else (từ chối)
+  |Hệ thống|
+  :Dòng Đã hủy, trả tồn giữ;
+endif
+stop
+@enduml

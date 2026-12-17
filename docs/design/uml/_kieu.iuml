@@ -1,0 +1,19 @@
+' Kiểu dùng chung cho mọi sơ đồ
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam actorBorderColor #333333
+skinparam actorBackgroundColor #FFFFFF
+skinparam usecaseBorderColor #2F5D8A
+skinparam usecaseBackgroundColor #EAF2FB
+skinparam rectangleBorderColor #555555
+skinparam packageStyle rectangle
+skinparam ActivityBorderColor #2F5D8A
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityDiamondBorderColor #8A5A2F
+skinparam ActivityDiamondBackgroundColor #FFF4E5
+skinparam SwimlaneBorderColor #888888
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #C9B458

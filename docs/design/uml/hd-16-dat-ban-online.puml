@@ -1,0 +1,48 @@
+@startuml hd-16-dat-ban-online
+!include _kieu.iuml
+title UC-16 Đặt bàn online (F1.8.4, F1.1.2, F1.1.5, NV05 §4.3)
+' lan-bat-dau
+|Khách hàng|
+|Quản lý ca|
+|Thu ngân phụ trách bàn|
+|Hệ thống|
+' lan-ket-thuc
+|Khách hàng|
+|Khách hàng|
+start
+:Chọn ngày giờ, số khách, khu vực,
+nhập họ tên, số điện thoại
+(phòng VIP có thể chọn gói decor);
+|Hệ thống|
+if (Trước giờ hẹn đủ thời gian tối thiểu?) then (không)
+  :Báo chọn giờ khác;
+  stop
+endif
+:Lưu đặt bàn Chờ xác nhận, kênh Web;
+if (Phòng VIP?) then (có)
+  :Báo quản lý ca;
+  |Quản lý ca|
+  :Xem yêu cầu, chọn phòng,
+  hoàn thiện yêu cầu decor;
+else (không)
+  |Hệ thống|
+  :Báo thu ngân phụ trách bàn;
+  |Thu ngân phụ trách bàn|
+  :Xem yêu cầu, chọn bàn;
+endif
+|Hệ thống|
+if (Nhận đặt?) then (có)
+  :Đặt bàn Chờ đến; đến mốc giữ thì bàn Đã đặt;
+else (từ chối)
+  :Đặt bàn Bị từ chối, ghi lý do;
+endif
+|Khách hàng|
+:Gửi mã OTP về số điện thoại,
+tra cứu trạng thái đặt bàn;
+if (Muốn hủy?) then (có)
+  :Nhập mã OTP hủy đặt bàn;
+  |Hệ thống|
+  :Đặt bàn Đã hủy;
+endif
+stop
+@enduml
