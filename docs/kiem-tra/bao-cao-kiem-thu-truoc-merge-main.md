@@ -84,3 +84,11 @@ cd frontend; npm ci; npm run build
 | V-3 | `db/seed.sql`: 30 mã QR bàn cố định, sinh ngẫu nhiên một lần (vẫn khó đoán) | Dựng lại CSDL: 30 mã khác nhau, B05 luôn là `QR-400C2C4C9100`, `GET /app-khach/ban/QR-400C2C4C9100` trả bàn B05 |
 
 Sau khi sửa: `pytest` 73/73; năm bộ kiểm toán CSDL đạt như cũ (gốc 210/210, bản backend 209/210 do K23 như mục 2.1); `npm run build` thành công.
+
+## 6. Rà soát trước khi nộp (17/12/2026)
+
+- V-4: `run_tests.py`, `run_engine_tests.py` ghi rõ là bộ cũ của lần kiểm toán 12/12, ở đầu script và trong báo cáo kiểm toán CSDL SQLite.
+- README gốc liệt kê đủ tài liệu khảo sát, thiết kế, kiểm tra, mã nguồn và cách chạy.
+- Thiết kế backend mục 14 và thiết kế CSDL mục 11 chuyển từ "vấn đề còn mở" sang "đã chốt", ghi cách đã làm.
+- `backend/README.md` mô tả S1–S7 và lý do tách `sql/bo-sung.sql` khỏi `db/schema.sql`.
+- Bỏ file cấu hình công cụ `launch.json` khỏi repo; bỏ các tham chiếu tới file ghi chú dự án đã xóa khỏi repo.

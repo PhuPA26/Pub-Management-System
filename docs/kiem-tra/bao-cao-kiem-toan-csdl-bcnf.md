@@ -90,8 +90,8 @@ Ký hiệu:
 
 **Không có.** Bằng chứng:
 
-- Repo không có file `.sql`, migration, ORM hay backend. Grep `CREATE TABLE|sqlite|mysql|postgres|sql server|primary key` chỉ khớp trong `package-lock.json` và `CLAUDE.md`.
-- `CLAUDE.md`: "The only code is `frontend/` … an API layer in `frontend/src/api/` that serves mock data until a backend exists."
+- Repo không có file `.sql`, migration, ORM hay backend. Grep `CREATE TABLE|sqlite|mysql|postgres|sql server|primary key` chỉ khớp trong `package-lock.json` và ghi chú dự án.
+- Ghi chú dự án lúc đó: mã nguồn chỉ có `frontend/`, lớp API trong `frontend/src/api/` trả dữ liệu giả cho tới khi có backend.
 - `api/client.js:13`: mặc định `USE_MOCK = true`, mọi yêu cầu chuyển sang `mockRequest`.
 - `api/mock/db.js:1-2`: "Thay bằng bảng trong cơ sở dữ liệu khi có backend".
 
@@ -1004,7 +1004,7 @@ Cột "GĐ" là giai đoạn phát hiện. Cột "Quan hệ" ghi mã lỗi của
 
 | ID | Mức | Loại | Thành phần | Vị trí | Mô tả | Bằng chứng | GĐ | Quan hệ |
 |---|---|---|---|---|---|---|---|---|
-| KT-01 | Critical | TTin | Database | Toàn repo | Không có DBMS, schema, migration, backend. Yêu cầu "database phải đạt BCNF" không kiểm được trên triển khai thật. Dữ liệu chỉ ở bộ nhớ trình duyệt | `client.js:13`, `db.js:1-2`, `CLAUDE.md` | 1 | Nguyên nhân gốc G1 |
+| KT-01 | Critical | TTin | Database | Toàn repo | Không có DBMS, schema, migration, backend. Yêu cầu "database phải đạt BCNF" không kiểm được trên triển khai thật. Dữ liệu chỉ ở bộ nhớ trình duyệt | `client.js:13`, `db.js:1-2`, ghi chú dự án | 1 | Nguyên nhân gốc G1 |
 | KT-02 | Critical | TTin | Business logic, Database | NFR-04; QT-HD-06, BG-05, BG-13, BG-03, KH-01, KH-04 | Không có giao dịch nhiều bảng nào: thanh toán, chuyển/gộp/tách bàn, gửi món giữ tồn, nhập kho, kiểm kê. Không kiểm được commit/rollback | `F1-5-3.jsx:144` chỉ `setDaTT(true)`; `F1-1-3.jsx:141`, `F1-1-4.jsx:157`, `F1-4-4.jsx:168` không có `onClick` | 1 | Phát sinh từ KT-01 |
 | KT-03 | High | TT + TK | Database `ban.phucVu` | `db.js:12-49`; NV01 §5 dòng "Danh mục bàn" | Phục vụ lưu theo bàn, đa trị, bằng tên. FD `khuVuc → phucVu` vi phạm BCNF; đúng nghiệp vụ là (khu, ngày, ca, giờ) → phục vụ theo lịch ca (QT-NV-06). Điều chuyển F1.6.3 phải sửa 14 bản ghi | Phân tích A2; F1.1.1 khối "Phục vụ" | 1 | G2, G3 |
 | KT-04 | High | TT | Database `ban.datTruoc`, `DAT_CAN_CHUYEN` | `index.js:12, 50-53` | Đặt bàn nhúng trong bàn: mỗi bàn một đặt trước, trái QT-BG-02. Xếp vãng lai xóa đặt trước khỏi bàn; bản lưu `DAT_CAN_CHUYEN` không route nào đọc. Bàn ghép không xóa `datTruoc` của chính nó | Phụ lục B, ca 1–3: B09 mất "Anh Quang · 6 khách · 19:15"; `GET /dat-ban` trả 404 | 1, bổ sung ở 3 | CN-17 (bổ sung) |
@@ -1067,7 +1067,7 @@ Cột "GĐ" là giai đoạn phát hiện. Cột "Quan hệ" ghi mã lỗi của
 | 3. Đồng bộ BFD – UI – Database | **Thấp.** UI đủ 78/78, xử lý dữ liệu 2/78, lưu trữ 1/78 (bộ nhớ). 0 lá đồng bộ hoàn toàn | Ma trận 2.1 |
 | 4. Business logic | Quy tắc ở UI F1.1.1 tốt (QT-BG-01, 02, ghép liền kề). API không lặp lại kiểm tra (KT-09, 10, 11); giao dịch nghiệp vụ chưa có (KT-02) | Phụ lục B |
 | 5. UI/UX | Khá: báo cáo trước đã sửa 141/146 lỗi. Còn thuật ngữ khu vực (KT-13) và cảnh báo phụ thuộc dữ liệu (KT-14, 29) | Phần 3.3 |
-| 6. Toàn hệ thống | **Bản mẫu giao diện hoàn chỉnh, chưa có hệ thống thông tin.** Phù hợp giai đoạn khảo sát (CLAUDE.md), nhưng chưa đáp ứng yêu cầu "database đạt BCNF" | – |
+| 6. Toàn hệ thống | **Bản mẫu giao diện hoàn chỉnh, chưa có hệ thống thông tin.** Phù hợp giai đoạn khảo sát lúc đó, nhưng chưa đáp ứng yêu cầu "database đạt BCNF" | – |
 
 **Thứ tự ưu tiên khắc phục**
 

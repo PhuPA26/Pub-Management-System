@@ -1,4 +1,8 @@
-"""Chạy các ca thử ràng buộc trên bản sao trong bộ nhớ của t.db. Mỗi ca một bản sao mới."""
+"""BỘ CŨ, chỉ chạy được với schema ngày 12/12/2026 (trước khi chuẩn hóa BCNF); giữ làm minh chứng cho báo cáo
+kiểm toán CSDL SQLite. Schema hiện tại kiểm bằng run_bcnf_tests, run_dong_bo_tests, run_kich_ban_tests,
+run_ma_cu_tests, run_nhom_a_tests.
+
+Chạy các ca thử ràng buộc trên bản sao trong bộ nhớ của t.db. Mỗi ca một bản sao mới."""
 import sqlite3, sys, json
 sys.stdout.reconfigure(encoding="utf-8")
 

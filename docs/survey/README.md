@@ -391,7 +391,7 @@ TV1 có 9 form (6 MD), TV2 có 12 form (7 MD), tổng 21 form, 13 Master-Detail.
 
 ### 8.5. Ứng viên thực thể và quan hệ n–n
 
-Danh sách rút từ dữ liệu đầu vào và đầu ra (mục 4–5) của các nghiệp vụ, dùng làm điểm xuất phát cho ERD (checklist mục 3.2: ≥3 quan hệ n–n có thuộc tính). Tên và thuộc tính sẽ chốt ở giai đoạn thiết kế.
+Danh sách rút từ dữ liệu đầu vào và đầu ra (mục 4–5) của các nghiệp vụ, dùng làm điểm xuất phát cho ERD (checklist mục 3.2: ≥3 quan hệ n–n có thuộc tính). Thiết kế đã chốt ở [Thiết kế cơ sở dữ liệu](../design/thiet-ke-co-so-du-lieu.md). Tên và thuộc tính sẽ chốt ở giai đoạn thiết kế.
 
 **Thực thể**
 

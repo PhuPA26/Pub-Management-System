@@ -2798,7 +2798,9 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 - Để mọi chức năng khác có dữ liệu thử, seed thêm *(toàn bộ là giả định)*: một phiếu đăng ký ca, một lần điều chuyển trong ca, một phiếu đề nghị nhập theo ghi chú mẫu 05, một ghi chú báo cáo, một đặt phòng P03 hủy sớm được hoàn cọc, một đợt phát voucher, một kỳ xét hạng và một mã SMS của khách mẫu.
 - Sáng 15/11 nhập thêm 4 kg ngô *(giả định)*, vì cuối ngày 14/11 còn 0,8 kg mà tiệc P02 cần 1,0 kg.
 
-## 11. Vấn đề còn mở cần nhóm chốt
+## 11. Vấn đề đã chốt theo phương án của bản thiết kế
+
+Schema, dữ liệu mẫu và backend đều làm theo cột "Phương án trong bản này". Muốn đổi phương án nào thì sửa `db/schema.sql` và ca thử tương ứng. Các điểm nảy sinh khi viết backend ghi ở [thiết kế backend](thiet-ke-backend.md) mục 14.
 
 | # | Vấn đề | Phương án trong bản này | Ảnh hưởng |
 | ---: | --- | --- | --- |
@@ -2830,12 +2832,12 @@ Hai cách tính đều cho cùng một con số doanh thu thuần:
 - Mọi thực thể ở README §8.5 đều có bảng tương ứng, có ghi chú khi gộp (mục 2.1).
 - Các thực thể nhiều trạng thái có cột trạng thái với tập giá trị cố định (mục 5), dùng được để vẽ sơ đồ trạng thái.
 
-**Việc tiếp theo:**
+**Tình trạng (17/12/2026):**
 
-1. Nhóm chốt 19 vấn đề còn mở ở trên (vấn đề 1 và 21 đã xong).
-2. Vẽ ERD chính thức từ mục 2 và 3.
-3. Cập nhật README §8.5 để trỏ sang tài liệu này.
-4. Viết backend cho các giao dịch ở mục 7, xử lý theo giờ ở mục 8 và kiểm quyền theo ca ở 6.6. Mã mở kết nối phải chạy `db/ket-noi.sql`.
+1. Các vấn đề ở bảng trên đã chốt theo phương án của bản này (vấn đề 1 và 21 xong từ trước). Vấn đề 16: phần của nhánh `docs/giao-dien-he-thong` đã vào `main`.
+2. ERD: sơ đồ tổng quát ở mục 2.2, chi tiết từng nhóm ở mục 2.3.
+3. Khảo sát (README §8.5) đã trỏ sang tài liệu này.
+4. Backend đã viết xong cho cả 78 form, mở kết nối bằng `db/ket-noi.sql`; xem [backend/README.md](../../backend/README.md) và [thiết kế backend](thiet-ke-backend.md).
 
 Script tạo bảng, view, trigger và dữ liệu mẫu đã xong ở `db/schema.sql`, `db/seed.sql` (mục 1.7); ca thử ở `docs/kiem-tra/phu-luc-kiem-toan-csdl/`.
 

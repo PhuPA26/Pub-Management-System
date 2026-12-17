@@ -2,6 +2,8 @@
 
 Hệ thống thông tin quản lý quán nhậu gồm quản lý bàn và gọi món, thực đơn và kho, hóa đơn và thanh toán, nhân viên và báo cáo, khách hàng thân thiết. Đề tài bài tập lớn HTTTQL, nhóm 02 người.
 
+Kịch bản mô phỏng: Quán nhậu Sông Quê (tên giả định), 30 bàn, 23 nhân viên, hai ca. Dữ liệu mẫu và giờ demo xoay quanh tối thứ Bảy 14/11/2026.
+
 ## Thành viên và phạm vi
 
 | Thành viên | Nghiệp vụ phụ trách |
@@ -12,9 +14,52 @@ Hệ thống thông tin quản lý quán nhậu gồm quản lý bàn và gọi 
 
 ## Tài liệu
 
-| Tài liệu | Vị trí |
+| Giai đoạn | Tài liệu | Vị trí |
+| --- | --- | --- |
+| Khảo sát | Tổng quan khảo sát, phân chia hệ thống con, use case, ma trận phân quyền, phạm vi, yêu cầu phi chức năng | [docs/survey/README.md](docs/survey/README.md) |
+| | Tổng quan quán nhậu | [docs/survey/00-tong-quan-quan-nhau.md](docs/survey/00-tong-quan-quan-nhau.md) |
+| | Khảo sát nghiệp vụ 01–05 | [docs/survey/](docs/survey/) |
+| | Sơ đồ phân rã chức năng (BFD, 78 chức năng lá, mỗi lá một form) | [docs/survey/bfd-phan-ra-chuc-nang.md](docs/survey/bfd-phan-ra-chuc-nang.md) |
+| | Mindmap 4W+1H | [docs/survey/mindmap-4w1h.md](docs/survey/mindmap-4w1h.md) |
+| | Biểu mẫu mô phỏng 01–06 | [docs/survey/forms/](docs/survey/forms/) |
+| Thiết kế | Thiết kế cơ sở dữ liệu (ERD, lược đồ quan hệ, ràng buộc, trigger) | [docs/design/thiet-ke-co-so-du-lieu.md](docs/design/thiet-ke-co-so-du-lieu.md) |
+| | Thiết kế backend và contract API | [docs/design/thiet-ke-backend.md](docs/design/thiet-ke-backend.md) |
+| | Đề xuất thiết kế giao diện | [docs/ui/de-xuat-thiet-ke-giao-dien.md](docs/ui/de-xuat-thiet-ke-giao-dien.md) |
+| | Phân tích giao diện tham khảo, nội dung và luồng thao tác | [docs/ui/phan-tich-giao-dien-tham-khao.md](docs/ui/phan-tich-giao-dien-tham-khao.md), [docs/ui/phan-tich-noi-dung-va-luong-thao-tac.md](docs/ui/phan-tich-noi-dung-va-luong-thao-tac.md) |
+| Kiểm tra | Kiểm toán CSDL, chuẩn BCNF và đồng bộ BFD – giao diện – CSDL | [docs/kiem-tra/bao-cao-kiem-toan-csdl-bcnf.md](docs/kiem-tra/bao-cao-kiem-toan-csdl-bcnf.md), [docs/kiem-tra/bao-cao-kiem-toan-csdl-sqlite.md](docs/kiem-tra/bao-cao-kiem-toan-csdl-sqlite.md) |
+| | Kiểm tra giao diện so với BFD | [docs/kiem-tra/bao-cao-kiem-tra-giao-dien.md](docs/kiem-tra/bao-cao-kiem-tra-giao-dien.md) |
+| | Kiểm thử toàn hệ thống (CSDL, backend, giao diện) | [docs/kiem-tra/bao-cao-kiem-thu-truoc-merge-main.md](docs/kiem-tra/bao-cao-kiem-thu-truoc-merge-main.md) |
+
+## Mã nguồn
+
+| Thư mục | Nội dung |
 | --- | --- |
-| Tổng quan khảo sát, phân chia hệ thống con, BFD, use case, ma trận phân quyền, phạm vi, yêu cầu phi chức năng | [docs/survey/README.md](docs/survey/README.md) |
-| Tổng quan quán nhậu | [docs/survey/00-tong-quan-quan-nhau.md](docs/survey/00-tong-quan-quan-nhau.md) |
-| Khảo sát nghiệp vụ 01–05, sơ đồ phân rã chức năng | [docs/survey/](docs/survey/) |
-| Biểu mẫu mô phỏng | [docs/survey/forms/](docs/survey/forms/) |
+| [db/](db/) | `schema.sql` (bảng, view, trigger, chỉ mục), `seed.sql` (dữ liệu mẫu), `ket-noi.sql` (thiết lập kết nối SQLite) |
+| [backend/](backend/) | Máy chủ FastAPI + SQLite cho cả 78 form, ca thử `pytest` |
+| [frontend/](frontend/) | Giao diện React (Vite), 78 màn theo BFD, trang chủ và thực đơn cho khách |
+
+## Chạy thử
+
+Cần Python 3.11 trở lên và Node.js 20 trở lên. Chạy backend trước, ở một cửa sổ lệnh:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+python tao_csdl.py
+uvicorn app.main:app --port 8080
+```
+
+Rồi chạy giao diện ở cửa sổ lệnh khác:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Mở <http://localhost:5173/>. Đăng nhập ở `/man-hinh/F1-0-1`; mọi tài khoản mẫu dùng mật khẩu `songque123` và PIN `123456`. Danh sách tài khoản, máy dùng chung và cách đổi giờ demo ở [backend/README.md](backend/README.md) và [frontend/README.md](frontend/README.md).
+
+Kiểm thử backend: `cd backend` rồi `.venv\Scripts\python -m pytest -q`.

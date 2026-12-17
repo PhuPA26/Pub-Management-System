@@ -76,4 +76,16 @@ Trong ca thử, fixture `may` dùng token viết tắt (`nv002`, `may-kho@TB07#n
 
 ## Thay đổi schema
 
-`sql/bo-sung.sql` chứa thay đổi S1–S6 của tài liệu thiết kế (mục 7), chạy sau `db/schema.sql`. Phần S1 đổi 8 chỗ lấy giờ thật trong view, trigger sang `v_bay_gio` do `app/chung/bo_sung_csdl.py` làm. Khi nhóm duyệt, chuyển các thay đổi này vào `db/schema.sql` trên nhánh `database`.
+`db/schema.sql` là thiết kế CSDL gốc, dùng chung với các bộ ca thử kiểm toán. Những thay đổi backend cần thêm nằm ở `sql/bo-sung.sql` (S1–S7, tài liệu thiết kế mục 7), `tao_csdl.py` chạy file này ngay sau `db/schema.sql`:
+
+| # | Thay đổi |
+| --- | --- |
+| S1 | Đồng hồ giả lập `v_bay_gio`; `app/chung/bo_sung_csdl.py` đổi 8 chỗ lấy giờ thật trong view, trigger sang view này |
+| S2 | Bảng `lan_chay_viec` để việc tự động không chạy hai lần trong một kỳ |
+| S3 | Cho xóa bản ghi nháp |
+| S4 | Kết quả nhận hàng của bếp, bar (báo thiếu hoặc hỏng) |
+| S5 | Thủ kho tự xác nhận phiếu trả nhà cung cấp |
+| S6 | Ghi chú của quản lý ca trên báo cáo ngày |
+| S7 | Mã OTP mục đích `Tra cứu đặt bàn` |
+
+Giữ tách hai file để bản thiết kế gốc và kết quả kiểm toán CSDL không đổi; CSDL backend dùng luôn là gốc cộng bổ sung.

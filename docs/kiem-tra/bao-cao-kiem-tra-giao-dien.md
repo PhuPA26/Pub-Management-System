@@ -195,7 +195,7 @@ Kiểm tra theo 3 giai đoạn: (1) đối chiếu BFD với giao diện, (2) ki
 
 - `docs/survey/bfd-phan-ra-chuc-nang.md`: 78 lá BFD, bảng tài khoản (§3), xử lý tự động (§4), use case (§5.2).
 - `docs/survey/README.md`, `00-tong-quan-quan-nhau.md`, `01`–`05-*.md` (quy tắc `QT-*`).
-- Các biểu mẫu kịch bản `docs/survey/forms/mau-01`…`mau-06`, cùng các bất biến trong `CLAUDE.md`: bàn B05 = 1.018.000 đ, doanh thu thuần ngày 14/11 = 48.650.000 đ, bia 240 + 120 − 2 hỏng → 172 chai đếm, mực hết lúc 20:31.
+- Các biểu mẫu kịch bản `docs/survey/forms/mau-01`…`mau-06`, cùng các bất biến của kịch bản: bàn B05 = 1.018.000 đ, doanh thu thuần ngày 14/11 = 48.650.000 đ, bia 240 + 120 − 2 hỏng → 172 chai đếm, mực hết lúc 20:31.
 
 **Đối tượng kiểm tra**
 

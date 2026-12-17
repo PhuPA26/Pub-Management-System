@@ -1,4 +1,8 @@
-"""Ca thử cơ chế SQLite: khóa ngoại theo kết nối, giao dịch, chỉ mục."""
+"""BỘ CŨ, chỉ chạy được với schema ngày 12/12/2026 (trước khi chuẩn hóa BCNF); giữ làm minh chứng cho báo cáo
+kiểm toán CSDL SQLite. Schema hiện tại kiểm bằng run_bcnf_tests, run_dong_bo_tests, run_kich_ban_tests,
+run_ma_cu_tests, run_nhom_a_tests.
+
+Ca thử cơ chế SQLite: khóa ngoại theo kết nối, giao dịch, chỉ mục."""
 import sqlite3, sys, shutil, os, tempfile
 sys.stdout.reconfigure(encoding="utf-8")
 SRC = sys.argv[1]
