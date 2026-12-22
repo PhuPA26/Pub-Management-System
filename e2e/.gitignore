@@ -1,0 +1,5 @@
+.venv/
+.tam/
+ket-qua/
+__pycache__/
+.pytest_cache/
