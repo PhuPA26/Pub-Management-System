@@ -43,6 +43,13 @@ def _ca_con_mo(conn, ng: NguoiGoi) -> int:
     return ca
 
 
+def _chan_hoan_khi_da_chot(conn, ngay_kd: str) -> None:
+    """QT-BC-04: phiếu hoàn tính vào ngày kinh doanh của phiếu. Báo cáo ngày đó đã chốt thì khoản hoàn không còn hiện ở đâu."""
+    if dong_ho.da_chot_bao_cao(conn, ngay_kd):
+        raise vi_pham("QT-BC-04", f"Báo cáo ngày {'/'.join(reversed(ngay_kd.split('-')))} đã chốt, không hoàn tiền vào ngày này được."
+                                  " Lập phiếu hoàn mới trong ngày kinh doanh sau")
+
+
 def _ma_giao_dich(pt: dict, ma: str | None) -> str | None:
     """QT-HD-04: chuyển khoản, thẻ phải có mã giao dịch; chuỗi rỗng hay khoảng trắng coi như chưa nhập."""
     ma = (ma or "").strip() or None
@@ -301,6 +308,10 @@ def tra_cuu(conn, so: str | None, ban: str | None, ngay_kd: str | None, phan_ca_
 
 
 # --------------------------------------------------------------------------- F1.5.6 hoàn tiền (7.8)
+def _da_ra_ban(dong_order: dict) -> bool:
+    return dong_order["trang_thai"] == "Đã phục vụ" or dong_order["thoi_diem_phuc_vu"] is not None
+
+
 def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
     h = _hoa_don(conn, h_id)
     if h["trang_thai"] != "Đã thanh toán":
@@ -310,6 +321,7 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
         raise khong_hop_le("Phương thức hoàn tiền không hợp lệ", [{"truong": "phuongThucTtId", "message": "Không có phương thức này"}])
     ma_gd = (d.get("ma_giao_dich") or "").strip() or None
     with giao_dich(conn):
+        _chan_hoan_khi_da_chot(conn, dong_ho.ngay_kd(conn))
         dong, tong = [], 0
         con = h["tong_cong"] - gia_tri(conn, "SELECT coalesce(sum(so_tien_hoan), 0) FROM phieu_hoan_tien WHERE hoa_don_id = ?"
                                              " AND trang_thai <> 'Từ chối'", (h_id,))
@@ -323,9 +335,8 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
             # QT-HD-04: tiền hoàn làm tròn như hóa đơn; làm tròn lên không được vượt phần còn lại của hóa đơn
             phan = da_tra * x["so_luong"] / dh["so_luong"]
             so_tien = x.get("so_tien") or min(tinh_tien.lam_tron(conn, phan) or int(phan), max(con - tong, 0))
-            da_phuc_vu = x.get("da_phuc_vu")
-            if da_phuc_vu is None:
-                da_phuc_vu = dh["trang_thai"] == "Đã phục vụ" or dh["thoi_diem_phuc_vu"] is not None
+            # QT-HD-06: hệ thống đã ghi là phục vụ thì người lập phiếu không đổi được, nếu không kho cộng lại món đã ra bàn
+            da_phuc_vu = _da_ra_ban(dh) or bool(x.get("da_phuc_vu"))
             dong.append({"dong_hoa_don_id": dh["id"], "so_luong": x["so_luong"], "so_tien": so_tien,
                          "da_phuc_vu": int(da_phuc_vu), "hoan_nhap_kho": int(not da_phuc_vu)})
             tong += so_tien
@@ -400,12 +411,21 @@ def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool, ly_do: str | None
         raise vi_pham("QT-HD-05", "Không tự duyệt phiếu của mình")
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
-        ma = p["ma_giao_dich"]
-        if duyet:                          # hoàn qua chuyển khoản, thẻ phải đối chiếu được như lúc thu (QT-HD-04, 05)
+        ma, diem_tru = p["ma_giao_dich"], p["diem_tru"]
+        kh = gia_tri(conn, "SELECT tai_khoan_khach_id FROM hoa_don WHERE id = ?", (p["hoa_don_id"],))
+        if duyet:
+            _chan_hoan_khi_da_chot(conn, p["ngay_kd"])
+            # QT-KQ-03: khách có thể đã tiêu điểm sau lúc lập phiếu; điểm không đủ thì về 0
+            diem_tru = min(diem_tru, gia_tri(conn, "SELECT diem_hien_co FROM tai_khoan_khach WHERE id = ?", (kh,)) or 0)
+            # hóa đơn tách: order còn mở nên món có thể đã ra bàn sau lúc lập phiếu, không hoàn nhập kho nữa (QT-HD-06)
+            conn.execute("UPDATE dong_hoan SET da_phuc_vu = 1, hoan_nhap_kho = 0 WHERE phieu_hoan_tien_id = ? AND hoan_nhap_kho = 1"
+                         " AND EXISTS (SELECT 1 FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id"
+                         " WHERE dh.id = dong_hoan.dong_hoa_don_id AND (d.trang_thai = 'Đã phục vụ' OR d.thoi_diem_phuc_vu IS NOT NULL))", (id_,))
+            # hoàn qua chuyển khoản, thẻ phải đối chiếu được như lúc thu (QT-HD-04, 05)
             ma = _ma_giao_dich(mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ?", (p["phuong_thuc_tt_id"],)), ma_giao_dich or ma)
         conn.execute("UPDATE phieu_hoan_tien SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ?, ma_giao_dich = ?,"
-                     " ly_do_tu_choi = ? WHERE id = ?", ("Đã duyệt" if duyet else "Từ chối", ng.nhan_vien_id, bay_gio, ma,
-                                                         None if duyet else ly_do, id_))
+                     " diem_tru = ?, ly_do_tu_choi = ? WHERE id = ?", ("Đã duyệt" if duyet else "Từ chối", ng.nhan_vien_id, bay_gio,
+                                                                       ma, diem_tru, None if duyet else ly_do, id_))
         goc = mot(conn, "SELECT so_hoa_don, ngay_kd FROM hoa_don WHERE id = ?", (p["hoa_don_id"],))
         if duyet:
             nl = set()
@@ -427,11 +447,10 @@ def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool, ly_do: str | None
                         nl.add(g["nguyen_lieu_id"])
             if nl:
                 ton_kho.sau_khi_doi_ton(conn, nl, "Nhập hàng", ng)
-            if p["diem_tru"]:
-                kh = gia_tri(conn, "SELECT tai_khoan_khach_id FROM hoa_don WHERE id = ?", (p["hoa_don_id"],))
+            if diem_tru:
                 them(conn, "giao_dich_diem", {"tai_khoan_khach_id": kh, "thoi_diem": bay_gio, "loai": "Trừ do hoàn tiền",
-                                              "so_diem": -p["diem_tru"], "phieu_hoan_tien_id": id_})
-                _tieu_diem(conn, kh, p["diem_tru"])
+                                              "so_diem": -diem_tru, "phieu_hoan_tien_id": id_})
+                _tieu_diem(conn, kh, diem_tru)
         thong_bao.gui(conn, [p["nguoi_de_nghi_id"]], "Hoàn tiền", f"Phiếu {p['so_phieu']} " + ("đã duyệt, chi tiền cho khách"
                                                                                               if duyet else "bị từ chối"
                                                                                               + (f": {ly_do}" if ly_do else "")),

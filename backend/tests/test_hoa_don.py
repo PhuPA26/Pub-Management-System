@@ -47,7 +47,9 @@ def test_voucher_qr_va_tach_hoa_don(may):
     o, dong = _order_b05(may)
     # voucher 50.000 lợi hơn KM-11 46.000 – chỉ khi quét QR thành viên
     assert may.post(TN_TT, f"/order/{o}/hoa-don", {"sdt": "0900000001", "voucherId": 1}).status_code == 409
-    h = may.post(TN_TT, f"/order/{o}/hoa-don", {"maThanhVien": "TV-000001", "voucherId": 1}).json()[0]
+    assert may.post(TN_TT, f"/order/{o}/hoa-don", {"maThanhVien": "TV-000001", "voucherId": 1}).status_code == 409      # gõ tay
+    from tests.api.tien_ich import qr_khach
+    h = may.post(TN_TT, f"/order/{o}/hoa-don", {"maThanhVien": qr_khach(may), "voucherId": 1}).json()[0]
     assert h["loaiUuDai"] == "Voucher" and h["tienGiamUuDai"] == 50000 and h["tongPhaiTra"] == 1050000
     assert may.sql("SELECT trang_thai FROM voucher WHERE id = 1")[0]["trang_thai"] == "Đang dùng"
     # tách hai hóa đơn: voucher trả về ví

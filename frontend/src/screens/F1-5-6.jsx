@@ -76,7 +76,7 @@ function Lap({ id, lam, busy, onXong }) {
       const canMa = (pt.find((p) => p.id === f.pt) || {}).batBuocMaGd;
       const tong = chon.reduce((s, d) => s + soTien(d), 0);
       const gui = async () => {
-        const r = await lam(() => http.post(`/hoa-don/${id}/hoan-tien`, { phuongThucTtId: f.pt, lyDo: f.lyDo.trim(), maGiaoDich: (canMa && f.ma.trim()) || null, dong: chon.map((d) => ({ dongHoaDonId: d.id, soLuong: dong[d.id].sl, soTien: soTien(d), daPhucVu: dong[d.id].pv })) }), (x) => `Đã gửi ${x.soPhieu}, chờ ${x.capDuyet.toLowerCase()} duyệt`);
+        const r = await lam(() => http.post(`/hoa-don/${id}/hoan-tien`, { phuongThucTtId: f.pt, lyDo: f.lyDo.trim(), maGiaoDich: (canMa && f.ma.trim()) || null, dong: chon.map((d) => ({ dongHoaDonId: d.id, soLuong: dong[d.id].sl, soTien: soTien(d), daPhucVu: d.daPhucVu || dong[d.id].pv })) }), (x) => `Đã gửi ${x.soPhieu}, chờ ${x.capDuyet.toLowerCase()} duyệt`);
         if (r) onXong(r.id);
       };
       return (
@@ -86,7 +86,7 @@ function Lap({ id, lam, busy, onXong }) {
             <Bang ds={h.dong} lop={(d) => (dong[d.id] && dong[d.id].sl > 0 ? "sel" : "")} cot={[
               { t: "Món trên hóa đơn gốc", b: 1, r: (d) => d.ten }, { t: "SL đã tính", num: 1, r: (d) => d.soLuong },
               { t: "SL hoàn", num: 1, r: (d) => { const n = (dong[d.id] || {}).sl || 0; return <span className="stepper sm"><button type="button" aria-label={"Bớt " + d.ten} onClick={() => dt(d, { sl: Math.max(0, n - 1), tien: null })}>−</button><b>{n}</b><button type="button" aria-label={"Thêm " + d.ten} onClick={() => dt(d, { sl: Math.min(d.soLuong, n + 1), tien: null })}>+</button></span>; } },
-              { t: "Đã phục vụ?", r: (d) => dong[d.id] && dong[d.id].sl > 0 && <Tich gt={dong[d.id].pv} onDoi={(v) => dt(d, { pv: v })}>Đã phục vụ</Tich> },
+              { t: "Đã phục vụ?", r: (d) => dong[d.id] && dong[d.id].sl > 0 && <Tich gt={d.daPhucVu || dong[d.id].pv} disabled={d.daPhucVu} onDoi={(v) => dt(d, { pv: v })}>Đã phục vụ</Tich> },
               { t: "Số tiền hoàn", num: 1, r: (d) => (dong[d.id] && dong[d.id].sl > 0 ? <Tien nho rong={120} aria-label={"Tiền hoàn " + d.ten} gt={soTien(d)} onDoi={(v) => dt(d, { tien: v || 0 })} /> : "—") },
             ]} chan={<tr><td colSpan="4">Tổng hoàn</td><td className="num">{tien(tong)}</td></tr>} />
             <div className="form-grid mt-4">

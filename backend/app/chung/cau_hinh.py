@@ -36,7 +36,7 @@ class CauHinh:
     muc_nhat_ky: str
     bi_mat_token: str           # khóa ký token đăng nhập; trống thì sinh ngẫu nhiên mỗi lần chạy
     gio_het_han_token: int
-    hien_ma_otp: bool           # trả mã OTP trong phản hồi (chưa có cổng SMS thật, chỉ dùng khi demo)
+    hien_ma_otp: bool           # trả mã OTP trong phản hồi: ai biết số điện thoại cũng chiếm được tài khoản, chỉ bật khi demo
     mat_khau_mau: str           # mật khẩu đặt cho tài khoản mẫu khi tạo CSDL (tao_csdl.py)
     pin_mau: str
 
@@ -59,7 +59,7 @@ def lay() -> CauHinh:
         muc_nhat_ky=env.get("MUC_NHAT_KY", "INFO"),
         bi_mat_token=env.get("BI_MAT_TOKEN", "").strip() or _BI_MAT_NGAU_NHIEN,
         gio_het_han_token=int(env.get("GIO_HET_HAN_TOKEN", "12")),
-        hien_ma_otp=env.get("HIEN_MA_OTP", "1") == "1",
+        hien_ma_otp=env.get("HIEN_MA_OTP", "0") == "1",
         mat_khau_mau=env.get("MAT_KHAU_MAU", "songque123"),
         pin_mau=env.get("PIN_MAU", "123456"),
     )

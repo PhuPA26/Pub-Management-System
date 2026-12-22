@@ -149,13 +149,15 @@ def _so_hoa_don(conn, ngay: str) -> str:
 
 
 def tim_khach(conn, ma_thanh_vien: str | None, sdt: str | None) -> tuple[int, str] | None:
+    """Trả (id khách, cách gắn). QT-KQ-02: chỉ mã QR có chữ ký của máy chủ mới là "QR" (dùng được voucher); gõ tay mã thành
+    viên thì như gắn bằng số điện thoại, chỉ tích điểm."""
     if ma_thanh_vien:
         from app.khach_hang.dich_vu import ma_qr_thanh_vien
-        ma, _, chu_ky = ma_thanh_vien.strip().upper().partition(".")
+        ma, cham, chu_ky = ma_thanh_vien.strip().upper().partition(".")
         k = mot(conn, "SELECT id, ma_thanh_vien, trang_thai FROM tai_khoan_khach WHERE ma_thanh_vien = ?", (ma,))
-        if k and chu_ky and ma_qr_thanh_vien(k) != f"{ma}.{chu_ky}":
+        if k and cham and ma_qr_thanh_vien(k) != f"{ma}.{chu_ky}":
             raise khong_hop_le("Mã QR thành viên không hợp lệ; nhờ khách mở lại mã trên trang tài khoản")
-        cach = "QR"
+        cach = "QR" if cham else "SĐT"
     elif sdt:
         k = mot(conn, "SELECT id, trang_thai FROM tai_khoan_khach WHERE sdt = ?", (sdt.strip(),))
         cach = "SĐT"
@@ -323,7 +325,7 @@ def chi_tiet(conn, h_id: int) -> dict:
     if h is None:
         from app.chung.loi import khong_tim_thay
         raise khong_tim_thay("hóa đơn")
-    dong = nhieu(conn, "SELECT dh.*, d.gia_luc_goi, m.ten FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id"
+    dong = nhieu(conn, "SELECT dh.*, d.gia_luc_goi, d.trang_thai = 'Đã phục vụ' OR d.thoi_diem_phuc_vu IS NOT NULL AS da_phuc_vu, m.ten FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id"
                        " JOIN mon m ON m.id = d.mon_id WHERE dh.hoa_don_id = ? ORDER BY dh.id", (h_id,))
     khoan = nhieu(conn, "SELECT k.*, p.ma, p.ten FROM v_khoan_thanh_toan k JOIN phuong_thuc_tt p ON p.id = k.phuong_thuc_tt_id"
                         " WHERE k.hoa_don_id = ? ORDER BY k.id", (h_id,))
@@ -339,7 +341,7 @@ def chi_tiet(conn, h_id: int) -> dict:
         "dong": [{"id": d["id"], "dongOrderId": d["dong_order_id"], "ten": d["ten"], "soLuong": d["so_luong"],
                   "donGia": d["gia_luc_goi"], "thanhTien": d["so_luong"] * d["gia_luc_goi"],
                   "thuocDienGiam": bool(d["thuoc_dien_giam"]), "giamGiaPhanBo": d["giam_gia_phan_bo"],
-                  "phuThuPhanBo": d["phu_thu_phan_bo"]} for d in dong],
+                  "phuThuPhanBo": d["phu_thu_phan_bo"], "daPhucVu": bool(d["da_phuc_vu"])} for d in dong],
         "tamTinh": h["tam_tinh"], "loaiUuDai": h["loai_uu_dai"],
         "chuongTrinh": {"id": h["chuong_trinh_giam_gia_id"], "ma": h["ma_ct"], "ten": h["ten_ct"]} if h["ma_ct"] else None,
         "voucher": {"id": h["voucher_id"], "ma": h["ma_voucher"]} if h["voucher_id"] else None,

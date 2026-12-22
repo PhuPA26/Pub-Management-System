@@ -133,6 +133,7 @@ def _moi_truong(ban_mau, tmp_path, monkeypatch) -> Path:
     monkeypatch.setenv("BAT_VIEC_TU_DONG", "0")
     monkeypatch.setenv("THU_MUC_ANH", str(tmp_path / "anh"))
     monkeypatch.setenv("BI_MAT_TOKEN", "khoa-kiem-thu")
+    monkeypatch.setenv("HIEN_MA_OTP", "1")          # mặc định là tắt; bộ test cần mã để đăng ký khách
     return duong_dan
 
 

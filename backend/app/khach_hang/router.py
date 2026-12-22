@@ -72,19 +72,19 @@ def gui_otp(body: GuiOtp, conn=Depends(ket_noi)):
 @router.post("/app-khach/dang-ky", status_code=201)
 def dang_ky(body: DangKy, conn=Depends(ket_noi)):
     token, kid = dv.dang_ky(conn, body.model_dump())
-    return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False)}
+    return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False, kem_ma_qr=True)}
 
 
 @router.post("/app-khach/dang-nhap")
 def dang_nhap(body: DangNhap, conn=Depends(ket_noi)):
     token, kid = dv.dang_nhap(conn, body.sdt, body.mat_khau)
-    return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False)}
+    return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False, kem_ma_qr=True)}
 
 
 @router.post("/app-khach/quen-mat-khau")
 def quen_mat_khau(body: QuenMatKhau, conn=Depends(ket_noi)):
     token, kid = dv.dat_lai_mat_khau(conn, body.sdt, body.ma_otp, body.mat_khau_moi)
-    return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False)}
+    return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False, kem_ma_qr=True)}
 
 
 class XoaTaiKhoan(MoHinh):
@@ -99,7 +99,7 @@ def xoa_tai_khoan(body: XoaTaiKhoan | None = None, conn=Depends(ket_noi), kid: i
 # --------------------------------------------------------------------------- F1.8.2, F1.8.3
 @router.get("/app-khach/toi")
 def toi(conn=Depends(ket_noi), kid: int = Depends(khach_goi)):
-    return dv.ho_so(conn, kid)
+    return dv.ho_so(conn, kid, kem_ma_qr=True)
 
 
 @router.get("/app-khach/thong-bao")

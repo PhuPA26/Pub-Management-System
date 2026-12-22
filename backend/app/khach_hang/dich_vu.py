@@ -226,7 +226,8 @@ def tao_nhanh(conn, ng: NguoiGoi, sdt: str) -> int:
 
 
 # --------------------------------------------------------------------------- F1.8.2 tài khoản của tôi, F1.8.6 hồ sơ khách
-def ho_so(conn, khach_id: int, day_du: bool = True) -> dict:
+def ho_so(conn, khach_id: int, day_du: bool = True, kem_ma_qr: bool = False) -> dict:
+    """kem_ma_qr chỉ bật cho app của chính khách: nhân viên có mã đã ký thì dùng được voucher mà không cần khách (QT-KQ-02)."""
     k = mot(conn, "SELECT k.*, h.ten AS hang, h.thu_tu, h.la_khach_quen FROM tai_khoan_khach k JOIN hang_thanh_vien h"
                   " ON h.id = k.hang_thanh_vien_id WHERE k.id = ?", (khach_id,))
     if k is None:
@@ -240,8 +241,9 @@ def ho_so(conn, khach_id: int, day_du: bool = True) -> dict:
           "trangThai": k["trang_thai"], "kenhTao": k["kenh_tao"], "ngayDangKy": k["ngay_dang_ky"],
           "hang": {"id": k["hang_thanh_vien_id"], "ten": k["hang"], "laKhachQuen": bool(k["la_khach_quen"])},
           "diemHienCo": k["diem_hien_co"], "chiTieu12Thang": chi_tieu, "lanGheGanNhat": k["lan_ghe_gan_nhat"],
-          "lenHang": {"hang": hang_sau["ten"], "conThieu": max(0, hang_sau["chi_tieu_toi_thieu"] - chi_tieu)} if hang_sau else None,
-          "maQr": ma_qr_thanh_vien(k)}
+          "lenHang": {"hang": hang_sau["ten"], "conThieu": max(0, hang_sau["chi_tieu_toi_thieu"] - chi_tieu)} if hang_sau else None}
+    if kem_ma_qr:
+        kq["maQr"] = ma_qr_thanh_vien(k)
     if day_du:
         kq["soDiem"] = [{"thoiDiem": r["thoi_diem"], "loai": r["loai"], "soDiem": r["so_diem"], "hanDiem": r["han_diem"],
                          "diemConLai": r["diem_con_lai"]} for r in nhieu(

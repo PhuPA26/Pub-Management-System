@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from tests.api.tien_ich import (BIA, CHU_QUAN, GA, LAU, MAY_BAR, NAM, QLC_B, SDT_MAU, TN_BAN, TN_TT, ban_da_tra, chup, goi_mon, khong_doi,
-                                lap_hd, loi, mo_ban, mot_gt, ok, tra)
+                                lap_hd, loi, mo_ban, mot_gt, ok, qr_khach, tra)
 
 HOAN = ("phieu_hoan_tien", "dong_hoan", "giao_dich_kho", "nguyen_lieu", "giao_dich_diem", "tai_khoan_khach")
 
@@ -116,6 +116,32 @@ def test_mon_da_phuc_vu_khong_duoc_hoan_nhap_kho(may):
         loi(r, (409, 422))
 
 
+def test_mon_ra_ban_sau_khi_lap_phieu_hoan_thi_khong_nhap_kho(may):
+    """Hóa đơn tách: phần bia đã trả tiền có phiếu hoàn chờ duyệt, bia mới được mang ra. Duyệt phiếu không được cộng kho."""
+    o = mo_ban(may)
+    d = goi_mon(may, o, {BIA: 4, GA: 1})
+    h1, _ = ok(may.post(TN_TT, f"/order/{o}/hoa-don", {"tach": [[{"dongOrderId": d[BIA], "soLuong": 4}], [{"dongOrderId": d[GA], "soLuong": 1}]]}), 201)
+    h = ok(tra(may, h1))
+    assert h["dong"][0]["daPhucVu"] is False
+    p = ok(_hoan(may, h, [_d(h, 0, 2)], pt=2, maGiaoDich="F2"), 201)
+    assert p["dong"][0]["hoanNhapKho"] is True
+    ok(may.post(MAY_BAR, f"/bep/dong/{d[BIA]}/xong"))
+    ok(may.post(NAM, f"/order/dong/{d[BIA]}/da-phuc-vu"))
+    ton = mot_gt(may, "SELECT ton_so_sach FROM nguyen_lieu WHERE id = 1")
+    x = ok(may.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))["dong"][0]
+    assert (x["daPhucVu"], x["hoanNhapKho"]) == (True, False)
+    assert mot_gt(may, "SELECT ton_so_sach FROM nguyen_lieu WHERE id = 1") == ton
+
+
+def test_thu_ngan_ghi_da_phuc_vu_thi_khong_nhap_kho(ngay15):
+    """Phục vụ quên bấm "Đã phục vụ": thu ngân ghi đã ra bàn thì theo thu ngân, kho không đổi."""
+    h = ban_da_tra(ngay15)
+    p = ok(_hoan(ngay15, h, [_d(h, 0, 2, daPhucVu=True)]), 201)
+    ton = mot_gt(ngay15, "SELECT ton_so_sach FROM nguyen_lieu WHERE id = 1")
+    ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))
+    assert mot_gt(ngay15, "SELECT ton_so_sach FROM nguyen_lieu WHERE id = 1") == ton
+
+
 def test_tu_choi_hoan_tien_phai_co_ly_do(ngay15):
     """QT-HD-05: phiếu bị từ chối lưu lại lý do."""
     h = ban_da_tra(ngay15)
@@ -163,14 +189,25 @@ def test_hoan_tien_sau_khi_khach_da_tieu_het_diem(ngay15):
     p = ok(_hoan(ngay15, h, [_d(h, 0, 60)]), 201)
     ok(ngay15.post(k["token"], "/app-khach/doi-diem/1"), 201)              # tiêu 100, còn 8
     r = ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet")
-    ok(r)
+    assert ok(r)["diemTru"] == 8                                           # sổ điểm và phiếu cùng một số
     assert mot_gt(ngay15, "SELECT diem_hien_co FROM tai_khoan_khach WHERE id = ?", (k["taiKhoan"]["id"],)) == 0
+    assert mot_gt(ngay15, "SELECT sum(diem_con_lai) FROM giao_dich_diem WHERE tai_khoan_khach_id = ? AND loai = 'Tích'", (k["taiKhoan"]["id"],)) == 0
+
+
+def test_hoan_tien_khi_khach_khong_con_diem_nao(ngay15):
+    """QT-KQ-03: tiêu hết đúng 100 điểm thì phiếu hoàn vẫn duyệt được và không ghi dòng trừ 0 điểm."""
+    from tests.api.tien_ich import khach_moi
+    k = khach_moi(ngay15, "0911000111")
+    h = ban_da_tra(ngay15, mon={BIA: 55, 44: 1}, than={"sdt": "0911000111"})   # 1.002.000 → 100 điểm
+    p = ok(_hoan(ngay15, h, [_d(h, 0, 55)]), 201)
+    ok(ngay15.post(k["token"], "/app-khach/doi-diem/1"), 201)
+    assert ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))["diemTru"] == 0
+    assert mot_gt(ngay15, "SELECT count(*) FROM giao_dich_diem WHERE phieu_hoan_tien_id = ?", (p["id"],)) == 0
 
 
 def test_hoan_tien_khong_tra_lai_voucher(ngay15):
     """QT-KQ-06: hoàn tiền không trả lại voucher."""
-    qr = ok(ngay15.get(TN_TT, "/khach-hang/tra-cuu", params={"sdt": SDT_MAU}))["maQr"]
-    h = ban_da_tra(ngay15, mon={BIA: 20}, than={"maThanhVien": qr, "voucherId": 1})
+    h = ban_da_tra(ngay15, mon={BIA: 20}, than={"maThanhVien": qr_khach(ngay15), "voucherId": 1})
     assert h["loaiUuDai"] == "Voucher" and h["tongPhaiTra"] == 310000
     p = ok(_hoan(ngay15, h, [_d(h, 0, 20)]), 201)
     assert p["soTienHoan"] == 310000
@@ -299,6 +336,27 @@ def test_hoan_tien_sau_khi_chot_bao_cao_ngay(ngay15):
     ok(r)
     assert mot_gt(ngay15, "SELECT count(*) FROM ghi_chu_bao_cao WHERE so_chung_tu = ?", (p["soPhieu"],)) == 1, \
         "khoản hoàn 36.000 đã chi nhưng báo cáo ngày đã chốt vẫn ghi hoàn tiền 0 và không có ghi chú"
+
+
+def test_phieu_hoan_lap_truoc_khi_chot_bao_cao(may):
+    """QT-BC-04: phiếu lập ngày 14/11, báo cáo 14/11 chốt rồi mới duyệt. Không duyệt được vì số đã khóa; từ chối được, rồi lập phiếu
+    mới ngày 15/11 cho đúng phần đó: chủ quán duyệt, báo cáo 14/11 giữ số và có ghi chú."""
+    h = ban_da_tra(may, khoan=[{"ma": "CK", "soTien": 180000, "maGiaoDich": "F1"}])
+    p = ok(_hoan(may, h, [_d(h, 0, 10)], pt=2, maGiaoDich="F2"), 201)
+    may.dat_gio("2026-11-15 17:00:00")
+    may.vao_ca("2026-11-15")
+    assert mot_gt(may, "SELECT trang_thai FROM bao_cao_ngay WHERE ngay_kd = '2026-11-14'") == "Đã chốt"
+    truoc = chup(may, "bao_cao_ngay", *HOAN)
+    assert loi(may.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"), 409)["quyTac"] == "QT-BC-04"
+    khong_doi(may, truoc)
+    ok(may.post(QLC_B, f"/hoan-tien/{p['id']}/tu-choi", {"lyDo": "Lập lại ngày 15/11"}))
+    m = ok(_hoan(may, h, [_d(h, 0, 10)], pt=2, maGiaoDich="F3"), 201)
+    assert (m["ngayKd"], m["capDuyet"], m["soTienHoan"]) == ("2026-11-15", "Chủ quán", 180000)
+    truoc = chup(may, "bao_cao_ngay")
+    ok(may.post(CHU_QUAN, f"/hoan-tien/{m['id']}/duyet"))
+    khong_doi(may, truoc)
+    assert mot_gt(may, "SELECT count(*) FROM ghi_chu_bao_cao WHERE ngay_kd = '2026-11-14' AND so_chung_tu = ?", (m["soPhieu"],)) == 1
+
 
 def test_vong_doi_phieu_chot_ca(ngay15):
     c = ok(_chot(ngay15, -20000), 201)

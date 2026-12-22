@@ -8,17 +8,7 @@ import pytest
 
 from tests.api.tien_ich import (BIA, CHU_QUAN, GA, LAU, NAM, QLC_B, SDT_MAU, TN_BAN, TN_TT, ban_da_tra, chup, goi_mon, khach_moi, khong_doi, lap_hd,
                                 loi, mo_ban, mot_gt, ok, tra)
-
-
-def _qr(may, sdt=SDT_MAU):
-    """Mã QR như app của khách hiển thị (đã ký)."""
-    from app.chung.ket_noi import mo_ket_noi
-    from app.khach_hang.dich_vu import ma_qr_thanh_vien
-    conn = mo_ket_noi(may.duong_dan)
-    try:
-        return ma_qr_thanh_vien(dict(conn.execute("SELECT * FROM tai_khoan_khach WHERE sdt = ?", (sdt,)).fetchone()))
-    finally:
-        conn.close()
+from tests.api.tien_ich import qr_khach as _qr
 
 
 def _tich(may, sdt, diem):
@@ -100,6 +90,32 @@ def test_chi_co_sdt_khong_dung_duoc_voucher(may):
             "dùng được voucher mà không quét QR của khách"
     else:
         loi(r, (409, 422))
+
+
+def test_go_tay_ma_thanh_vien_chi_tich_diem(may):
+    """QT-KQ-02: mã TV-… không có chữ ký thì như gắn bằng số điện thoại. Vẫn tích điểm, tra cứu không liệt kê voucher."""
+    o = mo_ban(may)
+    goi_mon(may, o, {BIA: 20})
+    assert loi(may.post(TN_TT, f"/order/{o}/hoa-don", {"maThanhVien": "TV-000001", "voucherId": 1}), 409)["quyTac"] == "QT-KQ-02"
+    h = lap_hd(may, o, {"maThanhVien": "TV-000001"})
+    assert h["khach"]["cachGan"] == "SĐT"
+    assert ok(may.get(TN_TT, f"/hoa-don/{h['id']}/uu-dai"))["chiDungVoucherKhiQuetQr"] is True
+    assert ok(tra(may, h))["diemCong"] == 36
+    for than, cach, co in (({"maThanhVien": "TV-000001"}, "SĐT", False), ({"maThanhVien": _qr(may)}, "QR", True)):
+        k = ok(may.get(TN_TT, "/khach-hang/tra-cuu", params=than))
+        assert (k["cachGan"], bool(k["voucherDungDuoc"])) == (cach, co)
+
+
+def test_ma_qr_chi_tra_cho_app_cua_khach(may):
+    """Khách phải còn thấy mã để đưa thu ngân quét; mọi API của nhân viên thì không trả mã."""
+    k = khach_moi(may, "0911000111")
+    toi = ok(may.get(k["token"], "/app-khach/toi"))
+    assert toi["maQr"] == k["taiKhoan"]["maQr"] == _qr(may, "0911000111")
+    for token, u in ((QLC_B, "/khach-hang"), (CHU_QUAN, "/khach-hang"), (QLC_B, "/khach-hang/1"), (CHU_QUAN, "/khach-hang/1"),
+                     (TN_TT, "/khach-hang/tra-cuu?sdt=0911000111")):
+        assert "maQr" not in may.get(token, u).text, (token, u)
+    assert "maQr" not in may.post(CHU_QUAN, "/khach-hang/1/khoa", {"lyDo": "Kiểm thử"}).text
+    assert "maQr" not in may.post(CHU_QUAN, "/khach-hang/1/mo-khoa").text
 
 
 @pytest.mark.parametrize("bia,dung", [(16, False), (17, True)], ids=["288000<300000", "306000"])

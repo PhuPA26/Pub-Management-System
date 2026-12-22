@@ -120,6 +120,17 @@ def khach_moi(may, sdt: str, ten: str = "Khách Thử", ngay_sinh: str | None = 
     return ok(may.client.post("/api/app-khach/dang-ky", json=than), 201)
 
 
+def qr_khach(may, sdt: str = SDT_MAU) -> str:
+    """Mã QR như app của khách hiển thị (đã ký)."""
+    from app.chung.ket_noi import mo_ket_noi
+    from app.khach_hang.dich_vu import ma_qr_thanh_vien
+    conn = mo_ket_noi(may.duong_dan)
+    try:
+        return ma_qr_thanh_vien(dict(conn.execute("SELECT * FROM tai_khoan_khach WHERE sdt = ?", (sdt,)).fetchone()))
+    finally:
+        conn.close()
+
+
 def dang_nhap(may, ten: str, mk: str | None = None):
     return may.client.post("/api/auth/dang-nhap", json={"tenDangNhap": ten, "matKhau": mk or mat_khau_mau()})
 
