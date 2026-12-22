@@ -10,7 +10,7 @@ from pydantic import Field
 from app.ban import dich_vu_ban as dvb, dich_vu_dat_ban as dvd, dich_vu_decor as dvc
 from app.chung import cau_hinh, dong_ho
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, Sdt, che_sdt, danh_sach, dem_theo
+from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, Sdt, SoDong, Trang, che_sdt, danh_sach, dem_theo
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 
@@ -176,10 +176,11 @@ class SuaDecor(MoHinh):
 @router.get("/dat-ban")
 def ds_dat_ban(ngay: Ngay | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
                loai_ban: str | None = Query(None, alias="loaiBan"), loai: str | None = None,
-               tu_ngay: Ngay | None = Query(None, alias="tuNgay"), conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_DAT)):
+               tu_ngay: Ngay | None = Query(None, alias="tuNgay"), trang: Trang = 1, so_dong: SoDong = 50,
+               conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_DAT)):
     """Theo một ngày kinh doanh (mặc định hôm nay), hoặc tuNgay: mọi đặt bàn từ ngày đó trở đi (F1.1.5)."""
     ds = dvd.danh_sach(conn, None if tu_ngay else ngay or dong_ho.ngay_kd(conn), trang_thai, loai_ban, loai, tu_ngay)
-    return danh_sach([_dat(ng, d) for d in ds], 1, 200, demTheo=dem_theo(ds, "trangThai"))
+    return danh_sach([_dat(ng, d) for d in ds], trang, so_dong, demTheo=dem_theo(ds, "trangThai"))
 
 
 @router.get("/dat-ban/{id_}")

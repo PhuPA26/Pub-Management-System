@@ -12,7 +12,7 @@ from app.ban.chung import tham_so
 from app.chung import dong_ho
 from app.chung.ket_noi import gia_tri, mot, nhieu, them
 from app.chung.kieu import che_sdt
-from app.chung.loi import khong_hop_le, vi_pham, xung_dot
+from app.chung.loi import khong_hop_le, khong_tim_thay, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi
 from app.hoa_don.hoa_don_tam import BAN_HOA_DON, huy_hoa_don_tam
 
@@ -159,7 +159,8 @@ def tim_khach(conn, ma_thanh_vien: str | None, sdt: str | None) -> tuple[int, st
             raise khong_hop_le("Mã QR thành viên không hợp lệ; nhờ khách mở lại mã trên trang tài khoản")
         cach = "QR" if cham else "SĐT"
     elif sdt:
-        k = mot(conn, "SELECT id, trang_thai FROM tai_khoan_khach WHERE sdt = ?", (sdt.strip(),))
+        from app.khach_hang.dich_vu import chuan_sdt
+        k = mot(conn, "SELECT id, trang_thai FROM tai_khoan_khach WHERE sdt = ?", (chuan_sdt(sdt),))
         cach = "SĐT"
     else:
         return None
@@ -174,7 +175,9 @@ def lap_hoa_don(conn, ng: NguoiGoi, order_id: int, tach: list[list[dict]] | None
                 voucher_id: int | None) -> list[int]:
     """Gọi trong giao dịch. Hủy hóa đơn tạm cũ của order rồi lập lại (7.6 bước 2)."""
     o = mot(conn, "SELECT * FROM don_goi_mon WHERE id = ?", (order_id,))
-    if o is None or o["trang_thai"] != "Đang mở":
+    if o is None:
+        raise khong_tim_thay("order")
+    if o["trang_thai"] != "Đang mở":
         raise xung_dot("Order không còn mở", "QT-HD-01")
     if gia_tri(conn, "SELECT 1 FROM dong_order WHERE don_goi_mon_id = ? AND trang_thai = 'Chờ xác nhận'", (order_id,)):
         raise vi_pham("QT-KQ-08", "Còn món gọi qua QR chờ phục vụ xác nhận")
@@ -323,7 +326,6 @@ def chi_tiet(conn, h_id: int) -> dict:
                   " LEFT JOIN hang_thanh_vien hv ON hv.id = k.hang_thanh_vien_id LEFT JOIN nhan_vien nv ON nv.id = h.nguoi_lap_id"
                   " WHERE h.id = ?", (h_id,))
     if h is None:
-        from app.chung.loi import khong_tim_thay
         raise khong_tim_thay("hóa đơn")
     dong = nhieu(conn, "SELECT dh.*, d.gia_luc_goi, d.trang_thai = 'Đã phục vụ' OR d.thoi_diem_phuc_vu IS NOT NULL AS da_phuc_vu, m.ten FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id"
                        " JOIN mon m ON m.id = d.mon_id WHERE dh.hoa_don_id = ? ORDER BY dh.id", (h_id,))

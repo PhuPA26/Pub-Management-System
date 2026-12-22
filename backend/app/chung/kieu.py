@@ -6,6 +6,7 @@ import unicodedata
 from datetime import date, datetime
 from typing import Annotated, Any, Iterable
 
+from fastapi import Query
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
 
@@ -14,9 +15,10 @@ class MoHinh(BaseModel):
     """Dữ liệu gửi lên: trường Python snake_case, JSON camelCase, không nhận trường lạ.
 
     Chuỗi được bỏ khoảng trắng hai đầu trước khi kiểm, nên min_length=1 chặn cả chuỗi chỉ có khoảng trắng.
+    Số lẻ không nhận Infinity, NaN.
     """
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid",
-                              str_strip_whitespace=True)
+                              str_strip_whitespace=True, allow_inf_nan=False)
 
 
 def camel(x: Any) -> Any:
@@ -41,10 +43,15 @@ def khop(tu_khoa: str | None, *gia_tri: Any) -> bool:
     return any(k in bo_dau(str(v)) for v in gia_tri if v is not None)
 
 
+# Tham số phân trang của mọi danh sách (thiết kế 4.3): `trang: Trang = 1, so_dong: SoDong = 50`
+Trang = Annotated[int, Query(ge=1)]
+SoDong = Annotated[int, Query(alias="soDong")]
+
+
 def danh_sach(du_lieu: list, trang: int = 1, so_dong: int = 50, **them: Any) -> dict:
     so_dong = max(1, min(so_dong, 200))
     tong = len(du_lieu)
-    dau = (max(trang, 1) - 1) * so_dong
+    dau = (trang - 1) * so_dong
     return {"duLieu": du_lieu[dau:dau + so_dong], "tongSo": tong, "trang": trang, "soDong": so_dong, **them}
 
 

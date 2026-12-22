@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import ChuoiCo, MoHinh, SdtNhaCungCap, danh_sach, dem_theo, khop
+from app.chung.kieu import ChuoiCo, MoHinh, SdtNhaCungCap, SoDong, Trang, danh_sach, dem_theo, khop
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_danh_muc as dv, truy_van
@@ -56,7 +56,7 @@ def _nl(conn, nl_id: int) -> dict:
 
 @router.get("/kho/nguyen-lieu")
 def ds_nguyen_lieu(loai: str | None = None, dang_dung: bool | None = Query(True, alias="dangDung"),
-                   tu_khoa: str | None = Query(None, alias="tuKhoa"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
+                   tu_khoa: str | None = Query(None, alias="tuKhoa"), trang: Trang = 1, so_dong: SoDong = 50,
                    conn=Depends(ket_noi), _=Depends(XEM_NL)):
     tat_ca = [n for n in truy_van.nguyen_lieu(conn, dang_dung=dang_dung) if khop(tu_khoa, n["ma"], n["ten"])]
     return danh_sach([n for n in tat_ca if not loai or n["loai"] == loai], trang, so_dong,
@@ -108,7 +108,7 @@ def _ncc(conn, ncc_id: int) -> dict:
 
 @router.get("/kho/nha-cung-cap")
 def ds_ncc(dang_dung: bool | None = Query(None, alias="dangDung"), tu_khoa: str | None = Query(None, alias="tuKhoa"),
-           trang: int = 1, so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(XEM_NCC)):
+           trang: Trang = 1, so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(XEM_NCC)):
     ds = [n for n in truy_van.nha_cung_cap(conn, dang_dung=dang_dung)
           if khop(tu_khoa, n["ten"], n["sdt"], *[m["ten"] for m in n["matHang"]])]
     return danh_sach(ds, trang, so_dong)

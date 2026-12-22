@@ -34,7 +34,7 @@ def _kiem_pin(pin: str, truong: str) -> None:
 def tai_khoan(conn, id_: int | None = None) -> list[dict]:
     ds = nhieu(conn, "SELECT tk.*, nv.ma AS ma_nv, nv.ho_ten, nv.trang_thai AS tt_nv, v.ten AS vi_tri FROM tai_khoan tk"
                      " LEFT JOIN nhan_vien nv ON nv.id = tk.nhan_vien_id LEFT JOIN vi_tri v ON v.id = nv.vi_tri_id"
-                     + (" WHERE tk.id = ?" if id_ else "") + " ORDER BY tk.loai, tk.id", (id_,) if id_ else ())
+                     + (" WHERE tk.id = ?" if id_ is not None else "") + " ORDER BY tk.loai, tk.id", (id_,) if id_ is not None else ())
     kq = []
     for t in ds:
         d = {"id": t["id"], "loai": t["loai"], "tenDangNhap": t["ten_dang_nhap"], "trangThai": t["trang_thai"],
@@ -196,7 +196,7 @@ def them_thiet_bi(conn, ng: NguoiGoi, d: dict) -> int:
 def sua_thiet_bi(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
     _lay(conn, "thiet_bi", id_, "thiết bị")
     with giao_dich(conn):
-        gt = {k: (int(v) if k == "dang_dung" else v) for k, v in d.items()}
+        gt = {k: (int(v) if isinstance(v, bool) else v) for k, v in d.items()}
         sua(conn, "thiet_bi", {**gt, "sua_boi": ng.nhan_vien_id, "sua_luc": dong_ho.bay_gio(conn)}, "id = ?", (id_,))
         if d.get("dang_dung") is False:
             bay_gio = dong_ho.bay_gio(conn)

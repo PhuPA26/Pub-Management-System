@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import MaLo, MoHinh, Ngay, danh_sach
+from app.chung.kieu import MaLo, MoHinh, Ngay, SoDong, Trang, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_dieu_chinh as dc, dich_vu_kiem_ke as kk
@@ -49,8 +49,8 @@ def _bb(conn, bb_id: int, nguoi: NguoiGoi, loc: str = "tat-ca") -> dict:
 
 
 @router.get("/kho/kiem-ke")
-def ds_bien_ban(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), loai: str | None = None, trang: int = 1,
-                so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(XEM_KK)):
+def ds_bien_ban(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), loai: str | None = None, trang: Trang = 1,
+                so_dong: SoDong = 50, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(XEM_KK)):
     ids = [r["id"] for r in nhieu(conn, "SELECT id FROM bien_ban_kiem_ke WHERE (? IS NULL OR ngay_kd = ?)"
                                         " AND (? IS NULL OR loai = ?) ORDER BY thoi_diem_bat_dau DESC",
                                   (ngay_kd, ngay_kd, loai, loai))]
@@ -133,7 +133,7 @@ def _dc(conn, pid: int, nguoi: NguoiGoi) -> dict:
 
 @router.get("/kho/phieu-dieu-chinh")
 def ds_dieu_chinh(loai: str | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
-                  ngay_kd: Ngay | None = Query(None, alias="ngayKd"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
+                  ngay_kd: Ngay | None = Query(None, alias="ngayKd"), trang: Trang = 1, so_dong: SoDong = 50,
                   conn=Depends(ket_noi), _=Depends(XEM_DC)):
     ids = [r["id"] for r in nhieu(conn, "SELECT id FROM phieu_dieu_chinh WHERE (? IS NULL OR loai = ?)"
                                         " AND (? IS NULL OR trang_thai = ?) AND (? IS NULL OR ngay_kd = ?) ORDER BY thoi_diem DESC",

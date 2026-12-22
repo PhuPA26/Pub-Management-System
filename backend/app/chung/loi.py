@@ -86,6 +86,8 @@ def _loi_truong(err: dict) -> str:
     loai = err["type"]
     if loai == "value_error":
         return err["msg"].removeprefix("Value error, ")
+    if loai == "finite_number":
+        return "Phải là số hữu hạn"
     if loai == "missing":
         return "Thiếu thông tin bắt buộc"
     if loai == "string_too_short":

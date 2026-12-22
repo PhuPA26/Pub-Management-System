@@ -9,7 +9,7 @@ from pydantic import Field
 
 from app.chung import cau_hinh, dong_ho
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import NgayGio, ChuoiCo, LuongDuong, MoHinh, danh_sach, khop
+from app.chung.kieu import ChuoiCo, LuongDuong, MoHinh, NgayGio, SoDong, Trang, danh_sach, khop
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.thuc_don import dich_vu, truy_van
@@ -123,7 +123,7 @@ def _mon(conn, mon_id: int, nguoi: NguoiGoi) -> dict:
 def ds_mon(nhom_mon_id: int | None = Query(None, alias="nhomMonId"), trang_thai: str | None = Query(None, alias="trangThai"),
            noi_che_bien: str | None = Query(None, alias="noiCheBien"),
            co_de_xuat_cho: bool | None = Query(None, alias="coDeXuatCho"), tu_khoa: str | None = Query(None, alias="tuKhoa"),
-           trang: int = 1, so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(DA_DANG_NHAP)):
+           trang: Trang = 1, so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(DA_DANG_NHAP)):
     mon = [m for m in truy_van.ds_mon(conn, nhom_mon_id, trang_thai, noi_che_bien, co_de_xuat_cho)
            if khop(tu_khoa, m["ma"], m["ten"])]
     return danh_sach(mon, trang, so_dong, demTheo=truy_van.dem_mon(conn))
@@ -153,8 +153,12 @@ async def doi_anh(mon_id: int, tep: UploadFile = File(...), conn=Depends(ket_noi
 
 @router.get("/tep/anh/{ten_tep}", include_in_schema=False)
 def xem_anh(ten_tep: str):
-    duong_dan = (cau_hinh.lay().thu_muc_anh / ten_tep).resolve()
-    if duong_dan.parent != cau_hinh.lay().thu_muc_anh.resolve() or not duong_dan.is_file():
+    try:
+        duong_dan = (cau_hinh.lay().thu_muc_anh / ten_tep).resolve()
+        co = duong_dan.parent == cau_hinh.lay().thu_muc_anh.resolve() and duong_dan.is_file()
+    except (ValueError, OSError):        # tên có ký tự hệ điều hành không nhận
+        co = False
+    if not co:
         raise khong_tim_thay("ảnh")
     return FileResponse(duong_dan)
 
@@ -216,8 +220,8 @@ def _phieu_gia(conn, phieu_id: int, nguoi: NguoiGoi) -> dict:
 
 
 @router.get("/thuc-don/phieu-ban-hanh-gia")
-def ds_phieu_gia(trang_thai: str | None = Query(None, alias="trangThai"), trang: int = 1,
-                 so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(CQ_QLC)):
+def ds_phieu_gia(trang_thai: str | None = Query(None, alias="trangThai"), trang: Trang = 1,
+                 so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(CQ_QLC)):
     from app.chung.ket_noi import nhieu
     ids = [r["id"] for r in nhieu(conn, "SELECT id FROM phieu_ban_hanh_gia WHERE ? IS NULL OR trang_thai = ?"
                                         " ORDER BY hieu_luc_tu DESC", (trang_thai, trang_thai))]

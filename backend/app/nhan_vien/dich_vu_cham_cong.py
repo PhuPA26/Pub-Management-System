@@ -200,6 +200,8 @@ def bo_sung(conn, ng, phan_ca_id: int, gio_vao: str | None, gio_ra: str | None, 
 
 def lam_them(conn, ng, phan_ca_id: int, xac_nhan: bool, so_phut: int | None, ghi_chu: str | None) -> None:
     with giao_dich(conn):
+        if not gia_tri(conn, "SELECT 1 FROM phan_ca WHERE id = ?", (phan_ca_id,)):
+            raise khong_tim_thay("ca làm")
         c = mot(conn, "SELECT * FROM cham_cong WHERE phan_ca_id = ?", (phan_ca_id,))
         if c is None or not c["gio_ra"]:
             raise xung_dot("Chưa có giờ ra để xác nhận làm thêm")

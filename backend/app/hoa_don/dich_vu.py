@@ -221,9 +221,11 @@ def thanh_toan(conn, ng: NguoiGoi, h_id: int, phien_ban: int, khoan: list[dict])
 # --------------------------------------------------------------------------- F1.5.4 giảm giá ngoài chương trình
 def de_nghi_giam_gia(conn, ng: NguoiGoi, order_id: int, d: dict) -> int:
     o = mot(conn, "SELECT * FROM don_goi_mon WHERE id = ?", (order_id,))
-    if o is None or o["trang_thai"] != "Đang mở":
+    if o is None:
+        raise khong_tim_thay("order")
+    if o["trang_thai"] != "Đang mở":
         raise xung_dot("Order không còn mở")
-    if "khach quen" in bo_dau(d["ly_do_chi_tiet"]):
+    if "khach quen" in " ".join(bo_dau(d["ly_do_chi_tiet"]).split()):
         raise vi_pham("QT-KQ-04", "Không nhận lý do khách quen: ưu đãi cho khách quen dùng voucher trong ví của khách")
     with giao_dich(conn):
         if gia_tri(conn, "SELECT 1 FROM de_nghi_giam_gia WHERE don_goi_mon_id = ? AND trang_thai IN ('Chờ duyệt', 'Đã duyệt')",

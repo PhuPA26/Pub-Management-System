@@ -4,11 +4,11 @@ from __future__ import annotations
 import re
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Query
 from pydantic import AfterValidator, Field
 
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import ChuoiCo, MatKhau, MoHinh, danh_sach
+from app.chung.kieu import ChuoiCo, MatKhau, MoHinh, SoDong, Trang, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, nguoi_goi, yeu_cau_quyen
 from app.quan_tri import dich_vu_dang_nhap as dn, dich_vu_danh_muc as dm
@@ -167,9 +167,9 @@ def _tk(conn, id_: int) -> dict:
 
 
 @router.get("/quan-tri/tai-khoan")
-def ds_tai_khoan(loai: str | None = None, conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
+def ds_tai_khoan(loai: str | None = None, trang: Trang = 1, so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
     ds = [t for t in dm.tai_khoan(conn) if not loai or t["loai"] == loai]
-    return danh_sach(ds, 1, 200, vaiTro=[{"ma": r["ma"], "ten": r["ten"], "heThongCon": r["he_thong_con"],
+    return danh_sach(ds, trang, so_dong, vaiTro=[{"ma": r["ma"], "ten": r["ten"], "heThongCon": r["he_thong_con"],
                                           "gioiHanCa": bool(r["gioi_han_ca"])}
                                          for r in nhieu(conn, "SELECT * FROM vai_tro ORDER BY id")])
 
@@ -268,9 +268,9 @@ def _khu_vuc(conn) -> list[dict]:
 
 def _ban_qt(conn, khu_vuc_id: int | None = None, ban_id: int | None = None) -> list[dict]:
     dk, ts = [], []
-    if khu_vuc_id:
+    if khu_vuc_id is not None:
         dk.append("b.khu_vuc_id = ?"); ts.append(khu_vuc_id)
-    if ban_id:
+    if ban_id is not None:
         dk.append("b.id = ?"); ts.append(ban_id)
     ds = nhieu(conn, "SELECT b.*, k.ten AS ten_khu FROM ban b JOIN khu_vuc k ON k.id = b.khu_vuc_id"
                      + (" WHERE " + " AND ".join(dk) if dk else "") + " ORDER BY b.khu_vuc_id, b.ma", ts)
@@ -298,7 +298,7 @@ def sua_khu_vuc(id_: int, body: KhuVucSua, conn=Depends(ket_noi), ng: NguoiGoi =
 
 
 @router.get("/quan-tri/ban")
-def ds_ban_qt(khu_vuc_id: int | None = None, conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
+def ds_ban_qt(khu_vuc_id: int | None = Query(None, alias="khuVucId"), conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
     return _ban_qt(conn, khu_vuc_id)
 
 

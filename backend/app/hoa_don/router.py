@@ -8,7 +8,7 @@ from pydantic import Field
 
 from app.chung import dong_ho
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, danh_sach, dem_theo
+from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, SoDong, Trang, danh_sach, dem_theo
 from app.chung.loi import khong_hop_le
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.hoa_don import danh_muc as dm, dich_vu as dv, tinh_tien
@@ -85,7 +85,7 @@ def lap_hoa_don(order_id: int, body: LapHoaDon | None = None, conn=Depends(ket_n
 @router.get("/hoa-don")
 def tra_cuu(so: str | None = None, ban: str | None = None, ngay_kd: Ngay | None = Query(None, alias="ngayKd"),
             phan_ca_id: int | None = Query(None, alias="phanCaId"), ca: str | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
-            trang: int = 1, so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(THU_NGAN)):
+            trang: Trang = 1, so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(THU_NGAN)):
     ds = dv.tra_cuu(conn, so, ban, ngay_kd, phan_ca_id, trang_thai, ca)
     return danh_sach(ds, trang, so_dong, demTheo=dem_theo(ds, "trangThai"))
 

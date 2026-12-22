@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.chung import dong_ho, xuat_excel
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import Ngay, danh_sach, khop, kiem_khoang_ngay
+from app.chung.kieu import Ngay, SoDong, Trang, danh_sach, khop, kiem_khoang_ngay
 from app.chung.loi import khong_hop_le, khong_tim_thay
 from app.chung.xac_thuc import yeu_cau_quyen
 from app.kho import tra_cuu
@@ -22,7 +22,7 @@ CANH_BAO = {"duoi-toi-thieu": "Dưới tối thiểu", "can-han": "Cận hạn",
 @router.get("/kho/ton-kho")
 def ton_kho(loai: str | None = None, canh_bao: str | None = Query(None, alias="canhBao"),
             tu_khoa: str | None = Query(None, alias="tuKhoa"), dinh_dang: str | None = Query(None, alias="dinhDang"),
-            trang: int = 1, so_dong: int = Query(200, alias="soDong"), conn=Depends(ket_noi), _=Depends(XEM_TON)):
+            trang: Trang = 1, so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(XEM_TON)):
     ds, thieu = tra_cuu.ton_kho(conn)
     ds = [r for r in ds if khop(tu_khoa, r["ma"], r["ten"]) and (not loai or r["loai"] == loai)]
     dem = {nhan: sum(1 for r in ds if any(c.startswith(nhan) for c in r["canhBao"])) for nhan in CANH_BAO.values()}

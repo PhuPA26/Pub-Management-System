@@ -1,8 +1,8 @@
 # Báo cáo kiểm thử API backend
 
-**Kết luận: chưa đủ điều kiện phát hành.** 5 lỗi mức Cao (L-01 đến L-05) và 7 lỗi Trung bình (L-06 đến L-12) đã sửa ngày 22 và 23/12/2026 nhưng **chưa kiểm thử hồi quy**: cả bộ chạy lại một lần khi sửa xong các lỗi còn lại. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
+**Kết luận: chưa đủ điều kiện phát hành.** 24 lỗi L-01 đến L-24 đã sửa ngày 22 và 23/12/2026 nhưng **chưa kiểm thử hồi quy**. Còn L-25, L-26 chờ quyết định; xong hai lỗi này thì chạy lại cả bộ một lần. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
 
-Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa lỗi. Sau mỗi đợt sửa mới chạy riêng các ca liên quan; mọi ca của L-01 đến L-12 đều đạt.
+Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa lỗi. Sau mỗi đợt sửa mới chạy riêng các ca liên quan; mọi ca của L-01 đến L-24 đều đạt.
 
 | | Tổng | Đạt | Fail | Bỏ qua |
 |---|---|---|---|---|
@@ -112,7 +112,9 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 - **L-11:** từ chối phiếu hoàn tiền, phiếu hoàn cọc đều bắt buộc lý do.
 - **L-12:** bàn ngừng dùng không nhận khách ở mọi đường. Khi sửa thấy chuyển bàn, tách bàn và đặt trước cũng mắc lỗi này nên sửa cùng.
 
-## 3. Lỗi mức Thấp
+## 3. Lỗi mức Thấp (đã sửa L-13 đến L-24, chờ hồi quy)
+
+Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi sửa. L-25 và L-26 **chưa sửa**.
 
 | Mã | Lỗi và bước tái hiện | Mong đợi | Thực tế | Gợi ý sửa |
 |---|---|---|---|---|
@@ -130,6 +132,18 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 | L-24 | `GET /quan-tri/ban?khuVucId=3` | Chỉ 4 phòng VIP | Trả đủ 30 bàn. Tham số thật tên `khu_vuc_id`, khác mọi API khác. Giao diện hiện không dùng bộ lọc này. | [quan_tri/router.py:301](../../backend/app/quan_tri/router.py): thêm `alias="khuVucId"` |
 | L-25 | Bấm rà soát xong biên bản kiểm kê khi còn dòng lệch `Chờ duyệt` | 409 (thiết kế 9.11: mọi dòng lệch phải `Đã duyệt`) | 200, biên bản ghi là đã rà soát | Mã nguồn cố ý cho qua, có chú thích ở [dich_vu_kiem_ke.py:356](../../backend/app/kho/dich_vu_kiem_ke.py). Chọn một cách rồi sửa mã hoặc sửa thiết kế |
 | L-26 | Đếm bia khớp sổ, sau đó cùng người đếm phát hiện đếm nhầm và ghi lại số lệch trên cùng biên bản | 200, dòng thành `Chờ duyệt` (thiết kế 9.11, bước 1) | 409, phải lập biên bản giữa ca để ghi lại | [dich_vu_kiem_ke.py:224](../../backend/app/kho/dich_vu_kiem_ke.py) và trigger `trg_dong_kiem_ke_dem_lai` trong `schema.sql` cùng chặn. Cho phép chuyển, hoặc sửa thiết kế |
+
+**Đã sửa:**
+
+- **L-13, L-15, L-22:** token, tên ảnh, `dangDung: null` không còn gây lỗi 500; trả 401, 404, 422.
+- **L-14:** cấm `Infinity`, `NaN` một lần cho mọi API.
+- **L-16:** gắn khách vào hóa đơn nhận cùng các cách viết số điện thoại như khi tạo nhanh.
+- **L-17:** gộp khoảng trắng trước khi so "khách quen".
+- **L-18, L-23:** id 0 là "không có" nên trả 404. Sửa ở mọi hàm có cùng cách viết, gồm gói decor, phụ kiện, chương trình giảm giá, phụ thu, chính sách điểm.
+- **L-19:** kiểm bản ghi tồn tại trước, trả 404.
+- **L-20:** `trang` nhỏ hơn 1 thì 422; tài khoản và đặt bàn chia trang; mọi danh sách mặc định 50 dòng. Màn F1.0.2, F1.1.2, F1.1.5 gửi `soDong: 200` để vẫn thấy đủ.
+- **L-21:** theo thiết kế CSDL: ghi chú 300 ký tự, tên khách 100 (cả khi đăng ký tài khoản). Màn F1.8.4 chặn gõ quá.
+- **L-24:** tham số lọc là `khuVucId`. Một ca trong `test_16` gọi tên cũ `khu_vuc_id` nên đã đổi theo.
 
 ## 4. Rủi ro đã ghi nhận, không tính là lỗi
 
@@ -183,10 +197,11 @@ Trong lúc viết, một số ca fail vì test kỳ vọng sai. Mỗi chỗ đư
 
 1. Sửa L-01 đến L-05: đã xong. Khi chạy thật phải để `HIEN_MA_OTP=0` và có cổng SMS.
 2. Sửa L-06 đến L-12: đã xong. Nâng cấp CSDL đang dùng trước khi chạy bản mới.
-3. Thêm giới hạn số lần nhập sai mật khẩu và PIN nếu mở ra ngoài mạng nội bộ.
-4. Quyết định 4 điểm ở mục 5.
-5. Chọn cách xử lý L-25, L-26.
-6. Chạy lại cả hai bộ test, không còn ca fail.
+3. Sửa L-13 đến L-24: đã xong.
+4. Thêm giới hạn số lần nhập sai mật khẩu và PIN nếu mở ra ngoài mạng nội bộ.
+5. Quyết định 4 điểm ở mục 5.
+6. Chọn cách xử lý L-25, L-26.
+7. Chạy lại cả hai bộ test, không còn ca fail.
 
 ## 10. Cách chạy lại
 

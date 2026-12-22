@@ -11,7 +11,7 @@ from pydantic import Field
 
 from app.chung import dong_ho, mat_khau
 from app.chung.ket_noi import ket_noi, mot
-from app.chung.kieu import ChuoiCo, MatKhau, MoHinh, Ngay, NgayGio, NgaySinh, che_sdt, danh_sach, kiem_khoang_ngay
+from app.chung.kieu import ChuoiCo, MatKhau, MoHinh, Ngay, NgayGio, NgaySinh, SoDong, Trang, che_sdt, danh_sach, kiem_khoang_ngay
 from app.chung.loi import chua_dang_nhap, khong_hop_le
 from app.chung.xac_thuc import NguoiGoi, doc_token, yeu_cau_quyen
 from app.khach_hang import dich_vu as dv
@@ -48,7 +48,7 @@ class DangKy(MoHinh):
     sdt: str
     ma_otp: str = Field(min_length=6, max_length=6)
     mat_khau: str
-    ho_ten: str = Field(min_length=1)
+    ho_ten: str = Field(min_length=1, max_length=100)
     ngay_sinh: NgaySinh | None = None
     dong_y_dieu_khoan: bool
 
@@ -127,9 +127,9 @@ class DatBanOnline(MoHinh):
     khu_vuc_mong_muon_id: int | None = None
     loai_ban: Literal["Thường", "VIP"] | None = None
     goi_decor_id: int | None = None
-    ten_khach: str | None = None
+    ten_khach: str | None = Field(None, max_length=100)
     sdt_khach: str | None = None
-    ghi_chu: str | None = None
+    ghi_chu: str | None = Field(None, max_length=300)
 
 
 class HuyOnline(MoHinh):
@@ -261,8 +261,8 @@ def _che_sdt(ng: NguoiGoi, k: dict) -> dict:
 @router.get("/khach-hang")
 def ds_khach(tu_khoa: str | None = Query(None, alias="tuKhoa"), hang_id: int | None = Query(None, alias="hangId"),
              lau_chua_quay_lai: int | None = Query(None, alias="lauChuaQuayLaiNgay", ge=0),
-             trang_thai: Literal["Chưa kích hoạt", "Hoạt động", "Đã khóa"] | None = Query(None, alias="trangThai"), trang: int = 1,
-             so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_KHACH)):
+             trang_thai: Literal["Chưa kích hoạt", "Hoạt động", "Đã khóa"] | None = Query(None, alias="trangThai"), trang: Trang = 1,
+             so_dong: SoDong = 50, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_KHACH)):
     return danh_sach([_che_sdt(ng, k) for k in dv.tim_khach(conn, tu_khoa, hang_id, lau_chua_quay_lai, trang_thai)], trang, so_dong)
 
 

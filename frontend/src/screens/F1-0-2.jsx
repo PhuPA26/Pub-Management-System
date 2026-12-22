@@ -16,7 +16,7 @@ export default function ScreenF1_0_2() {
   const [chon, setChon] = useState(null);
   const [hop, setHop] = useState(null);
   const [tim, setTim] = useState("");
-  const q = useApi(() => http.get("/quan-tri/tai-khoan"), []);
+  const q = useApi(() => http.get("/quan-tri/tai-khoan", { soDong: 200 }), []);
   const { lam, busy, tb } = useLam(q.reload);
   return (
     <Trang tieuDe="Tài khoản và phân quyền" tb={tb} ctx="Mỗi người một tài khoản cá nhân; máy đặt tại quán dùng tài khoản máy"

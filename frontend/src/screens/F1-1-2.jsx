@@ -16,7 +16,7 @@ export default function ScreenF1_1_2() {
   const [tim, setTim] = useState("");
   const [tt, setTt] = useState(null);
   const q = useApi(async () => {
-    const [d, khu] = await Promise.all([http.get("/dat-ban", { ngay: ngayXem }), http.get("/khu-vuc")]);
+    const [d, khu] = await Promise.all([http.get("/dat-ban", { ngay: ngayXem, soDong: 200 }), http.get("/khu-vuc")]);
     return { ds: d.duLieu.filter((x) => x.loaiBan !== "VIP"), khu: khu.filter((k) => k.loaiXep !== "VIP") };
   }, [ngayXem], 20);
   const { lam, busy, tb } = useLam(q.reload);

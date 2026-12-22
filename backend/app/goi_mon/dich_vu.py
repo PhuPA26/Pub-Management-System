@@ -96,11 +96,13 @@ def gui_mon(conn, ng: NguoiGoi | None, order_id: int, dong: list[dict], nguon: s
             tai_khoan_khach_id: int | None = None) -> dict:
     if not dong:
         raise khong_hop_le("Chọn ít nhất một món")
+    if not gia_tri(conn, "SELECT 1 FROM don_goi_mon WHERE id = ?", (order_id,)):
+        raise khong_tim_thay("order")
     if nguon == "Phục vụ":
         kiem_khu_phuc_vu(conn, ng, order_id)
     with giao_dich(conn):
         o = mot(conn, "SELECT * FROM don_goi_mon WHERE id = ?", (order_id,))
-        if o is None or o["trang_thai"] != "Đang mở":
+        if o["trang_thai"] != "Đang mở":
             raise xung_dot("Order không còn mở", "QT-BG-03")
         bay_gio = dong_ho.bay_gio(conn)
         con: dict[int, float] = {}            # tồn khả dụng còn lại trong lần gửi, theo nguyên liệu

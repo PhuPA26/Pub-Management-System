@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.chung import dong_ho, viec_tu_dong
 from app.chung.ket_noi import giao_dich, ket_noi, mot, nhieu
-from app.chung.kieu import MoHinh, danh_sach
+from app.chung.kieu import MoHinh, SoDong, Trang, danh_sach
 from app.chung.loi import khong_du_quyen, khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 
@@ -51,7 +51,7 @@ def _thong_bao(r: dict) -> dict:
 
 
 @router.get("/thong-bao")
-def ds_thong_bao(chua_doc: bool = Query(False, alias="chuaDoc"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
+def ds_thong_bao(chua_doc: bool = Query(False, alias="chuaDoc"), trang: Trang = 1, so_dong: SoDong = 50,
                  conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(DA_DANG_NHAP)):
     if nguoi.nhan_vien_id is None:
         return danh_sach([], trang, so_dong, demChuaDoc=0)

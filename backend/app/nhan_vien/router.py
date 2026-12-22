@@ -9,7 +9,7 @@ from pydantic import Field
 
 from app.chung import dong_ho, xuat_excel
 from app.chung.ket_noi import gia_tri, ket_noi, nhieu
-from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, NgaySinh, Sdt, Thang, danh_sach, khop
+from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, NgaySinh, Sdt, SoDong, Thang, Trang, danh_sach, khop
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, co_mot_quyen, yeu_cau_quyen
 from app.nhan_vien import dich_vu_cham_cong as cc, dich_vu_ho_so as hs, dich_vu_lich_ca as lc
@@ -79,7 +79,7 @@ def _nv(conn, nv_id: int) -> dict:
 
 @router.get("/nhan-vien/ho-so")
 def ds_ho_so(vi_tri_id: int | None = Query(None, alias="viTriId"), trang_thai: str | None = Query("Đang làm", alias="trangThai"),
-             tu_khoa: str | None = Query(None, alias="tuKhoa"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
+             tu_khoa: str | None = Query(None, alias="tuKhoa"), trang: Trang = 1, so_dong: SoDong = 50,
              conn=Depends(ket_noi), _=Depends(CQ)):
     tat_ca = [n for n in hs.ho_so(conn, trang_thai=trang_thai) if khop(tu_khoa, n["hoTen"], n["sdt"], n["ma"])]
     dem = {}
@@ -402,6 +402,8 @@ def bang_cong(thang: Thang, vi_tri_id: int | None = Query(None, alias="viTriId")
 
 @router.get("/nhan-vien/bang-cong/{nv_id}")
 def chi_tiet_bang_cong(nv_id: int, thang: Thang, conn=Depends(ket_noi), _=Depends(QLC_CQ)):
+    if not gia_tri(conn, "SELECT 1 FROM nhan_vien WHERE id = ?", (nv_id,)):
+        raise khong_tim_thay("nhân viên")
     return {"thang": thang, "duLieu": cc.chi_tiet_cong(conn, nv_id, thang)}
 
 

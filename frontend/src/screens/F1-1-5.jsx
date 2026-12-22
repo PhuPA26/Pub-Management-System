@@ -16,7 +16,7 @@ export default function ScreenF1_1_5() {
   const q = useApi(async () => {
     const hom = (await http.get("/he-thong/dong-ho")).bayGio.slice(0, 10);
     const tuNgay = loc === "cu" ? hom.slice(0, 8) + "01" : hom;
-    const [d, ban, goi, pk] = await Promise.all([http.get("/dat-ban", { tuNgay, loaiBan: "VIP" }), http.get("/ban"), http.get("/decor/goi"), http.get("/decor/phu-kien")]);
+    const [d, ban, goi, pk] = await Promise.all([http.get("/dat-ban", { tuNgay, loaiBan: "VIP", soDong: 200 }), http.get("/ban"), http.get("/decor/goi"), http.get("/decor/phu-kien")]);
     return { ds: d.duLieu, phong: ban.duLieu.filter((b) => b.khuVuc.loaiXep === "VIP"), goi: goi.filter((g) => g.dangDung), pk: pk.filter((p) => p.dangDung) };
   }, [loc]);
   const { lam, busy, tb } = useLam(q.reload);

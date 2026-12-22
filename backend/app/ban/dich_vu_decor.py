@@ -315,8 +315,8 @@ def goi(conn, goi_id: int | None = None) -> list[dict]:
                        " WHERE t.goi_decor_id = ? ORDER BY nl.id", (g["id"],))],
              "hangMuc": [r["noi_dung"] for r in nhieu(conn, "SELECT noi_dung FROM hang_muc_goi_decor WHERE goi_decor_id = ?"
                                                            " ORDER BY thu_tu", (g["id"],))]}
-            for g in nhieu(conn, "SELECT * FROM goi_decor" + (" WHERE id = ?" if goi_id else "") + " ORDER BY id",
-                           (goi_id,) if goi_id else ())]
+            for g in nhieu(conn, "SELECT * FROM goi_decor" + (" WHERE id = ?" if goi_id is not None else "") + " ORDER BY id",
+                           (goi_id,) if goi_id is not None else ())]
 
 
 def ghi_goi(conn, ng: NguoiGoi, goi_id: int | None, d: dict) -> int:
@@ -356,8 +356,8 @@ def phu_kien(conn, pk_id: int | None = None) -> list[dict]:
              "vatTu": {"nguyenLieuId": p["nguyen_lieu_id"], "ten": p["ten_nl"], "soLuong": p["so_luong_vat_tu"]}
              if p["nguyen_lieu_id"] else None, "dangDung": bool(p["dang_dung"])}
             for p in nhieu(conn, "SELECT p.*, nl.ten AS ten_nl FROM phu_kien_decor p LEFT JOIN nguyen_lieu nl"
-                                 " ON nl.id = p.nguyen_lieu_id" + (" WHERE p.id = ?" if pk_id else "") + " ORDER BY p.id",
-                           (pk_id,) if pk_id else ())]
+                                 " ON nl.id = p.nguyen_lieu_id" + (" WHERE p.id = ?" if pk_id is not None else "") + " ORDER BY p.id",
+                           (pk_id,) if pk_id is not None else ())]
 
 
 def ghi_phu_kien(conn, ng: NguoiGoi, pk_id: int | None, d: dict) -> int:

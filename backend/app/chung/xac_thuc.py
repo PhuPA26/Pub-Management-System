@@ -129,7 +129,7 @@ def doc_token(authorization: str | None, loai: str) -> dict:
         raise chua_dang_nhap()
     token = authorization[7:].strip()
     noi_dung, _, chu_ky = token.partition(".")
-    if not chu_ky or not hmac.compare_digest(chu_ky, _ky(noi_dung)):
+    if not chu_ky or not hmac.compare_digest(chu_ky.encode(), _ky(noi_dung).encode()):
         raise chua_dang_nhap()
     try:
         d = json.loads(_b64_doc(noi_dung))

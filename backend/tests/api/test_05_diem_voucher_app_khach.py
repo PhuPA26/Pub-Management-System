@@ -395,6 +395,14 @@ def test_dat_ban_online_input_sai(may, sua):
     khong_doi(may, truoc)
 
 
+@pytest.mark.parametrize("sua,ma", [({"ghiChu": "x" * 300, "tenKhach": "x" * 100}, 201), ({"ghiChu": "x" * 301}, 422), ({"tenKhach": "x" * 101}, 422)],
+                         ids=["tai-bien", "ghi-chu-301", "ten-101"])
+def test_dat_ban_online_do_dai_o_bien(may, sua, ma):
+    """Thiết kế CSDL 6 (dat_ban): ghi_chu nvarchar(300), ten_khach nvarchar(100)."""
+    r = _online(may, "2026-11-16 19:00:00", **sua)
+    assert r.status_code == ma, r.text[:200]
+
+
 def test_khach_khong_huy_dat_ban_da_huy_hoac_da_den(may):
     k = khach_moi(may, "0911000111")
     d = ok(may.post(k["token"], "/app-khach/dat-ban", {"gioHen": "2026-11-14 21:30:00", "soKhach": 4}), 201)

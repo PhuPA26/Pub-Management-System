@@ -232,10 +232,10 @@ def tong_quan_dinh_muc(conn) -> list[dict]:
 
 # --------------------------------------------------------------------------- tình trạng bán
 def tinh_trang_ban(conn, mon_id: int | None = None, ng: NguoiGoi | None = None) -> list[dict]:
-    dk = "m.trang_thai <> 'Ngừng kinh doanh'" + (" AND m.id = ?" if mon_id else "")
+    dk = "m.trang_thai <> 'Ngừng kinh doanh'" + (" AND m.id = ?" if mon_id is not None else "")
     kq = []
     for m in nhieu(conn, f"SELECT m.* FROM mon m JOIN nhom_mon n ON n.id = m.nhom_mon_id WHERE {dk}"
-                         " ORDER BY n.thu_tu, m.ma", (mon_id,) if mon_id else ()):
+                         " ORDER BY n.thu_tu, m.ma", (mon_id,) if mon_id is not None else ()):
         sp = ton_kho.so_phan_con_ban(conn, m["id"])
         tu = gia_tri(conn, "SELECT thoi_diem FROM nhat_ky_trang_thai_mon WHERE mon_id = ? AND trang_thai_moi = ?"
                            " ORDER BY thoi_diem DESC, id DESC LIMIT 1", (m["id"], m["trang_thai"]))

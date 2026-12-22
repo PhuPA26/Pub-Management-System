@@ -38,6 +38,13 @@ def test_phan_trang(may_chung, token, url):
     assert ok(may_chung.get(token, url, params={"trang": 9999}))["duLieu"] == []
 
 
+@pytest.mark.parametrize("token,url", [(CHU_QUAN, "/quan-tri/tai-khoan"), (TN_BAN, "/dat-ban"), (TN_TT, "/hoa-don")])
+def test_trang_bat_dau_tu_1(may_chung, token, url):
+    """Thiết kế 4.3: trang từ 1; số trang sai thì báo lỗi, không lặng lẽ trả trang đầu."""
+    for trang in (0, -1):
+        loi(may_chung.get(token, url, params={"trang": trang}), 422)
+
+
 @pytest.mark.parametrize("ts", [{"trang": 0}, {"trang": -1}, {"soDong": 0}, {"soDong": -5}, {"soDong": 201}, {"soDong": 10 ** 9}, {"trang": "abc"}, {"trang": 10 ** 30}],
                          ids=["trang-0", "trang-am", "0-dong", "dong-am", "201", "1-ty", "chu", "tran-so"])
 def test_phan_trang_ngoai_bien(may_chung, ts):

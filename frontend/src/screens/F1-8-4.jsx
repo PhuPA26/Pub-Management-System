@@ -82,13 +82,13 @@ function Form({ d, tu, homNay, toi, onXong }) {
       </div>
       {f.vip && <>{b(3, "Trang trí phòng", "không bắt buộc")}
         <div className="grid g3 mt-3">{d.goiDecor.map((g) => <button type="button" key={g.id} aria-pressed={f.goi === g.id} className={"pk" + (f.goi === g.id ? " on" : "")} style={{ textAlign: "left", font: "inherit" }} onClick={() => dat("goi")(f.goi === g.id ? null : g.id)}><b>{g.ten}</b><div className="p">{tien(g.gia)}</div><small>{g.noiDung}, đặt trước {g.datTruocToiThieuGio} giờ</small></button>)}</div>
-        {goi ? <><div className="mt-3"><Truong nhan="Yêu cầu trang trí"><Dai gt={f.trangTri} onDoi={dat("trangTri")} placeholder="Ví dụ: chữ Happy Birthday Linh, bóng màu hồng và trắng" /></Truong></div>
+        {goi ? <><div className="mt-3"><Truong nhan="Yêu cầu trang trí"><Dai maxLength={120} gt={f.trangTri} onDoi={dat("trangTri")} placeholder="Ví dụ: chữ Happy Birthday Linh, bóng màu hồng và trắng" /></Truong></div>
           <div className="banner b-warning mt-3"><Icon name="wallet" /><div className="grow">Gói {goi.ten} {tien(goi.gia)}. Đặt cọc <b>{tien(goi.gia / 2)}</b> (50% phí trang trí) sau khi quán xác nhận. Hủy trước giờ hẹn từ 24 giờ được hoàn đủ cọc; hủy muộn hơn hoặc không đến thì quán giữ cọc.</div></div></> : <p className="hint mt-3">Không chọn trang trí thì không cần đặt cọc.</p>}</>}
       {b(f.vip ? 4 : 3, "Thông tin liên hệ")}
       <div className="form-grid mt-3">
-        <Truong nhan="Họ tên" bb c={6}><Chu aria-label="Họ tên" autoComplete="name" gt={f.ten} onDoi={dat("ten")} /></Truong>
+        <Truong nhan="Họ tên" bb c={6}><Chu aria-label="Họ tên" autoComplete="name" maxLength={100} gt={f.ten} onDoi={dat("ten")} /></Truong>
         <Truong nhan="Số điện thoại" bb c={6}><Chu aria-label="Số điện thoại" inputMode="tel" autoComplete="tel" gt={f.sdt} onDoi={dat("sdt")} /></Truong>
-        <Truong nhan="Ghi chú cho quán" c={12}><Dai gt={f.ghi} onDoi={dat("ghi")} placeholder="Ví dụ: có người già, cần chỗ để xe ô tô" /></Truong>
+        <Truong nhan="Ghi chú cho quán" c={12}><Dai maxLength={160} gt={f.ghi} onDoi={dat("ghi")} placeholder="Ví dụ: có người già, cần chỗ để xe ô tô" /></Truong>
       </div>
       <div className="mt-4"><Loi tb={tb} /></div>
       <button type="submit" className="btn btn-primary btn-block btn-xl mt-4" disabled={busy || ngoai || !gioDen || !f.ten.trim() || chuSo(f.sdt).length !== 10 || !f.ngay}><Icon name="send" />Gửi yêu cầu đặt bàn</button>

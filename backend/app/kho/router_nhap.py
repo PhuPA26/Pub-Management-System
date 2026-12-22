@@ -8,7 +8,7 @@ from pydantic import Field
 
 from app.chung import dong_ho
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import MaLo, MoHinh, Ngay, danh_sach
+from app.chung.kieu import MaLo, MoHinh, Ngay, SoDong, Trang, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_nhap as dv, truy_van
@@ -45,7 +45,7 @@ def _dn(conn, dn_id: int, nguoi: NguoiGoi) -> dict:
 
 @router.get("/kho/de-nghi-nhap")
 def ds_de_nghi(trang_thai: str | None = Query(None, alias="trangThai"), cua_toi: bool = Query(False, alias="cuaToi"),
-               trang: int = 1, so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi),
+               trang: Trang = 1, so_dong: SoDong = 50, conn=Depends(ket_noi),
                nguoi: NguoiGoi = Depends(XEM_DN)):
     ids = [r["id"] for r in nhieu(conn, "SELECT id FROM phieu_de_nghi_nhap WHERE (? IS NULL OR trang_thai = ?)"
                                         " AND (? = 0 OR nguoi_lap_id = ?) ORDER BY thoi_diem_lap DESC",
@@ -125,8 +125,8 @@ def _pn(conn, phieu_id: int, nguoi: NguoiGoi) -> dict:
 @router.get("/kho/phieu-nhap")
 def ds_phieu_nhap(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), trang_thai: str | None = Query(None, alias="trangThai"),
                   nha_cung_cap_id: int | None = Query(None, alias="nhaCungCapId"),
-                  cho_nhan_hang: bool = Query(False, alias="choNhanHang"), trang: int = 1,
-                  so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(XEM_PN)):
+                  cho_nhan_hang: bool = Query(False, alias="choNhanHang"), trang: Trang = 1,
+                  so_dong: SoDong = 50, conn=Depends(ket_noi), _=Depends(XEM_PN)):
     if cho_nhan_hang:
         ngay_kd, trang_thai = dong_ho.ngay_kd(conn), "Đã nhập kho"
     ids = [r["id"] for r in nhieu(

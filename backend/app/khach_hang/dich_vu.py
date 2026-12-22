@@ -532,8 +532,8 @@ def chinh_sach(conn, id_: int | None = None) -> list[dict]:
                          "mauVoucherLenHangId": n["mau_voucher_len_hang_id"], "hienTrenHdDatBan": bool(n["hien_tren_hd_dat_ban"])}
                         for n in nhieu(conn, "SELECT n.*, h.ten FROM nguong_hang n JOIN hang_thanh_vien h ON h.id = n.hang_thanh_vien_id"
                                              " WHERE n.chinh_sach_diem_id = ? ORDER BY h.thu_tu", (c["id"],))]}
-            for c in nhieu(conn, "SELECT * FROM chinh_sach_diem" + (" WHERE id = ?" if id_ else "") + " ORDER BY id DESC",
-                           (id_,) if id_ else ())]
+            for c in nhieu(conn, "SELECT * FROM chinh_sach_diem" + (" WHERE id = ?" if id_ is not None else "") + " ORDER BY id DESC",
+                           (id_,) if id_ is not None else ())]
 
 
 def ghi_chinh_sach(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
@@ -589,8 +589,8 @@ def mau_voucher(conn, id_: int | None = None) -> list[dict]:
              "dangDung": bool(m["dang_dung"]),
              "daPhat": gia_tri(conn, "SELECT count(*) FROM voucher WHERE mau_voucher_id = ?", (m["id"],))}
             for m in nhieu(conn, "SELECT m.*, n.ten AS ten_nhom FROM mau_voucher m LEFT JOIN nhom_mon n ON n.id = m.nhom_mon_id"
-                                 + (" WHERE m.id = ?" if id_ else "") + " ORDER BY m.id",
-                           (id_,) if id_ else ())]
+                                 + (" WHERE m.id = ?" if id_ is not None else "") + " ORDER BY m.id",
+                           (id_,) if id_ is not None else ())]
 
 
 PHAM_VI_CHUNG = ("Tất cả", "Món ăn", "Đồ uống")
@@ -612,7 +612,7 @@ def ghi_mau_voucher(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
         gt = {k: (int(v) if isinstance(v, bool) else v) for k, v in d.items()}
         if gt.get("pham_vi") is not None:
             gt.update(_pham_vi(conn, gt["pham_vi"]))
-        cu = mot(conn, "SELECT loai_giam, muc_giam FROM mau_voucher WHERE id = ?", (id_,)) if id_ else {}
+        cu = mot(conn, "SELECT loai_giam, muc_giam FROM mau_voucher WHERE id = ?", (id_,)) if id_ is not None else {}
         if cu is None:
             raise khong_tim_thay("mẫu voucher")
         loai, muc = gt.get("loai_giam", cu.get("loai_giam")), gt.get("muc_giam", cu.get("muc_giam"))
@@ -646,7 +646,7 @@ def _khach_cua_dot(conn, dot: dict) -> list[dict]:
 def dot_phat(conn, id_: int | None = None) -> list[dict]:
     kq = []
     for d in nhieu(conn, "SELECT d.*, m.ten AS ten_mau FROM dot_phat_voucher d JOIN mau_voucher m ON m.id = d.mau_voucher_id"
-                         + (" WHERE d.id = ?" if id_ else "") + " ORDER BY d.id DESC", (id_,) if id_ else ()):
+                         + (" WHERE d.id = ?" if id_ is not None else "") + " ORDER BY d.id DESC", (id_,) if id_ is not None else ()):
         x = {"id": d["id"], "soDot": d["so_dot"], "mauVoucher": {"id": d["mau_voucher_id"], "ten": d["ten_mau"]},
              "dkHangTuId": d["dk_hang_tu_id"], "dkChiTieuTu": d["dk_chi_tieu_tu"], "dkKhongGheTu": d["dk_khong_ghe_tu"],
              "hanDung": d["han_dung"], "loiNhan": d["loi_nhan"], "trangThai": d["trang_thai"],
@@ -665,6 +665,8 @@ def dot_phat(conn, id_: int | None = None) -> list[dict]:
 
 def ghi_dot_phat(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
     with giao_dich(conn):
+        if id_ is not None and not gia_tri(conn, "SELECT 1 FROM dot_phat_voucher WHERE id = ?", (id_,)):
+            raise khong_tim_thay("đợt phát voucher")
         if gia_tri(conn, "SELECT nguon FROM mau_voucher WHERE id = ?", (d.get("mau_voucher_id"),)) not in (None, "Đợt phát"):
             raise vi_pham("QT-KQ-05", "Đợt phát dùng mẫu voucher có nguồn Đợt phát")
         gt = {k: d[k] for k in ("mau_voucher_id", "dk_hang_tu_id", "dk_chi_tieu_tu", "dk_khong_ghe_tu", "han_dung", "loi_nhan")

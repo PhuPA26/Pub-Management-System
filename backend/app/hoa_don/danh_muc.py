@@ -16,13 +16,13 @@ def chuong_trinh(conn, id_: int | None = None) -> list[dict]:
                                                                   " WHERE chuong_trinh_giam_gia_id = ?", (c["id"],))],
              "monIds": [r["mon_id"] for r in nhieu(conn, "SELECT mon_id FROM ctgg_mon WHERE chuong_trinh_giam_gia_id = ?", (c["id"],))],
              "daApVaoHoaDon": bool(gia_tri(conn, "SELECT 1 FROM hoa_don WHERE chuong_trinh_giam_gia_id = ? LIMIT 1", (c["id"],)))}
-            for c in nhieu(conn, "SELECT * FROM chuong_trinh_giam_gia" + (" WHERE id = ?" if id_ else "") + " ORDER BY id",
-                           (id_,) if id_ else ())]
+            for c in nhieu(conn, "SELECT * FROM chuong_trinh_giam_gia" + (" WHERE id = ?" if id_ is not None else "") + " ORDER BY id",
+                           (id_,) if id_ is not None else ())]
 
 
 def _kiem_chuong_trinh(conn, id_: int | None, d: dict) -> None:
     """Chặn cấu hình mâu thuẫn: xét giá trị sau khi sửa."""
-    c = {**(mot(conn, "SELECT * FROM chuong_trinh_giam_gia WHERE id = ?", (id_,)) or {} if id_ else {}), **d}
+    c = {**(mot(conn, "SELECT * FROM chuong_trinh_giam_gia WHERE id = ?", (id_,)) or {} if id_ is not None else {}), **d}
     if c.get("loai_giam") == "Số tiền" and c.get("muc_giam") is not None and c["muc_giam"] != int(c["muc_giam"]):
         raise khong_hop_le("Mức giảm theo số tiền là số đồng nguyên", [{"truong": "mucGiam", "message": "Không nhận phần lẻ"}])
     if c.get("gio_tu") and c["gio_tu"] == c.get("gio_den"):
@@ -78,7 +78,7 @@ def phu_thu(conn) -> dict:
 
 
 def ghi_phu_thu(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
-    c = {**(mot(conn, "SELECT cach_tinh, gia_tri FROM phu_thu WHERE id = ?", (id_,)) or {} if id_ else {}), **d}
+    c = {**(mot(conn, "SELECT cach_tinh, gia_tri FROM phu_thu WHERE id = ?", (id_,)) or {} if id_ is not None else {}), **d}
     if c.get("cach_tinh") == "%" and (c.get("gia_tri") or 0) > 100:
         raise khong_hop_le("Phụ thu theo phần trăm không quá 100%", [{"truong": "giaTri", "message": "Từ 0 đến 100"}])
     with giao_dich(conn):

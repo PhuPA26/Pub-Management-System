@@ -237,7 +237,7 @@ def test_khu_vuc_moi_va_ban_tu_sinh_ma(may, tien_to):
     k = k["id"] if isinstance(k, dict) and "id" in k else mot_gt(may, "SELECT id FROM khu_vuc WHERE ma = 'T3'")
     ok(may.post(CHU_QUAN, "/quan-tri/ban", {"khuVucId": k, "soCho": 1}), 201)
     ok(may.post(CHU_QUAN, "/quan-tri/ban", {"khuVucId": k, "soCho": 20}), 201)
-    ds = ok(may.get(CHU_QUAN, "/quan-tri/ban", params={"khu_vuc_id": k}))
+    ds = ok(may.get(CHU_QUAN, "/quan-tri/ban", params={"khuVucId": k}))
     assert [(b["ma"], b["soCho"], b["trangThai"]) for b in ds] == [(f"{tien_to}01", 1, "Trống"), (f"{tien_to}02", 20, "Trống")]
     assert all(b["maQr"].startswith("QR-") and len(b["maQr"]) == 15 for b in ds)
     assert next(x for x in ok(may.get(CHU_QUAN, "/quan-tri/khu-vuc")) if x["id"] == k)["soBan"] == 2

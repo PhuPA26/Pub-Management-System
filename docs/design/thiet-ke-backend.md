@@ -222,7 +222,7 @@ Không dùng `PUT`, `PATCH` để đổi trạng thái chứng từ. Mỗi lần
 | Ngày giờ | `YYYY-MM-DD HH:MM:SS`, giờ địa phương, không múi giờ (giống CSDL) | `"2026-11-14 08:10:00"` |
 | Giờ trong ngày | `HH:MM` | `"16:00"` |
 | Tiền | Số nguyên, đơn vị đồng | `1940000` |
-| Số lượng | Số thực, tối đa 3 chữ số lẻ, theo đơn vị ghi kèm (thường là ĐVT kho) | `0.6` |
+| Số lượng | Số thực, tối đa 3 chữ số lẻ, theo đơn vị ghi kèm (thường là ĐVT kho); không nhận `Infinity`, `NaN` | `0.6` |
 | Giá vốn | Số thực, làm tròn 2 chữ số lẻ | `12222.22` |
 | Trường không có giá trị | `null`, không bỏ trường | `"maLo": null` |
 | Đối tượng liên kết | Trả kèm `id` và tên để màn hiện được ngay | `"nhaCungCap": {"id": 2, "ten": "Đại lý bia Minh Phát"}` |
@@ -241,7 +241,7 @@ Không dùng `PUT`, `PATCH` để đổi trạng thái chứng từ. Mỗi lần
 }
 ```
 
-- Tham số chung: `trang` (mặc định 1), `soDong` (mặc định 50, tối đa 200), `tuKhoa` (tìm theo mã hoặc tên, không phân biệt hoa thường, có dấu hay không dấu đều khớp).
+- Tham số chung: `trang` (từ 1, mặc định 1; nhỏ hơn 1 thì 422), `soDong` (mặc định 50, tối đa 200), `tuKhoa` (tìm theo mã hoặc tên, không phân biệt hoa thường, có dấu hay không dấu đều khớp).
 - Danh sách có bộ lọc đếm (ví dụ "Tất cả 64 · Tươi trong ngày 18") trả thêm `demTheo`: `{ "Tươi trong ngày": 18, … }`.
 
 ### 4.4. Xuất Excel và in
@@ -2292,7 +2292,7 @@ Module `app/khach_hang/`. App khách dùng tiền tố `/app-khach`, token loạ
 | F1.8.1 Đăng ký, đăng nhập | `POST /app-khach/otp` `{ sdt, mucDich, datBanId? }`, `POST /app-khach/dang-ky`, `POST /app-khach/dang-nhap`, `POST /app-khach/quen-mat-khau`, `DELETE /app-khach/toi` `{ matKhau }` | OTP 6 số, sống 5 phút, tối đa 5 lần thử, 3 mã mỗi 10 phút; lưu bản băm. Chưa có cổng SMS: `HIEN_MA_OTP=1` trả `maThu` để demo. Số điện thoại của tài khoản thu ngân tạo nhanh: đăng ký là kích hoạt, giữ điểm. Đồng ý điều khoản bắt buộc (NFR-10). Xóa tài khoản: phải nhập đúng mật khẩu và không còn hóa đơn chờ thanh toán; xóa thông tin cá nhân, hủy điểm còn lại, voucher còn hạn hết hiệu lực |
 | F1.8.2 Tài khoản của tôi | `GET /app-khach/toi`, `GET /app-khach/thong-bao` | Hạng, chi tiêu 12 tháng (QT-KQ-04: tổng phải trả − phí decor + trừ cọc − tiền hoàn đã duyệt), mức còn thiếu lên hạng, điểm, sổ điểm, hóa đơn, mã QR (mã thành viên kèm chữ ký của máy chủ, chỉ API `/app-khach` trả `maQr`). Thu ngân gõ tay mã thành viên thì như gắn bằng số điện thoại: chỉ tích điểm, không dùng voucher (QT-KQ-02) |
 | F1.8.3 Ví voucher, đổi điểm | `GET /app-khach/voucher`, `POST /app-khach/doi-diem/{mauId}` | Đổi điểm: voucher nguồn `Đổi điểm`, sổ điểm `Đổi voucher`, trừ `diem_con_lai` theo hạn gần nhất trước |
-| F1.8.4 Đặt bàn online | `GET /app-khach/khu-vuc`, `POST /app-khach/dat-ban`, `GET /app-khach/dat-ban`, `POST /app-khach/dat-ban/tra-cuu` `{ sdt }`, `POST /app-khach/dat-ban/{id}/huy` | Trước ít nhất `PHUT_DAT_ONLINE_TOI_THIEU` phút; `Chờ xác nhận`, kênh `Web`; báo thu ngân phụ trách bàn hoặc quản lý ca (VIP). Không đăng nhập thì tra cứu bằng số điện thoại (từ 24 giờ trước trở đi, không trả tên và ghi chú) và hủy bằng OTP `Hủy đặt bàn` |
+| F1.8.4 Đặt bàn online | `GET /app-khach/khu-vuc`, `POST /app-khach/dat-ban`, `GET /app-khach/dat-ban`, `POST /app-khach/dat-ban/tra-cuu` `{ sdt }`, `POST /app-khach/dat-ban/{id}/huy` | `tenKhach` tối đa 100 ký tự, `ghiChu` tối đa 300. Trước ít nhất `PHUT_DAT_ONLINE_TOI_THIEU` phút; `Chờ xác nhận`, kênh `Web`; báo thu ngân phụ trách bàn hoặc quản lý ca (VIP). Không đăng nhập thì tra cứu bằng số điện thoại (từ 24 giờ trước trở đi, không trả tên và ghi chú) và hủy bằng OTP `Hủy đặt bàn` |
 | F1.8.5 Gọi món QR, trang thực đơn | `GET /app-khach/thuc-don` (công khai: ảnh, mô tả, còn hay hết, danh sách bán chạy; không trả số phần còn), `GET /app-khach/ban/{maQr}`, `POST .../goi-mon` `{ soOrder?, dong }`, `POST .../dong/{id}/huy`, `POST .../goi-thanh-toan`, `.../huy-goi-thanh-toan` | 7.13: bàn phải đang có order mở và không `Chờ thanh toán`; `soOrder` khác order hiện tại (trang của lượt khách trước) thì từ chối; dòng `Chờ xác nhận`, nguồn QR, giữ tồn, báo phục vụ khu. Khách tự hủy dòng còn chờ xác nhận. Gọi thanh toán là thông báo `Khách gọi thanh toán`; hủy yêu cầu đánh dấu `da_huy` |
 | F1.8.6 Hồ sơ khách | `GET /khach-hang?tuKhoa=&hangId=&lauChuaQuayLaiNgay=&trangThai=`, `GET /khach-hang/{id}`, `POST /khach-hang/{id}/khoa`, `.../mo-khoa` | Xem: chủ quán, quản lý ca (số điện thoại che một phần, NFR-10). Khóa: chủ quán |
 | F1.8.7 Chính sách điểm | `GET /hang-thanh-vien`, `GET/POST /chinh-sach-diem`, `PATCH /chinh-sach-diem/{id}`, `POST /chinh-sach-diem/{id}/ban-hanh` | Nháp kèm ngưỡng (ghi một lần, ngưỡng không xóa); ban hành từ hôm nay trở đi, bản đã ban hành không sửa |
