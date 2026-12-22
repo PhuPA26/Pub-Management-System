@@ -1,7 +1,7 @@
 """F1.1.2 Phiếu đặt bàn và danh sách chờ, F1.1.5 Đặt phòng VIP kèm yêu cầu decor (thiết kế CSDL 7.12, QT-BG-02, 10, 11)."""
 from __future__ import annotations
 
-from app.ban.chung import kiem_quyen_xep, lay_ban, nha_ban, quan_ly_ca_trong_ca, tham_so, thu_ngan_trong_ca
+from app.ban.chung import kiem_quyen_xep, lay_ban_dang_dung, nha_ban, quan_ly_ca_trong_ca, tham_so, thu_ngan_trong_ca
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import nguoi as kieu_nguoi
@@ -103,7 +103,7 @@ def dat_ban(conn, ng: NguoiGoi, d: dict) -> int:
                 ("tenKhach", "ten_khach"), ("sdtKhach", "sdt_khach"), ("gioHen", "gio_hen"), ("banId", "ban_id")) if not d.get(k)]
             if thieu:
                 raise khong_hop_le("Đặt trước cần tên, số điện thoại khách, giờ hẹn và bàn", thieu)
-            b = lay_ban(conn, d["ban_id"])
+            b = lay_ban_dang_dung(conn, d["ban_id"])
             if b["loai_xep"] != "Thường":
                 raise vi_pham("QT-BG-01", "Phòng VIP đặt ở F1.1.5 (quản lý ca)")
             _kiem_gio_hen(conn, d["gio_hen"])
@@ -131,7 +131,7 @@ def sua_dat_ban(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
         gio_hen = d.get("gio_hen", db["gio_hen"])
         ban_id = db["ban_id"]
         if "ban_id" in d and d["ban_id"] != db["ban_id"]:
-            b = lay_ban(conn, d["ban_id"])
+            b = lay_ban_dang_dung(conn, d["ban_id"])
             if b["loai_xep"] != db["loai_ban"]:
                 raise vi_pham("QT-BG-01", "Không đổi loại bàn (Thường, VIP) của đặt bàn; hủy và đặt lại")
             ban_id = b["id"]
@@ -162,7 +162,7 @@ def xac_nhan(conn, ng: NguoiGoi, id_: int, ban_id: int, decor: dict | None) -> N
     kiem_quyen_xep(conn, ng, db["loai_ban"])
     if db["trang_thai"] != "Chờ xác nhận":
         raise xung_dot(f"Đặt bàn đang {db['trang_thai']}", "QT-KQ-07")
-    b = lay_ban(conn, ban_id)
+    b = lay_ban_dang_dung(conn, ban_id)
     if b["loai_xep"] != db["loai_ban"]:
         raise vi_pham("QT-BG-01", f"Bàn {b['ma']} không cùng loại với yêu cầu ({db['loai_ban']})")
     if b["so_cho"] < db["so_khach"] and db["loai_ban"] == "VIP":
@@ -404,7 +404,7 @@ def _tao_yeu_cau_decor(conn, ng: NguoiGoi, db: dict, d: dict) -> int:
 
 
 def dat_phong(conn, ng: NguoiGoi, d: dict) -> int:
-    b = lay_ban(conn, d["ban_id"])
+    b = lay_ban_dang_dung(conn, d["ban_id"])
     if b["loai_xep"] != "VIP":
         raise vi_pham("QT-BG-01", f"{b['ma']} không phải phòng VIP")
     kiem_quyen_xep(conn, ng, "VIP")

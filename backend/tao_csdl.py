@@ -55,7 +55,11 @@ def nang_cap(duong_dan: Path) -> tuple[list[str], Path | None]:
     conn = sqlite3.connect(str(duong_dan), isolation_level=None)
     try:
         conn.executescript(NOI_DUNG_KET_NOI_SQL)
-        sao_luu = duong_dan.with_name(f"{duong_dan.stem}.truoc-nang-cap-{time.strftime('%Y%m%d-%H%M%S')}.db")
+        ten = f"{duong_dan.stem}.truoc-nang-cap-{time.strftime('%Y%m%d-%H%M%S')}"
+        sao_luu, lan = duong_dan.with_name(f"{ten}.db"), 1
+        while sao_luu.exists():          # chạy hai lần trong một giây: không ghi đè bản sao lưu của lần trước
+            lan += 1
+            sao_luu = duong_dan.with_name(f"{ten}-{lan}.db")
         dich = sqlite3.connect(str(sao_luu))
         try:
             conn.backup(dich)

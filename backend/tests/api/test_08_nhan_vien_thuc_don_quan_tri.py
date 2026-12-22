@@ -369,6 +369,21 @@ def test_ban_ngung_dung_khong_xep_khach(may):
     loi(may.post(TN_BAN, "/ban/B06/xep", {"soKhach": 6, "ghep": ["B05"]}), (404, 409))
 
 
+def test_ban_ngung_dung_khong_nhan_khach_chuyen_tach_dat_truoc(may):
+    """F1.0.3: ngoài xếp và ghép, khách cũng không đến bàn ngừng dùng được qua chuyển, tách hay đặt trước."""
+    from tests.api.tien_ich import BIA, TN_BAN, goi_mon, mo_ban
+    dat = {"loai": "Đặt trước", "kenh": "Điện thoại", "tenKhach": "Anh Bình", "sdtKhach": "0911222333", "soKhach": 4, "gioHen": "2026-11-16 19:00:00"}
+    phieu = ok(may.post(TN_BAN, "/dat-ban", {**dat, "banId": 6}), 201)["id"]
+    d = goi_mon(may, mo_ban(may, "B07"), {BIA: 4})[BIA]
+    ok(may.patch(CHU_QUAN, "/quan-tri/ban/5", {"dangDung": False}))
+    truoc = chup(may, "ban", "don_goi_mon", "dong_order", "dat_ban")
+    loi(may.post(TN_BAN, "/ban/B07/chuyen", {"banDich": "B05"}), 409)
+    loi(may.post(TN_BAN, "/ban/B07/tach", {"banDich": "B05", "soKhach": 1, "dong": [{"dongOrderId": d, "soLuong": 1}]}), 409)
+    loi(may.post(TN_BAN, "/dat-ban", {**dat, "banId": 5}), 409)
+    loi(may.patch(TN_BAN, f"/dat-ban/{phieu}", {"banId": 5}), 409)
+    khong_doi(may, truoc)
+
+
 def test_ca_lam_viec_va_phuong_thuc_sai(may):
     truoc = chup(may, "ca_lam_viec", "phuong_thuc_tt")
     for than in ({"ma": "B", "ten": "x", "gioBatDau": "10:00", "gioKetThuc": "12:00"}, {"ma": "Z", "ten": "x", "gioBatDau": "25:00", "gioKetThuc": "12:00"},

@@ -262,7 +262,8 @@ def test_nang_cap_csdl_cu(tmp_path):
     finally:
         bo_sung_csdl.nang_cap = ham
     c, m = sqlite3.connect(cu), sqlite3.connect(moi)
-    assert bo_sung_csdl.con_thieu(c) and not bo_sung_csdl.con_thieu(m)
+    assert not bo_sung_csdl.con_thieu(m)
+    assert {"phieu_hoan_tien.ma_giao_dich", "trg_hoa_don_thanh_toan"} <= set(bo_sung_csdl.con_thieu(c))     # cả cột lẫn trigger
     truoc = c.execute("SELECT * FROM voucher").fetchall()
     c.close()
     da_doi, sao_luu = nang_cap(cu)
@@ -275,3 +276,4 @@ def test_nang_cap_csdl_cu(tmp_path):
     assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok" and not c.execute("PRAGMA foreign_key_check").fetchall()
     c.close(), m.close()
     assert nang_cap(cu) == ([], None)                 # chạy lại không đổi gì, không để lại file sao lưu thừa
+    assert sao_luu.exists()                           # và không xóa bản sao lưu của lần trước

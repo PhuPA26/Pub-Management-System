@@ -37,7 +37,7 @@ uvicorn app.main:app --port 8080 --reload
 
 ### CSDL tạo từ bản trước
 
-Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8. Tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
+Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8. `chay.bat` tự nâng cấp trước khi bật máy chủ. Bật tay thì tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
 
 ```powershell
 python tao_csdl.py --nang-cap

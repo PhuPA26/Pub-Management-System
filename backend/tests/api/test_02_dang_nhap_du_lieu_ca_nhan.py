@@ -337,6 +337,9 @@ def test_nguoi_ngoai_khong_xem_chi_tiet_phieu_doi_ca(may):
     ok(may.get("nv009", f"/nhan-vien/doi-ca/{p['id']}"))
     r = may.get("nv012", f"/nhan-vien/doi-ca/{p['id']}")
     loi(r, (403, 404))
+    assert "riêng tư" not in r.text
+    ok(may.get("nv007", f"/nhan-vien/doi-ca/{p['id']}"))         # người xin
+    ok(may.get(QLC_B, f"/nhan-vien/doi-ca/{p['id']}"))           # quản lý ca xem mọi phiếu
 
 
 @pytest.mark.parametrize("viec", ["dong-y", "tu-choi-nhan", "rut-lai", "duyet", "tu-choi"])

@@ -1,6 +1,7 @@
 """F1.3 Thực đơn – xử lý ghi (thiết kế backend 8). Mỗi hàm chạy trọn trong một giao dịch."""
 from __future__ import annotations
 
+import re
 import secrets
 from pathlib import Path
 
@@ -64,6 +65,9 @@ def doi_thu_tu(conn, nguoi: NguoiGoi, thu_tu: list[dict]) -> None:
 
 # --------------------------------------------------------------------------- 8.2 món
 def them_mon(conn, nguoi: NguoiGoi, d: dict) -> int:
+    if not re.fullmatch(r"[A-Za-z0-9-]+", d["ma"]):
+        raise khong_hop_le("Mã món chỉ gồm chữ không dấu, số và dấu gạch ngang, ví dụ M021",
+                           [{"truong": "ma", "message": "Chỉ gồm chữ không dấu, số và dấu gạch ngang"}])
     with giao_dich(conn):
         _lay(conn, "nhom_mon", d["nhom_mon_id"], "nhóm món")
         id_ = them(conn, "mon", {**d, "co_dinh_muc": int(d.get("co_dinh_muc", True)), "trang_thai": "Đang bán",
@@ -93,7 +97,7 @@ def luu_anh(conn, nguoi: NguoiGoi, mon_id: int, ten_tep: str, noi_dung: bytes, k
         m = _lay(conn, "mon", mon_id, "món")
         thu_muc = cau_hinh.lay().thu_muc_anh
         thu_muc.mkdir(parents=True, exist_ok=True)
-        ten = f"{m['ma']}-{secrets.token_hex(3)}{duoi}"
+        ten = f"mon-{mon_id}-{secrets.token_hex(3)}{duoi}"     # không dùng mã món: mã do người dùng gõ
         (Path(thu_muc) / ten).write_bytes(noi_dung)
         duong_dan = f"/api/tep/anh/{ten}"
         conn.execute("UPDATE mon SET hinh_anh = ?, sua_boi = ?, sua_luc = ? WHERE id = ?",

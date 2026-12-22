@@ -5,7 +5,7 @@ bước không có order: Chờ dọn → Trống (dọn xong), Đang phục v�
 """
 from __future__ import annotations
 
-from app.ban.chung import (ban_cua_order, bao_khach_cho, kiem_khu_cua_ban, kiem_quyen_xep, lay_ban, order_mo_cua_ban,
+from app.ban.chung import (ban_cua_order, bao_khach_cho, kiem_khu_cua_ban, kiem_quyen_xep, lay_ban, lay_ban_dang_dung, order_mo_cua_ban,
                            phuc_vu_khu, tham_so, thu_ngan_trong_ca)
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
@@ -100,9 +100,7 @@ def _mo_order(conn, ng: NguoiGoi, ban_id: int, so_khach: int, dat_ban_id: int | 
 
 def xep_ban(conn, ng: NguoiGoi, ma: str, so_khach: int, nhan_dat_truoc: bool, dat_ban_id: int | None,
             ghep: list[str]) -> dict:
-    b = lay_ban(conn, ma)
-    if not b["dang_dung"]:
-        raise vi_pham("F1.0.3", f"Bàn {b['ma']} đã ngừng dùng")
+    b = lay_ban_dang_dung(conn, ma)
     kiem_quyen_xep(conn, ng, b["loai_xep"])
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
@@ -128,7 +126,7 @@ def xep_ban(conn, ng: NguoiGoi, ma: str, so_khach: int, nhan_dat_truoc: bool, da
         _lich_su(conn, ng, order_id, "Mở bàn", b["id"])
         khu = {b["khu_vuc_id"]}
         for m in ghep:
-            g = lay_ban(conn, m)
+            g = lay_ban_dang_dung(conn, m)
             if g["trang_thai"] != "Trống":
                 raise vi_pham("F1.1.1", f"Bàn {g['ma']} không còn Trống nên không ghép được")
             them(conn, "order_ban_ghep", {"don_goi_mon_id": order_id, "ban_id": g["id"], "thoi_diem_ghep": bay_gio,
@@ -209,7 +207,7 @@ def _order_cua_ban_chinh(conn, b: dict) -> dict:
 
 
 def chuyen_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
-    nguon, dich = lay_ban(conn, ma), lay_ban(conn, ma_dich)
+    nguon, dich = lay_ban(conn, ma), lay_ban_dang_dung(conn, ma_dich)
     kiem_quyen_xep(conn, ng, nguon["loai_xep"], dich["loai_xep"])
     with giao_dich(conn):
         o = _order_cua_ban_chinh(conn, nguon)
@@ -277,7 +275,7 @@ def tach_dong_order(conn, dong: dict, so_luong: int, order_dich: int) -> int:
 
 
 def tach_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, so_khach: int, dong: list[dict]) -> dict:
-    nguon, dich = lay_ban(conn, ma), lay_ban(conn, ma_dich)
+    nguon, dich = lay_ban(conn, ma), lay_ban_dang_dung(conn, ma_dich)
     kiem_quyen_xep(conn, ng, dich["loai_xep"])
     if nguon["loai_xep"] != dich["loai_xep"]:
         kiem_quyen_xep(conn, ng, "VIP")

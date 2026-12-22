@@ -26,6 +26,10 @@ if not exist "frontend\node_modules" (
 
 netstat -ano | findstr /r /c:":8080 .*LISTENING" >nul
 if errorlevel 1 (
+  rem Co so du lieu tu ban truoc: tu sao luu roi nang cap, giu nguyen du lieu. Da moi nhat thi khong doi gi.
+  pushd backend
+  .venv\Scripts\python.exe tao_csdl.py --nang-cap >nul || goto loi
+  popd
   start "Backend - Song Que" /d "%~dp0backend" cmd /k .venv\Scripts\python.exe -m uvicorn app.main:app --port 8080
 ) else (
   echo Cong 8080 dang co chuong trinh chay, khong bat them backend.

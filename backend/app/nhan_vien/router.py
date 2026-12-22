@@ -11,7 +11,7 @@ from app.chung import dong_ho, xuat_excel
 from app.chung.ket_noi import gia_tri, ket_noi, nhieu
 from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, NgaySinh, Sdt, Thang, danh_sach, khop
 from app.chung.loi import khong_tim_thay
-from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
+from app.chung.xac_thuc import NguoiGoi, co_mot_quyen, yeu_cau_quyen
 from app.nhan_vien import dich_vu_cham_cong as cc, dich_vu_ho_so as hs, dich_vu_lich_ca as lc
 
 router = APIRouter(tags=["F1.6 Nhân viên"])
@@ -216,7 +216,6 @@ def xem_dong_quan(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), conn=Depen
                   nguoi: NguoiGoi = Depends(DA_DANG_NHAP)):
     ngay = ngay_kd or dong_ho.ngay_kd(conn)
     kq = lc.danh_sach_dong_quan(conn, ngay)
-    from app.chung.xac_thuc import co_mot_quyen
     if not co_mot_quyen(conn, nguoi, "QUAN_LY_CA", "CHU_QUAN") and \
             not any(d["nhanVien"]["id"] == nguoi.nhan_vien_id for d in kq["dong"]):
         from app.chung.xac_thuc import tu_choi
@@ -254,15 +253,21 @@ def _pdc(conn, pid: int, nguoi: NguoiGoi) -> dict:
     return kq
 
 
+def _xem_moi_phieu(conn, nguoi: NguoiGoi) -> bool:
+    return co_mot_quyen(conn, nguoi, "QUAN_LY_CA", "CHU_QUAN")
+
+
+def _co_ten(p: dict, nguoi: NguoiGoi) -> bool:
+    return nguoi.nhan_vien_id in (p["caXin"]["nhanVien"]["id"], p["nguoiNhan"]["id"])
+
+
 @router.get("/nhan-vien/doi-ca")
 def ds_doi_ca(trang_thai: str | None = Query(None, alias="trangThai"), cua_toi: bool = Query(False, alias="cuaToi"),
               conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
-    from app.chung.xac_thuc import co_mot_quyen
-    quan_ly = co_mot_quyen(conn, nguoi, "QUAN_LY_CA", "CHU_QUAN")
     ds = [lc.phieu_doi_ca(conn, r["id"], nguoi) for r in nhieu(
         conn, "SELECT id FROM phieu_doi_ca WHERE ? IS NULL OR trang_thai = ? ORDER BY thoi_diem_lap DESC", (trang_thai, trang_thai))]
-    if cua_toi or not quan_ly:
-        ds = [p for p in ds if nguoi.nhan_vien_id in (p["caXin"]["nhanVien"]["id"], p["nguoiNhan"]["id"])]
+    if cua_toi or not _xem_moi_phieu(conn, nguoi):
+        ds = [p for p in ds if _co_ten(p, nguoi)]
     return danh_sach(ds, 1, 200)
 
 
@@ -273,7 +278,10 @@ def lua_chon(phan_ca_xin_id: int = Query(alias="phanCaXinId"), conn=Depends(ket_
 
 @router.get("/nhan-vien/doi-ca/{pid}")
 def xem_doi_ca(pid: int, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
-    return _pdc(conn, pid, nguoi)
+    p = _pdc(conn, pid, nguoi)
+    if not _xem_moi_phieu(conn, nguoi) and not _co_ten(p, nguoi):
+        raise khong_tim_thay("phiếu đổi ca")        # như không có, để không lộ là hai người khác đang đổi ca
+    return p
 
 
 @router.post("/nhan-vien/doi-ca", status_code=201)

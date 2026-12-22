@@ -68,12 +68,15 @@ def phu_kien_cho_duyet(conn) -> list[dict]:
 
 def duyet_phu_kien(conn, ng: NguoiGoi, id_: int, duyet: bool, gia: int | None, nguyen_lieu_id: int | None,
                    so_luong_vat_tu: float | None, ly_do: str | None) -> None:
-    x = mot(conn, "SELECT * FROM yc_decor_phu_kien WHERE id = ?", (id_,))
-    if x is None:
-        raise khong_tim_thay("phụ kiện của yêu cầu decor")
-    if x["trang_thai_duyet"] != "Chờ duyệt":
-        raise xung_dot(f"Phụ kiện đang {x['trang_thai_duyet']}")
     with giao_dich(conn):
+        x = mot(conn, "SELECT x.*, y.trang_thai AS tt_yc, y.so_phieu FROM yc_decor_phu_kien x"
+                      " JOIN yeu_cau_decor y ON y.id = x.yeu_cau_decor_id WHERE x.id = ?", (id_,))
+        if x is None:
+            raise khong_tim_thay("phụ kiện của yêu cầu decor")
+        if x["trang_thai_duyet"] != "Chờ duyệt":
+            raise xung_dot(f"Phụ kiện đang {x['trang_thai_duyet']}")
+        if x["tt_yc"] == "Đã hủy":
+            raise xung_dot(f"Yêu cầu decor {x['so_phieu']} đã hủy, không duyệt phụ kiện nữa", "QT-BG-11")
         bay_gio = dong_ho.bay_gio(conn)
         if duyet:
             if gia is None:

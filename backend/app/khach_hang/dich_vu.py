@@ -48,9 +48,10 @@ def gui_thong_bao_khach(conn, khach_id: int, loai: str, noi_dung: str, bang: str
                  " VALUES (?, ?, ?, ?, ?, ?)", (khach_id, loai, noi_dung, bang, ban_ghi, dong_ho.bay_gio(conn)))
 
 
-def chinh_sach_hien_hanh(conn) -> dict | None:
+def chinh_sach_hien_hanh(conn, ngay_kd: str | None = None) -> dict | None:
+    """Chính sách điểm áp dụng cho một ngày kinh doanh, mặc định là ngày đang mở."""
     return mot(conn, "SELECT * FROM chinh_sach_diem WHERE trang_thai = 'Đã ban hành' AND hieu_luc_tu <= ?"
-                     " ORDER BY hieu_luc_tu DESC LIMIT 1", (dong_ho.ngay_kd(conn),))
+                     " ORDER BY hieu_luc_tu DESC LIMIT 1", (ngay_kd or dong_ho.ngay_kd(conn),))
 
 
 def chi_tieu_12_thang(conn, khach_id: int, den: str | None = None) -> int:

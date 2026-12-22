@@ -1,8 +1,8 @@
 # Báo cáo kiểm thử API backend
 
-**Kết luận: chưa đủ điều kiện phát hành.** 5 lỗi mức Cao (L-01 đến L-05) đã sửa ngày 22/12/2026 nhưng **chưa kiểm thử hồi quy**: cả bộ chạy lại một lần khi sửa xong các lỗi còn lại. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
+**Kết luận: chưa đủ điều kiện phát hành.** 5 lỗi mức Cao (L-01 đến L-05) và 7 lỗi Trung bình (L-06 đến L-12) đã sửa ngày 22 và 23/12/2026 nhưng **chưa kiểm thử hồi quy**: cả bộ chạy lại một lần khi sửa xong các lỗi còn lại. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
 
-Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa 5 lỗi Cao. Sau khi sửa mới chạy riêng 138 ca liên quan: đạt cả 138.
+Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa lỗi. Sau mỗi đợt sửa mới chạy riêng các ca liên quan; mọi ca của L-01 đến L-12 đều đạt.
 
 | | Tổng | Đạt | Fail | Bỏ qua |
 |---|---|---|---|---|
@@ -88,7 +88,9 @@ Số dòng ở phần nguyên nhân là của mã trước khi sửa.
 - **Đã sửa:** món đã ghi giờ phục vụ thì bỏ qua giá trị client gửi, và kiểm lại lúc duyệt (hóa đơn tách, món ra bàn sau khi lập phiếu). Màn F1.5.6 khóa ô "Đã phục vụ" với món này. **Còn lại:** nếu phục vụ quên bấm "Đã phục vụ" thì hệ thống không biết, vẫn theo lựa chọn của thu ngân.
 - **Test:** `test_mon_da_phuc_vu_khong_duoc_hoan_nhap_kho`
 
-## 2. Lỗi mức Trung bình
+## 2. Lỗi mức Trung bình (đã sửa, chờ hồi quy)
+
+Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi sửa. Cách sửa ở ngay dưới bảng.
 
 | Mã | Lỗi và bước tái hiện | Mong đợi | Thực tế | Gợi ý sửa |
 |---|---|---|---|---|
@@ -99,6 +101,16 @@ Số dòng ở phần nguyên nhân là của mã trước khi sửa.
 | L-10 | Điểm tính theo sai chính sách: (a) hoàn tiền khi có chính sách mới đã ban hành nhưng chưa tới ngày hiệu lực; (b) thanh toán lúc 00:20, vẫn thuộc ngày kinh doanh cũ | (a) trừ 9 điểm; (b) cộng 18 điểm | (a) trừ thiếu vì dùng mức tương lai; (b) cộng 9 điểm | [hoa_don/dich_vu.py:186 và 337](../../backend/app/hoa_don/dich_vu.py): dùng chung hàm `chinh_sach_hien_hanh` |
 | L-11 | Từ chối phiếu hoàn tiền hoặc phiếu hoàn cọc mà không gửi lý do | 422 (QT-HD-05, QT-HD-11) | 200, `lyDoTuChoi: null` | [hoa_don/router.py:187 và 227](../../backend/app/hoa_don/router.py): bắt buộc `lyDo` |
 | L-12 | Chủ quán ngừng dùng bàn B05, thu ngân xếp B06 và ghép B05 | 409 | 200, khách được xếp vào bàn ngừng dùng | [dich_vu_ban.py:132](../../backend/app/ban/dich_vu_ban.py): kiểm thêm `dang_dung` của bàn ghép |
+
+**Đã sửa:**
+
+- **L-06:** tên tệp ảnh đặt theo id món. Mã món mới chỉ nhận chữ không dấu, số và dấu gạch ngang.
+- **L-07:** người không có tên trong phiếu nhận 404. Người xin, người nhận, quản lý ca và chủ quán vẫn xem được.
+- **L-08:** mỗi khoản phải gửi đúng một trong hai trường, gửi cả hai hoặc không gửi thì 422.
+- **L-09:** yêu cầu decor đã hủy thì không duyệt, không từ chối phụ kiện được nữa (409).
+- **L-10:** cộng điểm theo chính sách của ngày kinh doanh. Trừ điểm khi hoàn tiền theo mức đã dùng để cộng cho hóa đơn đó, nên đổi chính sách ở giữa thì hoàn hết tiền vẫn thu lại đủ điểm. Trigger `trg_hoa_don_thanh_toan` trong CSDL cũng tính theo ngày lịch nên phải đổi: **CSDL đang dùng cần nâng cấp**, `chay.bat` tự làm và tự sao lưu; bật tay thì chạy `python tao_csdl.py --nang-cap`.
+- **L-11:** từ chối phiếu hoàn tiền, phiếu hoàn cọc đều bắt buộc lý do.
+- **L-12:** bàn ngừng dùng không nhận khách ở mọi đường. Khi sửa thấy chuyển bàn, tách bàn và đặt trước cũng mắc lỗi này nên sửa cùng.
 
 ## 3. Lỗi mức Thấp
 
@@ -170,7 +182,7 @@ Trong lúc viết, một số ca fail vì test kỳ vọng sai. Mỗi chỗ đư
 ## 9. Điều kiện để phát hành
 
 1. Sửa L-01 đến L-05: đã xong. Khi chạy thật phải để `HIEN_MA_OTP=0` và có cổng SMS.
-2. Nên sửa cùng đợt L-06 đến L-12: đều là sửa nhỏ, và phần lớn liên quan tiền hoặc dữ liệu.
+2. Sửa L-06 đến L-12: đã xong. Nâng cấp CSDL đang dùng trước khi chạy bản mới.
 3. Thêm giới hạn số lần nhập sai mật khẩu và PIN nếu mở ra ngoài mạng nội bộ.
 4. Quyết định 4 điểm ở mục 5.
 5. Chọn cách xử lý L-25, L-26.

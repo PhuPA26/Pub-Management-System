@@ -184,8 +184,8 @@ def duyet_hoan(id_: int, body: DuyetHoan | None = None, conn=Depends(ket_noi), n
 
 
 @router.post("/hoan-tien/{id_}/tu-choi")
-def tu_choi_hoan(id_: int, body: LyDo | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
-    dv.duyet_hoan_tien(conn, ng, id_, False, body.ly_do if body else None)
+def tu_choi_hoan(id_: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
+    dv.duyet_hoan_tien(conn, ng, id_, False, body.ly_do)
     return dv.chi_tiet_hoan_tien(conn, id_)
 
 
@@ -220,7 +220,7 @@ def ds_hoan_coc(conn=Depends(ket_noi), _=Depends(THU_NGAN)):
 
 class XuLyHoanCoc(MoHinh):
     ma_giao_dich: str | None = None          # khi chi tiền
-    ly_do: str | None = Field(None, max_length=200)      # khi từ chối
+    ly_do: str | None = Field(None, max_length=200)      # bắt buộc khi từ chối (QT-HD-11)
 
 
 @router.post("/hoan-coc/{id_}/{hanh_dong}")

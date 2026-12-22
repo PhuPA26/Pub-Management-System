@@ -87,6 +87,8 @@ TRIGGER_DOI = [
            > (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o
                WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
                                      (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);""")]),
+    # QT-KQ-03: thanh toán 00:00–05:59 vẫn thuộc ngày kinh doanh trước nên điểm tính theo chính sách của ngày đó
+    ("trg_hoa_don_thanh_toan", [("c.hieu_luc_tu <= date(NEW.thoi_diem_thanh_toan)", "c.hieu_luc_tu <= NEW.ngay_kd")]),
     # QT-BG-11: đổi gói sau khi đã cọc thì thu bù cho đủ 50% phí mới
     ("trg_thu_coc_them", [
         ("phải bằng tiền cọc của yêu cầu decor", "phải bằng tiền cọc còn thiếu của yêu cầu decor"),
@@ -130,8 +132,10 @@ def _doi_doan(ten: str, sql: str, doan: list[tuple[str, str]]) -> str:
 
 
 def con_thieu(conn) -> list[str]:
-    """Các cột S8 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
-    return [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
+    """Các cột, trigger S8 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
+    cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
+    dinh_nghia = {ten: _dinh_nghia(conn, ten) for ten, _ in TRIGGER_DOI}
+    return cot + [ten for ten, doan in TRIGGER_DOI if _doi_doan(ten, dinh_nghia[ten], doan) != dinh_nghia[ten]]
 
 
 def nang_cap(conn) -> list[str]:

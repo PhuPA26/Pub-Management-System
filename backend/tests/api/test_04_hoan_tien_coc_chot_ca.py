@@ -468,7 +468,8 @@ def test_tu_choi_hoan_coc_phai_co_ly_do(may):
     ok(_thu_coc(may, d), 201)
     ok(may.post(QLC_B, f"/dat-ban/{d['id']}/huy", {"lyDo": "Khách bận"}))
     h = ok(may.post(TN_TT, f"/phieu-thu-coc/{_phieu_coc(may)['id']}/hoan-coc", {"phuongThucTtId": 1}), 201)["id"]
-    loi(may.post(QLC_B, f"/hoan-coc/{h}/tu-choi"), (409, 422))
+    for than in (None, {}, {"lyDo": None}, {"lyDo": "   "}):
+        loi(may.post(QLC_B, f"/hoan-coc/{h}/tu-choi", than), (409, 422))
     assert mot_gt(may, "SELECT trang_thai FROM phieu_hoan_coc WHERE id = ?", (h,)) == "Chờ duyệt"
 
 
@@ -479,6 +480,7 @@ def test_duyet_gia_phu_kien_sau_khi_da_huy_dat_phong(may):
     ok(may.post(QLC_B, f"/dat-ban/{d['id']}/huy", {"lyDo": "Khách bận"}))
     truoc = chup(may, "yeu_cau_decor", "yc_decor_phu_kien")
     loi(may.post(CHU_QUAN, f"/decor/phu-kien-cho-duyet/{pk}/duyet", {"gia": 25000}), (404, 409))
+    loi(may.post(CHU_QUAN, f"/decor/phu-kien-cho-duyet/{pk}/tu-choi", {"lyDo": "x"}), (404, 409))
     khong_doi(may, truoc)
 
 

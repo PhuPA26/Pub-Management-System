@@ -314,6 +314,18 @@ def test_chinh_sach_tuong_lai_khong_dung_de_tru_diem_hoan(may):
     assert p["diemTru"] == 9
 
 
+def test_hoan_het_tien_sau_khi_doi_chinh_sach_thi_thu_lai_du_diem(may):
+    """QT-KQ-03: hóa đơn 14/11 cộng 18 điểm ở mức 10.000 đ/điểm; 15/11 mức mới 20.000. Hoàn cả hóa đơn thì trừ đủ 18, không phải 9."""
+    c = ok(may.post(CHU_QUAN, "/chinh-sach-diem", CS), 201)
+    ok(may.post(CHU_QUAN, f"/chinh-sach-diem/{c['id']}/ban-hanh"))
+    h = ban_da_tra(may, than={"sdt": SDT_MAU})
+    assert h["diemCong"] == 18
+    may.dat_gio("2026-11-15 17:00:00")
+    may.vao_ca("2026-11-15")
+    p = ok(may.post(TN_TT, f"/hoa-don/{h['id']}/hoan-tien", {"phuongThucTtId": 1, "lyDo": "x", "dong": [{"dongHoaDonId": h["dong"][0]["id"], "soLuong": 10}]}), 201)
+    assert p["soTienHoan"] == 180000 and p["diemTru"] == 18
+
+
 @pytest.mark.parametrize("ma", ["0", "999999"])
 def test_sua_mau_voucher_khong_co(may, ma):
     truoc = chup(may, "mau_voucher")

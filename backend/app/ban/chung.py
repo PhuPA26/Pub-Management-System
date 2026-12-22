@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from app.chung import dong_ho, nhat_ky, thong_bao
 from app.chung.ket_noi import gia_tri, mot, nhieu
-from app.chung.loi import khong_du_quyen, khong_tim_thay
+from app.chung.loi import khong_du_quyen, khong_tim_thay, vi_pham
 from app.chung.xac_thuc import NguoiGoi, co_mot_quyen
 
 
@@ -21,6 +21,14 @@ def lay_ban(conn, ma: str) -> dict:
             (str(ma).upper(), int(ma) if str(ma).isdigit() else -1))
     if b is None:
         raise khong_tim_thay(f"bàn {ma}")
+    return b
+
+
+def lay_ban_dang_dung(conn, ma: str) -> dict:
+    """Bàn sắp nhận khách (xếp, ghép, chuyển, tách, đặt trước): bàn đã ngừng dùng thì không nhận."""
+    b = lay_ban(conn, ma)
+    if not b["dang_dung"]:
+        raise vi_pham("F1.0.3", f"Bàn {b['ma']} đã ngừng dùng")
     return b
 
 
