@@ -1374,7 +1374,7 @@ Ca thử bắt buộc: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, c�
 
 - Gửi lên: `{ "dong": [ { "nguyenLieuId": 1, "maLo": null, "soThucTe": 172, "lyDo": "Vỡ 2 chai khi bê két 21:10" } ] }`. `maLo` trống: đếm cả nguyên liệu (gộp mọi lô).
 - Với mỗi dòng, trong một giao dịch:
-  1. Chưa có dòng (biên bản, nguyên liệu, lô): thêm mới. Đã có ở `Đếm lại`: cập nhật số đếm, `thoi_diem_dem` mới, → `Chờ duyệt` (trigger `trg_dong_kiem_ke_dem_lai`). Đã có ở `Chờ duyệt` hoặc không lệch, cùng người đếm: cập nhật. Đã `Đã duyệt`: 409.
+  1. Chưa có dòng (biên bản, nguyên liệu, lô): thêm mới. Đã có ở `Đếm lại`: cập nhật số đếm, `thoi_diem_dem` mới, → `Chờ duyệt` (trigger `trg_dong_kiem_ke_dem_lai`). Đã có ở `Chờ duyệt` hoặc không lệch, cùng người đếm: cập nhật (đang không lệch mà ghi lại số lệch thì → `Chờ duyệt`). Đã `Đã duyệt`: 409.
   2. Chụp `ton_so_sach` = Σ `giao_dich_kho.so_luong` của nguyên liệu (của lô, nếu đếm theo lô) có `thoi_diem ≤ thoi_diem_dem`. Trigger `trg_dong_kiem_ke_anh_chup_them`, `trg_dong_kiem_ke_anh_chup_sua` bắt buộc đúng như vậy (QT-KH-04, KT-39), nên không đọc cache `ton_so_sach` / `ton_lo`: dữ liệu mẫu có chứng từ sau giờ giả lập. Đếm lại thì chụp lại theo giờ đếm mới. Danh sách cần đếm cũng hiện tồn theo sổ cái đến bây giờ.
   3. Chụp `luong_da_ra_mon` = Σ `v_giu_ton.luong_con_giu` của các dòng order `Đang làm`, `Đã xong`, `Đã phục vụ` (đã lấy hàng khỏi kho, thiết kế CSDL 7.10). Đếm theo lô thì bằng 0 (lượng giữ không theo lô).
   4. `chenh = so_thuc_te − (ton_so_sach − luong_da_ra_mon)`; `gia_tri_chenh_lech = round(chenh × gia_von_binh_quan)`; `vuot_nguong = 1` khi `|chenh| > NGUONG_KK_TY_LE % × ton_so_sach` hoặc `|gia_tri| > NGUONG_KK_GIA_TRI` (QT-KH-04).
@@ -1395,7 +1395,7 @@ Ca thử bắt buộc: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, c�
 
 **`POST /kho/kiem-ke/dong/{dongId}/tu-choi`**: gửi `{ "lyDo" }` (bắt buộc); `Chờ duyệt` → `Đếm lại`, `nguoi_duyet_id`, `ly_do_tu_choi`. Báo người đếm.
 
-**`POST /kho/kiem-ke/{id}/ra-soat`**: mọi dòng có lệch đã `Đã duyệt` (không còn `Chờ duyệt`, `Đếm lại`) → ghi `nguoi_ra_soat_id`, `thoi_diem_ra_soat`.
+**`POST /kho/kiem-ke/{id}/ra-soat`**: mọi dòng có lệch đã `Đã duyệt` (không còn `Chờ duyệt`, `Đếm lại`; còn thì 409) → ghi `nguoi_ra_soat_id`, `thoi_diem_ra_soat`. Đêm đóng quán mà còn dòng chờ chủ quán duyệt thì quản lý ca đánh dấu xong việc "Kiểm kê" bằng tay (`xong-viec`, 10.5), biên bản rà soát sau.
 
 Ca thử bắt buộc: biên bản KK-20261114-01, bia sổ sách 174 đếm 172 → lệch −2, giá trị −24.444; quản lý ca duyệt → phiếu `ĐC-20261114-01`, tồn bia 172. Dòng tôm −0,6 kg vượt ngưỡng do quản lý ca đếm: quản lý ca duyệt bị 409, chủ quán duyệt được.
 

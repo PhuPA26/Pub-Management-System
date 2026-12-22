@@ -42,7 +42,7 @@ function BienBan({ id, d, dem, lam, busy }) {
       const t = b.tomTat;
       if (nhap) return <NhapDem b={b} lam={lam} busy={busy} onXong={() => setNhap(false)} />;
       const ds = b.dong.filter((x) => ({ "tat-ca": true, lech: x.chenhLech !== 0, toi: x.duocDuyetBoiToi, cq: x.trangThai === "Chờ duyệt" && x.canChuQuanDuyet })[loc]);
-      const conCho = t.demLai;
+      const conCho = t.choDuyet + t.demLai;
       return (
         <The tieuDe={`${b.soBienBan}, ${b.loai.toLowerCase()} ${ngay(b.ngayKd)}`} phu={`${b.nguoiLap.hoTen} bắt đầu ${ngayGio(b.thoiDiemBatDau)}, ngưỡng ${sl(b.nguong.tyLe)}% hoặc ${so(b.nguong.giaTri)} đ${b.nguoiRaSoat ? `, ${b.nguoiRaSoat.hoTen} rà soát` : ""}`}
           chan={<><Nut icon="printer" onClick={() => window.print()}>In biên bản</Nut><span className="grow" />

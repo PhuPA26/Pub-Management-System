@@ -220,9 +220,8 @@ def nhap_so_dem(conn, ng: NguoiGoi, bb_id: int, dong: list[dict]) -> None:
                     loi.append({"truong": f"dong[{i}]", "message": f"{nl['ten']}: dòng do người khác đếm"})
                     continue
                 dong_id = cu["id"]
-                moi_tt = cu["trang_thai"] or ("Chờ duyệt" if abs(chenh) > SAI_SO else None)
-                if cu["trang_thai"] is None and moi_tt is not None:
-                    raise vi_pham("QT-KH-04", f"{nl['ten']}: đã ghi không lệch; lập biên bản giữa ca để ghi lại")
+                # đếm nhầm: dòng không lệch ghi lại số lệch thì chờ duyệt như dòng mới (9.11 bước 1)
+                gt["trang_thai"] = cu["trang_thai"] or ("Chờ duyệt" if abs(chenh) > SAI_SO else None)
                 conn.execute("UPDATE dong_kiem_ke SET " + ", ".join(f"{k} = ?" for k in gt) + " WHERE id = ?",
                              (*gt.values(), dong_id))
             if abs(chenh) > SAI_SO:
@@ -353,11 +352,11 @@ def ra_soat(conn, ng: NguoiGoi, bb_id: int) -> None:
             raise xung_dot("Biên bản đã rà soát")
         if not gia_tri(conn, "SELECT count(*) FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ?", (bb_id,)):
             raise vi_pham("QT-KH-04", "Biên bản chưa có số đếm nào để rà soát")
-        # Dòng Chờ duyệt không chặn: thủ kho rà sáng hôm sau, chủ quán duyệt dòng vượt ngưỡng sau đó (QT-KH-04)
-        con = gia_tri(conn, "SELECT count(*) FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ? AND trang_thai = 'Đếm lại'",
-                      (bb_id,))
+        con = {r["trang_thai"]: r["n"] for r in nhieu(
+            conn, "SELECT trang_thai, count(*) AS n FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ?"
+                  " AND trang_thai IN ('Chờ duyệt', 'Đếm lại') GROUP BY trang_thai", (bb_id,))}
         if con:
-            raise vi_pham("QT-KH-04", f"Còn {con} dòng phải đếm lại")
+            raise vi_pham("QT-KH-04", "Chưa rà soát xong được: còn " + ", ".join(f"{n} dòng {tt.lower()}" for tt, n in con.items()))
         conn.execute("UPDATE bien_ban_kiem_ke SET nguoi_ra_soat_id = ?, thoi_diem_ra_soat = ? WHERE id = ?",
                      (ng.nhan_vien_id, dong_ho.bay_gio(conn), bb_id))
         from app.nhan_vien import dong_quan

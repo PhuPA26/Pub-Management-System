@@ -1,15 +1,15 @@
 # Báo cáo kiểm thử API backend
 
-**Kết luận: chưa đủ điều kiện phát hành.** 24 lỗi L-01 đến L-24 đã sửa ngày 22 và 23/12/2026 nhưng **chưa kiểm thử hồi quy**. Còn L-25, L-26 chờ quyết định; xong hai lỗi này thì chạy lại cả bộ một lần. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
+**Kết luận: chưa đủ điều kiện phát hành.** Cả 26 lỗi L-01 đến L-26 đã sửa ngày 22 và 23/12/2026 nhưng **chưa kiểm thử hồi quy** cả bộ. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
 
-Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa lỗi. Sau mỗi đợt sửa mới chạy riêng các ca liên quan; mọi ca của L-01 đến L-24 đều đạt.
+Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa lỗi. Sau mỗi đợt sửa mới chạy riêng các ca liên quan; mọi ca của L-01 đến L-26 đều đạt.
 
 | | Tổng | Đạt | Fail | Bỏ qua |
 |---|---|---|---|---|
 | Test mới (`backend/tests/api/`) | 2.390 | 2.327 | 63 | 0 |
 | Test cũ (`backend/tests/`) | 91 | 91 | 0 | 0 |
 
-- 63 ca fail gom về **26 lỗi**: 5 Cao, 7 Trung bình, 14 Thấp. Đều là hệ thống sai hoặc làm khác tài liệu; riêng L-25 và L-26 cần nhóm quyết định theo bên nào.
+- 63 ca fail gom về **26 lỗi**: 5 Cao, 7 Trung bình, 14 Thấp. Đều là hệ thống sai hoặc làm khác tài liệu; riêng L-25 và L-26 nhóm đã chọn làm theo thiết kế.
 - Đợt bổ sung thêm 1.502 ca, phủ mọi API từ biên đến giữa miền. Đợt này tìm thêm 5 lỗi Thấp (L-22 đến L-26) và cho thấy L-14, L-19, L-20 rộng hơn đã ghi. Không có thêm lỗi Cao.
 - Chạy ngày 22/12/2026 trên nhánh `noi-backend`, gồm cả thay đổi chưa commit lúc đó.
 - Mỗi ca dùng một CSDL tạm và tự xóa. `backend/quan_nhau.db` giống hệt trước và sau khi chạy.
@@ -112,9 +112,9 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 - **L-11:** từ chối phiếu hoàn tiền, phiếu hoàn cọc đều bắt buộc lý do.
 - **L-12:** bàn ngừng dùng không nhận khách ở mọi đường. Khi sửa thấy chuyển bàn, tách bàn và đặt trước cũng mắc lỗi này nên sửa cùng.
 
-## 3. Lỗi mức Thấp (đã sửa L-13 đến L-24, chờ hồi quy)
+## 3. Lỗi mức Thấp (đã sửa, chờ hồi quy)
 
-Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi sửa. L-25 và L-26 **chưa sửa**.
+Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi sửa. Cách sửa ở ngay dưới bảng.
 
 | Mã | Lỗi và bước tái hiện | Mong đợi | Thực tế | Gợi ý sửa |
 |---|---|---|---|---|
@@ -131,7 +131,7 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 | L-23 | `GET /quan-tri/tai-khoan/0` | 404 | 200, trả tài khoản số 1 (chủ quán). Chỉ chủ quán gọi được nên không lộ dữ liệu. | [quan_tri/dich_vu_danh_muc.py:37](../../backend/app/quan_tri/dich_vu_danh_muc.py): kiểm `is not None` thay cho `if id_` |
 | L-24 | `GET /quan-tri/ban?khuVucId=3` | Chỉ 4 phòng VIP | Trả đủ 30 bàn. Tham số thật tên `khu_vuc_id`, khác mọi API khác. Giao diện hiện không dùng bộ lọc này. | [quan_tri/router.py:301](../../backend/app/quan_tri/router.py): thêm `alias="khuVucId"` |
 | L-25 | Bấm rà soát xong biên bản kiểm kê khi còn dòng lệch `Chờ duyệt` | 409 (thiết kế 9.11: mọi dòng lệch phải `Đã duyệt`) | 200, biên bản ghi là đã rà soát | Mã nguồn cố ý cho qua, có chú thích ở [dich_vu_kiem_ke.py:356](../../backend/app/kho/dich_vu_kiem_ke.py). Chọn một cách rồi sửa mã hoặc sửa thiết kế |
-| L-26 | Đếm bia khớp sổ, sau đó cùng người đếm phát hiện đếm nhầm và ghi lại số lệch trên cùng biên bản | 200, dòng thành `Chờ duyệt` (thiết kế 9.11, bước 1) | 409, phải lập biên bản giữa ca để ghi lại | [dich_vu_kiem_ke.py:224](../../backend/app/kho/dich_vu_kiem_ke.py) và trigger `trg_dong_kiem_ke_dem_lai` trong `schema.sql` cùng chặn. Cho phép chuyển, hoặc sửa thiết kế |
+| L-26 | Đếm bia khớp sổ, sau đó cùng người đếm phát hiện đếm nhầm và ghi lại số lệch trên cùng biên bản | 200, dòng thành `Chờ duyệt` (thiết kế 9.11, bước 1) | 409, phải lập biên bản giữa ca để ghi lại | [dich_vu_kiem_ke.py:224](../../backend/app/kho/dich_vu_kiem_ke.py). Cho phép chuyển, hoặc sửa thiết kế |
 
 **Đã sửa:**
 
@@ -144,6 +144,8 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 - **L-20:** `trang` nhỏ hơn 1 thì 422; tài khoản và đặt bàn chia trang; mọi danh sách mặc định 50 dòng. Màn F1.0.2, F1.1.2, F1.1.5 gửi `soDong: 200` để vẫn thấy đủ.
 - **L-21:** theo thiết kế CSDL: ghi chú 300 ký tự, tên khách 100 (cả khi đăng ký tài khoản). Màn F1.8.4 chặn gõ quá.
 - **L-24:** tham số lọc là `khuVucId`. Một ca trong `test_16` gọi tên cũ `khu_vuc_id` nên đã đổi theo.
+- **L-25:** còn dòng `Chờ duyệt` hoặc `Đếm lại` thì không rà soát xong được, báo rõ còn mấy dòng. Màn F1.4.10 trước đây chỉ ẩn nút khi còn dòng `Đếm lại`, nay ẩn cả khi còn dòng `Chờ duyệt`.
+- **L-26:** cùng người đếm ghi lại số lệch thì dòng thành `Chờ duyệt` và vẫn phải qua duyệt. Bản trước của báo cáo ghi trigger `trg_dong_kiem_ke_dem_lai` cũng chặn là sai: thử trực tiếp thì trigger cho qua, nên không phải nâng cấp CSDL.
 
 ## 4. Rủi ro đã ghi nhận, không tính là lỗi
 
@@ -200,7 +202,7 @@ Trong lúc viết, một số ca fail vì test kỳ vọng sai. Mỗi chỗ đư
 3. Sửa L-13 đến L-24: đã xong.
 4. Thêm giới hạn số lần nhập sai mật khẩu và PIN nếu mở ra ngoài mạng nội bộ.
 5. Quyết định 4 điểm ở mục 5.
-6. Chọn cách xử lý L-25, L-26.
+6. Sửa L-25, L-26: đã xong, theo thiết kế.
 7. Chạy lại cả hai bộ test, không còn ca fail.
 
 ## 10. Cách chạy lại

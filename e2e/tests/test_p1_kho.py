@@ -516,6 +516,8 @@ def test_tu_choi_dem_lai(phien, nv):
     b.bao("Đã lưu 1 dòng")
     q = _man(phien(QUAN_LY_B), "F1.4.10")
     q.muc("KK-20261115-01").click()
+    expect(q.nut("Đếm lại")).to_be_visible()
+    expect(q.nut("Rà soát xong")).to_have_count(0)           # còn dòng chờ duyệt (thiết kế backend 9.11)
     q.nut("Đếm lại").click()
     q.xac_nhan("Trả về đếm lại", "Còn một két ở gầm quầy")
     q.bao("Đã trả về để đếm lại")

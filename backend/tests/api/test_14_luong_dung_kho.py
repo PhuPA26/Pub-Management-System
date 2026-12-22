@@ -290,7 +290,7 @@ def test_ra_soat_khi_con_dong_cho_duyet(may):
     b = _bb(may)
     _dem(may, b, 1, -1)
     truoc = chup(may, "bien_ban_kiem_ke", "dong_kiem_ke")
-    loi(may.post(QLC_B, f"/kho/kiem-ke/{b}/ra-soat"), 409)
+    assert "1 dòng chờ duyệt" in loi(may.post(QLC_B, f"/kho/kiem-ke/{b}/ra-soat"), 409)["message"]
     khong_doi(may, truoc)
 
 
@@ -301,6 +301,14 @@ def test_dem_khop_roi_dem_lai_thay_lech(may):
     _dem(may, b, 1, 0, None)
     _, d = _dem(may, b, 1, -1)
     assert (d["chenhLech"], d["trangThai"]) == (-1, "Chờ duyệt")
+    ton = _ton(may)
+    loi(may.post(QLC_B, f"/kho/kiem-ke/{b}/ra-soat"), 409)                            # sửa thành lệch thì vẫn phải qua duyệt
+    ok(may.post(QLC_B, f"/kho/kiem-ke/dong/{d['id']}/duyet"))
+    assert _ton(may) == ton - 1
+    ok(may.post(QLC_B, f"/kho/kiem-ke/{b}/ra-soat"))
+    truoc = chup(may, "dong_kiem_ke")
+    loi(may.put(MAY_BAR, f"/kho/kiem-ke/{b}/dong", {"dong": [{"nguyenLieuId": 2, "soThucTe": 1, "lyDo": "x"}]}), 409)     # đã rà soát: khóa
+    khong_doi(may, truoc)
 
 
 @pytest.mark.parametrize("lech,vuot", [(-5, False), (5, False), (-6, True), (6, True)])
