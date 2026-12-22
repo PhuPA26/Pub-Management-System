@@ -1,0 +1,35 @@
+@startuml hd-18-phat-voucher
+!include _kieu.iuml
+title UC-18 Phát voucher cho khách quen (F1.8.8, F1.8.9, F1.8.10)
+' lan-bat-dau
+|Chủ quán|
+|Khách hàng|
+|Hệ thống|
+' lan-ket-thuc
+|Chủ quán|
+|Chủ quán|
+start
+:Chọn hoặc lập mẫu voucher:
+mức giảm, đơn tối thiểu, phạm vi, hạn dùng;
+:Lập đợt phát, đặt điều kiện lọc
+(hạng, lần ghé gần nhất, chi tiêu);
+|Hệ thống|
+:Lọc danh sách khách đang hoạt động
+thỏa điều kiện;
+|Chủ quán|
+:Bớt hoặc thêm khách đích danh;
+:Phát đợt;
+|Hệ thống|
+if (Danh sách rỗng hoặc có tài khoản bị khóa?) then (có)
+  :Từ chối phát;
+  stop
+endif
+:Tạo voucher cho từng khách, ghi dòng đợt phát;
+:Gửi thông báo vào ví voucher của khách;
+|Khách hàng|
+:Xem voucher trong ví, dùng khi thanh toán;
+|Chủ quán|
+:Theo dõi hiệu quả đợt phát
+trên báo cáo khách hàng thân thiết;
+stop
+@enduml

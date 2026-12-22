@@ -1,0 +1,54 @@
+@startuml hd-14-dat-phong-vip
+!include _kieu.iuml
+title UC-14 Đặt phòng VIP kèm yêu cầu decor (F1.1.5–F1.1.8, F1.4.9, F1.5.7, F1.5.8, mục 7.12)
+' lan-bat-dau
+|Quản lý ca|
+|Chủ quán|
+|Thu ngân thanh toán|
+|Phục vụ|
+|Hệ thống|
+' lan-ket-thuc
+|Quản lý ca|
+|Quản lý ca|
+start
+:Lập phiếu đặt phòng và yêu cầu decor:
+gói, chữ, màu, phụ kiện;
+|Hệ thống|
+if (Phòng trống khung giờ và đủ
+thời gian đặt trước của gói?) then (không)
+  :Từ chối;
+  stop
+endif
+:Đặt phòng Chờ đến, yêu cầu Chờ cọc;
+:Tính phí decor, tiền cọc, hạn cọc;
+if (Có phụ kiện ngoài bảng giá?) then (có)
+  |Chủ quán|
+  :Duyệt phụ kiện, chốt giá;
+endif
+|Thu ngân thanh toán|
+:Thu cọc, lập phiếu thu cọc;
+|Hệ thống|
+if (Đủ cọc trước hạn?) then (không)
+  :Hủy đặt phòng quá hạn cọc;
+  stop
+endif
+:Yêu cầu Đã xác nhận; tạo việc decor
+và hạng mục; kiểm tồn vật tư;
+|Quản lý ca|
+:Giao việc decor cho phục vụ;
+|Hệ thống|
+:Đến giờ chuẩn bị: yêu cầu Đang làm,
+lập phiếu xuất vật tư decor;
+|Quản lý ca|
+:Xác nhận số vật tư thực xuất;
+|Phục vụ|
+:Làm từng hạng mục, chụp ảnh;
+|Quản lý ca|
+:Kiểm tra, xác nhận hoàn tất
+(trước giờ khách đến 30 phút);
+|Hệ thống|
+:Yêu cầu Hoàn tất;
+:Khi phòng thanh toán: thêm phí decor,
+trừ cọc vào hóa đơn;
+stop
+@enduml

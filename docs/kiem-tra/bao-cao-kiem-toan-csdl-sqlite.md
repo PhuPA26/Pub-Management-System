@@ -67,6 +67,8 @@ Báo cáo này **thay thế phần cơ sở dữ liệu** của [báo cáo kiể
    - `run_tests.py`: T01–T65
    - `run_engine_tests.py`: E1–E11 (khóa ngoại theo kết nối, giao dịch, chỉ mục, kế hoạch truy vấn)
    - T66–T74: chạy tay trên bản sao, câu lệnh ghi ở Phụ lục B
+
+   > **Ghi chú 17/12/2026:** `run_tests.py` và `run_engine_tests.py` viết cho schema của lần kiểm toán này, trước khi chuẩn hóa BCNF. Schema sau đó bỏ các cột `hoa_don.ban_id`, `loai_uu_dai`, `voucher_id` và đổi `tai_khoan_khach.ngay_dang_ky` sang ngày giờ, nên hai script dừng ở bước dựng dữ liệu. Chúng được giữ cùng `ket-qua-ca-thu.txt` làm minh chứng cho lần kiểm toán 12/12. Kiểm schema hiện tại bằng năm bộ `run_bcnf_tests.py`, `run_dong_bo_tests.py`, `run_kich_ban_tests.py`, `run_ma_cu_tests.py`, `run_nhom_a_tests.py` (kết quả ở [báo cáo kiểm thử trước khi gộp main](bao-cao-kiem-thu-truoc-merge-main.md) mục 2.1).
 5. Trích tự động trường nhập, cột bảng và lời gọi API của 78 màn (`extract_ui.py`), rồi đối chiếu với cột CSDL. Đọc tay các màn có nghi vấn: F1.0.1, F1.0.2, F1.0.6, F1.1.9, F1.7.6.
    - Lần kiểm lại: trích nút thao tác, nhãn trạng thái của 78 màn (`extract_actions.py`) và miền giá trị 79 cột trạng thái, loại, nguồn của CSDL (`enums.py`), rồi đối chiếu từng lá. Đọc tay mọi màn có "Lưu nháp", "Trả lại", "Từ chối", "Rút lại".
 6. Chạy `npm run build` trong `frontend/`: đạt.
@@ -1345,7 +1347,7 @@ python -I docs/kiem-tra/phu-luc-kiem-toan-csdl/run_tests.py t.db
 python -I docs/kiem-tra/phu-luc-kiem-toan-csdl/run_engine_tests.py t.db
 ```
 
-- Kết quả T01–T65 lưu ở `phu-luc-kiem-toan-csdl/ket-qua-ca-thu.txt`. `run_tests.py` dựng sẵn hai khách, một order đang mở trên B01 và một voucher, vì seed không có các dữ liệu này.
+- Hai lệnh trên chỉ chạy được với schema ngày 12/12 (xem ghi chú ở mục Cách làm). Kết quả T01–T65 lưu ở `phu-luc-kiem-toan-csdl/ket-qua-ca-thu.txt`. `run_tests.py` dựng sẵn hai khách, một order đang mở trên B01 và một voucher, vì seed không có các dữ liệu này.
 - Ca chạy tay trên bản sao `t.db`:
   - T66: `INSERT INTO phieu_doi_ca(...) VALUES('DOICA-T66',1,13,2,…)`, được nhận; chủ dòng lịch 2 là nhân viên 3.
   - T67: thêm `ban_lien_ke` (B01, B02) rồi mở order B02 ghép B01, bị chặn.

@@ -1,0 +1,52 @@
+@startuml hd-08-thanh-toan
+!include _kieu.iuml
+title UC-08 Lập hóa đơn và thanh toán (F1.5.1–F1.5.4, mục 7.6, 7.7 thiết kế CSDL)
+' lan-bat-dau
+|Phục vụ|
+|Thu ngân thanh toán|
+|Quản lý ca|
+|Hệ thống|
+' lan-ket-thuc
+|Phục vụ|
+|Phục vụ|
+|Phục vụ|
+start
+:Yêu cầu thanh toán cho bàn;
+|Hệ thống|
+:Bàn chuyển Chờ thanh toán;
+|Thu ngân thanh toán|
+:Mở hóa đơn bàn;
+if (Khách trả riêng?) then (có)
+  :Tách dòng sang hóa đơn 2, 3…;
+endif
+if (Giảm giá ngoài chương trình?) then (có)
+  :Lập đề nghị giảm giá;
+  |Quản lý ca|
+  :Duyệt (đến 20%; trên 20% chủ quán duyệt);
+  |Thu ngân thanh toán|
+endif
+|Hệ thống|
+:Lập hóa đơn tạm: áp ưu đãi lợi hơn,
+phụ thu, phí decor và trừ cọc;
+|Thu ngân thanh toán|
+:In hóa đơn tạm, nhận tiền
+theo một hoặc nhiều phương thức;
+|Hệ thống|
+if (Tổng các khoản = tổng phải trả?) then (không)
+  :Báo thiếu hoặc thừa, chưa thanh toán;
+  stop
+endif
+:Hóa đơn chuyển Đã thanh toán;
+fork
+  :Xuất kho theo định mức, chọn lô
+  hết hạn trước;
+fork again
+  :Cộng điểm, voucher Đã dùng
+  (nếu gắn khách);
+fork again
+  :Cọc decor Đã trừ vào hóa đơn;
+end fork
+:Đóng order khi mọi phần đã tính tiền,
+bàn chuyển Chờ dọn;
+stop
+@enduml

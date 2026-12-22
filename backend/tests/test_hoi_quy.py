@@ -263,7 +263,7 @@ def test_nang_cap_csdl_cu(tmp_path):
         bo_sung_csdl.nang_cap = ham
     c, m = sqlite3.connect(cu), sqlite3.connect(moi)
     assert not bo_sung_csdl.con_thieu(m)
-    assert {"phieu_hoan_tien.ma_giao_dich", "trg_hoa_don_thanh_toan"} <= set(bo_sung_csdl.con_thieu(c))     # cả cột lẫn trigger
+    assert {"phieu_hoan_tien.ma_giao_dich", "ma_xac_nhan_sms", "trg_hoa_don_thanh_toan"} <= set(bo_sung_csdl.con_thieu(c))   # cột, CHECK, trigger
     truoc = c.execute("SELECT * FROM voucher").fetchall()
     c.close()
     da_doi, sao_luu = nang_cap(cu)

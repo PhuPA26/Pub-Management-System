@@ -1,0 +1,38 @@
+@startuml hd-04-huy-mon
+!include _kieu.iuml
+title UC-04 Hủy món và duyệt hủy (F1.2.2, F1.2.3, mục 7.3 thiết kế CSDL)
+' lan-bat-dau
+|Phục vụ|
+|Quản lý ca|
+|Hệ thống|
+' lan-ket-thuc
+|Phục vụ|
+|Phục vụ|
+|Phục vụ|
+start
+:Chọn dòng order, số lượng hủy, lý do;
+|Hệ thống|
+if (Dòng đang ở trạng thái?) then (Chờ làm)
+  :Ghi hủy trước chế biến;
+  :Trả tồn đang giữ;
+  :Mở bán lại món nếu có lại số phần;
+else (Đang làm, Đã xong)
+  :Ghi đề nghị hủy sau chế biến, Chờ duyệt;
+  :Báo quản lý ca;
+  |Quản lý ca|
+  if (Duyệt?) then (đồng ý)
+    |Hệ thống|
+    :Tách dòng nếu hủy một phần;
+    :Dòng chuyển Hủy sau chế biến;
+    :Xuất kho hao hụt theo định mức,
+    ghi giá trị hao hụt;
+  else (từ chối)
+    |Hệ thống|
+    :Đề nghị chuyển Từ chối, dòng giữ nguyên;
+    stop
+  endif
+endif
+|Hệ thống|
+:Hủy hóa đơn tạm nếu có (order đã đổi);
+stop
+@enduml

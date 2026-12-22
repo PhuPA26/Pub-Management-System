@@ -324,9 +324,30 @@ def test_otp_huy_dat_ban_cua_so_khac_bi_tu_choi(may):
 def test_tra_cuu_dat_ban_khong_lo_ten_va_so(may):
     ok(may.client.post("/api/app-khach/dat-ban", json={"gioHen": "2026-11-16 19:00:00", "soKhach": 4, "tenKhach": "Anh Minh",
                                                        "sdtKhach": "0987654321", "ghiChu": "Bàn yên tĩnh"}), 201)
-    r = may.client.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0987654321"})
+    otp = ok(_otp(may, "0987654321", "Tra cứu đặt bàn"))["maThu"]
+    r = may.client.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0987654321", "maOtp": otp})
     ok(r)
-    assert "Anh Minh" not in r.text and "0987654321" not in r.text
+    assert len(r.json()) == 1 and "Anh Minh" not in r.text and "0987654321" not in r.text
+
+
+def test_tra_cuu_dat_ban_sai_ma_5_lan_thi_khoa_ma(may):
+    """Dò mã: mỗi lần sai phải được đếm dù yêu cầu bị từ chối, quá 5 lần thì mã đúng cũng không dùng được."""
+    otp = ok(_otp(may, "0987654321", "Tra cứu đặt bàn"))["maThu"]
+    sai = f"{(int(otp) + 1) % 10 ** 6:06d}"
+    tra = lambda ma: may.client.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0987654321", "maOtp": ma})
+    ok(tra(otp))
+    for lan in range(1, 6):
+        loi(tra(sai), 409)
+        assert mot_gt(may, "SELECT so_lan_thu FROM ma_xac_nhan_sms ORDER BY id DESC LIMIT 1") == lan
+    loi(tra(otp), 409)
+
+
+@pytest.mark.parametrize("muc_dich", ["Đăng ký", "Hủy đặt bàn"])
+def test_ma_muc_dich_khac_khong_tra_cuu_duoc(may, muc_dich):
+    d = ok(may.client.post("/api/app-khach/dat-ban", json={"gioHen": "2026-11-16 19:00:00", "soKhach": 4, "tenKhach": "Anh Minh",
+                                                           "sdtKhach": "0987654321"}), 201)
+    otp = ok(_otp(may, "0987654321", muc_dich, **({"datBanId": d["id"]} if muc_dich == "Hủy đặt bàn" else {})))["maThu"]
+    loi(may.client.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0987654321", "maOtp": otp}), 409)
 
 
 # =============================================================================================== dữ liệu của nhân viên khác

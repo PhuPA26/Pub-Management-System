@@ -914,7 +914,7 @@ Màn làm trước dựng được nhiều thành phần nhất, nên các màn 
 
 ### 18.3 Chia việc theo thành viên
 
-Theo cách phân công các nghiệp vụ trong CLAUDE.md:
+Theo cách phân công các nghiệp vụ ở [README](../../README.md#thành-viên-và-phạm-vi):
 
 - **TV1 (NV01, NV02):** sơ đồ bàn, order, màn bếp/bar, thực đơn, kho.
 - **TV2 (NV03, NV04, NV05):** hóa đơn, thanh toán, nhân viên, báo cáo, phân hệ khách hàng.

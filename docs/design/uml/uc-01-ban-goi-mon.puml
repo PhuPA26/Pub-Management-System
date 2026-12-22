@@ -1,0 +1,63 @@
+@startuml uc-01-ban-goi-mon
+!include _kieu.iuml
+title Use case chi tiết TV1 (1/2) – Bàn, gọi món, đặt phòng VIP
+left to right direction
+
+actor "Thu ngân\nphụ trách bàn" as TNB
+actor "Quản lý ca" as QLC
+actor "Phục vụ" as PV
+
+rectangle "Quản lý bàn và gọi món" {
+  usecase "UC-02 Đăng ký\nvà xếp bàn" as UC02
+  usecase "UC-03 Chuyển, gộp,\ntách bàn" as UC03
+  usecase "UC-13 Gọi món\ntrên app" as UC13
+  usecase "UC-04 Hủy món\nvà duyệt hủy" as UC04
+  usecase "UC-14 Đặt phòng VIP\nkèm yêu cầu decor" as UC14
+  usecase "Lập phiếu đặt bàn,\ndanh sách chờ" as DB
+  usecase "Ghép bàn liền kề\ncho nhóm đông" as GHEP
+  usecase "Chuyển bàn" as CHUYEN
+  usecase "Gộp bàn" as GOP
+  usecase "Tách bàn" as TACH
+  usecase "Kiểm tra và\ngiữ tồn" as GIU
+  usecase "Chế biến món trên\nmàn hình bếp, bar" as CB
+  usecase "Trả lại đồ uống\nchưa mở" as TRA
+  usecase "Duyệt hủy món\nsau chế biến" as DUYETHUY
+  usecase "Duyệt phụ kiện\nngoài bảng giá" as PK
+  usecase "Thu cọc decor" as COC
+  usecase "Thực hiện\nviệc decor" as VDC
+  usecase "Hủy đặt phòng,\nhoàn cọc" as HUYP
+}
+
+actor "Bếp và bar" as BEP
+actor "Chủ quán" as CQ
+actor "Thu ngân\nthanh toán" as TNT
+
+TNB --> UC02
+QLC --> UC02
+TNB --> UC03
+QLC --> UC03
+PV --> UC13
+PV --> UC04
+QLC --> UC14
+
+UC02 <.. DB : <<extend>>
+UC02 <.. GHEP : <<extend>>
+UC03 <|-- CHUYEN
+UC03 <|-- GOP
+UC03 <|-- TACH
+UC13 ..> GIU : <<include>>
+UC13 ..> CB : <<include>>
+UC13 <.. TRA : <<extend>>
+UC04 <.. DUYETHUY : <<extend>>
+UC14 <.. PK : <<extend>>
+UC14 ..> COC : <<include>>
+UC14 ..> VDC : <<include>>
+UC14 <.. HUYP : <<extend>>
+
+CB <-- BEP
+DUYETHUY <-- QLC
+PK <-- CQ
+COC <-- TNT
+HUYP <-- TNT
+VDC <-- PV
+@enduml

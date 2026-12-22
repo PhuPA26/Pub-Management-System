@@ -41,7 +41,6 @@ Khi các nguồn mâu thuẫn, thứ tự ưu tiên: quy tắc nghiệp vụ →
 **Ngoài phạm vi:**
 
 - Cổng SMS thật cho mã OTP của app khách (mục 20): khi demo trả mã trong phản hồi.
-- Sửa màn React để gọi API thật: chưa phân công (mục 14, vấn đề O-13).
 - Triển khai lên máy chủ thật, HTTPS, sao lưu.
 
 ### 0.3. Quyết định đã chốt
@@ -603,6 +602,7 @@ Các thay đổi dưới đây sửa `db/schema.sql` trên nhánh `database`. Ng
 | S6 | Ghi chú của quản lý ca trên báo cáo ngày | Nên | Ô "Ghi chú của quản lý ca" (F1.7.6) không lưu được |
 | S7 | Trigger `trg_order_khong_mo_lai`, `trg_yeu_cau_decor_da_huy` | Nên | Câu lệnh sửa thẳng CSDL có thể mở lại order đã đóng hoặc dùng lại yêu cầu decor đã hủy |
 | S8 | Cột, CHECK và trigger ở mục 7.0 | Bắt buộc | Không sửa được các lỗi DEF-040, 092, 096, 132, 133, 137, 149, 212, 235 |
+| S9 | Mã OTP mục đích `Tra cứu đặt bàn` | Có | Khách không đăng nhập tra cứu đặt bàn chỉ bằng số điện thoại: ai biết số đều xem được lịch hẹn (NFR-10) |
 
 ### 7.0. S8 – Sửa các lỗi phải đổi schema
 
@@ -736,6 +736,10 @@ ALTER TABLE bao_cao_ngay ADD COLUMN ghi_chu_quan_ly TEXT;
 ```
 
 Thêm `ghi_chu_quan_ly` vào danh sách cột của `trg_bao_cao_ngay_khoa`, để sau khi chốt không sửa được.
+
+### 7.7. S9 – Mã OTP tra cứu đặt bàn
+
+Thêm `'Tra cứu đặt bàn'` vào `CHECK (muc_dich IN (...))` của `ma_xac_nhan_sms`; mục đích này không gắn `dat_ban_id`. Nới `CHECK` tại chỗ trong `app/chung/bo_sung_csdl.py` cùng cách với S8, nên `python tao_csdl.py --nang-cap` áp được cho CSDL đã có dữ liệu.
 
 ## 8. Contract API – F1.3 Thực đơn (`/thuc-don`)
 
@@ -1542,7 +1546,7 @@ Ca thử bắt buộc: PN-20261114-02 ghi 5 két bia nhưng thực nhận 4 két
 | `GET /nhan-vien/ca-lam-viec` | `DA_DANG_NHAP` | `[ { "id", "ma", "ten", "gioBatDau", "gioKetThuc", "viTriId", "quaNuaDem", "coDsDongQuan" } ]` từ `v_ca_lam_viec` |
 | `GET /nhan-vien/dinh-bien` | `QUAN_LY_CA`, `CHU_QUAN` | `[ { "caLamViecId", "viTriId", "loaiNgay", "soToiThieu" } ]` từ `dinh_bien` |
 
-Thêm, sửa vị trí, ca, định biên là F1.0.4 (chưa phân công, mục 14, O-16).
+Thêm, sửa vị trí, ca, định biên là F1.0.4 (mục 16, O-16).
 
 ### 10.2. F1.6.1 Hồ sơ nhân viên
 
@@ -2101,33 +2105,33 @@ Xử lý tự động của BFD §4 thuộc bốn nhánh này và chỗ thực h
 | Khóa quyền tạm của danh sách đóng quán | Chốt báo cáo ngày (11.7) và việc `nhan_vien.khoa_dong_quan` (6.8) |
 | Lập danh sách món bán chạy hiển thị | Chốt báo cáo ngày (11.7, bước 5) |
 
-## 14. Vấn đề còn mở
+## 14. Các điểm đã chốt khi triển khai
 
-Các điểm dưới đây cần nhóm chốt. Cột "Tài liệu đang chọn" là cách backend làm nếu nhóm không có ý kiến khác.
+Các điểm dưới đây là chỗ tài liệu nguồn mâu thuẫn hoặc chưa nói rõ. Cột "Cách đã làm" là cách backend và giao diện đang chạy; muốn đổi thì sửa ở chỗ được dẫn trong cột đó.
 
-| # | Vấn đề | Tài liệu đang chọn | Ai quyết |
+| # | Vấn đề | Cách đã làm | Trạng thái |
 | --- | --- | --- | --- |
-| O-1 | CSDL chặn xóa mọi bản ghi, kể cả bản nháp, trong khi màn có "Xóa nháp" và bỏ dòng khỏi bản nháp | Đề xuất S3: cho xóa bản ghi nháp, có ghi nhật ký (7.3) | Cả nhóm |
-| O-2 | Trigger bắt phiếu trả nhà cung cấp do quản lý ca xác nhận, BFD chỉ có thủ kho | Đề xuất S5: thủ kho tự xác nhận (7.5) | Cả nhóm |
-| O-3 | "Báo thiếu hoặc hỏng" khi bếp, bar nhận hàng không có cột lưu | Đề xuất S4 (7.4) | Cả nhóm |
-| O-4 | Tiền tố số chứng từ trên màn (`BG-`, `HU-`, `TR-`, `DN-`) khác dữ liệu mẫu và chú thích schema (`BHG-`, `HH-` cho hàng hỏng, `DNN-`, `TNCC-`) | Bảng 6.5: theo dữ liệu mẫu với chứng từ đã có trong seed (`BHG`, `HH` cho hết hạn, `HC`, `XD`, `KK`, `ĐC`, `DOICA`); theo màn với phần còn lại (`DN`, `PN`, `TR`, `HU`). Màn F1.3.3 sửa `BG-` thành `BHG-` | Cả nhóm |
-| O-5 | Phiếu điều chỉnh sửa chứng từ kho ghi sai (F1.4.15) có cần ai duyệt không (thiết kế CSDL, vấn đề mở 13) | Thủ kho tự ghi sổ, không duyệt; mọi phiếu hiện ở F1.7.4 qua kiểm kê và nhật ký | Chủ quán (khảo sát) |
-| O-6 | F1.4.13 hiện "Lô bình thường sắp vào ngưỡng" nhưng BFD không định nghĩa | Lô `Bình thường` còn ≤ 30 ngày (`baoTruocNgay`) | Người 2 |
-| O-7 | "Gửi đăng ký ca trước thứ Năm": màn ghi 24:00 thứ Năm, `v_dang_ky_ca` tính 00:00 thứ Năm | Theo view (00:00). Đổi thì sửa `v_dang_ky_ca` | Cả nhóm |
-| O-8 | Giá trị tồn của ngày trong quá khứ (F1.7.3): sổ cái không lưu giá vốn bình quân sau từng giao dịch | Σ giá trị dòng sổ cái đến hết kỳ (11.4) | Người 2 |
-| O-9 | Phiếu đăng ký ca đã gửi có sửa, gửi lại được không | Không (CSDL chỉ có `Nháp` → `Đã gửi`) | Cả nhóm |
-| O-10 | "Xuất PDF", "In" | In bằng trình duyệt; backend không sinh PDF (4.4) | Cả nhóm |
-| O-11 | Chấm công xác thực bằng mã PIN hay mật khẩu tài khoản cá nhân | Backend làm: mã PIN (cùng PIN nhận máy, QT-NV-07), qua `xac_thuc.xac_minh_pin` | Người 1 |
-| O-12 | Bếp trưởng tạm ngưng món trên F1.3.5 ghi lý do gì | `Bếp báo hết` | Người 2 |
-| O-13 | Ai sửa 36 màn React của Người 2 để gọi API thật (thay số liệu viết sẵn) | Chưa phân công | Cả nhóm |
-| O-14 | `GET /ban` của lớp giả lập trả trạng thái rút gọn (`trong`, `phuc-vu`), khác quy ước 4.2 | Backend làm theo quy ước 4.2 (5.3) | Người 1 |
-| O-15 | Tham số `MOC_NGAY_KD` sửa được ở F1.0.6, nhưng view cố định 6 giờ | Coi mốc là cố định 06:00; F1.0.6 không cho sửa tham số này | Cả nhóm |
-| O-16 | F1.0.2 đến F1.0.6 (tài khoản, khu vực và bàn, ca làm việc và định biên, phương thức thanh toán, tham số) không có trong hai bảng phân công | Đã viết cùng phần Người 1 (mục 16) | Cả nhóm |
-| O-19 | Hạn đặt cọc decor không có quy tắc cụ thể | min(lúc đặt + 24 giờ, giờ bắt đầu chuẩn bị) (17) | Cả nhóm |
-| O-20 | Từ chối phiếu hoàn cọc thì tiền cọc xử lý thế nào | Chuyển doanh thu (19.4) | Cả nhóm |
-| O-21 | Bàn thường chuyển `Đã đặt` từ mốc nào (thiết kế CSDL mục 11) | Giờ hẹn − 15 phút (17) | Cả nhóm |
-| O-17 | Phần lệch khi cân hủy hàng tươi: thiết kế CSDL 7.11 ghi thành dòng kiểm kê, nhưng duyệt dòng đó sẽ trừ tồn lần hai | **Đã chốt:** lập dòng kiểm kê đã duyệt, giá trị 0, không sinh phiếu điều chỉnh nên không trừ tồn lần hai (9.9) | Cả nhóm |
-| O-18 | Xác nhận làm thêm một phần: `cham_cong` không có cột số phút làm thêm được xác nhận | Phản ánh trong `gio_cong_phut`, ghi chú (10.8). Muốn rõ thì thêm cột `lam_them_xac_nhan_phut` | Cả nhóm |
+| O-1 | CSDL chặn xóa mọi bản ghi, kể cả bản nháp, trong khi màn có "Xóa nháp" và bỏ dòng khỏi bản nháp | Đề xuất S3: cho xóa bản ghi nháp, có ghi nhật ký (7.3) | Đã làm |
+| O-2 | Trigger bắt phiếu trả nhà cung cấp do quản lý ca xác nhận, BFD chỉ có thủ kho | Đề xuất S5: thủ kho tự xác nhận (7.5) | Đã làm |
+| O-3 | "Báo thiếu hoặc hỏng" khi bếp, bar nhận hàng không có cột lưu | Đề xuất S4 (7.4) | Đã làm |
+| O-4 | Tiền tố số chứng từ trên màn (`BG-`, `HU-`, `TR-`, `DN-`) khác dữ liệu mẫu và chú thích schema (`BHG-`, `HH-` cho hàng hỏng, `DNN-`, `TNCC-`) | Bảng 6.5: theo dữ liệu mẫu với chứng từ đã có trong seed (`BHG`, `HH` cho hết hạn, `HC`, `XD`, `KK`, `ĐC`, `DOICA`); theo màn với phần còn lại (`DN`, `PN`, `TR`, `HU`). Màn F1.3.3 sửa `BG-` thành `BHG-` | Đã làm |
+| O-5 | Phiếu điều chỉnh sửa chứng từ kho ghi sai (F1.4.15) có cần ai duyệt không (thiết kế CSDL, vấn đề mở 13) | Thủ kho tự ghi sổ, không duyệt; mọi phiếu hiện ở F1.7.4 qua kiểm kê và nhật ký | Đã làm; xác nhận lại khi khảo sát quán thật |
+| O-6 | F1.4.13 hiện "Lô bình thường sắp vào ngưỡng" nhưng BFD không định nghĩa | Lô `Bình thường` còn ≤ 30 ngày (`baoTruocNgay`) | Đã làm |
+| O-7 | "Gửi đăng ký ca trước thứ Năm": màn ghi 24:00 thứ Năm, `v_dang_ky_ca` tính 00:00 thứ Năm | Theo view (00:00). Đổi thì sửa `v_dang_ky_ca` | Đã làm |
+| O-8 | Giá trị tồn của ngày trong quá khứ (F1.7.3): sổ cái không lưu giá vốn bình quân sau từng giao dịch | Σ giá trị dòng sổ cái đến hết kỳ (11.4) | Đã làm |
+| O-9 | Phiếu đăng ký ca đã gửi có sửa, gửi lại được không | Không (CSDL chỉ có `Nháp` → `Đã gửi`) | Đã làm |
+| O-10 | "Xuất PDF", "In" | In bằng trình duyệt; backend không sinh PDF (4.4) | Đã làm |
+| O-11 | Chấm công xác thực bằng mã PIN hay mật khẩu tài khoản cá nhân | Backend làm: mã PIN (cùng PIN nhận máy, QT-NV-07), qua `xac_thuc.xac_minh_pin` | Đã làm |
+| O-12 | Bếp trưởng tạm ngưng món trên F1.3.5 ghi lý do gì | `Bếp báo hết` | Đã làm |
+| O-13 | Ai sửa 36 màn React của Người 2 để gọi API thật (thay số liệu viết sẵn) | Đã nối cả 78 màn với API thật, bỏ số liệu viết sẵn | Đã làm |
+| O-14 | `GET /ban` của lớp giả lập trả trạng thái rút gọn (`trong`, `phuc-vu`), khác quy ước 4.2 | Backend làm theo quy ước 4.2 (5.3) | Đã làm |
+| O-15 | Tham số `MOC_NGAY_KD` sửa được ở F1.0.6, nhưng view cố định 6 giờ | Coi mốc là cố định 06:00; F1.0.6 không cho sửa tham số này | Đã làm |
+| O-16 | F1.0.2 đến F1.0.6 (tài khoản, khu vực và bàn, ca làm việc và định biên, phương thức thanh toán, tham số) không có trong hai bảng phân công | Đã viết cùng phần Người 1 (mục 16) | Đã làm |
+| O-19 | Hạn đặt cọc decor không có quy tắc cụ thể | min(lúc đặt + 24 giờ, giờ bắt đầu chuẩn bị) (17) | Đã làm |
+| O-20 | Từ chối phiếu hoàn cọc thì tiền cọc xử lý thế nào | Chuyển doanh thu (19.4) | Đã làm |
+| O-21 | Bàn thường chuyển `Đã đặt` từ mốc nào (thiết kế CSDL mục 11) | Giờ hẹn − 15 phút (17) | Đã làm |
+| O-17 | Phần lệch khi cân hủy hàng tươi: thiết kế CSDL 7.11 ghi thành dòng kiểm kê, nhưng duyệt dòng đó sẽ trừ tồn lần hai | Lập dòng kiểm kê đã duyệt, giá trị 0, không sinh phiếu điều chỉnh nên không trừ tồn lần hai (9.9) | Đã làm |
+| O-18 | Xác nhận làm thêm một phần: `cham_cong` không có cột số phút làm thêm được xác nhận | Phản ánh trong `gio_cong_phut`, ghi chú (10.8). Muốn rõ thì thêm cột `lam_them_xac_nhan_phut` | Đã làm |
 
 ## 15. Thứ tự triển khai đề xuất
 
@@ -2142,6 +2146,8 @@ Các điểm dưới đây cần nhóm chốt. Cột "Tài liệu đang chọn" 
 | 6 | F1.7 Báo cáo, chốt báo cáo ngày | Ca thử 11.2, 11.7 |
 | 6b | Đăng nhập, F1.0, F1.1, F1.2, F1.5, F1.8 (mục 16 đến 21) | 68 ca thử đạt |
 | 7 | Nối giao diện: đổi số liệu viết sẵn trong 78 màn sang gọi API (O-13) | Demo kịch bản 14/11 trên giao diện thật |
+
+Cả 8 bước đã xong.
 
 Bước 2 đến 6 không phụ thuộc phần của Người 1, trừ dữ liệu báo cáo (đọc hóa đơn, order) và hai hàm `xac_minh_pin`, `khoa_tai_khoan_cua_nhan_vien`. Trong lúc chờ, dùng dữ liệu mẫu và hàm giả.
 
@@ -2179,7 +2185,7 @@ Mã quyền thêm vào bảng 4.6:
 | `POST /auth/dang-nhap` | Ai cũng gọi được | `{ tenDangNhap, matKhau }` (chỉ tài khoản cá nhân) | `{ token, taiKhoan, thietBi, nguoiThaoTac, viTri, vaiTro, laBepTruong, caHienTai }`. Sai: 401 |
 | `POST /auth/may` | Thiết bị dùng chung | `{ may, maDinhDanh, matKhau, nguoiTruc?, maPin? }`. `may`: tên đăng nhập máy (`may-thu-ngan`) hoặc loại máy (`Thu ngân`). Thiết bị lạ: 401 (NFR-02) | Như trên, kèm `coTheTruc` |
 | `GET /auth/toi` | Đã đăng nhập | | Thông tin người gọi, ca hiện tại (vai thu ngân, khu vực) |
-| `GET /auth/may/co-the-truc` | Token máy | | 7.18 bước 2: người có lịch ca hôm nay ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa. Mỗi dòng kèm `tenDangNhap` để gọi `nhan-may` |
+| `GET /auth/may/co-the-truc` | Token máy | | 7.18 bước 2: người có lịch ca hôm nay ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa **với việc làm trên máy đó**: máy thu ngân nhận `Thanh toán bàn cuối`, `Chốt ca`; máy kho và máy quầy bar nhận `Kiểm kê`. `Hủy hàng tươi cuối ngày`, `Duyệt và chốt báo cáo` làm trên tài khoản cá nhân, không mở máy nào. `nhan-may` kiểm lại bằng chính danh sách này. Mỗi dòng kèm `tenDangNhap` để gọi `nhan-may` |
 | `POST /auth/may/nhan-may` | Token máy | `{ tenDangNhap, maPin \| matKhau }` theo `cach_doi_nguoi_truc` | Đóng lượt cũ (`gio_giao`), mở lượt mới (`can_cu` Lịch ca hoặc Danh sách đóng quán). Người không có quyền nhận máy: 409 `QT-NV-07` |
 | `POST /auth/may/giao-may` | Token máy | | Đóng lượt đang mở |
 | `POST /auth/mo-khoa` | Đã đăng nhập | `{ maPin }` | Mở màn hình tự khóa bằng PIN của người thao tác |
@@ -2289,10 +2295,10 @@ Module `app/khach_hang/`. App khách dùng tiền tố `/app-khach`, token loạ
 
 | Form | Đường dẫn | Xử lý chính |
 | --- | --- | --- |
-| F1.8.1 Đăng ký, đăng nhập | `POST /app-khach/otp` `{ sdt, mucDich, datBanId? }`, `POST /app-khach/dang-ky`, `POST /app-khach/dang-nhap`, `POST /app-khach/quen-mat-khau`, `DELETE /app-khach/toi` `{ matKhau }` | OTP 6 số, sống 5 phút, tối đa 5 lần thử, 3 mã mỗi 10 phút; lưu bản băm. Chưa có cổng SMS: `HIEN_MA_OTP=1` trả `maThu` để demo. Số điện thoại của tài khoản thu ngân tạo nhanh: đăng ký là kích hoạt, giữ điểm. Đồng ý điều khoản bắt buộc (NFR-10). Xóa tài khoản: phải nhập đúng mật khẩu và không còn hóa đơn chờ thanh toán; xóa thông tin cá nhân, hủy điểm còn lại, voucher còn hạn hết hiệu lực |
+| F1.8.1 Đăng ký, đăng nhập | `POST /app-khach/otp` `{ sdt, mucDich, datBanId? }` (`mucDich`: `Đăng ký`, `Quên mật khẩu`, `Hủy đặt bàn`, `Tra cứu đặt bàn`), `POST /app-khach/dang-ky`, `POST /app-khach/dang-nhap`, `POST /app-khach/quen-mat-khau`, `DELETE /app-khach/toi` `{ matKhau }` | OTP 6 số, sống 5 phút, tối đa 5 lần thử, 3 mã mỗi 10 phút; lưu bản băm. Chưa có cổng SMS: `HIEN_MA_OTP=1` trả `maThu` để demo. Số điện thoại của tài khoản thu ngân tạo nhanh: đăng ký là kích hoạt, giữ điểm. Đồng ý điều khoản bắt buộc (NFR-10). Xóa tài khoản: phải nhập đúng mật khẩu và không còn hóa đơn chờ thanh toán; xóa thông tin cá nhân, hủy điểm còn lại, voucher còn hạn hết hiệu lực |
 | F1.8.2 Tài khoản của tôi | `GET /app-khach/toi`, `GET /app-khach/thong-bao` | Hạng, chi tiêu 12 tháng (QT-KQ-04: tổng phải trả − phí decor + trừ cọc − tiền hoàn đã duyệt), mức còn thiếu lên hạng, điểm, sổ điểm, hóa đơn, mã QR (mã thành viên kèm chữ ký của máy chủ, chỉ API `/app-khach` trả `maQr`). Thu ngân gõ tay mã thành viên thì như gắn bằng số điện thoại: chỉ tích điểm, không dùng voucher (QT-KQ-02) |
 | F1.8.3 Ví voucher, đổi điểm | `GET /app-khach/voucher`, `POST /app-khach/doi-diem/{mauId}` | Đổi điểm: voucher nguồn `Đổi điểm`, sổ điểm `Đổi voucher`, trừ `diem_con_lai` theo hạn gần nhất trước |
-| F1.8.4 Đặt bàn online | `GET /app-khach/khu-vuc`, `POST /app-khach/dat-ban`, `GET /app-khach/dat-ban`, `POST /app-khach/dat-ban/tra-cuu` `{ sdt }`, `POST /app-khach/dat-ban/{id}/huy` | `tenKhach` tối đa 100 ký tự, `ghiChu` tối đa 300. Trước ít nhất `PHUT_DAT_ONLINE_TOI_THIEU` phút; `Chờ xác nhận`, kênh `Web`; báo thu ngân phụ trách bàn hoặc quản lý ca (VIP). Không đăng nhập thì tra cứu bằng số điện thoại (từ 24 giờ trước trở đi, không trả tên và ghi chú) và hủy bằng OTP `Hủy đặt bàn` |
+| F1.8.4 Đặt bàn online | `GET /app-khach/khu-vuc`, `POST /app-khach/dat-ban`, `GET /app-khach/dat-ban`, `POST /app-khach/dat-ban/tra-cuu` `{ sdt, maOtp }`, `POST /app-khach/dat-ban/{id}/huy` | `tenKhach` tối đa 100 ký tự, `ghiChu` tối đa 300. Trước ít nhất `PHUT_DAT_ONLINE_TOI_THIEU` phút; `Chờ xác nhận`, kênh `Web`; báo thu ngân phụ trách bàn hoặc quản lý ca (VIP). Không đăng nhập thì tra cứu bằng số điện thoại kèm OTP `Tra cứu đặt bàn` (S9, NFR-10; mã dùng lại được tới khi hết hạn 5 phút để xem lại sau khi hủy, chỉ cho đúng số đó; trả đặt bàn từ 24 giờ trước trở đi, không trả tên và ghi chú) và hủy bằng OTP `Hủy đặt bàn` |
 | F1.8.5 Gọi món QR, trang thực đơn | `GET /app-khach/thuc-don` (công khai: ảnh, mô tả, còn hay hết, danh sách bán chạy; không trả số phần còn), `GET /app-khach/ban/{maQr}`, `POST .../goi-mon` `{ soOrder?, dong }`, `POST .../dong/{id}/huy`, `POST .../goi-thanh-toan`, `.../huy-goi-thanh-toan` | 7.13: bàn phải đang có order mở và không `Chờ thanh toán`; `soOrder` khác order hiện tại (trang của lượt khách trước) thì từ chối; dòng `Chờ xác nhận`, nguồn QR, giữ tồn, báo phục vụ khu. Khách tự hủy dòng còn chờ xác nhận. Gọi thanh toán là thông báo `Khách gọi thanh toán`; hủy yêu cầu đánh dấu `da_huy` |
 | F1.8.6 Hồ sơ khách | `GET /khach-hang?tuKhoa=&hangId=&lauChuaQuayLaiNgay=&trangThai=`, `GET /khach-hang/{id}`, `POST /khach-hang/{id}/khoa`, `.../mo-khoa` | Xem: chủ quán, quản lý ca (số điện thoại che một phần, NFR-10). Khóa: chủ quán |
 | F1.8.7 Chính sách điểm | `GET /hang-thanh-vien`, `GET/POST /chinh-sach-diem`, `PATCH /chinh-sach-diem/{id}`, `POST /chinh-sach-diem/{id}/ban-hanh` | Nháp kèm ngưỡng (ghi một lần, ngưỡng không xóa); ban hành từ hôm nay trở đi, bản đã ban hành không sửa |

@@ -1,4 +1,4 @@
-"""Áp sql/bo-sung.sql, đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1) và khối S8 (thiết kế backend 7.7).
+"""Áp sql/bo-sung.sql, đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1) và khối S8, S9 (thiết kế backend 7.0, 7.7).
 
 S8 viết bằng Python vì phải dùng chung cho CSDL tạo mới và CSDL đang có dữ liệu: nang_cap() chạy lại nhiều lần vẫn cho
 cùng một kết quả, chỉ nới ràng buộc, thêm cột cho phép trống và đổi trigger, không đổi dòng dữ liệu nào.
@@ -54,6 +54,8 @@ CHECK_NOI = [
     ("phu_thu", "CHECK (gia_tri > 0)", "CHECK (gia_tri >= 0)"),
     ("mau_voucher", _PV_CU, _PV_MOI),
     ("voucher", _PV_CU, _PV_MOI),
+    # S9: khách không có tài khoản tra cứu đặt bàn phải có mã gửi về số điện thoại đó (QT-KQ-07, NFR-10)
+    ("ma_xac_nhan_sms", "('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn')", "('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn', 'Tra cứu đặt bàn')"),
 ]
 _COC_GIU = ("(SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc"
             " WHERE yeu_cau_decor_id = NEW.yeu_cau_decor_id AND trang_thai = 'Đang giữ')")
@@ -132,14 +134,15 @@ def _doi_doan(ten: str, sql: str, doan: list[tuple[str, str]]) -> str:
 
 
 def con_thieu(conn) -> list[str]:
-    """Các cột, trigger S8 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
+    """Các cột, ràng buộc, trigger S8, S9 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
     cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
+    cot += [bang for bang, cu, moi in CHECK_NOI if _doi_doan(bang, sql := _dinh_nghia(conn, bang), [(cu, moi)]) != sql]
     dinh_nghia = {ten: _dinh_nghia(conn, ten) for ten, _ in TRIGGER_DOI}
     return cot + [ten for ten, doan in TRIGGER_DOI if _doi_doan(ten, dinh_nghia[ten], doan) != dinh_nghia[ten]]
 
 
 def nang_cap(conn) -> list[str]:
-    """Đưa CSDL lên S7, S8. Trả danh sách thay đổi đã làm (rỗng: CSDL đã mới nhất). Lỗi giữa chừng thì trả về như cũ."""
+    """Đưa CSDL lên S7, S8, S9. Trả danh sách thay đổi đã làm (rỗng: CSDL đã mới nhất). Lỗi giữa chừng thì trả về như cũ."""
     da_doi = []
     conn.execute("PRAGMA writable_schema = ON")
     conn.execute("BEGIN IMMEDIATE")

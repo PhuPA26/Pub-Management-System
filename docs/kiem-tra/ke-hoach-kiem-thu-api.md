@@ -368,7 +368,7 @@ Tổng cộng 325 endpoint. Method, URL, quyền, input và mã thành công l�
 | POST | `/api/app-khach/doi-diem/{mau_id}` | Khách (token khách) | – | 201 | 401, 404, 409, 422 |
 | GET | `/api/app-khach/khu-vuc` | **Công khai** | – | 200 | – |
 | POST | `/api/app-khach/dat-ban` | Công khai (token khách tùy chọn) | {gioHen*, soKhach*, khuVucMongMuonId, loaiBan, goiDecorId, tenKhach, sdtKhach, ghiChu} | 201 | 409, 422 |
-| POST | `/api/app-khach/dat-ban/tra-cuu` | **Công khai** | {sdt*} | 200 | 409, 422 |
+| POST | `/api/app-khach/dat-ban/tra-cuu` | **Công khai** | {sdt*, maOtp*} | 200 | 409, 422 |
 | GET | `/api/app-khach/dat-ban` | Khách (token khách) | – | 200 | 401 |
 | POST | `/api/app-khach/dat-ban/{dat_id}/huy` | Công khai (token khách tùy chọn) | (thân tùy chọn) {sdt, maOtp} | 200 | 404, 409, 422 |
 | GET | `/api/app-khach/thuc-don` | **Công khai** | – | 200 | – |

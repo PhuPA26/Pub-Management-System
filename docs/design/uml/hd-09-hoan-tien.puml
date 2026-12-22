@@ -1,0 +1,46 @@
+@startuml hd-09-hoan-tien
+!include _kieu.iuml
+title UC-09 Hoàn tiền và điều chỉnh hóa đơn (F1.5.5, F1.5.6, mục 7.8 thiết kế CSDL)
+' lan-bat-dau
+|Thu ngân thanh toán|
+|Quản lý ca|
+|Chủ quán|
+|Hệ thống|
+' lan-ket-thuc
+|Thu ngân thanh toán|
+|Thu ngân thanh toán|
+start
+:Tra cứu hóa đơn đã thanh toán;
+:Lập phiếu hoàn tiền: dòng hoàn, lý do,
+phương thức hoàn, đánh dấu món chưa phục vụ;
+|Hệ thống|
+:Phiếu Chờ duyệt, báo người duyệt;
+if (Còn trong ngày kinh doanh của hóa đơn?) then (có)
+  |Quản lý ca|
+  :Xem và duyệt phiếu;
+else (không)
+  |Chủ quán|
+  :Xem và duyệt phiếu;
+endif
+|Hệ thống|
+if (Người duyệt khác người lập,
+hoàn tiền mặt thì ca chưa chốt?) then (không)
+  :Chặn duyệt;
+  stop
+endif
+if (Đồng ý?) then (không)
+  :Phiếu Từ chối;
+  stop
+endif
+:Phiếu Đã duyệt, hóa đơn gốc giữ nguyên;
+if (Có món chưa phục vụ?) then (có)
+  :Hoàn nhập kho đúng lô đã xuất;
+endif
+if (Hóa đơn gắn tài khoản khách?) then (có)
+  :Trừ điểm do hoàn tiền
+  (voucher đã dùng không trả lại);
+endif
+|Thu ngân thanh toán|
+:Chi tiền cho khách;
+stop
+@enduml

@@ -1,0 +1,46 @@
+@startuml hd-15-tich-diem
+!include _kieu.iuml
+title UC-15 Tích điểm và dùng voucher (F1.8.1, F1.8.3, F1.5.1, F1.5.3, NV05 §4.2)
+' lan-bat-dau
+|Thành viên|
+|Thu ngân thanh toán|
+|Hệ thống|
+' lan-ket-thuc
+|Thành viên|
+|Thành viên|
+start
+if (Muốn đổi điểm lấy voucher?) then (có)
+  :Chọn mẫu voucher trong ví, đổi điểm;
+  |Hệ thống|
+  :Trừ điểm theo hạn gần nhất trước,
+  thêm voucher vào ví;
+endif
+|Thu ngân thanh toán|
+:Mở hóa đơn bàn, quét QR thành viên
+hoặc nhập số điện thoại;
+|Hệ thống|
+if (Có tài khoản?) then (không)
+  :Tạo nhanh tài khoản Chưa kích hoạt;
+endif
+:Hiện tên, hạng, điểm, voucher dùng được;
+|Thành viên|
+if (Chọn voucher?) then (có)
+  |Hệ thống|
+  if (Voucher lợi hơn chương trình?) then (có)
+    :Áp voucher, voucher Đang dùng;
+  else (không)
+    :Áp chương trình;
+  endif
+else (không)
+  |Hệ thống|
+  :Áp chương trình nếu đủ điều kiện;
+endif
+|Thu ngân thanh toán|
+:Thanh toán hóa đơn (UC-08);
+|Hệ thống|
+:Cộng điểm theo chính sách đang hiệu lực,
+voucher Đã dùng;
+|Thành viên|
+:Xem điểm, hạng mới trên app;
+stop
+@enduml

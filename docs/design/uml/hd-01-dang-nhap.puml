@@ -1,0 +1,45 @@
+@startuml hd-01-dang-nhap
+!include _kieu.iuml
+title UC-01 Đăng nhập và phân quyền (F1.0.1, QT-NV-07)
+' lan-bat-dau
+|Nhân viên|
+|Hệ thống|
+' lan-ket-thuc
+|Nhân viên|
+|Nhân viên|
+|Nhân viên|
+start
+if (Dùng máy chung của quán?) then (có)
+  |Hệ thống|
+  :Mở máy bằng mật khẩu máy
+  và mã định danh thiết bị;
+  if (Thiết bị thuộc tài khoản máy?) then (không)
+    :Từ chối, báo thiết bị lạ;
+    stop
+  endif
+  :Liệt kê người được nhận máy:
+  có lịch ca ở vị trí nhận máy,
+  hoặc có việc trong danh sách đóng quán;
+  |Nhân viên|
+  :Chọn tên mình, nhập mã PIN;
+  |Hệ thống|
+  if (PIN đúng và có tên trong danh sách?) then (không)
+    :Báo lỗi, không đổi người trực;
+    stop
+  endif
+  :Đóng lượt trực cũ, mở lượt trực mới;
+else (không)
+  :Nhập tên đăng nhập, mật khẩu;
+  |Hệ thống|
+  if (Đúng và tài khoản hoạt động?) then (không)
+    :Báo sai tên đăng nhập hoặc mật khẩu;
+    stop
+  endif
+endif
+:Cấp token, xác định vai trò
+và quyền theo ca đang hiệu lực;
+:Hiện các màn hình được phép;
+|Nhân viên|
+:Làm việc;
+stop
+@enduml

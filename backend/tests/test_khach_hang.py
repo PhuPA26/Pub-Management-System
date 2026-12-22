@@ -132,9 +132,19 @@ def test_thuc_don_cong_khai_va_tra_cuu_dat_ban(may):
     assert td["nhom"] and all("soPhanConBan" not in m for n in td["nhom"] for m in n["mon"])
     d = c.post("/api/app-khach/dat-ban", json={"gioHen": "2026-11-16 19:00:00", "soKhach": 4, "tenKhach": "Anh Tra",
                                                "sdtKhach": "0911000003"}).json()
-    r = c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003"}).json()
+    # chỉ biết số điện thoại thì không xem được (NFR-10): phải có mã gửi về số đó
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003"}).status_code == 422
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003", "maOtp": "000000"}).status_code == 409
+    ma = c.post("/api/app-khach/otp", json={"sdt": "0911000003", "mucDich": "Tra cứu đặt bàn"}).json()["maThu"]
+    sai = "111111" if ma != "111111" else "222222"
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003", "maOtp": sai}).status_code == 409
+    r = c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003", "maOtp": ma}).json()
     assert [x["id"] for x in r] == [d["id"]] and "tenKhach" not in r[0]
-    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000004"}).json() == []
+    # mã dùng lại được trong 5 phút (xem lại sau khi hủy), nhưng chỉ cho đúng số điện thoại đó
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003", "maOtp": ma}).status_code == 200
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000004", "maOtp": ma}).status_code == 409
+    may.dat_gio("2026-11-14 20:06:00")
+    assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003", "maOtp": ma}).status_code == 409   # hết hạn
 
 
 def test_che_so_dien_thoai_voi_quan_ly_ca(may):

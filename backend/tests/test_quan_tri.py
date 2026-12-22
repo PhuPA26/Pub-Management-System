@@ -93,3 +93,21 @@ def test_khu_vuc_ban_ca_phuong_thuc_tham_so(may):
     assert r.status_code == 200 and r.json()["giaTri"] == "20" and r.json()["nguoiSua"]["id"] == 1
     assert may.put(CHU_QUAN, "/quan-tri/tham-so/GIO_DONG_BEP", {"giaTri": "25:00"}).status_code == 422
     assert may.sql("SELECT count(*) AS n FROM nhat_ky_thao_tac WHERE bang = 'tham_so'")[0]["n"] == 1
+
+
+def test_nguoi_co_the_truc_theo_viec_dong_quan(may_that):
+    """7.18 bước 2: người trong danh sách đóng quán chỉ nhận máy làm đúng việc được giao (VIEC_THEO_MAY)."""
+    c = may_that.client
+
+    def co_the_truc(may, tb):
+        r = c.post("/api/auth/may", json={"may": may, "maDinhDanh": tb, "matKhau": MK})
+        assert r.status_code == 200, r.text
+        return {(x["nhanVien"]["hoTen"], x["canCu"]) for x in r.json()["coTheTruc"]}
+
+    pv = co_the_truc("may-phuc-vu", "DEV-TAB-T1")
+    assert pv and all(cc == "Lịch ca" for _, cc in pv)                  # trước đây hiện cả quản lý ca, thu ngân, pha chế
+    assert co_the_truc("may-bep", "DEV-KDS-BEP") == {("Lương Văn Bình (giả định)", "Lịch ca")}
+    dq = "Danh sách đóng quán"
+    assert {t for t, cc in co_the_truc("may-kho", "DEV-PC-KHO") if cc == dq} == {"Đỗ Minh Tuấn", "Ngô Thị Lan"}   # Kiểm kê
+    assert {t for t, cc in co_the_truc("may-quay-bar", "DEV-KDS-BAR") if cc == dq} == {"Đỗ Minh Tuấn"}
+    assert all(cc == "Lịch ca" for _, cc in co_the_truc("may-thu-ngan", "DEV-POS-01"))  # Lê Thị Hoa đã có lịch ca

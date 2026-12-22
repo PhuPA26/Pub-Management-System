@@ -1,0 +1,38 @@
+@startuml hd-14b-huy-phong-vip
+!include _kieu.iuml
+title UC-14 (nhánh hủy) Hủy đặt phòng VIP và xử lý cọc (F1.5.8, QT-BG-11, QT-HD-09)
+' lan-bat-dau
+|Khách hàng|
+|Quản lý ca|
+|Thu ngân thanh toán|
+|Hệ thống|
+' lan-ket-thuc
+|Khách hàng|
+|Khách hàng|
+start
+:Báo hủy đặt phòng;
+|Quản lý ca|
+:Ghi nhận hủy trên phiếu đặt phòng;
+|Hệ thống|
+:Đặt phòng và yêu cầu decor Đã hủy,
+ghi thời điểm hủy;
+if (Hủy trước giờ đến từ 24 giờ?) then (có)
+  |Thu ngân thanh toán|
+  :Lập phiếu hoàn cọc;
+  |Quản lý ca|
+  if (Duyệt?) then (đồng ý)
+    |Thu ngân thanh toán|
+    :Chi tiền hoàn cọc;
+    |Hệ thống|
+    :Phiếu thu cọc Đã hoàn;
+  else (từ chối)
+    |Hệ thống|
+    :Cọc chuyển doanh thu;
+  endif
+else (không)
+  |Hệ thống|
+  :Phiếu thu cọc Đã chuyển doanh thu
+  vào ngày kinh doanh lúc hủy;
+endif
+stop
+@enduml

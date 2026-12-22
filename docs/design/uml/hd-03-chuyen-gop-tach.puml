@@ -1,0 +1,46 @@
+@startuml hd-03-chuyen-gop-tach
+!include _kieu.iuml
+title UC-03 Chuyển, gộp, tách bàn (F1.1.3, F1.1.4, mục 7.5 thiết kế CSDL)
+' lan-bat-dau
+|Thu ngân phụ trách bàn|
+|Hệ thống|
+' lan-ket-thuc
+|Thu ngân phụ trách bàn|
+|Thu ngân phụ trách bàn|
+|Thu ngân phụ trách bàn|
+start
+:Chọn bàn nguồn và thao tác;
+|Hệ thống|
+:Kiểm tra quyền xếp loại bàn đích
+(giữa bàn thường và phòng VIP cần quản lý ca);
+:Khóa các bàn liên quan,
+hủy hóa đơn tạm của order liên quan;
+switch (Thao tác?)
+case (Chuyển bàn)
+  if (Bàn đích Trống?) then (không)
+    :Từ chối;
+    stop
+  endif
+  :Đổi order sang bàn đích,
+  dòng order giữ giờ gọi;
+case (Gộp bàn)
+  :Chuyển mọi dòng order nguồn sang order đích;
+  :Đóng order nguồn lý do Gộp bàn,
+  hủy đề nghị giảm giá đang chờ;
+case (Tách bàn)
+  |Thu ngân phụ trách bàn|
+  :Chọn dòng và số lượng mang sang;
+  |Hệ thống|
+  if (Bàn đích Trống và order nguồn
+  còn dòng chưa hủy?) then (không)
+    :Từ chối;
+    stop
+  endif
+  :Mở order mới, tách dòng
+  và phần tồn đang giữ;
+endswitch
+:Bàn nguồn chuyển Chờ dọn (khi chuyển, gộp),
+bàn đích Đang phục vụ;
+:Ghi lịch sử bàn, màn bếp tự hiện số bàn mới;
+stop
+@enduml

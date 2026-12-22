@@ -69,12 +69,23 @@ def mo_may(conn, ten_may: str, ma_dinh_danh: str, mk: str) -> tuple[str, NguoiGo
     return tao_token("nv", tk["id"], tk["mat_khau_bam"], tb["id"]), ng
 
 
+# Việc trong danh sách đóng quán làm trên máy nào (thiết kế CSDL 7.18 bước 2, QT-NV-04, QT-NV-07). Việc không có máy
+# ở đây làm trên tài khoản cá nhân: hủy hàng tươi cuối ngày (bếp trưởng, F1.4.8), duyệt và chốt báo cáo (F1.7.6).
+VIEC_THEO_MAY = {
+    "Thu ngân": ("Thanh toán bàn cuối", "Chốt ca"),
+    "Kho": ("Kiểm kê",),
+    "Quầy bar": ("Kiểm kê",),
+}
+
+
 def nguoi_co_the_truc(conn, ng: NguoiGoi) -> list[dict]:
-    """7.18 bước 2: có lịch ca hiệu lực trong ngày ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán."""
+    """7.18 bước 2: có lịch ca hiệu lực trong ngày ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán
+    với việc làm trên máy này (VIEC_THEO_MAY)."""
     if ng.loai_tai_khoan != "Máy" or ng.loai_may == "Chấm công":
         raise vi_pham("QT-NV-07", "Chỉ máy nghiệp vụ mới có người trực")
     bay_gio = dong_ho.bay_gio(conn)
     ngay = dong_ho.ngay_kd_cua(bay_gio)
+    viec = VIEC_THEO_MAY.get(ng.loai_may, ())
     theo_ca = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Lịch ca' AS can_cu,"
                           + _TEN_DN +
                           " FROM phan_ca p"
@@ -89,7 +100,9 @@ def nguoi_co_the_truc(conn, ng: NguoiGoi) -> list[dict]:
                             " FROM danh_sach_dong_quan d JOIN dong_dong_quan x ON x.danh_sach_dong_quan_id = d.id"
                             " JOIN nhan_vien nv ON nv.id = x.nhan_vien_id JOIN vi_tri v ON v.id = nv.vi_tri_id"
                             " WHERE d.ngay_kd = ? AND (d.thoi_diem_khoa IS NULL OR d.thoi_diem_khoa > ?)"
-                            " AND ? < datetime(d.ngay_kd, '+1 day', '+2 hours')", (ngay, bay_gio, bay_gio))
+                            " AND ? < datetime(d.ngay_kd, '+1 day', '+2 hours')"
+                            f" AND x.viec_duoc_giao IN ({','.join('?' for _ in viec) or 'NULL'})",
+                      (ngay, bay_gio, bay_gio, *viec))
     dang_truc = ng.nhan_vien_id
     return [{"nhanVien": kieu_nguoi(r["id"], r["ho_ten"]), "tenDangNhap": r["ten_dang_nhap"], "viTri": r["vi_tri"],
              "canCu": r["can_cu"], "dangTruc": r["id"] == dang_truc} for r in theo_ca + [r for r in dong_quan if r["id"] not in co]]
@@ -115,7 +128,7 @@ def nhan_may(conn, ng: NguoiGoi, ten: str, ma_pin: str | None, mk: str | None) -
     ds = {r["nhanVien"]["id"]: r["canCu"] for r in nguoi_co_the_truc(conn, ng)}
     if tk["nhan_vien_id"] not in ds:
         raise vi_pham("QT-NV-07", "Người này không còn ca hôm nay ở vị trí được nhận máy (không có lịch hoặc ca đã hết),"
-                                  " cũng không có tên trong danh sách đóng quán")
+                                  " cũng không có tên trong danh sách đóng quán với việc làm trên máy này")
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
         cu = mot(conn, "SELECT id, nhan_vien_id, gio_nhan FROM luot_truc_may WHERE thiet_bi_id = ? AND gio_giao IS NULL",

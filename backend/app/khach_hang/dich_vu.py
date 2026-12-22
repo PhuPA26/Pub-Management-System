@@ -396,12 +396,16 @@ def _coc_neu_huy(conn, d: dict) -> dict | None:
             f"Còn chưa tới {gio} giờ là đến giờ hẹn: hủy lúc này sẽ mất cọc {so}, quán không hoàn"}
 
 
-def tra_cuu_dat_ban(conn, sdt: str) -> list[dict]:
+def tra_cuu_dat_ban(conn, sdt: str, ma_otp: str) -> list[dict]:
+    """Khách không có tài khoản tra cứu đặt bàn bằng số điện thoại và mã gửi về số đó (S9, NFR-10): ai chỉ biết
+    số điện thoại thì không xem được lịch đặt bàn của người khác. Mã dùng được nhiều lần trong 5 phút."""
     from app.ban.dich_vu_dat_ban import chi_tiet
+    sdt = chuan_sdt(sdt)
+    _doi_chieu_otp(conn, sdt, "Tra cứu đặt bàn", ma_otp)       # không gọi _dung_otp: xem lại được sau khi hủy
     giu = ("id", "soPhieu", "loaiBan", "soKhach", "gioHen", "ban", "trangThai", "lyDoTuChoi", "goiDecorMongMuonId")
     ds = [chi_tiet(conn, r["id"]) for r in nhieu(
         conn, "SELECT id FROM dat_ban WHERE sdt_khach = ? AND gio_hen >= ? ORDER BY gio_hen",
-        (chuan_sdt(sdt), dong_ho.cong_phut(dong_ho.bay_gio(conn), -24 * 60)))]
+        (sdt, dong_ho.cong_phut(dong_ho.bay_gio(conn), -24 * 60)))]
     return [{**{k: d[k] for k in giu}, "coDecor": bool(d["yeuCauDecor"]), "cocNeuHuy": _coc_neu_huy(conn, d)} for d in ds]
 
 

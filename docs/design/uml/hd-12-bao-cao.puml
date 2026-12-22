@@ -1,0 +1,37 @@
+@startuml hd-12-bao-cao
+!include _kieu.iuml
+title UC-12 Lập báo cáo và chốt báo cáo ngày (F1.7.1–F1.7.6, mục 7.15 thiết kế CSDL)
+' lan-bat-dau
+|Quản lý ca|
+|Chủ quán|
+|Hệ thống|
+' lan-ket-thuc
+|Quản lý ca|
+|Quản lý ca|
+start
+:Xem báo cáo doanh thu, món bán chạy,
+tồn kho, thất thoát, thời gian ra món;
+:Bấm chốt báo cáo ngày;
+|Hệ thống|
+if (Mọi phiếu chốt ca đã nhận và
+không còn order đang mở?) then (không)
+  :Báo việc còn thiếu, chưa chốt;
+  stop
+endif
+:Tính số liệu từ hóa đơn, kho, chốt ca;
+:Ghi báo cáo ngày Đã chốt
+và số theo phương thức thanh toán;
+:Khóa danh sách đóng quán,
+quyền tạm sau giờ ca hết hiệu lực;
+if (Đã đủ 7 ngày chốt?) then (có)
+  :Lập danh sách món bán chạy
+  kèm dòng lý do cho app khách;
+endif
+|Chủ quán|
+:Xem báo cáo đã chốt;
+note right
+  Phát sinh sau khi chốt
+  ghi vào ngày phát sinh
+end note
+stop
+@enduml

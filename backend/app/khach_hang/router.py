@@ -40,7 +40,7 @@ def khach_tuy_chon(authorization: str | None = Header(default=None), conn=Depend
 # --------------------------------------------------------------------------- F1.8.1
 class GuiOtp(MoHinh):
     sdt: str
-    muc_dich: Literal["Đăng ký", "Quên mật khẩu", "Hủy đặt bàn"] = "Đăng ký"
+    muc_dich: Literal["Đăng ký", "Quên mật khẩu", "Hủy đặt bàn", "Tra cứu đặt bàn"] = "Đăng ký"
     dat_ban_id: int | None = None
 
 
@@ -154,12 +154,14 @@ def dat_ban(body: DatBanOnline, conn=Depends(ket_noi), kid: int | None = Depends
 
 class TraCuuDatBan(MoHinh):
     sdt: str
+    ma_otp: str = Field(min_length=6, max_length=6)
 
 
 @router.post("/app-khach/dat-ban/tra-cuu")
 def tra_cuu_dat_ban(body: TraCuuDatBan, conn=Depends(ket_noi)):
-    """Khách không có tài khoản tra cứu bằng số điện thoại (QT-KQ-07); không trả tên, ghi chú."""
-    return dv.tra_cuu_dat_ban(conn, body.sdt)
+    """Khách không có tài khoản tra cứu bằng số điện thoại và mã OTP mục đích "Tra cứu đặt bàn" (QT-KQ-07, NFR-10);
+    không trả tên, ghi chú."""
+    return dv.tra_cuu_dat_ban(conn, body.sdt, body.ma_otp)
 
 
 @router.get("/app-khach/dat-ban")

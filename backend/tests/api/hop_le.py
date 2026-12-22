@@ -205,7 +205,7 @@ THAN: list[tuple[str, str, str | None, dict]] = [
     ("DELETE", "/app-khach/toi", KHACH, {"matKhau": "sai-mat-khau-1"}),
     ("POST", "/app-khach/dat-ban", CONG_KHAI, {"gioHen": "2026-11-16 19:00:00", "soKhach": 4, "khuVucMongMuonId": 1, "loaiBan": "Thường",
                                                "goiDecorId": None, "tenKhach": "Khách Thử", "sdtKhach": SDT, "ghiChu": "x"}),
-    ("POST", "/app-khach/dat-ban/tra-cuu", CONG_KHAI, {"sdt": SDT}),
+    ("POST", "/app-khach/dat-ban/tra-cuu", CONG_KHAI, {"sdt": SDT, "maOtp": "000000"}),
     ("POST", "/app-khach/dat-ban/{dat_id}/huy", CONG_KHAI, {"sdt": SDT, "maOtp": "000000"}),
     ("POST", "/app-khach/ban/{ma_qr}/goi-mon", CONG_KHAI, {"soOrder": None, "dong": [{"monId": BIA, "soLuong": 1, "ghiChu": "x"}]}),
     ("POST", "/khach-hang/tao-nhanh", TN_TT, {"sdt": SDT}),

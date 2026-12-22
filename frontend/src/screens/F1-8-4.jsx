@@ -109,21 +109,31 @@ function DaGui({ d, laTv, onTiep }) {
   );
 }
 
-/* Khách không đăng nhập tra cứu bằng số điện thoại (QT-KQ-07); hủy cần mã gửi về số đó */
+/* Khách không đăng nhập tra cứu bằng số điện thoại và mã gửi về số đó (QT-KQ-07, NFR-10): ai chỉ biết số điện thoại
+   thì không xem được lịch đặt bàn của người khác. Mã dùng lại được trong 5 phút để xem lại sau khi hủy. */
 function TraCuu({ goi, moi }) {
   const [sdt, setSdt] = useState("");
+  const [ma, setMa] = useState(null);
+  const [nhap, setNhap] = useState("");
   const [kq, setKq] = useState(null);
   const { lam, busy, tb } = useLam();
-  const tra = async (so) => setKq((await lam(() => khach.post("/app-khach/dat-ban/tra-cuu", { sdt: chuSo(so) }))) || null);
-  useEffect(() => { if (moi) { setSdt(moi.sdtKhach); tra(moi.sdtKhach); } }, [moi]); // eslint-disable-line react-hooks/exhaustive-deps
+  const so = chuSo(sdt);
+  const guiMa = async () => { setKq(null); setNhap(""); setMa(await lam(() => khach.post("/app-khach/otp", { sdt: so, mucDich: "Tra cứu đặt bàn" }))); };
+  const tra = async () => setKq((await lam(() => khach.post("/app-khach/dat-ban/tra-cuu", { sdt: so, maOtp: nhap }))) || null);
+  useEffect(() => { if (moi) { setSdt(moi.sdtKhach); setMa(null); setKq(null); } }, [moi]);
   return (
     <>
-      <p className="sm muted mt-2">Nhập số điện thoại đã dùng khi đặt để xem trạng thái. Hủy cần mã xác nhận gửi về số đó.</p>
-      <form className="stack mt-3" onSubmit={(e) => { e.preventDefault(); tra(sdt); }}>
-        <div className="row"><Chu className="input grow" aria-label="Số điện thoại đã đặt" inputMode="tel" placeholder="Số điện thoại đã đặt" gt={sdt} onDoi={(v) => { setSdt(v); setKq(null); }} /><button type="submit" className="btn btn-secondary" disabled={busy || chuSo(sdt).length !== 10}>Tra cứu</button></div>
+      <p className="sm muted mt-2">Nhập số điện thoại đã dùng khi đặt, quán gửi mã 6 số về số đó để bạn xem trạng thái hoặc hủy.</p>
+      <form className="stack mt-3" onSubmit={(e) => { e.preventDefault(); if (ma) tra(); else guiMa(); }}>
+        <div className="row"><Chu className="input grow" aria-label="Số điện thoại đã đặt" inputMode="tel" placeholder="Số điện thoại đã đặt" gt={sdt} onDoi={(v) => { setSdt(v); setMa(null); setKq(null); }} />{!ma && <button type="submit" className="btn btn-secondary" disabled={busy || so.length !== 10}>Gửi mã</button>}</div>
+        {ma && <>
+          <span className="cap">{ma.maThu ? `Chế độ thử, chưa có cổng SMS. Mã của bạn: ${ma.maThu}` : `Đã gửi mã 6 số tới ${so}, hiệu lực ${ma.hetHanSauPhut || 5} phút.`}</span>
+          <div className="row"><Chu className="input grow" aria-label="Mã xác nhận tra cứu" inputMode="numeric" maxLength={6} placeholder="6 chữ số" gt={nhap} onDoi={(v) => { setNhap(chuSo(v)); setKq(null); }} /><button type="submit" className="btn btn-secondary" disabled={busy || nhap.length !== 6}>Xem đặt bàn</button></div>
+          <button type="button" className="btn btn-text btn-sm" disabled={busy} onClick={guiMa}>Gửi lại mã</button>
+        </>}
         <Loi tb={tb} />
       </form>
-      {kq && <DanhSach ds={kq} goi={goi} sdt={chuSo(sdt)} onDoi={() => tra(sdt)} />}
+      {kq && <DanhSach ds={kq} goi={goi} sdt={so} onDoi={tra} />}
     </>
   );
 }

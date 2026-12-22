@@ -1,0 +1,45 @@
+@startuml hd-07-kiem-ke
+!include _kieu.iuml
+title UC-07 Kiểm kê và xử lý chênh lệch (F1.4.10, mục 7.10 thiết kế CSDL)
+' lan-bat-dau
+|Thủ kho|
+|Chủ quán|
+|Quản lý ca|
+|Hệ thống|
+' lan-ket-thuc
+|Thủ kho|
+|Thủ kho|
+|Thủ kho|
+start
+:Lập biên bản kiểm kê;
+:Đếm và nhập số thực tế từng dòng;
+|Hệ thống|
+:Chụp tồn sổ sách và lượng đã ra món
+tại giờ đếm;
+:Tính chênh lệch, giá trị, cờ vượt ngưỡng;
+if (Có lệch?) then (không)
+  :Dòng khớp, không cần duyệt;
+  stop
+endif
+:Dòng chuyển Chờ duyệt, báo người duyệt;
+if (Vượt ngưỡng hoặc quản lý ca tự đếm?) then (có)
+  |Chủ quán|
+  :Duyệt dòng chênh lệch;
+else (không)
+  |Quản lý ca|
+  :Duyệt dòng chênh lệch;
+endif
+|Hệ thống|
+if (Người duyệt khác người đếm và
+tồn sau điều chỉnh ≥ lượng đang giữ?) then (không)
+  :Chặn duyệt;
+  stop
+endif
+:Lập phiếu điều chỉnh loại Kiểm kê,
+ghi sổ cái loại Điều chỉnh;
+:Dòng chuyển Đã duyệt;
+if (Ngày đã chốt báo cáo?) then (có)
+  :Ghi chú phát sinh vào báo cáo ngày;
+endif
+stop
+@enduml

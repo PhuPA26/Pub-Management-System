@@ -37,7 +37,7 @@ uvicorn app.main:app --port 8080 --reload
 
 ### CSDL tạo từ bản trước
 
-Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8. `chay.bat` tự nâng cấp trước khi bật máy chủ. Bật tay thì tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
+Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8, S9. `chay.bat` tự nâng cấp trước khi bật máy chủ. Bật tay thì tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
 
 ```powershell
 python tao_csdl.py --nang-cap
@@ -86,4 +86,18 @@ Trong ca thử, fixture `may` dùng token viết tắt (`nv002`, `may-kho@TB07#n
 
 ## Thay đổi schema
 
-`sql/bo-sung.sql` chứa thay đổi S1–S7 của tài liệu thiết kế (mục 7), chạy sau `db/schema.sql`. Phần S1 đổi 8 chỗ lấy giờ thật trong view, trigger sang `v_bay_gio` do `app/chung/bo_sung_csdl.py` làm, cùng với S8 (cột mới và CHECK nới thêm). Khi nhóm duyệt, chuyển các thay đổi này vào `db/schema.sql` trên nhánh `database`.
+`db/schema.sql` là thiết kế CSDL gốc, dùng chung với các bộ ca thử kiểm toán. Những thay đổi backend cần thêm nằm ở `sql/bo-sung.sql` (S1–S7) và `app/chung/bo_sung_csdl.py` (S8, S9, cùng phần đổi giờ của S1), theo tài liệu thiết kế mục 7. `tao_csdl.py` áp ngay sau `db/schema.sql`:
+
+| # | Thay đổi |
+| --- | --- |
+| S1 | Đồng hồ giả lập `v_bay_gio`; `app/chung/bo_sung_csdl.py` đổi 8 chỗ lấy giờ thật trong view, trigger sang view này |
+| S2 | Bảng `lan_chay_viec` để việc tự động không chạy hai lần trong một kỳ |
+| S3 | Cho xóa bản ghi nháp |
+| S4 | Kết quả nhận hàng của bếp, bar (báo thiếu hoặc hỏng) |
+| S5 | Thủ kho tự xác nhận phiếu trả nhà cung cấp |
+| S6 | Ghi chú của quản lý ca trên báo cáo ngày |
+| S7 | Trigger không cho mở lại order đã đóng, không dùng lại yêu cầu decor đã hủy |
+| S8 | Cột mới, CHECK nới thêm và trigger đổi để sửa các lỗi kiểm thử |
+| S9 | Mã OTP mục đích `Tra cứu đặt bàn` |
+
+Giữ tách khỏi `db/schema.sql` để bản thiết kế gốc và kết quả kiểm toán CSDL không đổi; CSDL backend dùng luôn là gốc cộng bổ sung.

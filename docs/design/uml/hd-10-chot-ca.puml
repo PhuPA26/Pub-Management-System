@@ -1,0 +1,39 @@
+@startuml hd-10-chot-ca
+!include _kieu.iuml
+title UC-10 Chốt ca thu ngân (F1.5.9, mục 7.14 thiết kế CSDL)
+' lan-bat-dau
+|Thu ngân thanh toán|
+|Quản lý ca|
+|Hệ thống|
+' lan-ket-thuc
+|Thu ngân thanh toán|
+|Thu ngân thanh toán|
+start
+:Mở phiếu chốt ca, nhập tiền đầu ca;
+|Hệ thống|
+:Tổng hợp theo phương thức: thu hóa đơn,
+hoàn tiền đã duyệt, thu cọc, hoàn cọc đã chi;
+repeat
+  |Thu ngân thanh toán|
+  :Đếm két, nhập số thực tế từng phương thức;
+  |Hệ thống|
+  :Tính chênh lệch tiền mặt;
+  if (Có chênh lệch?) then (có)
+    |Thu ngân thanh toán|
+    :Ghi lý do chênh lệch;
+    |Hệ thống|
+    if (Lệch trên 50.000 đồng?) then (có)
+      :Báo chủ quán;
+    endif
+  endif
+  :Gửi phiếu cho quản lý ca;
+  |Quản lý ca|
+  :Kiểm tiền bàn giao;
+repeat while (Nhận bàn giao?) is (trả lại để sửa) not (nhận)
+|Hệ thống|
+:Phiếu Đã nhận; khóa ghi thêm
+hoàn tiền mặt vào ca này;
+:Đánh dấu xong việc Chốt ca
+trong danh sách đóng quán;
+stop
+@enduml

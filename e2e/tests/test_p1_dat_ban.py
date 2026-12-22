@@ -174,6 +174,16 @@ class DatOnline(Man):
         return self
 
 
+def _tra_cuu(p, sdt: str | None = None):
+    """Tra cứu bằng số điện thoại và mã gửi về số đó (QT-KQ-07, NFR-10); đặt xong thì số đã điền sẵn."""
+    if sdt:
+        p.get_by_label("Số điện thoại đã đặt").fill(sdt)
+    p.get_by_role("button", name="Gửi mã", exact=True).click()
+    ma = re.search(r"Mã của bạn: (\d{6})", p.locator("aside").get_by_text("Mã của bạn").inner_text())[1]
+    p.get_by_label("Mã xác nhận tra cứu").fill(ma)
+    p.get_by_role("button", name="Xem đặt bàn").click()
+
+
 def test_khach_dat_online_thu_ngan_xac_nhan_khach_thay(phien, nv):
     kh, tn = phien(None), phien(THU_NGAN_BAN)
     w = DatOnline(kh).mo().khai()
@@ -188,7 +198,7 @@ def test_khach_dat_online_thu_ngan_xac_nhan_khach_thay(phien, nv):
     m.o_ban("S05").click()
     m.nut("Xác nhận và giữ bàn").click()
     m.bao("Đã xác nhận, giữ S05")
-    kh.get_by_role("button", name="Tra cứu").click()
+    _tra_cuu(kh)
     expect(kh.locator("aside .li")).to_contain_text("Chờ đến")
     expect(kh.locator("aside .li")).to_contain_text("S05")
 
@@ -202,7 +212,7 @@ def test_tu_choi_yeu_cau_online_khach_thay_ly_do(phien, nv):
     m.nut("Từ chối yêu cầu").click()
     m.xac_nhan("Từ chối", "Tối 15/11 quán kín bàn")
     m.bao("Đã từ chối yêu cầu")
-    kh.get_by_role("button", name="Tra cứu").click()
+    _tra_cuu(kh)
     expect(kh.locator("aside .li")).to_contain_text("Tối 15/11 quán kín bàn")
 
 
@@ -264,8 +274,10 @@ def test_khach_huy_dat_bang_ma_xac_nhan(phien, nv):
     kh = phien(None)
     DatOnline(kh).mo().khai().nut_gui.click()
     expect(kh.get_by_role("heading", name="Đã gửi yêu cầu đặt bàn")).to_be_visible()
+    _tra_cuu(kh)
     kh.get_by_role("button", name="Hủy đặt bàn").click()
-    ma = re.search(r"Mã của bạn: (\d{6})", kh.locator("aside").get_by_text("Mã của bạn").inner_text())[1]
+    expect(kh.locator("aside").get_by_text("Mã của bạn")).to_have_count(2)                 # mã tra cứu và mã hủy riêng
+    ma = re.search(r"Mã của bạn: (\d{6})", kh.locator("aside").get_by_text("Mã của bạn").last.inner_text())[1]
     sai = f"{(int(ma) + 1) % 1_000_000:06d}"
     kh.get_by_label("Mã xác nhận hủy").fill(sai)
     kh.get_by_role("button", name="Xác nhận hủy").click()
@@ -278,8 +290,7 @@ def test_khach_huy_dat_bang_ma_xac_nhan(phien, nv):
 
 def test_tra_cuu_sdt_khong_co_dat_ban(phien):
     w = DatOnline(phien(None)).mo()
-    w.page.get_by_label("Số điện thoại đã đặt").fill("0966123123")
-    w.page.get_by_role("button", name="Tra cứu").click()
+    _tra_cuu(w.page, "0966123123")
     expect(w.page.get_by_text("Không có đặt bàn nào.")).to_be_visible()
 
 

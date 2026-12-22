@@ -1,0 +1,37 @@
+@startuml uc-04-nhan-vien-bao-cao
+!include _kieu.iuml
+title Use case chi tiết TV2 (2/3) – Nhân viên và báo cáo
+left to right direction
+
+actor "Nhân viên" as NV
+actor "Quản lý ca" as QLC
+
+rectangle "Quản lý nhân viên và báo cáo" {
+  usecase "UC-11 Phân ca\nvà chấm công" as UC11
+  usecase "UC-12 Lập báo cáo doanh thu,\nmón bán chạy, tồn kho" as UC12
+  usecase "Đăng ký ca\nmong muốn" as DKCA
+  usecase "Lập lịch ca tuần" as LICH
+  usecase "Duyệt, công bố\nlịch ca" as DUYETLICH
+  usecase "Chấm công\nvào, ra" as CC
+  usecase "Đổi ca" as DOICA
+  usecase "Bổ sung chấm công,\nxác nhận làm thêm" as BS
+  usecase "Chốt báo cáo ngày" as CHOTBC
+}
+
+actor "Chủ quán" as CQ
+
+NV --> UC11
+QLC --> UC11
+QLC --> UC12
+
+UC11 ..> LICH : <<include>>
+UC11 ..> CC : <<include>>
+UC11 <.. DKCA : <<extend>>
+UC11 <.. DOICA : <<extend>>
+UC11 <.. BS : <<extend>>
+LICH ..> DUYETLICH : <<include>>
+UC12 ..> CHOTBC : <<include>>
+
+DUYETLICH <-- CQ
+UC12 <-- CQ
+@enduml
