@@ -21,7 +21,7 @@ export default function ScreenF1_7_4() {
   return (
     <Trang tieuDe="Kiểm soát thất thoát" tb={tb} ctx="Mọi khoản giảm, hủy, hoàn và chênh lệch trong kỳ, theo người thực hiện và người duyệt" acts={<Nut icon="file-spreadsheet" disabled={busy || !ky.q} onClick={() => lam(() => http.taiFile("/bao-cao/that-thoat", { ...th, dinhDang: "xlsx" }))}>Xuất Excel</Nut>}
       toolbar={<>{ky.o}{nguoi.data && <><Chon aria-label="Người duyệt" style={{ width: 200 }} gt={duyet} trong="Người duyệt: tất cả" onDoi={setDuyet} ds={ds2(nguoi.data.theoNguoiDuyet)} /><Chon aria-label="Người thực hiện" style={{ width: 220 }} gt={lamNv} trong="Người thực hiện: tất cả" onDoi={setLamNv} ds={ds2(nguoi.data.theoNguoiThucHien)} /></>}</>}>
-      <Tai q={q}>{(d) => {
+      <Tai q={q} nhac={ky.nhac}>{(d) => {
         const max = Math.max(1, ...d.theoNguoiDuyet.map((x) => x.soLan));
         return (
           <div className="split-r" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1.2fr)" }}>

@@ -48,7 +48,8 @@ export default function ScreenF1_8_4() {
 }
 
 function Form({ d, tu, homNay, toi, onXong }) {
-  const khuTu = d.khuVuc.find((k) => k.ten === tu.khu);
+  /* Trang chủ ghi tên khu rút gọn ("Sân"), danh mục ghi tên đầy đủ ("Sân trước") */
+  const khuTu = tu.khu && (d.khuVuc.find((k) => k.ten === tu.khu) || d.khuVuc.find((k) => k.ten.startsWith(tu.khu + " ")));
   const [f, dat, het] = useForm({ vip: tu.khu === "Phòng VIP", khu: khuTu ? khuTu.id : null, goi: null, ngay: tu.ngay && tu.ngay >= homNay ? tu.ngay : congNgay(homNay, 1), gio: tu.gio || "19:00", so: tu.soKhach || 4, ten: toi ? toi.hoTen : "", sdt: toi ? toi.sdt : "", ghi: "", trangTri: "" });
   const { lam, busy, tb } = useLam();
   /* Đặt cho hôm nay phải trước ít nhất 1 giờ (QT-KQ-07): giờ đã qua không hiện để chọn */

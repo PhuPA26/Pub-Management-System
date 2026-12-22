@@ -28,6 +28,7 @@ export default function ScreenF1_0_1() {
   const [err, setErr] = useState("");
   const [forgot, setForgot] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [nho, setNho] = useState(true);
   const stations = keysOf("station");
   const [st, setSt] = useState(stations[0]);
   const [tbi, setTbi] = useState(authApi.maThietBi(stations[0]));
@@ -61,7 +62,7 @@ export default function ScreenF1_0_1() {
     if (!u.trim() || !p) return setErr(!u.trim() ? "Nhập tên đăng nhập." : "Nhập mật khẩu.");
     setBusy(true);
     try {
-      go(await authApi.dangNhap(u, p));
+      go(await authApi.dangNhap(u, p, nho));
     } catch (ex) {
       setErr(ex.message || "Sai tên đăng nhập hoặc mật khẩu.");
     } finally {
@@ -78,7 +79,7 @@ export default function ScreenF1_0_1() {
     if (!crew) {
       if (!sp || !tbi.trim()) return setErr(!sp ? "Nhập mật khẩu của máy." : "Nhập mã thiết bị.");
       return chay(async () => {
-        const ds = await authApi.moMay(st, tbi.trim(), sp);
+        const ds = await authApi.moMay(st, tbi.trim(), sp, nho);
         if (!ds.length) return go(st);
         setCrew(ds);
         setSd((ds.find((c) => c.dangTruc) || ds[0]).tenDangNhap);
@@ -91,8 +92,8 @@ export default function ScreenF1_0_1() {
     });
   };
   const vaoNhanh = (k) => chay(async () => {
-    if (ROLES[k].kind === "personal") return go(await authApi.dangNhap(tenDangNhapCua(k), MK_THU));
-    const ds = await authApi.moMay(k, MA_THIET_BI_MAU[k], MK_THU);
+    if (ROLES[k].kind === "personal") return go(await authApi.dangNhap(tenDangNhapCua(k), MK_THU, nho));
+    const ds = await authApi.moMay(k, MA_THIET_BI_MAU[k], MK_THU, nho);
     if (ds.length) {
       const nguoi = USE_MOCK ? ROLES[k].who.name : TAI_KHOAN_MAU[k].truc;
       await authApi.nhanMay(k, ds.find((c) => c.tenDangNhap === nguoi) || ds[0], PIN_THU);
@@ -152,7 +153,7 @@ export default function ScreenF1_0_1() {
                 </div>
                 {err && <div className="errmsg"><Icon name="alert-circle" /><span>{err}</span></div>}
                 <div className="row between sm">
-                  <label className="row sm" style={{ gap: "6px" }}><input type="checkbox" defaultChecked /> Ghi nhớ đăng nhập</label>
+                  <label className="row sm" style={{ gap: "6px" }}><input type="checkbox" checked={nho} onChange={(e) => setNho(e.target.checked)} /> Ghi nhớ đăng nhập</label>
                   <a href="#" onClick={(e) => { e.preventDefault(); setForgot(true); }}>Quên mật khẩu?</a>
                 </div>
                 <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>Đăng nhập</button>
@@ -209,7 +210,7 @@ export default function ScreenF1_0_1() {
                 ) : ROLES[st].crew ? null : (
                   <p className="hint">Máy này không có người trực: mỗi nhân viên chấm công bằng tài khoản cá nhân của mình.</p>
                 )}
-                <div className="row sm"><label className="row" style={{ gap: "6px" }}><input type="checkbox" defaultChecked /> Giữ đăng nhập trên máy này</label></div>
+                <div className="row sm"><label className="row" style={{ gap: "6px" }}><input type="checkbox" checked={nho} disabled={!!crew} onChange={(e) => setNho(e.target.checked)} /> Giữ đăng nhập trên máy này</label></div>
                 {err && <div className="errmsg"><Icon name="alert-circle" /><span>{err}</span></div>}
                 <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={busy}>{crew ? "Nhận máy" : ROLES[st].crew ? "Tiếp tục" : "Mở máy"}</button>
               </form>

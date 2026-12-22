@@ -1363,11 +1363,11 @@ Ca thử bắt buộc: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, c�
 | `GET /kho/kiem-ke` | `MAY_KHO`, `MAY_BAR`, `QUAN_LY_CA`, `CHU_QUAN` | Danh sách biên bản; tham số `ngayKd?`, `loai?` |
 | `GET /kho/kiem-ke/{id}` | như trên | Chi tiết; tham số `loc?` = `tat-ca` \| `co-chenh-lech` \| `cho-toi-duyet` \| `cho-chu-quan` \| `da-duyet` |
 | `POST /kho/kiem-ke` | `MAY_KHO`, `MAY_BAR`, `QUAN_LY_CA`, `DONG_QUAN:Kiểm kê` | Lập biên bản |
-| `GET /kho/kiem-ke/{id}/can-dem` | như trên | Mặt hàng và lô cần đếm của biên bản đang làm dở, kèm tồn sổ lúc gọi; biên bản `Giữa ca` trả mọi mặt hàng |
+| `GET /kho/kiem-ke/{id}/can-dem` | như trên | Mặt hàng và lô cần đếm của biên bản đang làm dở, kèm tồn sổ (`tonSoSach`) và lượng đã ra món chưa thanh toán (`luongDaRaMon`) lúc gọi, để màn tính lệch như máy chủ; biên bản `Giữa ca` trả mọi mặt hàng |
 | `PUT /kho/kiem-ke/{id}/dong` | như trên | Nhập số đếm ("Lưu biên bản") |
 | `POST /kho/kiem-ke/dong/{dongId}/duyet` | `QUAN_LY_CA`, `CHU_QUAN` | Duyệt dòng chênh lệch |
 | `POST /kho/kiem-ke/dong/{dongId}/tu-choi` | `QUAN_LY_CA`, `CHU_QUAN` | Từ chối, trả về đếm lại |
-| `POST /kho/kiem-ke/{id}/ra-soat` | `QUAN_LY_CA`, `CHU_QUAN` | Ghi người rà soát khi mọi dòng đã xử lý |
+| `POST /kho/kiem-ke/{id}/ra-soat` | `MAY_KHO`, `QUAN_LY_CA`, `CHU_QUAN` | Ghi người rà soát khi mọi dòng đã xử lý |
 
 **`POST /kho/kiem-ke`**
 
@@ -2211,7 +2211,7 @@ Module `app/ban/`. Trạng thái bàn trả đúng nhãn CSDL (`Trống`, `Đã 
 
 | Form | Đường dẫn | Quyền | Xử lý chính |
 | --- | --- | --- | --- |
-| F1.1.1 Sơ đồ bàn, xếp bàn | `GET /khu-vuc`, `GET /ban?khuVuc=&soKhach=&trangThai=`, `GET /ban/{ma}`, `POST /ban/{ma}/xep` `{ soKhach, nhanDatTruoc, datBanId?, ghep: [mã] }` | Đã đăng nhập; xếp: `THU_NGAN_BAN` (bàn thường), `QUAN_LY_CA` (VIP) | 7.1. Bàn `Đã đặt` chỉ xếp cho đúng khách (`nhanDatTruoc`). Bàn Trống có đặt trước trong `PHUT_CANH_BAO_DAT_TRUOC` phút: vẫn xếp, trả `datCanChuyen` và `canhBao`. Ghép bàn liền kề Trống (`order_ban_ghep`). Bàn đã ngừng dùng (F1.0.3) không nhận khách ở mọi đường: xếp, ghép, bàn đích của chuyển và tách, đặt trước: 409 `F1.0.3`. Báo phục vụ có `phan_ca.khu_vuc_id` của bàn |
+| F1.1.1 Sơ đồ bàn, xếp bàn | `GET /khu-vuc`, `GET /ban?khuVuc=&soKhach=&trangThai=`, `GET /ban/{ma}`, `POST /ban/{ma}/xep` `{ soKhach, nhanDatTruoc, datBanId?, ghep: [mã] }`, `POST /ban/yeu-cau-vip` `{ soKhach, ban? }` | Đã đăng nhập; xếp: `THU_NGAN_BAN` (bàn thường), `QUAN_LY_CA` (VIP); chuyển yêu cầu VIP: `THU_NGAN_BAN` | 7.1. Bàn `Đã đặt` chỉ xếp cho đúng khách (`nhanDatTruoc`). Bàn Trống có đặt trước trong `PHUT_CANH_BAO_DAT_TRUOC` phút: vẫn xếp, trả `datCanChuyen` và `canhBao`. Ghép bàn liền kề Trống (`order_ban_ghep`). Bàn đã ngừng dùng (F1.0.3) không nhận khách ở mọi đường: xếp, ghép, bàn đích của chuyển và tách, đặt trước: 409 `F1.0.3`. Báo phục vụ có `phan_ca.khu_vuc_id` của bàn. Yêu cầu VIP (QT-BG-01): chỉ gửi thông báo cho quản lý ca đang trong ca, không xếp phòng; trả `quanLyCa: [tên]`; không có quản lý ca nào trong ca thì 409 |
 | F1.1.2 Đặt bàn, danh sách chờ | `GET /dat-ban?ngay=&tuNgay=&trangThai=&loaiBan=&loai=`, `GET /dat-ban/{id}`, `POST /dat-ban`, `PATCH /dat-ban/{id}`, `POST /dat-ban/{id}/xac-nhan` `{ banId, decor? }`, `.../tu-choi`, `.../huy` `{ lyDo, benHuy }`, `.../khong-den` | `THU_NGAN_BAN`; VIP: `QUAN_LY_CA` | Số `DB-`. Khung chặn trùng [giờ hẹn, giờ hẹn + `GIO_KHUNG_DAT_TRUNG`) (trigger). Danh sách chờ: không có bàn, `loai_ban_yeu_cau = Thường`. Yêu cầu online (F1.8.4) xác nhận ở đây; VIP có gói decor thì lập luôn yêu cầu decor |
 | F1.1.3 Chuyển, gộp bàn | `POST /ban/{ma}/chuyen` `{ banDich }`, `POST /ban/{ma}/gop` `{ banDich }` | Quyền xếp loại bàn đích; giữa thường và VIP: quản lý ca | 7.5. Hủy hóa đơn tạm. Chuyển: bỏ ghép, đổi `ban_id`. Gộp: dòng order sang order đích, order nguồn đóng `Gộp bàn`, đề nghị giảm giá đang chờ của nguồn hủy. Order nguồn đã thanh toán một phần thì không gộp |
 | F1.1.4 Tách bàn | `POST /ban/{ma}/tach` `{ banDich, soKhach, dong: [{ dongOrderId, soLuong }] }` | Quyền xếp loại bàn đích | Order mới `tach_tu_order_id`. Dòng chuyển một phần: dòng mới cùng món, giá, giờ gọi, trạng thái; `dong_order_tach`; chia `giu_ton`. Order cũ phải còn món |

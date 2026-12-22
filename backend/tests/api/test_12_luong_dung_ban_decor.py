@@ -40,6 +40,22 @@ def test_xep_ban_so_khach_tu_1_toi_so_cho(may, ban, sk, token):
     assert mot_gt(may, "SELECT trang_thai FROM ban WHERE ma = ?", (ban,)) == "Đang phục vụ"
 
 
+@pytest.mark.parametrize("than,co", [({"soKhach": 8}, "8 khách đang ở quầy"), ({"soKhach": 10, "ban": "P02"}, "muốn phòng P02")],
+                         ids=["phong-nao-cung-duoc", "chon-p02"])
+def test_chuyen_yeu_cau_vip_cho_quan_ly_ca(may, than, co):
+    """QT-BG-01: yêu cầu phòng VIP từ quầy tới quản lý ca đang trong ca, không tới quản lý ca khác."""
+    assert ok(may.post(TN_BAN, "/ban/yeu-cau-vip", than))["quanLyCa"] == ["Đỗ Minh Tuấn"]
+    tb = may.sql("SELECT * FROM thong_bao WHERE loai = 'Yêu cầu phòng VIP'")
+    assert [t["nhan_vien_id"] for t in tb] == [2] and co in tb[0]["noi_dung"]
+    assert mot_gt(may, "SELECT trang_thai FROM ban WHERE ma = 'P02'") == "Trống"          # chỉ báo, không xếp
+
+
+def test_chuyen_yeu_cau_vip_sai(may):
+    truoc = chup(may, "thong_bao")
+    loi(may.post(TN_BAN, "/ban/yeu-cau-vip", {"soKhach": 4, "ban": "B05"}), 422)     # bàn thường
+    loi(may.post(TN_BAN, "/ban/yeu-cau-vip", {"soKhach": 4, "ban": "P99"}), 404)
+    khong_doi(may, truoc)
+
 def test_yeu_cau_thanh_toan_va_don_ban(may):
     """17/18: bàn → Chờ thanh toán, báo thu ngân; gọi lần hai hoặc trên bàn trống bị chặn."""
     loi(may.post(NAM, "/ban/B05/yeu-cau-thanh-toan"), 409)                           # bàn trống

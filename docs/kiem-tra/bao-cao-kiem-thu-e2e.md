@@ -1,8 +1,22 @@
 # Báo cáo kiểm thử E2E
 
-**Kết luận: không còn lỗi mức Cao** (E-01, E-02, L-01, L-05 đã sửa). Còn 6 lỗi Trung bình và 7 lỗi Thấp chưa sửa; chưa chạy hồi quy cả bộ sau khi sửa E-01, E-02. Các luồng chính chạy trọn vẹn trên giao diện: xếp bàn, gọi món, bếp làm, thanh toán, chốt ca, đặt phòng VIP, nhập kho, tích điểm. Số liệu ngày 14/11/2026 khớp biểu mẫu khảo sát (48.650.000 đồng, 186 chai bia Hà Nội, tồn 172).
+**Kết luận: mọi lỗi tìm thấy (E-01 đến E-16, L-01, L-05, L-16) đã sửa.** Hồi quy cả bộ không thấy lỗi mới của ứng dụng. Các luồng chính chạy trọn vẹn trên giao diện: xếp bàn, gọi món, bếp làm, thanh toán, chốt ca, đặt phòng VIP, nhập kho, tích điểm. Số liệu ngày 14/11/2026 khớp biểu mẫu khảo sát (48.650.000 đồng, 186 chai bia Hà Nội, tồn 172).
 
-### Hồi quy ngày 23/12/2026
+### Sửa E-04 đến E-16 và hồi quy cả bộ, ngày 23/12/2026
+
+| Mức | Số ca | Đạt | Fail |
+|---|---|---|---|
+| P0 | 274 | 274 | 0 |
+| P1 | 225 | 225 | 0 |
+| P2 | 111 | 110 | 1 |
+| P3 | 68 | 68 | 0 |
+| **Tổng** | **678** | **677** | **1** |
+
+- **Ca fail là lỗi của ca thử, không phải của ứng dụng:** `test_dinh_muc_moi_hieu_luc_tu_ngay_kinh_doanh_sau` tìm dòng chữ chỉ còn trên màn tới lúc danh sách tải lại. Đã đổi sang kiểm dòng "Bản 2, từ 15/11 06:00" trong lịch sử bản đã duyệt. Chạy lặp 20 lần đều đạt, cả file 17 ca đạt. Sau lần sửa ca thử này không chạy lại cả bộ, mã ứng dụng không đổi.
+- **Bộ test API:** 2.514 ca đều đạt.
+- **Thêm 6 ca E2E:** ghi nhớ đăng nhập (3), chuyển yêu cầu VIP (2), món ra bàn trong lúc đang đếm kho (1).
+
+### Hồi quy trước khi sửa giao diện, ngày 23/12/2026
 
 | Mức | Số ca | Đạt | Fail |
 |---|---|---|---|
@@ -91,7 +105,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 - **Nguyên nhân:** [dich_vu_dang_nhap.py:87](../../backend/app/quan_tri/dich_vu_dang_nhap.py): câu truy vấn không lọc theo việc được giao.
 - **Test:** `test_danh_sach_dong_quan_chi_nhan_may_dung_viec_duoc_giao`
 
-### E-04. Người đếm kho bị bắt ghi lý do lệch dù không lệch
+### E-04 (đã sửa). Người đếm kho bị bắt ghi lý do lệch dù không lệch
 
 - **Quy tắc:** QT-KH-04: số thực tế so với tồn sổ sách *trừ* hàng đã ra bàn mà chưa thanh toán.
 - **Tái hiện (22:45 ngày 15/11):** tồn sổ bia Hà Nội 87, có 24 chai đã phục vụ ở bàn chưa trả tiền. Ở F1.4.10 nhập số đếm 63.
@@ -99,26 +113,29 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 - **Thực tế:** màn đòi lý do và khóa nút "Lưu biên bản". Máy chủ thì tính đúng là không lệch.
 - **Nguyên nhân:** [F1-4-10.jsx:80](../../frontend/src/screens/F1-4-10.jsx) so thẳng với tồn sổ sách.
 - **Gợi ý sửa:** API `can-dem` trả thêm lượng đã ra món, hoặc để máy chủ quyết định dòng nào cần lý do.
+- **Đã sửa:** API `can-dem` trả thêm `luongDaRaMon`, màn trừ phần này trước khi tính lệch. Màn tự lấy lại số mỗi 20 giây và ngay khi máy chủ từ chối lưu.
 - **Test:** `test_man_dem_khong_doi_ly_do_khi_lech_do_hang_da_ra_ban`
 
-### E-05. Nút "Chuyển yêu cầu VIP" không làm gì
+### E-05 (đã sửa). Nút "Chuyển yêu cầu VIP" không làm gì
 
 - **Quy tắc:** QT-BG-01: thu ngân xếp phòng VIP thì yêu cầu được chuyển cho quản lý ca.
 - **Tái hiện:** máy thu ngân, F1.1.1, bấm "Chuyển yêu cầu VIP".
 - **Mong đợi:** quản lý ca nhận được yêu cầu, thu ngân thấy xác nhận.
 - **Thực tế:** không có gì xảy ra. Nút không gắn hành động; tên quản lý ca "Đỗ Minh Tuấn" viết cứng trong mã nên sai ở ca khác.
 - **Nguyên nhân:** [F1-1-1.jsx:172](../../frontend/src/screens/F1-1-1.jsx) và dòng 174.
+- **Đã sửa:** thêm `POST /ban/yeu-cau-vip`, gửi thông báo cho quản lý ca đang trong ca kèm số khách và phòng đang chọn; thu ngân thấy tên người nhận. Chỉ thu ngân phụ trách bàn có nút. Không có quản lý ca trong ca thì báo lỗi.
 - **Test:** `test_chuyen_yeu_cau_vip_cho_quan_ly_ca`
 
-### E-06. Bấm "Thêm phụ kiện" sớm làm sập màn F1.1.10
+### E-06 (đã sửa). Bấm "Thêm phụ kiện" sớm làm sập màn F1.1.10
 
 - **Tái hiện:** mở F1.1.10 khi mạng chậm, bấm "Thêm phụ kiện" trước khi danh sách tải xong.
 - **Mong đợi:** nút bị khóa hoặc hộp nhập mở ra và chờ dữ liệu.
 - **Thực tế:** cả màn thay bằng "Màn này gặp lỗi".
 - **Nguyên nhân:** [F1-1-10.jsx:27](../../frontend/src/screens/F1-1-10.jsx) đọc `q.data.vatTu` khi `q.data` còn rỗng.
+- **Đã sửa:** hộp nhập chờ dữ liệu về rồi mới mở.
 - **Test:** `test_bam_them_phu_kien_khi_du_lieu_chua_tai_xong`
 
-### E-07. Quá hạn cọc mà màn vẫn ghi còn hạn và mở nút thu
+### E-07 (đã sửa). Quá hạn cọc mà màn vẫn ghi còn hạn và mở nút thu
 
 - **Quy tắc:** QT-BG-11: quá hạn cọc thì không thu.
 - **Tái hiện (15/11):** đặt phòng P01 lúc 21:30, gói Cơ bản, hạn cọc 20:00. Lúc 20:05 mở F1.5.7 trong khi API giờ hệ thống trả lời chậm hơn API danh sách chờ cọc.
@@ -126,37 +143,45 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 - **Thực tế:** "còn 0 giờ 0 phút", nút mở. Đồng hồ về rồi màn vẫn không tính lại, phải đợi lượt làm mới sau (20 giây). Máy chủ có kiểm hạn nên cọc không bị thu nhầm. Lỗi lúc có lúc không, tùy hai lượt tải về theo thứ tự nào.
 - **Nguyên nhân:** [dongHo.js](../../frontend/src/shell/dongHo.js): `phutTu` trả 0 khi chưa có giờ máy chủ, và có giờ rồi thì các màn không vẽ lại. Mọi màn dùng `phutTu` đều có thể hiện sai số phút trong 20 giây đầu.
 - **Gợi ý sửa:** trả `null` khi chưa có giờ, và để màn vẽ lại khi đồng hồ về.
+- **Đã sửa:** chưa có giờ máy chủ thì `phutTu`, `phutToi` trả `null`, nút thu bị khóa và màn không ghi số phút; có giờ thì màn vẽ lại ngay. Đã sửa ở cả 6 màn dùng hàm này. Lần đầu không lấy được giờ thì 5 giây sau hỏi lại.
 - **Test:** `test_qua_han_coc_ma_dong_ho_ve_cham_van_khong_cho_thu`
 
-### E-08. Duyệt dòng đếm lại đã hết lệch thì báo lỗi lập trình
+### E-08 (đã sửa). Duyệt dòng đếm lại đã hết lệch thì báo lỗi lập trình
 
 - **Tái hiện (22:45 ngày 15/11):** pha chế đếm sai bia, quản lý ca bấm "Đếm lại", pha chế đếm lại đúng 87 bằng tồn sổ. Quản lý ca bấm "Duyệt".
 - **Mong đợi:** "Đã duyệt".
 - **Thực tế:** thông báo đỏ "Cannot read properties of null (reading 'soPhieu')", dù máy chủ đã ghi duyệt. Người dùng tưởng chưa duyệt được.
 - **Ảnh:** [thông báo lỗi khi duyệt](anh-e2e/e-08-duyet-dong-dem-lai.png).
 - **Nguyên nhân:** [F1-4-10.jsx:56](../../frontend/src/screens/F1-4-10.jsx) đọc `r.phieuDieuChinh.soPhieu`; dòng không lệch thì không có phiếu điều chỉnh.
+- **Đã sửa:** không có phiếu điều chỉnh thì báo "Đã duyệt, đếm lại không lệch nên không điều chỉnh tồn".
 - **Test:** `test_tu_choi_dem_lai`
 
-### E-09. Khu "Sân" khách chọn ở trang chủ bị mất khi sang màn đặt bàn
+### E-09 (đã sửa). Khu "Sân" khách chọn ở trang chủ bị mất khi sang màn đặt bàn
 
 - **Tái hiện:** ở trang chủ giữ nguyên khu "Sân" (lựa chọn mặc định của biểu mẫu đặt nhanh), bấm "Tiếp tục".
 - **Mong đợi:** F1.8.4 chọn sẵn khu "Sân trước".
 - **Thực tế:** chọn sẵn "Quán xếp giúp". Khách không để ý thì yêu cầu gửi đi không có khu mong muốn. Chọn "Tầng 1" thì đúng.
 - **Nguyên nhân:** [TrangChu.jsx:19](../../frontend/src/pages/TrangChu.jsx) gửi "Sân", còn [F1-8-4.jsx:51](../../frontend/src/screens/F1-8-4.jsx) so khớp với tên khu "Sân trước".
+- **Đã sửa:** F1.8.4 khớp cả tên khu rút gọn với tên đầy đủ.
 - **Test:** `test_khu_chon_o_trang_chu_duoc_chon_san_o_man_dat_ban[san-mac-dinh]`
 
 ## 3. Lỗi mức Thấp
 
 | Mã | Lỗi và bước tái hiện | Mong đợi | Thực tế | Nguyên nhân, gợi ý sửa |
 |---|---|---|---|---|
-| E-10 | F1.2.2: món lẩu còn 10 phần, gọi 11. Tương tự ở QR (F1.8.5) | Báo "còn 10 phần" | Báo "còn 9 phần"; giỏ QR tự hạ xuống 9 nên khách mất 1 phần | [dich_vu.py:133](../../backend/app/goi_mon/dich_vu.py): chia lấy nguyên số thực (4,0 // 0,4 = 9). Làm tròn kết quả chia trước khi lấy phần nguyên |
-| E-11 | F1.5.1: bill 200.000, đề nghị giảm 40.001 đ | Vượt 20%, chờ chủ quán duyệt (QT-HD-02) | Chờ quản lý ca duyệt | [dich_vu.py:229](../../backend/app/hoa_don/dich_vu.py) làm tròn tỷ lệ còn 2 chữ số rồi mới so. So bằng tiền: `so_tien * 100 > tam_tinh * 20` |
-| E-12 | F1.1.1: bấm đúp "Xếp khách, mở order" | Xếp một lần, báo thành công | Xếp đúng một lần nhưng hiện báo lỗi đỏ | `xep` ở [F1-1-1.jsx:77](../../frontend/src/screens/F1-1-1.jsx): khóa nút ngay khi bấm |
-| E-13 | Bỏ tích "Ghi nhớ đăng nhập", đăng nhập, đóng rồi mở lại trình duyệt | Phải đăng nhập lại | Vẫn đang đăng nhập | [F1-0-1.jsx:155](../../frontend/src/screens/F1-0-1.jsx): ô tích không nối với gì. Làm cho có tác dụng hoặc bỏ ô |
-| E-14 | F1.4.10 trên máy quầy bar, biên bản không còn dòng chờ duyệt | Không có nút "Rà soát xong" (thiết kế backend: chỉ quản lý ca, chủ quán) | Có nút, bấm thì báo không đủ quyền | [F1-4-10.jsx:49](../../frontend/src/screens/F1-4-10.jsx) không xét vai. [router_kiem_ke.py:19](../../backend/app/kho/router_kiem_ke.py) còn cho cả máy kho rà soát, khác thiết kế |
-| E-15 | F1.6.3: đổi thu ngân thanh toán sang "Phụ trách bàn" khi ca đã có người phụ trách | Nói rõ ca đã có người phụ trách bàn (QT-BG-01) | Chặn đúng nhưng chỉ báo "Dữ liệu bị trùng với bản ghi đã có" | [loi.py:70](../../backend/app/chung/loi.py) dùng câu chung cho lỗi trùng. Kiểm trước trong hàm điều chuyển |
-| E-16 | F1.7.1 đến F1.7.5: kỳ "Tùy chọn", từ ngày 15/11, đến ngày 14/11 | Báo khoảng ngày sai | Hiện "Đang tải…" mãi ([ảnh](anh-e2e/e-16-khoang-ngay-nguoc.png)) | [ky.jsx:20](../../frontend/src/shell/ky.jsx) trả `null` nhưng không màn nào giải thích |
+| E-10 (đã sửa) | F1.2.2: món lẩu còn 10 phần, gọi 11. Tương tự ở QR (F1.8.5) | Báo "còn 10 phần" | Báo "còn 9 phần"; giỏ QR tự hạ xuống 9 nên khách mất 1 phần | [dich_vu.py:133](../../backend/app/goi_mon/dich_vu.py): chia lấy nguyên số thực (4,0 // 0,4 = 9). Làm tròn kết quả chia trước khi lấy phần nguyên |
+| E-11 (đã sửa) | F1.5.1: bill 200.000, đề nghị giảm 40.001 đ | Vượt 20%, chờ chủ quán duyệt (QT-HD-02) | Chờ quản lý ca duyệt | [dich_vu.py:229](../../backend/app/hoa_don/dich_vu.py) làm tròn tỷ lệ còn 2 chữ số rồi mới so. So bằng tiền: `so_tien * 100 > tam_tinh * 20` |
+| E-12 (đã sửa) | F1.1.1: bấm đúp "Xếp khách, mở order" | Xếp một lần, báo thành công | Xếp đúng một lần nhưng hiện báo lỗi đỏ | `xep` ở [F1-1-1.jsx:77](../../frontend/src/screens/F1-1-1.jsx): khóa nút ngay khi bấm |
+| E-13 (đã sửa) | Bỏ tích "Ghi nhớ đăng nhập", đăng nhập, đóng rồi mở lại trình duyệt | Phải đăng nhập lại | Vẫn đang đăng nhập | [F1-0-1.jsx:155](../../frontend/src/screens/F1-0-1.jsx): ô tích không nối với gì. Làm cho có tác dụng hoặc bỏ ô |
+| E-14 (đã sửa) | F1.4.10 trên máy quầy bar, biên bản không còn dòng chờ duyệt | Không có nút "Rà soát xong" (thiết kế backend: chỉ quản lý ca, chủ quán) | Có nút, bấm thì báo không đủ quyền | [F1-4-10.jsx:49](../../frontend/src/screens/F1-4-10.jsx) không xét vai. [router_kiem_ke.py:19](../../backend/app/kho/router_kiem_ke.py) còn cho cả máy kho rà soát, khác thiết kế |
+| E-15 (đã sửa) | F1.6.3: đổi thu ngân thanh toán sang "Phụ trách bàn" khi ca đã có người phụ trách | Nói rõ ca đã có người phụ trách bàn (QT-BG-01) | Chặn đúng nhưng chỉ báo "Dữ liệu bị trùng với bản ghi đã có" | [loi.py:70](../../backend/app/chung/loi.py) dùng câu chung cho lỗi trùng. Kiểm trước trong hàm điều chuyển |
+| E-16 (đã sửa) | F1.7.1 đến F1.7.5: kỳ "Tùy chọn", từ ngày 15/11, đến ngày 14/11 | Báo khoảng ngày sai | Hiện "Đang tải…" mãi ([ảnh](anh-e2e/e-16-khoang-ngay-nguoc.png)) | [ky.jsx:20](../../frontend/src/shell/ky.jsx) trả `null` nhưng không màn nào giải thích |
 | L-16 (đã có, đã sửa) | F1.5.1: gắn khách bằng `0900 000 001`, `0900.000.001`, `+84900000001` | Tìm ra khách | Báo không tìm thấy | Chuẩn hóa số điện thoại trước khi tra |
+
+**Cách xử lý hai lỗi cần chọn hướng**
+
+- **E-13:** ô tích nay có tác dụng, ở cả tài khoản cá nhân và máy của quán. Bỏ tích thì phiên chỉ nằm trong tab đó: tải lại trang vẫn còn, đóng tab hoặc mở tab khác thì phải đăng nhập lại. Cờ khóa màn đi theo phiên. Trình duyệt đang bật chế độ mở lại các tab cũ có thể khôi phục cả phiên này.
+- **E-14:** nút "Rà soát xong" ẩn ở máy quầy bar. Quyền rà soát của máy kho được giữ, vì khảo sát giao thủ kho rà biên bản sáng hôm sau; thiết kế backend 9.11 đã sửa cho khớp.
 
 ## 4. Ghi nhận thêm
 
@@ -193,4 +218,4 @@ Nhìn thấy khi chạy test, chưa có ca riêng và không tính vào số l�
 .venv\Scripts\python.exe -m pytest -n 8
 ```
 
-Cả bộ mất khoảng 5 phút. Ảnh, trace của ca fail ở `e2e/ket-qua/anh-va-trace/`. Các ca bắt lỗi được để fail có chủ ý; sửa xong lỗi thì ca tương ứng tự chuyển sang đạt.
+Cả bộ mất khoảng 5 phút. Ảnh, trace của ca fail ở `e2e/ket-qua/anh-va-trace/`. Mọi lỗi đã sửa nên ca nào fail là lỗi mới hoặc ca thử chập chờn, cần xem lý do.

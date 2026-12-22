@@ -17,6 +17,7 @@ from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 router = APIRouter(tags=["F1.1 Bàn, đặt bàn, decor"])
 DA_DANG_NHAP = yeu_cau_quyen("DA_DANG_NHAP")
 XEP = yeu_cau_quyen("THU_NGAN_BAN", "QUAN_LY_CA")
+PHU_TRACH_BAN = yeu_cau_quyen("THU_NGAN_BAN")
 QLC = yeu_cau_quyen("QUAN_LY_CA")
 XEM_DAT = yeu_cau_quyen("THU_NGAN_BAN", "THU_NGAN", "QUAN_LY_CA", "CHU_QUAN")
 CHU_QUAN = yeu_cau_quyen("CHU_QUAN")
@@ -37,6 +38,11 @@ class XepBan(MoHinh):
     nhan_dat_truoc: bool = False
     dat_ban_id: int | None = None
     ghep: list[str] = []
+
+
+class YeuCauVip(MoHinh):
+    so_khach: int = Field(gt=0)
+    ban: str | None = None
 
 
 class BanDich(MoHinh):
@@ -76,6 +82,11 @@ def xem_ban(ma: str, conn=Depends(ket_noi), _=Depends(XEM_BAN)):
 @router.post("/ban/{ma}/xep")
 def xep_ban(ma: str, body: XepBan, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
     return dvb.xep_ban(conn, ng, ma, body.so_khach, body.nhan_dat_truoc, body.dat_ban_id, body.ghep)
+
+
+@router.post("/ban/yeu-cau-vip")
+def yeu_cau_vip(body: YeuCauVip, conn=Depends(ket_noi), ng: NguoiGoi = Depends(PHU_TRACH_BAN)):
+    return dvb.yeu_cau_vip(conn, ng, body.so_khach, body.ban)
 
 
 @router.post("/ban/{ma}/chuyen")

@@ -73,8 +73,9 @@ export function Bao({ tb }) {
   );
 }
 
-/* Chờ và báo lỗi của useApi; giữ dữ liệu cũ khi đang tải lại */
-export function Tai({ q, children }) {
+/* Chờ và báo lỗi của useApi; giữ dữ liệu cũ khi đang tải lại. nhac: vì sao chưa tải được (ví dụ chọn sai kỳ), hiện thay cho nội dung */
+export function Tai({ q, nhac, children }) {
+  if (nhac) return <Nhac loai="warning" icon="alert-triangle">{nhac}</Nhac>;
   if (q.error) {
     return (
       <div className="banner b-danger">

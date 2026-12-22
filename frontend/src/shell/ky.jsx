@@ -9,7 +9,8 @@ export function useNgayKd() {
   return q.data ? q.data.ngayKd : null;
 }
 
-/* Kỳ của các báo cáo F1.7. ky.q là tham số gửi máy chủ, null khi chưa đủ ngày; ky.o là phần chọn kỳ đặt ở toolbar */
+/* Kỳ của các báo cáo F1.7. ky.q là tham số gửi máy chủ, null khi chưa đủ ngày;
+   ky.nhac nói vì sao chưa đủ, đưa vào <Tai nhac>; ky.o là phần chọn kỳ đặt ở toolbar */
 export function useKy() {
   const homNay = useNgayKd();
   const [loai, setLoai] = useState("ngay");
@@ -18,6 +19,7 @@ export function useKy() {
   const [den, setDen] = useState("");
   const ngay = neo || homNay;
   const q = loai === "tuy-chon" ? (tu && den && tu <= den ? { ky: loai, tuNgay: tu, denNgay: den } : null) : ngay ? { ky: loai, ngay } : null;
+  const nhac = loai !== "tuy-chon" || q ? null : tu && den ? "Khoảng ngày không hợp lệ: từ ngày đang sau đến ngày. Chọn lại để xem báo cáo." : "Chọn từ ngày và đến ngày để xem báo cáo.";
   const o = (
     <>
       <Chips gt={loai} onDoi={setLoai} ds={[["ngay", "Ngày"], ["tuan", "Tuần"], ["thang", "Tháng"], ["tuy-chon", "Tùy chọn"]]} />
@@ -26,5 +28,5 @@ export function useKy() {
         : <Chu type="date" aria-label="Ngày trong kỳ" style={{ width: 160 }} gt={ngay} onDoi={setNeo} />}
     </>
   );
-  return { q, o, khoa: JSON.stringify(q) };
+  return { q, o, nhac, khoa: JSON.stringify(q) };
 }

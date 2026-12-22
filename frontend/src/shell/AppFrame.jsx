@@ -40,7 +40,7 @@ function resolveAccount(code, meta) {
 
 /* Bấm thông báo thì mở màn xử lý việc đó: lấy màn đầu tiên trong danh sách mà tài khoản được dùng */
 const MAN_CUA_TB = {
-  dat_ban: ["F1.1.2", "F1.1.5"], ban: ["F1.1.1", "F1.2.1"], yeu_cau_decor: ["F1.1.6", "F1.1.5", "F1.5.7"], viec_decor: ["F1.1.8", "F1.1.7"],
+  dat_ban: ["F1.1.2", "F1.1.5"], ban: ["F1.1.1", "F1.2.1"], khu_vuc: ["F1.1.1"], yeu_cau_decor: ["F1.1.6", "F1.1.5", "F1.5.7"], viec_decor: ["F1.1.8", "F1.1.7"],
   huy_mon: ["F1.2.3", "F1.2.1"], dong_order: ["F1.2.5", "F1.2.1"], mon: ["F1.3.5", "F1.3.4", "F1.2.1"], de_nghi_giam_gia: ["F1.5.4", "F1.5.1"],
   phieu_hoan_tien: ["F1.5.6"], phieu_thu_coc: ["F1.5.8"], phieu_hoan_coc: ["F1.5.8"], phieu_chot_ca: ["F1.5.9"], dong_kiem_ke: ["F1.4.10"],
   phieu_de_nghi_nhap: ["F1.4.3"], phieu_nhap: ["F1.4.4"], phieu_xuat: ["F1.4.6", "F1.4.9"], nguyen_lieu: ["F1.4.11"], lich_ca_tuan: ["F1.6.2", "F1.6.8"],

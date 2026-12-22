@@ -538,13 +538,28 @@ def test_tu_choi_dem_lai(phien, nv):
 
 @pytest.mark.parametrize("may", [KIEM_KE], indirect=True, ids=["15-11"])
 def test_pha_che_khong_thay_nut_ra_soat(phien, nv):
-    """Rà soát biên bản là việc của quản lý ca, chủ quán (thiết kế backend 9.11): máy quầy bar không được hiện nút."""
+    """Rà soát là việc của thủ kho, quản lý ca, chủ quán (README §5.5, thiết kế backend 9.11): pha chế chỉ đếm."""
     b = _man(phien(BAR), "F1.4.10")
     _dem(b, BIA_NL, 87)
     b.nut("Lưu biên bản").click()
     b.bao("Đã lưu 1 dòng")
     expect(b.nut("Đếm tiếp, đếm lại")).to_be_visible()
     expect(b.nut("Rà soát xong")).to_have_count(0)
+    k = _man(phien(KHO), "F1.4.10")
+    k.muc("KK-20261115-01").click()
+    k.nut("Rà soát xong").click()
+    k.bao("Đã ghi người rà soát")
+
+
+@pytest.mark.parametrize("may", [KIEM_KE], indirect=True, ids=["15-11"])
+def test_mon_ra_ban_trong_luc_dang_dem_thi_man_xin_ly_do_theo_so_moi(phien, nv):
+    """Bar lấy thêm hàng sau khi mở màn đếm: máy chủ thấy lệch và từ chối lưu, màn phải lấy số mới và mở ô lý do."""
+    m = _man(phien(BAR), "F1.4.10")
+    _dem(m, BIA_NL, 87)
+    expect(m.nut("Lưu biên bản")).to_be_enabled()
+    nv.lam_xong(nv.goi_mon(nv.mo_ban("B05"), {BIA: 24})[BIA], BAR)
+    m.nut("Lưu biên bản").click()
+    expect(m.page.get_by_label("Lý do lệch " + BIA_NL)).to_be_visible()
 
 
 def test_mot_ngay_mot_bien_ban_cuoi_ngay(phien, nv):

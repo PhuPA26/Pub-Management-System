@@ -346,6 +346,12 @@ def test_duyet_huy_mon_sau_khi_mon_da_tra_tien(may):
 
 
 # =============================================================================================== giảm giá ngoài chương trình (QT-HD-02)
+def test_vuot_20_phan_tram_mot_dong_thi_chu_quan_duyet(may):
+    """36.001 / 180.000 = 20,0006%: tỷ lệ làm tròn 2 số lẻ là 20 nhưng vẫn vượt ngưỡng."""
+    o = mo_ban(may)
+    goi_mon(may, o, {BIA: 10})
+    assert ok(_dn(may, o, 36001, "Số tiền"), 201)["capDuyet"] == "Chủ quán"
+
 def _dn(may, o, muc, loai="%", nhom="Phục vụ chậm", ly_do="Món ra trễ 25 phút"):
     return may.post(TN_TT, f"/order/{o}/de-nghi-giam-gia", {"loaiGiam": loai, "mucGiam": muc, "nhomLyDo": nhom, "lyDoChiTiet": ly_do})
 

@@ -3,7 +3,7 @@
    Thêm endpoint mới: thêm hàm ở đây và (nếu muốn chạy được khi không có backend) thêm route cùng tên,
    cùng hình dạng dữ liệu trong ./mock/index.js. */
 import { ROLES } from "../data/bfd";
-import { docPhien, ghiPhien, khoaMan, store } from "../shell/session";
+import { datGhiNho, docPhien, ghiPhien, khoaMan, store } from "../shell/session";
 import { USE_MOCK, http, ketThucPhien, token } from "./client";
 
 const gioPhut = (t) => (t ? t.slice(11, 16) : undefined);
@@ -60,9 +60,10 @@ const nguoiTruc = (ds) => (ds || []).map((x) => ({ ten: x.nhanVien.hoTen, tenDan
 const KHOA_THIET_BI = (role) => "sq-thiet-bi-" + role;
 
 export const authApi = {
-  /* Trả khóa ROLES của người vừa đăng nhập */
-  async dangNhap(tenDangNhap, matKhau) {
+  /* Trả khóa ROLES của người vừa đăng nhập. nho = false: đóng tab hoặc trình duyệt là phải đăng nhập lại */
+  async dangNhap(tenDangNhap, matKhau, nho = true) {
     const r = await http.post("/auth/dang-nhap", { tenDangNhap, matKhau });
+    datGhiNho(nho);
     token.set(r.token);
     luuPhien(r);
     khoaMan.mo();
@@ -71,9 +72,10 @@ export const authApi = {
   maThietBi: (role) => store.get(KHOA_THIET_BI(role)) || MA_THIET_BI_MAU[role],
   /* Bước 1: mở máy bằng mật khẩu của máy. Trả danh sách người được trực (rỗng với máy chấm công).
      Chưa gỡ khóa màn hình ở bước này: phải có PIN của người trực ở bước 2 */
-  async moMay(role, maDinhDanh, matKhau) {
+  async moMay(role, maDinhDanh, matKhau, nho = true) {
     const may = USE_MOCK ? ROLES[role].user : TAI_KHOAN_MAU[role].user;
     const r = await http.post("/auth/may", { may, maDinhDanh, matKhau });
+    datGhiNho(nho);
     token.set(r.token);
     if (!USE_MOCK) store.set(KHOA_THIET_BI(role), maDinhDanh);
     luuPhien(r);
@@ -158,6 +160,8 @@ export const banApi = {
     const d = r.datCanChuyen;
     return { ...doiBan(r), datCanChuyen: d && { ten: d.tenKhach, soKhach: d.soKhach, gioHen: gioPhut(d.gioHen) } };
   },
+  /* Thu ngân báo quản lý ca đang trực có khách tại quầy muốn phòng VIP (QT-BG-01); ma: phòng khách chọn, có thể bỏ trống */
+  chuyenYeuCauVip: (soKhach, ma) => http.post("/ban/yeu-cau-vip", { soKhach, ban: ma }),
 };
 
 /* ----- F1.2 Gọi món, bếp và bar, duyệt hủy món ----- */

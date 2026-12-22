@@ -17,7 +17,7 @@ export default function ScreenF1_7_5() {
   return (
     <Trang tieuDe="Thời gian ra món và món bị chặn" tb={tb} ctx="Tính từ lúc gửi (hoặc phục vụ xác nhận dòng QR) đến lúc bếp, bar báo xong" acts={!laKho && <Nut icon="file-spreadsheet" disabled={busy || !ky.q} onClick={() => lam(() => http.taiFile("/bao-cao/ra-mon", { ...ky.q, noiCheBien: noi, dinhDang: "xlsx" }))}>Xuất Excel</Nut>}
       toolbar={<>{ky.o}{!laKho && <Chips gt={noi} onDoi={setNoi} ds={[["", "Tất cả trạm"], ["Bếp", "Bếp"], ["Bếp nướng", "Bếp nướng"], ["Bar", "Bar"]]} />}</>}>
-      <Tai q={q}>{(d) => {
+      <Tai q={q} nhac={ky.nhac}>{(d) => {
         const khung = d.treTheoKhungGio ? [...new Set(d.treTheoKhungGio.map((x) => x.khung))].map((k) => [k, d.treTheoKhungGio.filter((x) => x.khung === k).reduce((s, x) => s + x.soTre, 0)]) : [];
         const max = Math.max(1, ...khung.map((x) => x[1]));
         return (

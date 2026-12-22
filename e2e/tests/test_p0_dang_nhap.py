@@ -231,6 +231,37 @@ def test_bo_tich_ghi_nho_thi_dong_trinh_duyet_phai_dang_nhap_lai(phien, new_cont
     expect(lai.get_by_role("heading", name="Cần đăng nhập")).to_be_visible()
 
 
+def test_bo_tich_ghi_nho_tai_lai_trang_van_con_phien_con_tab_moi_phai_dang_nhap(phien):
+    page = phien()
+    d = DangNhap(page).mo()
+    page.get_by_label("Ghi nhớ đăng nhập").uncheck()
+    d.ca_nhan("nv002", MAT_KHAU)
+    _o_man(page, "F1.1.1")
+    page.reload()
+    expect(Khung(page).nguoi).to_contain_text("Đỗ Minh Tuấn")
+    tab = page.context.new_page()
+    tab.goto("/man-hinh/F1-1-1")
+    expect(tab.get_by_role("heading", name="Cần đăng nhập")).to_be_visible()
+    page.reload()                                                             # tab chưa đăng nhập không được xóa phiên của tab kia
+    expect(Khung(page).nguoi).to_contain_text("Đỗ Minh Tuấn")
+
+
+def test_bo_tich_ghi_nho_van_khoa_man_va_tab_khac_khong_go_duoc_khoa(phien):
+    page = phien()
+    page.clock.install()
+    d = DangNhap(page).mo()
+    page.get_by_label("Ghi nhớ đăng nhập").uncheck()
+    d.ca_nhan("nv002", MAT_KHAU)
+    k = Khung(page)
+    expect(k.nguoi).to_be_visible()
+    page.clock.run_for(16 * 60_000)
+    expect(k.man_khoa).to_be_visible()
+    tab = page.context.new_page()
+    tab.goto("/man-hinh/F1-1-1")
+    expect(tab.get_by_role("heading", name="Cần đăng nhập")).to_be_visible()
+    page.reload()
+    expect(k.man_khoa).to_be_visible()
+
 # ------------------------------------------------------------------ đổi mật khẩu
 @pytest.mark.parametrize("moi,lai,bao", [
     ("abcdef1", None, "ít nhất 8 ký tự"), ("12345678", None, "cả chữ và số"), ("abcdefgh", None, "cả chữ và số"),
@@ -354,6 +385,20 @@ def test_mo_may_ma_chua_nhap_pin_thi_khong_go_khoa(phien):
     page.goto("/man-hinh/F1-1-1")
     expect(k.man_khoa).to_be_visible()
 
+
+def test_bo_tich_giu_dang_nhap_khi_mo_may_khong_lam_mat_khoa(phien):
+    """Như ca trên nhưng bỏ tích "Giữ đăng nhập": phiên chuyển sang chỉ dùng trong tab, cờ khóa phải đi theo."""
+    page, k = _mo_co_dong_ho(phien, THU_NGAN_BAN, "F1-1-1")
+    page.clock.run_for(16 * 60_000)
+    expect(k.man_khoa).to_be_visible()
+    d = DangNhap(page).mo()
+    page.get_by_role("button", name="Máy của quán").click()
+    page.get_by_label("Giữ đăng nhập trên máy này").uncheck()
+    d.mo_may("thungan", "DEV-POS-01", MAT_KHAU)
+    expect(page.locator("#spin")).to_be_visible()
+    page.evaluate("history.pushState({}, '', '/man-hinh/F1-1-1')")
+    page.evaluate("dispatchEvent(new PopStateEvent('popstate'))")
+    expect(k.man_khoa).to_be_visible()
 
 def test_dang_nhap_lai_sau_khi_khoa_thi_khong_con_khoa(phien):
     page, k = _mo_co_dong_ho(phien, QUAN_LY_B, "F1-1-1")

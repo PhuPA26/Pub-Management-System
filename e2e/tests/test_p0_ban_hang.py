@@ -91,6 +91,22 @@ def test_chuyen_yeu_cau_vip_cho_quan_ly_ca(phien, nv):
     assert nv.dem("thong_bao", "nhan_vien_id = 2") > truoc
 
 
+def test_quan_ly_ca_thay_yeu_cau_vip_va_mo_dung_man(phien):
+    m = SoDoBan(phien(THU_NGAN_BAN)).mo().chon("P02", 8)
+    m.nut("Chuyển yêu cầu VIP").click()
+    m.bao("Đã chuyển yêu cầu phòng VIP 8 khách, phòng P02 cho quản lý ca Đỗ Minh Tuấn")
+    page = phien(QUAN_LY_B)
+    page.goto("/man-hinh/F1-1-5")
+    page.get_by_role("button", name="Thông báo").click()
+    page.get_by_text("8 khách đang ở quầy, muốn phòng P02").click()
+    expect(page).to_have_url(re.compile("/man-hinh/F1-1-1$"))
+
+
+def test_thu_ngan_thanh_toan_khong_co_nut_chuyen_vip(phien):
+    m = SoDoBan(phien(THU_NGAN_TT)).mo()
+    expect(m.page.get_by_text("Phòng VIP P01–P04 chỉ quản lý ca xếp")).to_be_visible()
+    expect(m.nut("Chuyển yêu cầu VIP")).to_have_count(0)
+
 def test_quan_ly_ca_xep_phong_vip_nhung_khong_xep_ban_thuong(phien, nv):
     m = SoDoBan(phien(QUAN_LY_B)).mo().chon("B05")
     expect(m.nut_xep).to_be_disabled()

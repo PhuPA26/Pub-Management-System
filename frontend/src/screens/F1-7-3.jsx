@@ -19,7 +19,7 @@ export default function ScreenF1_7_3() {
   return (
     <Trang tieuDe="Tồn kho tổng hợp và giá trị tồn" tb={tb} ctx="Giá trị theo giá vốn bình quân; chênh lệch chờ duyệt hiện riêng, chưa trừ vào tồn" acts={<Nut icon="file-spreadsheet" disabled={busy || !ky.q} onClick={() => lam(() => http.taiFile("/bao-cao/ton-kho", { ...th, dinhDang: "xlsx" }))}>Xuất Excel</Nut>}
       toolbar={<>{ky.o}<Chips gt={loc} onDoi={setLoc} ds={[["", "Tất cả", t && t.soNguyenLieu], ["duoi-toi-thieu", "Dưới tối thiểu", t && t.duoiToiThieu], ["can-han", "Có lô cận hạn"], ["cho-duyet", "Chờ duyệt chênh lệch"]]} /><Tim gt={tim} onDoi={setTim} goiY="Tìm nguyên liệu" /></>}>
-      <Tai q={q}>{(d) => (
+      <Tai q={q} nhac={ky.nhac}>{(d) => (
         <>
           <Kpi ds={[["Giá trị tồn cuối", so(d.tomTat.giaTriTonCuoi), d.tomTat.soNguyenLieu + " nguyên liệu"], ["Dưới mức tối thiểu", d.tomTat.duoiToiThieu, "Không xét hàng tươi", d.tomTat.duoiToiThieu ? "warning-t" : ""], ["Lô cận hạn", d.tomTat.loCanHan.soLo, d.tomTat.loCanHan.moTa, d.tomTat.loCanHan.soLo ? "warning-t" : ""], ["Chênh lệch chờ duyệt", am(d.tomTat.chenhLechChoDuyet.giaTri || 0, so), d.tomTat.chenhLechChoDuyet.moTa || "Không có"]]} />
           <Bang khoa="nguyenLieuId" ds={d.duLieu} trong="Không có nguyên liệu nào." lop={(x) => (x.chenhLechChoDuyet ? "bad" : x.canhBao.length ? "warn" : "")} cot={[

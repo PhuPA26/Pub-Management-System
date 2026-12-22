@@ -24,7 +24,7 @@ export default function ScreenF1_1_10() {
         { t: "", r: (p) => <><Nut nho loai="text" onClick={() => setSua(p)}>Sửa</Nut><Nut nho loai="text" disabled={busy} onClick={() => lam(() => http.patch(`/decor/phu-kien/${p.id}`, { dangDung: !p.dangDung }), p.dangDung ? "Đã ngừng dùng " + p.ten : "Đã dùng lại " + p.ten)}>{p.dangDung ? "Ngừng dùng" : "Dùng lại"}</Nut></> },
       ]} />}</Tai>
       <p className="hint">Sửa giá chỉ áp dụng cho yêu cầu decor lập sau thời điểm lưu; yêu cầu đã báo giá giữ nguyên.</p>
-      {sua && <Sua p={sua} vatTu={q.data.vatTu} lam={lam} busy={busy} onDong={() => setSua(null)} />}
+      {sua && q.data && <Sua p={sua} vatTu={q.data.vatTu} lam={lam} busy={busy} onDong={() => setSua(null)} />}
     </Trang>
   );
 }

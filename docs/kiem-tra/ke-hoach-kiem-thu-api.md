@@ -16,7 +16,7 @@
 
 ## 2. Bảng endpoint
 
-Tổng cộng 325 endpoint. Method, URL, quyền, input và mã thành công lấy trực tiếp từ các route của app.
+Tổng cộng 326 endpoint. Method, URL, quyền, input và mã thành công lấy trực tiếp từ các route của app.
 
 - Dấu `*`: trường bắt buộc.
 - Cột "Quyền" là lớp kiểm ở route. Một số endpoint còn kiểm thêm bên trong: loại bàn, khu vực, người lập phiếu, loại phiếu xuất.
@@ -78,7 +78,7 @@ Tổng cộng 325 endpoint. Method, URL, quyền, input và mã thành công l�
 | GET | `/api/quan-tri/tham-so` | Chủ quán | – | 200 | 401, 403 |
 | PUT | `/api/quan-tri/tham-so/{ma}` | Chủ quán | {giaTri*} | 200 | 401, 403, 404, 409, 422 |
 
-### 2.3 Bàn, đặt bàn, decor (F1.1): 41 endpoint
+### 2.3 Bàn, đặt bàn, decor (F1.1): 42 endpoint
 
 | Method | URL | Quyền | Input | Thành công | Lỗi cần kiểm |
 |---|---|---|---|---|---|
@@ -86,6 +86,7 @@ Tổng cộng 325 endpoint. Method, URL, quyền, input và mã thành công l�
 | GET | `/api/ban` | Nhân viên (tài khoản cá nhân), Thu ngân, Phục vụ, Người đóng quán được giao “Thanh toán bàn cuối”, Người đóng quán được giao “Chốt ca” | ?khuVuc ?soKhach ?trangThai | 200 | 401, 403, 422 |
 | GET | `/api/ban/{ma}` | Nhân viên (tài khoản cá nhân), Thu ngân, Phục vụ, Người đóng quán được giao “Thanh toán bàn cuối”, Người đóng quán được giao “Chốt ca” | – | 200 | 401, 403, 404 |
 | POST | `/api/ban/{ma}/xep` | Thu ngân phụ trách bàn, Quản lý ca | {soKhach*, nhanDatTruoc, datBanId, ghep} | 200 | 401, 403, 404, 409, 422 |
+| POST | `/api/ban/yeu-cau-vip` | Thu ngân phụ trách bàn | {soKhach*, ban} | 200 | 401, 403, 404, 409, 422 |
 | POST | `/api/ban/{ma}/chuyen` | Thu ngân phụ trách bàn, Quản lý ca | {banDich*} | 200 | 401, 403, 404, 409, 422 |
 | POST | `/api/ban/{ma}/gop` | Thu ngân phụ trách bàn, Quản lý ca | {banDich*} | 200 | 401, 403, 404, 409, 422 |
 | POST | `/api/ban/{ma}/tach` | Thu ngân phụ trách bàn, Quản lý ca | {banDich*, soKhach*, dong*[dongOrderId*, soLuong*]} | 200 | 401, 403, 404, 409, 422 |

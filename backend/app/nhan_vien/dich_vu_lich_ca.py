@@ -379,6 +379,12 @@ def dieu_chuyen(conn, ng: NguoiGoi, d: dict) -> list[str]:
             raise khong_hop_le("Chọn vai mới hoặc khu vực mới")
         if (vai and vai == p["vai_thu_ngan"]) or (khu and khu == p["khu_vuc_id"]):
             raise khong_hop_le("Giá trị mới trùng giá trị hiện tại")
+        if vai in _PHU_TRACH:
+            dang_giu = gia_tri(conn, "SELECT nv.ho_ten FROM phan_ca k JOIN phan_ca p ON p.ngay = k.ngay AND p.ca_lam_viec_id = k.ca_lam_viec_id"
+                                     " JOIN nhan_vien nv ON nv.id = p.nhan_vien_id WHERE k.id = ? AND p.id <> k.id"
+                                     " AND p.trang_thai = 'Hiệu lực' AND p.vai_thu_ngan IN (?, ?)", (d["phan_ca_id"], *_PHU_TRACH))
+            if dang_giu:
+                raise vi_pham("QT-BG-01", f"Ca này đã có {dang_giu} phụ trách bàn; điều chuyển {dang_giu} sang Thanh toán trước")
         them(conn, "dieu_chuyen_trong_ca", {
             "phan_ca_id": d["phan_ca_id"], "vai_cu": p["vai_thu_ngan"] if vai else None, "vai_moi": vai,
             "khu_vuc_cu_id": p["khu_vuc_id"] if khu else None, "khu_vuc_moi_id": khu, "thoi_diem": bay_gio,

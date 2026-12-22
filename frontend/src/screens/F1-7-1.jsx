@@ -24,7 +24,7 @@ export default function ScreenF1_7_1() {
       acts={<><Nut icon="printer" onClick={() => window.print()}>In</Nut><Nut icon="file-spreadsheet" disabled={busy || !ky.q} onClick={() => lam(() => http.taiFile("/bao-cao/doanh-thu", { ...th, dinhDang: "xlsx" }))}>Xuất Excel</Nut></>}
       toolbar={<>{ky.o}<Chon aria-label="Khu vực" style={{ width: 180 }} gt={khu} trong="Mọi khu vực" onDoi={setKhu} ds={(kv.data || []).map((k) => [k.id, k.ten])} /><span className="grow" />{q.data && <Tag mau={chot.length ? "s-success" : "s-neutral"}>{chot.length === 1 ? chot[0][1] : chot.length ? `${chot.length} ngày đã chốt` : "Chưa chốt"}</Tag>}</>}>
       {q.loading && <p className="hint" role="status" aria-busy="true">Đang tải báo cáo…</p>}
-      <Tai q={q}>{(d) => {
+      <Tai q={q} nhac={ky.nhac}>{(d) => {
         const t = d.tongQuan, tong = d.theoPhuongThuc.reduce((s, p) => s + p.soTien, 0);
         const ca = d.theoCa.filter((c) => c.ca);
         const gt = (c, k) => (k === "phuThu" ? c.phuThuPhongRieng + c.phuThuNgayLe : c[k] || 0);

@@ -20,8 +20,11 @@ function docGio() {
   };
 }
 
-/* Số phút đã qua từ thoiDiem ("YYYY-MM-DD HH:MM:SS") theo giờ máy chủ */
-export const phutTu = (thoiDiem) => lech == null ? 0 : Math.floor((Date.now() + lech - new Date(thoiDiem.replace(" ", "T")).getTime()) / 60000);
+/* Số phút đã qua từ thoiDiem ("YYYY-MM-DD HH:MM:SS") theo giờ máy chủ; phutToi là số phút còn lại. Chưa có giờ máy chủ thì
+   trả null: màn không được đoán "còn hạn" hay "quá hạn". Màn dùng hai hàm này gọi thêm useScreen() để vẽ lại khi đồng hồ về
+   và khi sang phút mới. */
+export const phutToi = (thoiDiem) => { const p = phutTu(thoiDiem); return p == null ? null : -p; };
+export const phutTu = (thoiDiem) => lech == null ? null : Math.floor((Date.now() + lech - new Date(thoiDiem.replace(" ", "T")).getTime()) / 60000);
 
 export function useDongHo(live) {
   const [gio, setGio] = useState(docGio);
@@ -29,8 +32,9 @@ export function useDongHo(live) {
     if (!live) return;
     let con = true;
     const ve = () => con && setGio((cu) => { const moi = docGio(); return cu && moi && cu.gio === moi.gio && cu.ngay === moi.ngay ? cu : moi; });
-    heThongApi.dongHo().then((r) => { lech = new Date(r.bayGio.replace(" ", "T")).getTime() - Date.now(); ve(); }, () => {});
-    const t = setInterval(ve, 5000);
+    const lay = () => heThongApi.dongHo().then((r) => { lech = new Date(r.bayGio.replace(" ", "T")).getTime() - Date.now(); ve(); }, () => {});
+    lay();
+    const t = setInterval(() => { if (lech == null) lay(); else ve(); }, 5000); /* lần đầu mất mạng thì hỏi lại */
     return () => { con = false; clearInterval(t); };
   }, [live]);
   return live ? gio : null;

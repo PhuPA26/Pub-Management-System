@@ -50,6 +50,7 @@ const routes = {
     db.khuVuc.map((k) => ({ ...khuCua(k.ma), soBan: db.ban.filter((x) => x.khuVuc === k.ma).length, soBanTrong: db.ban.filter((x) => x.khuVuc === k.ma && x.trangThai === "trong").length })),
   "GET /ban": (_, __, q) => ({ duLieu: db.ban.filter((x) => !q.khuVuc || x.khuVuc === q.khuVuc).map(banRa) }),
   "GET /dat-ban": () => ({ duLieu: [], tongSo: 1 }),
+  "POST /ban/yeu-cau-vip": () => ({ quanLyCa: [ROLES.quanly.who.name] }),
   "POST /ban/:ma/xep": ({ ma }, body) => {
     const t = db.ban.find((x) => x.ma === ma);
     if (!t) fail(404, "Không có bàn " + ma);

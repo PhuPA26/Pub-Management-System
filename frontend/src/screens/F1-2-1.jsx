@@ -16,7 +16,7 @@ const TT = {
   "cho-tt": ["t-pay", "s-warning", "Chờ thanh toán"],
   "cho-don": ["t-clean", "s-neutral", "Chờ dọn"],
 };
-const thoiLuong = (t) => { const p = Math.max(0, phutTu(t)); return p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ ${p % 60} phút`; };
+const thoiLuong = (t) => { const qua = phutTu(t); if (qua == null) return ""; const p = Math.max(0, qua); return p < 60 ? `, ${p} phút` : `, ${Math.floor(p / 60)} giờ ${p % 60} phút`; };
 const coViec = (b) => b.trangThai === "cho-don" || (!b.ghepVoi && (b.choBung || b.choXacNhanQr || (b.khachGoiTT && b.trangThai === "phuc-vu")));
 const duongOrder = (ma) => screenPath("F1.2.2") + "?ban=" + encodeURIComponent(ma);
 
@@ -73,7 +73,7 @@ export default function ScreenF1_2_1() {
               return (
                 <div key={b.ma} className={`tcard ${card}${chon === b.ma ? " sel" : ""}`} style={{ cursor: "pointer" }} onClick={() => setChon(b.ma)}>
                   <div className="code">{b.ma}</div>
-                  <div className="seat">{b.soKhach && !b.ghepVoi ? `${b.soKhach} khách, ${thoiLuong(b.vaoLuc)}` : `${b.soCho} chỗ`}</div>
+                  <div className="seat">{b.soKhach && !b.ghepVoi ? `${b.soKhach} khách${thoiLuong(b.vaoLuc)}` : `${b.soCho} chỗ`}</div>
                   <span className={"tag " + tag}>{ten}</span>
                   {g && <div className={"meta " + g[0]}>{g[1]}</div>}
                 </div>

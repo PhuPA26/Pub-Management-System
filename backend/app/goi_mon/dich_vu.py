@@ -132,7 +132,8 @@ def gui_mon(conn, ng: NguoiGoi | None, order_id: int, dong: list[dict], nguon: s
                     con[r["nguyen_lieu_id"]] = ton_kho.ton_kha_dung(conn, r["nguyen_lieu_id"])
             thieu = [r for r in dm if round(x["so_luong"] * r["luong_dung"], 3) > round(con[r["nguyen_lieu_id"]], 3) + 0.0005]
             if thieu:
-                con_lai = min(int(max(con[r["nguyen_lieu_id"]], 0) // r["luong_dung"] + 1e-9) for r in dm)
+                # cùng cách tính với v_thuc_don.so_phan_con_ban; chia lấy nguyên số thực thì 4,0 // 0,4 = 9
+                con_lai = min(int((max(con[r["nguyen_lieu_id"]], 0) + 0.0005) / r["luong_dung"]) for r in dm)
                 ghi_bi_chan(m["id"], x["so_luong"], con_lai)
                 bi_chan.append({"monId": m["id"], "ten": m["ten"], "soLuongGoi": x["so_luong"], "soPhanConLai": con_lai,
                                 "lyDo": "Không đủ tồn (QT-BG-03)"})

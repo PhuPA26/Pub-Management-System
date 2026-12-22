@@ -231,7 +231,7 @@ def test_dinh_muc_moi_hieu_luc_tu_ngay_kinh_doanh_sau(phien, nv):
     c = _man(phien(CHU_QUAN), "F1.3.4", f"?mon={NGO}")
     c.nut("Duyệt bản 2").click()
     c.bao("Đã duyệt bản 2")
-    expect(c.page.get_by_text(re.compile("06:00 15/11/2026")).first).to_be_visible()
+    expect(c.page.get_by_text("Bản 2, từ 15/11 06:00")).to_be_visible()                       # lịch sử bản đã duyệt, còn lại sau khi tải lại
     nv.goi_mon(nv.mo_ban("B05"), {NGO: 1})
     assert nv.may.gt("SELECT luong_dang_giu FROM v_ton_kha_dung WHERE nguyen_lieu_id = 4") == pytest.approx(cu)
 

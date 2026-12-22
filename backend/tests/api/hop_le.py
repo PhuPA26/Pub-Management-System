@@ -77,6 +77,7 @@ THAN: list[tuple[str, str, str | None, dict]] = [
     ("PUT", "/quan-tri/tham-so/{ma}", CHU_QUAN, {"giaTri": "20"}),
     # F1.1
     ("POST", "/ban/{ma}/xep", TN_BAN, {"soKhach": 4, "nhanDatTruoc": False, "datBanId": None, "ghep": []}),
+    ("POST", "/ban/yeu-cau-vip", TN_BAN, {"soKhach": 8, "ban": "P02"}),
     ("POST", "/ban/{ma}/chuyen", TN_BAN, {"banDich": "B07"}),
     ("POST", "/ban/{ma}/gop", TN_BAN, {"banDich": "B07"}),
     ("POST", "/ban/{ma}/tach", TN_BAN, {"banDich": "B07", "soKhach": 2, "dong": [{"dongOrderId": 1, "soLuong": 1}]}),

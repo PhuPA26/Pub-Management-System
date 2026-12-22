@@ -23,6 +23,7 @@ const MAU = {
 
 function nhanThoiGian(p) {
   const tre = phutTu(p.hanRaMon);
+  if (tre == null) return p.mau === "Đỏ" ? "Quá hạn" : "…";
   if (p.mau === "Đỏ") return tre < 1 ? "Vừa quá hạn" : `Trễ ${tre} phút`;
   return `Còn ${Math.max(1, -tre)} phút`;
 }

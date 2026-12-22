@@ -264,6 +264,24 @@ def _dem(may, b, nl, lech, ly_do="Vỡ"):
     return so, next(d for d in r["dong"] if d["nguyenLieuId"] == nl)
 
 
+def test_can_dem_tra_luong_da_ra_mon(may):
+    """QT-KH-04: đếm đúng số trên kệ (tồn sổ trừ hàng đã ra bàn chưa thanh toán) thì không lệch, không cần lý do."""
+    from tests.api.tien_ich import BIA, goi_mon, mo_ban
+    b = _bb(may)
+    nl = may.sql("SELECT nguyen_lieu_id FROM v_dinh_muc_hien_hanh WHERE mon_id = ?", (BIA,))[0]["nguyen_lieu_id"]
+
+    def can():
+        return next(x for x in ok(may.get(MAY_BAR, f"/kho/kiem-ke/{b}/can-dem")) if x["nguyenLieuId"] == nl)
+    truoc = can()["luongDaRaMon"]
+    d = goi_mon(may, mo_ban(may), {BIA: 6})
+    assert can()["luongDaRaMon"] == truoc                                            # mới giữ, chai còn trên kệ
+    ok(may.post(MAY_BAR, f"/bep/dong/{d[BIA]}/bat-dau"))
+    c = can()
+    assert c["luongDaRaMon"] == truoc + 6
+    than = {"dong": [{"nguyenLieuId": nl, "soThucTe": c["tonSoSach"] - c["luongDaRaMon"]}]}
+    x = next(x for x in ok(may.put(MAY_BAR, f"/kho/kiem-ke/{b}/dong", than))["dong"] if x["nguyenLieuId"] == nl)
+    assert x["chenhLech"] == 0 and x["trangThai"] is None
+
 def test_dem_khop_va_ra_soat(may):
     may.dat_gio("2026-11-14 23:00:00")
     b = _bb(may)

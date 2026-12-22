@@ -83,7 +83,7 @@ QUYEN = [
     ("POST", "/phu-thu", "CQ"), ("PATCH", "/phu-thu/1", "CQ"), ("PUT", "/ngay-le", "CQ"), ("DELETE", "/ngay-le/2026-11-14", "CQ"),
     # bàn: thu ngân phụ trách bàn (bàn thường) và quản lý ca (VIP) (QT-BG-01)
     ("POST", "/ban/B01/xep", "TNB QLC"), ("POST", "/ban/B01/chuyen", "TNB QLC"), ("POST", "/ban/B01/gop", "TNB QLC"),
-    ("POST", "/ban/B01/tach", "TNB QLC"), ("POST", "/dat-ban", "TNB"), ("POST", "/dat-phong", "QLC"),
+    ("POST", "/ban/yeu-cau-vip", "TNB"), ("POST", "/ban/B01/tach", "TNB QLC"), ("POST", "/dat-ban", "TNB"), ("POST", "/dat-phong", "QLC"),
     ("PATCH", "/dat-ban/1", "TNB QLC"), ("POST", "/dat-ban/1/xac-nhan", "TNB QLC"), ("POST", "/dat-ban/1/huy", "TNB QLC"),
     ("PUT", "/yeu-cau-decor/1", "QLC"), ("PUT", "/decor/viec/1/phan-cong", "QLC"), ("POST", "/decor/viec/1/hoan-tat", "QLC"),
     ("POST", "/decor/goi", "CQ"), ("POST", "/decor/phu-kien", "CQ"), ("POST", "/decor/phu-kien-cho-duyet/1/duyet", "CQ"),

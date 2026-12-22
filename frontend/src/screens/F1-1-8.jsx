@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Bao, Icon, Kv, Nhac, Nut, Tag, Tai, phutTu, useLam, useScreen } from "../shell";
+import { Bao, Icon, Kv, Nhac, Nut, Tag, Tai, phutToi, useLam, useScreen } from "../shell";
 import { AnhPhong } from "../shell/anh";
 import { gio, ngayGio } from "../shell/tien";
 
@@ -20,7 +20,7 @@ export default function ScreenF1_1_8() {
         const v = ds.find((x) => x.id === chon) || ds[0];
         if (!v) return <div className="card"><div className="card-b muted">Không có việc decor nào được giao cho {who}.</div></div>;
         const u = `/decor/viec/${v.id}`, lamDo = !!v.thoiDiemBatDau && !v.thoiDiemBaoXong;
-        const con = -phutTu(v.gioPhaiXong);
+        const con = phutToi(v.gioPhaiXong);
         return (
           <div className="grid" style={{ gridTemplateColumns: "1fr 1.25fr", alignItems: "start" }}>
             <div className="stack">
@@ -29,7 +29,7 @@ export default function ScreenF1_1_8() {
                   <div className="card-b">
                     <div className="row between"><span style={{ fontSize: 32, fontWeight: 800, color: "var(--brand-700)" }}>{x.ban}</span><Tag>{x.thoiDiemBaoXong ? "Chờ xác nhận" : x.thoiDiemBatDau ? "Đang làm" : "Chưa bắt đầu"}</Tag></div>
                     <p className="b mt-2">Gói {x.yeuCauDecor.goi}, {x.soKhach} khách</p>
-                    {x.id === v.id ? <div className="mt-3"><Kv ds={[["Khách đến", ngayGio(x.gioHen)], ["Phải xong", `${gio(x.gioPhaiXong)}${con > 0 && con < 600 ? `, còn ${con} phút` : con <= 0 ? ", đã quá hạn" : ""}`], ["Bắt đầu chuẩn bị", gio(x.gioBatDauChuanBi)], ["Màu chủ đạo", x.yeuCauDecor.mauChuDao], ["Chữ", x.yeuCauDecor.chuTheHien], ["Làm cùng", x.phanCong.filter((p) => p.hoTen !== who).map((p) => p.hoTen).join(", ")]]} /></div> : <p className="sm muted">Phải xong {ngayGio(x.gioPhaiXong)}</p>}
+                    {x.id === v.id ? <div className="mt-3"><Kv ds={[["Khách đến", ngayGio(x.gioHen)], ["Phải xong", `${gio(x.gioPhaiXong)}${con == null ? "" : con <= 0 ? ", đã quá hạn" : con < 600 ? `, còn ${con} phút` : ""}`], ["Bắt đầu chuẩn bị", gio(x.gioBatDauChuanBi)], ["Màu chủ đạo", x.yeuCauDecor.mauChuDao], ["Chữ", x.yeuCauDecor.chuTheHien], ["Làm cùng", x.phanCong.filter((p) => p.hoTen !== who).map((p) => p.hoTen).join(", ")]]} /></div> : <p className="sm muted">Phải xong {ngayGio(x.gioPhaiXong)}</p>}
                   </div>
                 </div>
               ))}

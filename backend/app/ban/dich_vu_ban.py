@@ -6,7 +6,7 @@ bước không có order: Chờ dọn → Trống (dọn xong), Đang phục v�
 from __future__ import annotations
 
 from app.ban.chung import (ban_cua_order, bao_khach_cho, kiem_khu_cua_ban, kiem_quyen_xep, lay_ban, lay_ban_dang_dung, order_mo_cua_ban,
-                           phuc_vu_khu, tham_so, thu_ngan_trong_ca)
+                           phuc_vu_khu, quan_ly_ca_trong_ca, tham_so, thu_ngan_trong_ca)
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import che_sdt
@@ -146,6 +146,22 @@ def xep_ban(conn, ng: NguoiGoi, ma: str, so_khach: int, nhan_dat_truoc: bool, da
     kq["canhBao"] = ([f"Nhóm {so_khach} khách đông hơn {tong_cho} chỗ"] if so_khach > tong_cho else []) + bao_dat
     return kq
 
+
+def yeu_cau_vip(conn, ng: NguoiGoi, so_khach: int, ma: str | None) -> dict:
+    """QT-BG-01: thu ngân không xếp phòng VIP, chuyển yêu cầu của khách tại quầy cho quản lý ca đang trực."""
+    b = lay_ban_dang_dung(conn, ma) if ma else None
+    if b and b["loai_xep"] != "VIP":
+        raise khong_hop_le(f"Bàn {b['ma']} không phải phòng VIP")
+    with giao_dich(conn):
+        ql = quan_ly_ca_trong_ca(conn)
+        if not ql:
+            raise vi_pham("QT-BG-01", "Không có quản lý ca nào đang trong ca để nhận yêu cầu")
+        lien_quan = ("ban", b["id"]) if b else \
+            ("khu_vuc", gia_tri(conn, "SELECT id FROM khu_vuc WHERE loai_xep = 'VIP' ORDER BY id LIMIT 1"))
+        thong_bao.gui(conn, ql, "Yêu cầu phòng VIP", f"{ng.ho_ten} chuyển yêu cầu phòng VIP: {so_khach} khách đang ở quầy"
+                      + (f", muốn phòng {b['ma']}" if b else ""), *lien_quan)
+        nhat_ky.ghi(conn, ng, *lien_quan, "Yêu cầu phòng VIP", moi={"soKhach": so_khach, "ban": b["ma"] if b else None})
+    return {"quanLyCa": [gia_tri(conn, "SELECT ho_ten FROM nhan_vien WHERE id = ?", (i,)) for i in ql]}
 
 # --------------------------------------------------------------------------- dọn bàn, yêu cầu thanh toán (F1.2.1)
 def don_xong(conn, ng: NguoiGoi, ma: str) -> dict:

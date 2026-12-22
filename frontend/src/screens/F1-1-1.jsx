@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { banApi } from "../api/services";
 import { useApi } from "../api/useApi";
-import { CtxLine, Icon, useScreen } from "../shell";
+import { Bao, CtxLine, Icon, useLam, useScreen } from "../shell";
 
 /* Màn mẫu lấy dữ liệu qua API (src/api/services.js → banApi).
    Khi chưa có backend, dữ liệu đến từ src/api/mock/db.js. meta.api: màn đã nối máy chủ. */
@@ -55,7 +55,11 @@ export default function ScreenF1_1_1() {
     : laVip ? "Phòng VIP chỉ quản lý ca xếp."
     : tnThanhToan ? `${who} đang trực thu ngân thanh toán ca B nên không xếp bàn; bàn thường do thu ngân phụ trách bàn xếp.`
     : "Bàn thường do thu ngân phụ trách bàn xếp; quản lý ca chỉ xếp phòng VIP.";
+  const { lam, busy, tb } = useLam();
   const [dungKhachDat, setDungKhachDat] = useState(false);
+  /* Bấm đúp "Xếp khách": khóa từ lúc bấm (ref) tới khi sơ đồ tải lại trạng thái mới của bàn (daXep) */
+  const dangXep = useRef(false);
+  const [daXep, setDaXep] = useState(null);
   const [ghep, setGhep] = useState([]);
   /* QT-BG-02: bàn Trống có khách đặt trong 60 phút tới. Xếp khách vãng lai vẫn được nhưng phải xác nhận cảnh báo */
   const [khachDat, setKhachDat] = useState("vang-lai");
@@ -64,17 +68,24 @@ export default function ScreenF1_1_1() {
   const conPhut = sel && sel.trangThai === "trong" && sel.gioHen ? phut(sel.gioHen) - phut(time) : null;
   const canhBaoDat = conPhut != null && conPhut >= 0 && conPhut <= 60 && khachDat === "vang-lai";
   /* Bàn Đã đặt chỉ xếp cho đúng khách đã đặt (QT-BG-01) */
-  const xepDuoc = sel && duocXepKhu && ((sel.trangThai === "trong" && (!canhBaoDat || daBaoKhach)) || (sel.trangThai === "dat" && dungKhachDat));
+  const xepDuoc = sel && duocXepKhu && daXep !== sel.ma && ((sel.trangThai === "trong" && (!canhBaoDat || daBaoKhach)) || (sel.trangThai === "dat" && dungKhachDat));
   const soChoGhep = sel ? sel.soCho + ghep.reduce((s, ma) => s + ((tables.find((x) => x.ma === ma) || {}).soCho || 0), 0) : 0;
 
   useEffect(() => { setThongBao(null); setDungKhachDat(false); setGhep([]); setKhachDat("vang-lai"); setDaBaoKhach(false); }, [khu, chon]);
+
+  useEffect(() => { setDaXep(null); }, [khu, chon, sel && sel.trangThai]);
 
   const dem = useMemo(() => Object.fromEntries(TT_ORDER.map((k) => [k, tables.filter((t) => t.trangThai === k).length])), [tables]);
   const tongBan = (kv.data || []).reduce((s, k) => s + k.soBan, 0);
   const tongTrong = (kv.data || []).reduce((s, k) => s + k.soBanTrong, 0);
   const sapDen = tables.find((t) => t.sapDen);
 
+  const chuyenVip = () => lam(() => banApi.chuyenYeuCauVip(soKhach, laVip && sel ? sel.ma : undefined),
+    (r) => `Đã chuyển yêu cầu phòng VIP ${soKhach} khách${laVip && sel ? ", phòng " + sel.ma : ""} cho quản lý ca ${r.quanLyCa.join(", ")}.`);
+
   const xep = async () => {
+    if (dangXep.current) return;
+    dangXep.current = true;
     try {
       const nhanDat = sel.trangThai === "dat" || khachDat === "dat";
       const kq = await banApi.xepBan(sel.ma, soKhach, nhanDat, ghep);
@@ -83,10 +94,13 @@ export default function ScreenF1_1_1() {
       const chuyen = kq && kq.datCanChuyen ? ` Đặt trước ${kq.datCanChuyen.gioHen} của ${kq.datCanChuyen.ten} cần chuyển sang bàn khác ở Danh sách chờ.` : "";
       setThongBao({ ok: true, text: `Đã xếp ${soKhach} khách vào ${sel.ma}${gh}${ai} và báo phục vụ khu vực.${chuyen}` });
       setGhep([]);
+      setDaXep(sel.ma);
       ds.reload();
       kv.reload();
     } catch (e) {
       setThongBao({ ok: false, text: e.message });
+    } finally {
+      dangXep.current = false;
     }
   };
 
@@ -169,9 +183,9 @@ export default function ScreenF1_1_1() {
               <div className="banner">
                 <Icon name="crown" />
                 <div className="grow">
-                  Phòng VIP P01–P04 chỉ quản lý ca xếp. Yêu cầu phòng VIP từ quầy được chuyển cho <b>Đỗ Minh Tuấn</b>.
+                  Phòng VIP P01–P04 chỉ quản lý ca xếp. Khách tại quầy muốn phòng VIP thì chuyển yêu cầu ({soKhach} khách{laVip && sel ? `, phòng ${sel.ma}` : ""}) cho quản lý ca đang trực.
                 </div>
-                <button className="btn btn-secondary btn-sm">Chuyển yêu cầu VIP</button>
+                {!tnThanhToan && <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={chuyenVip}>Chuyển yêu cầu VIP</button>}
               </div>
             )}
           </div>
@@ -302,6 +316,7 @@ export default function ScreenF1_1_1() {
           )}
         </div>
       </div>
+      <Bao tb={tb} />
     </>
   );
 }

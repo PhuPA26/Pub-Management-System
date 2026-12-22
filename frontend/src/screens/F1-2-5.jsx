@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
-import { Bang, CtxLine, Kpi, Nut, Tag, Tai, The, Trang, phutTu } from "../shell";
+import { Bang, CtxLine, Kpi, Nut, Tag, Tai, The, Trang, phutToi, useScreen } from "../shell";
 import { gio } from "../shell/tien";
 
 export const meta = { screen: "F1.2.5", api: true };
 
 export default function ScreenF1_2_5() {
+  useScreen(); /* vẽ lại khi đồng hồ máy chủ về */
   const q = useApi(() => http.get("/ra-mon/theo-doi"), [], 10);
   return (
     <Trang tieuDe="Theo dõi ra món trong ca" ctx={<CtxLine extra="Tự cập nhật mỗi 10 giây" />} acts={<Nut icon="refresh-cw" onClick={q.reload}>Làm mới</Nut>}>
@@ -25,7 +26,7 @@ export default function ScreenF1_2_5() {
               <div className="mt-2"><Bang ds={d.dongTre} trong="Không có dòng nào trễ hay sắp trễ." lop={(x) => (x.mau === "Đỏ" ? "bad" : "warn")} cot={[
                 { t: "Bàn", b: 1, r: (x) => x.ban }, { t: "Món", r: (x) => `${x.mon} × ${x.soLuong}` }, { t: "Trạm", r: (x) => x.noiCheBien }, { t: "Hạn ra món", r: (x) => gio(x.hanRaMon) },
                 { t: "Trạng thái dòng", r: (x) => <><Tag mau={x.trangThai === "Đang làm" ? "s-info" : "s-neutral"}>{x.trangThai}</Tag> <Tag mau={x.mau === "Đỏ" ? "s-danger" : "s-warning"}>{x.mau === "Đỏ" ? "Quá hạn" : "Sắp trễ"}</Tag></> },
-                { t: "Còn / trễ", num: 1, b: 1, r: (x) => (x.mau === "Đỏ" ? <span className="danger-t">Trễ {x.treHanPhut} phút</span> : `${Math.max(0, -phutTu(x.hanRaMon))} phút`) },
+                { t: "Còn / trễ", num: 1, b: 1, r: (x) => (x.mau === "Đỏ" ? <span className="danger-t">Trễ {x.treHanPhut} phút</span> : phutToi(x.hanRaMon) == null ? "…" : `${Math.max(0, phutToi(x.hanRaMon))} phút`) },
               ]} /></div>
             </div>
             <div className="stack-lg">

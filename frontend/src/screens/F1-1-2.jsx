@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Chon, Chu, CtxLine, Dai, DanhSach, Hop, Kv, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Tim, Trang, Truong, XacNhan, phutTu, useForm, useLam } from "../shell";
+import { Chon, Chu, CtxLine, Dai, DanhSach, Hop, Kv, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Tim, Trang, Truong, XacNhan, phutTu, useForm, useLam, useScreen } from "../shell";
 import { gio, khongDau, ngay, ngayGio } from "../shell/tien";
 
 export const meta = { screen: "F1.1.2", api: true };
@@ -9,6 +9,7 @@ const TRANG_THAI = ["Chờ đến", "Đã nhận bàn", "Không đến", "Đã h
 const KENH = ["Điện thoại", "Zalo", "Tại quầy"].map((k) => [k, k]);
 
 export default function ScreenF1_1_2() {
+  useScreen(); /* vẽ lại khi đồng hồ máy chủ về, để số phút chờ đúng */
   const [tab, setTab] = useState("dat");
   const [ngayXem, setNgay] = useState("");
   const [chon, setChon] = useState(null);
@@ -38,7 +39,7 @@ export default function ScreenF1_1_2() {
         <div className="split">
           <DanhSach tieuDe={tab === "cho" ? "Hết bàn hợp số khách, theo thứ tự đến" : "Theo giờ hẹn"} chon={x && x.id} onChon={setChon} trong="Không có phiếu nào." ds={ds.map((p) => ({
             k: p.id, t1: p.loai === "Danh sách chờ" ? p.tenKhach || "Khách chờ" : `${gio(p.gioHen)}, ${p.tenKhach}`,
-            t2: [`${p.soKhach} khách`, p.ban && "giữ " + p.ban, p.kenh, p.loai === "Danh sách chờ" && p.trangThai === "Chờ đến" && `chờ ${Math.max(0, phutTu(p.thoiDiemGui))} phút`, p.trangThai === "Chờ xác nhận" && ngay(p.gioHen)].filter(Boolean).join(", "),
+            t2: [`${p.soKhach} khách`, p.ban && "giữ " + p.ban, p.kenh, p.loai === "Danh sách chờ" && p.trangThai === "Chờ đến" && phutTu(p.thoiDiemGui) != null && `chờ ${Math.max(0, phutTu(p.thoiDiemGui))} phút`, p.trangThai === "Chờ xác nhận" && ngay(p.gioHen)].filter(Boolean).join(", "),
             tag: <Tag mau={p.trangThai === "Chờ đến" ? "s-info" : undefined}>{p.trangThai}</Tag>,
           }))} />
           {x ? <Phieu key={x.id + x.trangThai} p={x} khu={d.khu} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chọn một phiếu ở danh sách bên trái.</div></div>}

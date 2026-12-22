@@ -15,8 +15,8 @@ export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 const TOKEN_KEY = "sq-token";
 
 export const token = {
-  get: () => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
-  set: (t) => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* bỏ qua */ } },
+  get: () => store.get(TOKEN_KEY),
+  set: (t) => { if (t) store.set(TOKEN_KEY, t); else store.del(TOKEN_KEY); },
 };
 
 /* Chạy với máy chủ thật mà không có token (ví dụ phiên cũ của chế độ giả lập) thì coi như chưa đăng nhập */

@@ -87,3 +87,10 @@ def test_huy_sau_che_bien_mot_phan(may):
     assert gd["loai"] == "Xuất hao hụt" and gd["so_luong"] == pytest.approx(-dm)
     assert may.sql("SELECT ton_so_sach FROM nguyen_lieu WHERE id = 5")[0]["ton_so_sach"] == pytest.approx(ton - dm)
     assert _giu(may, 5) == pytest.approx(dm)                                              # còn giữ cho 1 đĩa
+
+def test_bao_dung_so_phan_con_lai_khi_dinh_muc_la_so_le(may):
+    """4,0 kg / 0,4 kg = 10 phần, bằng số phần còn bán ở thực đơn (chia lấy nguyên số thực cho 9)."""
+    con = next(m for n in may.get(NAM, "/goi-mon/thuc-don").json() for m in n["mon"] if m["id"] == 7)["soPhanConBan"]
+    o = may.post(TN_BAN, "/ban/B05/xep", {"soKhach": 4}).json()["order"]["id"]
+    r = may.post(NAM, f"/order/{o}/gui-mon", {"dong": [{"monId": 7, "soLuong": con + 1}]}).json()
+    assert r["daGui"] == [] and r["biChan"][0]["soPhanConLai"] == con == 10

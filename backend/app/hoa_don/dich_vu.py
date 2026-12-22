@@ -239,8 +239,11 @@ def de_nghi_giam_gia(conn, ng: NguoiGoi, order_id: int, d: dict) -> int:
         if so_tien <= 0 or so_tien > tam_tinh:
             raise khong_hop_le("Mức giảm không hợp lệ")
         ty_le = round(so_tien * 100 / tam_tinh, 2)
+        # so bằng tiền, không so tỷ lệ đã làm tròn 2 số lẻ: 40.001 trên 200.000 là vượt 20%;
         # so cả tỷ lệ đã nhập: làm tròn tiền có thể kéo 20,01% về đúng 20%
-        cap = "Chủ quán" if max(ty_le, d["muc_giam"] if d["loai_giam"] == "%" else 0) > tham_so(conn, "NGUONG_GIAM_GIA_QLC", 20) else "Quản lý ca"
+        nguong = tham_so(conn, "NGUONG_GIAM_GIA_QLC", 20)
+        vuot = so_tien * 100 > tam_tinh * nguong or (d["loai_giam"] == "%" and d["muc_giam"] > nguong)
+        cap = "Chủ quán" if vuot else "Quản lý ca"
         id_ = them(conn, "de_nghi_giam_gia", {
             "don_goi_mon_id": order_id, "loai_giam": d["loai_giam"], "muc_giam": d["muc_giam"], "so_tien_giam": so_tien,
             "ty_le_tren_tam_tinh": ty_le, "nhom_ly_do": d["nhom_ly_do"], "ly_do_chi_tiet": d["ly_do_chi_tiet"],

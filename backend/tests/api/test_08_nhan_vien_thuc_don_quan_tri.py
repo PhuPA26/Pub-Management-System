@@ -75,6 +75,15 @@ def test_dieu_chuyen_sai(may):
     khong_doi(may, truoc)
 
 
+@pytest.mark.parametrize("vai", ["Phụ trách bàn", "Cả hai"])
+def test_dieu_chuyen_trung_nguoi_phu_trach_ban(may, vai):
+    """QT-BG-01: mỗi ca một người phụ trách bàn; câu báo phải nói ai đang giữ vai."""
+    truoc = chup(may, "phan_ca", "dieu_chuyen_trong_ca")
+    pc = may.sql("SELECT id FROM phan_ca WHERE nhan_vien_id = 6 AND ngay = '2026-11-14'")[0]["id"]
+    r = loi(may.post(QLC_B, "/nhan-vien/dieu-chuyen", {"phanCaId": pc, "vaiMoi": vai, "lyDo": "x"}), 409, "VI_PHAM_QUY_TAC")
+    assert r["quyTac"] == "QT-BG-01" and "Đặng Thu Hằng phụ trách bàn" in r["message"]
+    khong_doi(may, truoc)
+
 def test_dieu_chuyen_doi_quyen_ngay(may):
     """QT-NV-06: đổi khu vực của Nam sang khu khác thì Nam hết quyền gọi món cho bàn B05."""
     from tests.api.tien_ich import BIA, goi_mon, mo_ban

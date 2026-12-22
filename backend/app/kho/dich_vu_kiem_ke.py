@@ -97,7 +97,8 @@ def danh_sach_can_dem(conn, loai: str) -> list[dict]:
                   " AND g.thoi_diem <= ? WHERE l.nguyen_lieu_id = ? GROUP BY l.ma_lo HAVING ton > 0"
                   " ORDER BY l.han_su_dung", (bay_gio, n["id"]))]
         kq.append({"nguyenLieuId": n["id"], "ten": n["ten"], "dvtKho": n["dvt_kho"],
-                   "tonSoSach": lam_tron(ton_den(conn, n["id"], None, bay_gio)), "lo": lo})
+                   "tonSoSach": lam_tron(ton_den(conn, n["id"], None, bay_gio)),
+                   "luongDaRaMon": lam_tron(da_ra_mon(conn, n["id"])), "lo": lo})
     return kq
 
 
@@ -127,16 +128,19 @@ def ton_den(conn, nl_id: int, ma_lo: str | None, den: str) -> float:
                                " AND (? IS NULL OR ma_lo = ?) AND thoi_diem <= ?", (nl_id, ma_lo, ma_lo, den)), 3)
 
 
+def da_ra_mon(conn, nl_id: int) -> float:
+    """Lượng đã lấy khỏi kho cho món chưa thanh toán: còn trong tồn sổ sách nhưng không còn trên kệ để đếm (QT-KH-04)."""
+    return gia_tri(conn, "SELECT coalesce(sum(g.luong_con_giu), 0) FROM v_giu_ton g JOIN dong_order d ON d.id = g.dong_order_id"
+                         " WHERE g.nguyen_lieu_id = ? AND d.trang_thai IN ('Đang làm', 'Đã xong', 'Đã phục vụ')", (nl_id,))
+
+
 def _chup(conn, nl_id: int, ma_lo: str | None, bay_gio: str) -> tuple[float, float]:
     """Ảnh chụp tồn sổ sách (hoặc tồn lô) lúc đếm và lượng đang giữ đã ra món (thiết kế CSDL 7.10)."""
     if ma_lo:
         if not gia_tri(conn, "SELECT 1 FROM lo_hang WHERE nguyen_lieu_id = ? AND ma_lo = ?", (nl_id, ma_lo)):
             raise khong_hop_le(f"Không có lô {ma_lo}")
         return ton_den(conn, nl_id, ma_lo, bay_gio), 0.0
-    ton = ton_den(conn, nl_id, None, bay_gio)
-    ra_mon = gia_tri(conn, "SELECT coalesce(sum(g.luong_con_giu), 0) FROM v_giu_ton g JOIN dong_order d ON d.id = g.dong_order_id"
-                           " WHERE g.nguyen_lieu_id = ? AND d.trang_thai IN ('Đang làm', 'Đã xong', 'Đã phục vụ')", (nl_id,))
-    return ton, ra_mon
+    return ton_den(conn, nl_id, None, bay_gio), da_ra_mon(conn, nl_id)
 
 
 def _khoa_so_dem(conn, bb: dict, bay_gio: str) -> str | None:
