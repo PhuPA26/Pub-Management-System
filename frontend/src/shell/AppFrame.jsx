@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BFD, GROUPS, P2R, PARENT, PERSONAS, ROLES, findLeaf, screenPath } from "../data/bfd";
 import { USE_MOCK } from "../api/client";
@@ -6,7 +6,7 @@ import { authApi, thongBaoApi } from "../api/services";
 import { useApi } from "../api/useApi";
 import { Icon } from "./Icon";
 import { BackLink, Logo, NhanSoLieuMau, ScreenContext, initials, useBodyClass, useClickAway } from "./common";
-import { docPhien, store, useSessionVersion } from "./session";
+import { docPhien, khoaMan, store, useSessionVersion } from "./session";
 import { useDongHo } from "./dongHo";
 import { khongDau } from "./tien";
 
@@ -59,20 +59,27 @@ function useNguoiCoTheTruc(isStation, role) {
 }
 
 function useIdleLock(phut) {
-  const [khoa, setKhoa] = useState(false);
-  useEffect(() => {
+  const khoa = khoaMan.dangKhoa(); /* AppFrame vẽ lại theo useSessionVersion */
+  useLayoutEffect(() => {
     if (khoa || !phut) return;
     const ms = phut * 60 * 1000;
-    let t = setTimeout(() => setKhoa(true), ms);
-    const reset = () => { clearTimeout(t); t = setTimeout(() => setKhoa(true), ms); };
+    let t;
+    const kiem = () => {
+      const con = khoaMan.conLai(ms);
+      if (con <= 0) khoaMan.khoa();
+      else t = setTimeout(kiem, con);
+    };
+    /* Máy vừa ngủ dậy: hẹn giờ có thể chưa chạy, nên quá hạn rồi thì khóa chứ không đếm lại */
+    const thaoTac = () => { if (khoaMan.conLai(ms) <= 0) khoaMan.khoa(); else khoaMan.thaoTac(); };
     const evs = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
-    evs.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-    return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, reset)); };
+    kiem();
+    evs.forEach((e) => window.addEventListener(e, thaoTac, { passive: true }));
+    return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, thaoTac)); };
   }, [khoa, phut]);
-  return [khoa, setKhoa];
+  return khoa;
 }
 
-function LockScreen({ crew, role, who, isStation, onMo }) {
+function LockScreen({ crew, role, who, isStation }) {
   const [nguoi, setNguoi] = useState(who.name);
   const [ma, setMa] = useState("");
   const [loi, setLoi] = useState("");
@@ -83,7 +90,6 @@ function LockScreen({ crew, role, who, isStation, onMo }) {
     try {
       if (isStation && nguoi !== who.name) await authApi.nhanMay(role, crew.find((c) => c.ten === nguoi), ma);
       else await authApi.moKhoa(ma);
-      onMo();
     } catch (ex) {
       setLoi(ex.message);
     }
@@ -199,7 +205,7 @@ export default function AppFrame({ code, meta, scope, children }) {
     }
   };
   useEffect(() => { if (pop !== "user") setPinFor(null); }, [pop]);
-  const [khoa, setKhoa] = useIdleLock(USE_MOCK || !isStation ? KHOA_SAU_PHUT : (docPhien() || {}).phutTuKhoa);
+  const khoa = useIdleLock(USE_MOCK || !isStation ? KHOA_SAU_PHUT : (docPhien() || {}).phutTuKhoa);
 
   /* Nút quay lại: mọi màn trừ màn làm việc chính của tài khoản */
   let backTo = null;
@@ -319,7 +325,7 @@ export default function AppFrame({ code, meta, scope, children }) {
       <div className="scrim" onClick={() => setMenuOpen(false)} />
 
       <div className={"app-main" + (r.tablet || leaf.d === "tablet" ? " tab-app" : "") + " " + scope} style={khoa ? { display: "none" } : undefined}>{children}</div>
-      {khoa && <LockScreen crew={crew} role={role} who={who} isStation={isStation} onMo={() => setKhoa(false)} />}
+      {khoa && <LockScreen crew={crew} role={role} who={who} isStation={isStation} />}
     </ScreenContext.Provider>
   );
 }

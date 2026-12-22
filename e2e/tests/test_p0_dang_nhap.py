@@ -318,3 +318,48 @@ def test_tai_lai_trang_khong_lot_qua_man_khoa(phien):
     page.reload()
     expect(k.nguoi).to_be_visible()
     expect(k.man_khoa).to_be_visible()
+
+def test_mo_tab_moi_khi_dang_khoa_van_phai_nhap_pin_va_mo_khoa_o_mot_tab_thi_tab_kia_mo_theo(phien):
+    page, k = _mo_co_dong_ho(phien, THU_NGAN_BAN, "F1-1-1")
+    page.clock.run_for(16 * 60_000)
+    expect(k.man_khoa).to_be_visible()
+    tab = page.context.new_page()
+    tab.goto("/man-hinh/F1-1-2")
+    k2 = Khung(tab)
+    expect(k2.man_khoa).to_be_visible()
+    k2.mo_khoa(PIN)
+    expect(k2.man_khoa).to_have_count(0)
+    expect(k.man_khoa).to_have_count(0)
+
+
+@pytest.mark.parametrize("phut,khoa", [(14, False), (16, True)])
+def test_dong_tab_roi_mo_lai_van_tinh_thoi_gian_khong_thao_tac(phien, phut, khoa):
+    page, _ = _mo_co_dong_ho(phien, QUAN_LY_B, "F1-1-1")
+    page.goto("about:blank")
+    page.clock.run_for(phut * 60_000)
+    page.goto("/man-hinh/F1-1-1")
+    k = Khung(page)
+    expect(k.nguoi).to_be_visible()
+    expect(k.man_khoa).to_have_count(1 if khoa else 0)
+
+
+def test_mo_may_ma_chua_nhap_pin_thi_khong_go_khoa(phien):
+    """Biết mật khẩu của máy nhưng không có PIN của người trực thì chưa vượt được màn khóa."""
+    page, k = _mo_co_dong_ho(phien, THU_NGAN_BAN, "F1-1-1")
+    page.clock.run_for(16 * 60_000)
+    expect(k.man_khoa).to_be_visible()
+    d = DangNhap(page).mo()
+    d.mo_may("thungan", "DEV-POS-01", MAT_KHAU)
+    expect(page.locator("#spin")).to_be_visible()
+    page.goto("/man-hinh/F1-1-1")
+    expect(k.man_khoa).to_be_visible()
+
+
+def test_dang_nhap_lai_sau_khi_khoa_thi_khong_con_khoa(phien):
+    page, k = _mo_co_dong_ho(phien, QUAN_LY_B, "F1-1-1")
+    page.clock.run_for(16 * 60_000)
+    k.man_khoa.get_by_role("link", name="Đăng xuất").click()
+    DangNhap(page).ca_nhan("nv002", MAT_KHAU)
+    _o_man(page, "F1.1.1")
+    expect(k.nguoi).to_be_visible()
+    expect(k.man_khoa).to_have_count(0)

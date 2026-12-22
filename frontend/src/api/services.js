@@ -3,7 +3,7 @@
    Thêm endpoint mới: thêm hàm ở đây và (nếu muốn chạy được khi không có backend) thêm route cùng tên,
    cùng hình dạng dữ liệu trong ./mock/index.js. */
 import { ROLES } from "../data/bfd";
-import { docPhien, ghiPhien, store } from "../shell/session";
+import { docPhien, ghiPhien, khoaMan, store } from "../shell/session";
 import { USE_MOCK, http, ketThucPhien, token } from "./client";
 
 const gioPhut = (t) => (t ? t.slice(11, 16) : undefined);
@@ -65,10 +65,12 @@ export const authApi = {
     const r = await http.post("/auth/dang-nhap", { tenDangNhap, matKhau });
     token.set(r.token);
     luuPhien(r);
+    khoaMan.mo();
     return roleCuaToi(r);
   },
   maThietBi: (role) => store.get(KHOA_THIET_BI(role)) || MA_THIET_BI_MAU[role],
-  /* Bước 1: mở máy bằng mật khẩu của máy. Trả danh sách người được trực (rỗng với máy chấm công) */
+  /* Bước 1: mở máy bằng mật khẩu của máy. Trả danh sách người được trực (rỗng với máy chấm công).
+     Chưa gỡ khóa màn hình ở bước này: phải có PIN của người trực ở bước 2 */
   async moMay(role, maDinhDanh, matKhau) {
     const may = USE_MOCK ? ROLES[role].user : TAI_KHOAN_MAU[role].user;
     const r = await http.post("/auth/may", { may, maDinhDanh, matKhau });
@@ -80,12 +82,13 @@ export const authApi = {
   /* Bước 2, và khi đổi người trực: nguoi là một dòng của danh sách người được trực */
   async nhanMay(role, nguoi, maPin) {
     if (nguoi.dangTruc) {
-      await http.post("/auth/mo-khoa", { maPin });
+      await authApi.moKhoa(maPin);
       return authApi.lamMoiPhien();
     }
     const r = await http.post("/auth/may/nhan-may", { tenDangNhap: nguoi.tenDangNhap, maPin });
     if (USE_MOCK) store.set("sq-duty-" + role, nguoi.ten);
     luuPhien(r);
+    khoaMan.mo();
   },
   async coTheTruc(role) {
     if (USE_MOCK) return ROLES[role].crew.map((c) => { const [ten, viTri] = c.split("|"); return { ten, tenDangNhap: ten, viTri }; });
@@ -93,7 +96,7 @@ export const authApi = {
     return nguoiTruc(await http.get("/auth/may/co-the-truc")).map((x) => ({ ...x, dangTruc: false }));
   },
   async lamMoiPhien() { if (!USE_MOCK) luuPhien(await http.get("/auth/toi")); },
-  moKhoa: (maPin) => http.post("/auth/mo-khoa", { maPin }),
+  async moKhoa(maPin) { await http.post("/auth/mo-khoa", { maPin }); khoaMan.mo(); },
   async doiMatKhau(matKhauCu, matKhauMoi) {
     const r = await http.post("/auth/doi-mat-khau", { matKhauCu, matKhauMoi });
     if (r.token) token.set(r.token); /* token cũ hết hiệu lực khi đổi mật khẩu */

@@ -7,7 +7,7 @@
    ========================================================= */
 import { ApiError } from "./errors";
 import { mockRequest } from "./mock";
-import { store } from "../shell/session";
+import { khoaMan, store } from "../shell/session";
 
 export { ApiError };
 const BASE = import.meta.env.VITE_API_URL || "/api";
@@ -26,6 +26,7 @@ export function ketThucPhien() {
   token.set(null);
   store.del("sq-phien");
   store.del("sq-role");
+  khoaMan.xoa();
 }
 
 /* Phiên của khách trên trang web: token riêng, tách khỏi token nhân viên để dùng cùng lúc trên một máy */

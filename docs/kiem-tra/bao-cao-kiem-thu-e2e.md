@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử E2E
 
-**Kết luận: chưa đủ điều kiện phát hành.** Còn 2 lỗi mức Cao: E-01, E-02. Hai lỗi Cao có trong báo cáo API (L-01, L-05) đã sửa. Các luồng chính chạy trọn vẹn trên giao diện: xếp bàn, gọi món, bếp làm, thanh toán, chốt ca, đặt phòng VIP, nhập kho, tích điểm. Số liệu ngày 14/11/2026 khớp biểu mẫu khảo sát (48.650.000 đồng, 186 chai bia Hà Nội, tồn 172).
+**Kết luận: không còn lỗi mức Cao** (E-01, E-02, L-01, L-05 đã sửa). Còn 6 lỗi Trung bình và 7 lỗi Thấp chưa sửa; chưa chạy hồi quy cả bộ sau khi sửa E-01, E-02. Các luồng chính chạy trọn vẹn trên giao diện: xếp bàn, gọi món, bếp làm, thanh toán, chốt ca, đặt phòng VIP, nhập kho, tích điểm. Số liệu ngày 14/11/2026 khớp biểu mẫu khảo sát (48.650.000 đồng, 186 chai bia Hà Nội, tồn 172).
 
 ### Hồi quy ngày 23/12/2026
 
@@ -14,7 +14,14 @@
 
 - Chạy sau khi sửa 26 lỗi API và trộn `main`. **Không có lỗi mới:** 23 ca fail đúng là 15 lỗi giao diện chưa sửa, E-01, E-02 và E-04 đến E-16.
 - **Đã hết:** L-01, L-05, L-16 và E-03 (trên `main` đã lọc người nhận máy theo việc được giao).
-- Lượt chạy cả bộ có 26 ca fail. Ba ca gắn khách bằng số điện thoại (L-16) đạt sau khi sửa màn F1.5.1; sau đó chỉ chạy lại hai tệp hóa đơn và đặt bàn, không chạy lại cả bộ.
+- Lượt chạy cả bộ đầu tiên có 26 ca fail. Ba ca gắn khách bằng số điện thoại (L-16) đạt sau khi sửa màn F1.5.1.
+- **Chạy lại cả bộ trên bản đã sửa (commit `d171ade`, 00:51 ngày 23/12/2026, 4 phút 17 giây):** đúng 644 đạt, 23 fail như bảng trên. Đã đối chiếu lý do fail của từng ca với các lỗi E-01, E-02, E-04 đến E-16, không có lỗi phát sinh. Nhật ký backend không có phản hồi 5xx.
+
+### Sửa E-01, E-02 ngày 23/12/2026
+
+- Chạy các ca đăng nhập, khóa màn hình và trang chung (gồm 6 ca tương phản): mọi ca của E-01, E-02 đạt; chỉ còn E-09 và E-13 fail như cũ.
+- Thêm 5 ca cho màn khóa: mở tab mới, đóng tab rồi mở lại (14 và 16 phút), mở máy mà chưa nhập PIN, đăng nhập lại sau khi khóa.
+- Quét mọi chữ đang hiện ở các màn của máy bếp và máy quầy bar: không chữ nào dưới 4,5:1 (mức WCAG AA cho chữ thường).
 
 ### Lần chạy tìm lỗi, trước khi sửa
 
@@ -35,7 +42,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 
 ## 1. Lỗi mức Cao
 
-### E-01. Màn đã khóa thì chỉ cần tải lại trang là vào được, không cần PIN
+### E-01 (đã sửa). Màn đã khóa thì chỉ cần tải lại trang là vào được, không cần PIN
 
 - **Quy tắc:** NFR-02, QT-NV-07: máy dùng chung tự khóa sau 15 phút, mở lại bằng PIN của người trực.
 - **Tái hiện:**
@@ -44,17 +51,18 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 - **Mong đợi:** màn khóa vẫn còn, phải nhập PIN.
 - **Thực tế:** vào thẳng sơ đồ bàn với tên người trực cũ. Người khác thao tác được dưới tên người đó.
 - **Nguyên nhân:** [AppFrame.jsx:61](../../frontend/src/shell/AppFrame.jsx): trạng thái khóa chỉ nằm trong bộ nhớ của trang, mất khi tải lại.
-- **Gợi ý sửa:** lưu cờ khóa và giờ thao tác cuối vào `localStorage`, đọc lại khi mở trang. Chắc hơn là máy chủ cũng từ chối phiên quá 15 phút cho tới khi nhập PIN.
+- **Đã sửa:** cờ khóa và giờ thao tác cuối lưu trong `localStorage` ([session.js](../../frontend/src/shell/session.js)), dùng chung cho mọi tab. Chỉ nhập đúng PIN, đăng nhập lại hoặc đăng xuất mới gỡ khóa.
+- **Còn lại:** khóa nằm ở trình duyệt, máy chủ chưa tự từ chối phiên quá 15 phút. Người biết dùng công cụ lập trình của trình duyệt vẫn xóa được cờ khóa.
 - **Test:** `test_tai_lai_trang_khong_lot_qua_man_khoa`
 
-### E-02. Máy quầy bar và máy bếp: chữ trùng màu nền, không đọc được
+### E-02 (đã sửa). Máy quầy bar và máy bếp: chữ trùng màu nền, không đọc được
 
 - **Tái hiện:** đăng nhập máy quầy bar, mở F1.4.13 (lô cận hạn) hoặc F1.4.10 (kiểm kê).
 - **Mong đợi:** đọc được chữ. Mức thấp nhất của WCAG AA cho chữ lớn là tỷ lệ tương phản 3:1.
 - **Thực tế:** các dòng cần chú ý (lô cận hạn, nguyên liệu lệch kho) có tỷ lệ 1,00: chữ gần trắng trên nền vàng nhạt, coi như không thấy. Tiêu đề màn 1,48; nút "In biên bản" 1,62.
 - **Ảnh:** [lô cận hạn trên máy bar](anh-e2e/e-02-lo-can-han-may-bar.png), [kiểm kê trên máy bar](anh-e2e/e-02-kiem-ke-may-bar.png).
 - **Nguyên nhân:** `.theme-dark` ở [tokens.css:59](../../frontend/src/styles/tokens.css) chưa ghi đè màu nền cảnh báo và màu tiêu đề; [components.css:245](../../frontend/src/styles/components.css) tô nền sáng cho dòng cảnh báo.
-- **Gợi ý sửa:** đặt lại `--warning-bg`, nền báo lỗi và màu tiêu đề trong `.theme-dark`.
+- **Đã sửa:** `.theme-dark` có đủ bản tối của các màu trạng thái và nền nhạt; tiêu đề, liên kết, nút viền dùng `--text-brand`, `--text-brand-2` đổi theo nền. Bản in luôn dùng bộ màu sáng.
 - **Test (4 ca):** `test_chu_du_tuong_phan`
 
 ### L-01 (đã có, đã sửa). Gõ tay mã thành viên vẫn dùng được voucher
@@ -154,7 +162,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 
 Nhìn thấy khi chạy test, chưa có ca riêng và không tính vào số lỗi:
 
-- Danh sách bên trái (hóa đơn, biên bản, phiếu cọc) còn viền và nền xám mặc định của nút trình duyệt, các mục rộng hẹp không đều ([components.css:274](../../frontend/src/styles/components.css)). Thấy rõ trong ảnh của E-08.
+- (Đã sửa cùng E-02) Danh sách bên trái (hóa đơn, biên bản, phiếu cọc) còn viền và nền xám mặc định của nút trình duyệt, các mục rộng hẹp không đều ([components.css:274](../../frontend/src/styles/components.css)). Thấy rõ trong ảnh của E-08.
 - F1.4.13 hiện "Cập nhật lúc" mà không có giờ khi hệ thống chưa quét hạn lần nào.
 - Khách đăng xuất hoặc xóa tài khoản bị đưa về trang đăng nhập, trong khi mã định đưa về trang chủ.
 - Số phiếu đề nghị nhập hàng mới có dạng `DN-…`, còn dữ liệu mẫu là `DNN-…`.

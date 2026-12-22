@@ -121,6 +121,7 @@ Cả hai lớp dùng **chung màu, font, khoảng cách, thành phần và nhãn
 - **Bắt buộc** cho màn bếp và bar (F1.2.4), vì màn hình bật cả buổi tối và cần chói ít.
   - Nền `#101814`, thẻ `#1A2620`, chữ `#F2F2EE`.
   - Viền trạng thái giữ nguyên mã ở cột "Viền thẻ ở màn bếp" của §2.2.
+  - Máy bếp và máy bar dùng nền tối ở mọi màn, nên nền nhãn và chữ trạng thái cũng có bản tối (`frontend/src/styles/tokens.css`). Chữ màu thương hiệu dùng `--text-brand`, `--text-brand-2`, không dùng thẳng `--brand-*`.
 - Các màn khác **chưa cần**. Nếu có thời gian thì làm theo cùng bảng token, đổi giá trị trong `@media (prefers-color-scheme: dark)`.
 
 ### 2.4 Độ tương phản (WCAG AA)

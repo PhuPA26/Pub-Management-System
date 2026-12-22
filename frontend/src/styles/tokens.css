@@ -21,6 +21,10 @@
   --text-muted: #666666;
   --text-on-brand: #FFFFFF;
   --text-on-accent: #143D25;
+  /* Chữ màu thương hiệu trên nền trang hoặc thẻ (tiêu đề, số tiền; liên kết, nút viền). Đổi theo chế độ tối,
+     còn --brand-* là màu nền nên giữ nguyên */
+  --text-brand: var(--brand-700);
+  --text-brand-2: var(--brand-600);
 
   /* §2.2 Màu trạng thái: nền nhãn / chữ / viền thẻ bếp */
   --success-bg: #E3F4E8; --success: #1E7A3C; --success-line: #2E9E4F;
@@ -55,14 +59,26 @@
   --t-fast: 120ms; --t-open: 200ms;
 }
 
-/* §2.3 Chế độ tối – bắt buộc cho màn bếp và bar */
-.theme-dark {
-  --bg: #101814;
-  --surface: #1A2620;
-  --border: #2B3A31;
-  --border-strong: #3A4C41;
-  --text: #F2F2EE;
-  --text-muted: #A9B5AD;
+/* §2.3 Chế độ tối – bắt buộc cho màn bếp và bar. Chỉ áp trên màn hình: bản in luôn chữ đậm trên giấy trắng.
+   Mọi nền nhạt của bộ sáng phải có bản tối ở đây, nếu không chữ sáng sẽ chìm vào nền. */
+@media screen {
+  .theme-dark {
+    --bg: #101814;
+    --surface: #1A2620;
+    --border: #2B3A31;
+    --border-strong: #3A4C41;
+    --text: #F2F2EE;
+    --text-muted: #A9B5AD;
+    --text-brand: #F2F2EE;
+    --text-brand-2: #9FD8B4;
+    --brand-100: #24402F;
+    --accent-100: #3D3313;
+    --success-bg: #16361F; --success: #8FDBA6;
+    --info-bg: #16304F;    --info: #9CC5F7;
+    --warning-bg: #453508; --warning: #FFD36B;
+    --danger-bg: #4A1D1A;  --danger: #FFB0A8;
+    --neutral-bg: #2B3A31; --neutral: #C4CCC6;
+  }
 }
 
 @media (max-width: 430px) {
