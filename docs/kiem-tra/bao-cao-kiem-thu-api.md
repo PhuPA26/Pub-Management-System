@@ -1,8 +1,21 @@
 # Báo cáo kiểm thử API backend
 
-**Kết luận: chưa đủ điều kiện phát hành.** Cả 26 lỗi L-01 đến L-26 đã sửa ngày 22 và 23/12/2026 nhưng **chưa kiểm thử hồi quy** cả bộ. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
+**Kết luận: API đạt hồi quy; hệ thống chưa đủ điều kiện phát hành** vì giao diện còn 2 lỗi mức Cao (E-01, E-02 trong [báo cáo E2E](bao-cao-kiem-thu-e2e.md)) và mục 9 còn việc chưa xong. Cả 26 lỗi L-01 đến L-26 đã sửa ngày 22 và 23/12/2026. Không có lỗi nào khiến khách bị thu tiền hai lần, bàn bị mở hai lần hay tồn kho âm, kể cả khi nhiều máy gửi yêu cầu cùng lúc.
 
-Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước** khi sửa lỗi. Sau mỗi đợt sửa mới chạy riêng các ca liên quan; mọi ca của L-01 đến L-26 đều đạt.
+### Hồi quy ngày 23/12/2026
+
+Chạy lại cả hai bộ sau khi sửa 26 lỗi và trộn nhánh `main` vào `noi-backend`:
+
+| | Tổng | Đạt | Fail |
+|---|---|---|---|
+| Test mới (`backend/tests/api/`) | 2.409 | 2.409 | 0 |
+| Test cũ (`backend/tests/`) | 92 | 92 | 0 |
+
+- Trộn `main` đổi hành vi một API: tra cứu đặt bàn online phải có mã OTP gửi về số điện thoại. Các ca cũ được sửa theo và thêm ca dò mã, dùng mã của mục đích khác.
+- Hồi quy giao diện cho thấy L-16 mới sửa ở API: màn F1.5.1 vẫn gửi số điện thoại có dấu cách như mã thành viên. Đã sửa nốt.
+- **CSDL đang dùng cần nâng cấp** (L-10 và mã OTP tra cứu đặt bàn): `chay.bat` tự làm và tự sao lưu. Đã thử trên bản chép của `quan_nhau.db`, chạy hai lần, lần sau không đổi gì.
+
+### Lần chạy tìm lỗi, trước khi sửa
 
 | | Tổng | Đạt | Fail | Bỏ qua |
 |---|---|---|---|---|
@@ -27,7 +40,7 @@ Số liệu dưới đây là lần chạy đầy đủ gần nhất, **trước
 
 8 API chưa trả 404: 5 API là lỗi hệ thống (L-18, L-19), 3 API báo cáo ngày nhận ngày chứ không nhận mã bản ghi nên không có khái niệm "không tìm thấy".
 
-## 1. Lỗi mức Cao (đã sửa, chờ hồi quy)
+## 1. Lỗi mức Cao (đã sửa, hồi quy đạt)
 
 Số dòng ở phần nguyên nhân là của mã trước khi sửa.
 
@@ -88,7 +101,7 @@ Số dòng ở phần nguyên nhân là của mã trước khi sửa.
 - **Đã sửa:** món đã ghi giờ phục vụ thì bỏ qua giá trị client gửi, và kiểm lại lúc duyệt (hóa đơn tách, món ra bàn sau khi lập phiếu). Màn F1.5.6 khóa ô "Đã phục vụ" với món này. **Còn lại:** nếu phục vụ quên bấm "Đã phục vụ" thì hệ thống không biết, vẫn theo lựa chọn của thu ngân.
 - **Test:** `test_mon_da_phuc_vu_khong_duoc_hoan_nhap_kho`
 
-## 2. Lỗi mức Trung bình (đã sửa, chờ hồi quy)
+## 2. Lỗi mức Trung bình (đã sửa, hồi quy đạt)
 
 Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi sửa. Cách sửa ở ngay dưới bảng.
 
@@ -112,7 +125,7 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 - **L-11:** từ chối phiếu hoàn tiền, phiếu hoàn cọc đều bắt buộc lý do.
 - **L-12:** bàn ngừng dùng không nhận khách ở mọi đường. Khi sửa thấy chuyển bàn, tách bàn và đặt trước cũng mắc lỗi này nên sửa cùng.
 
-## 3. Lỗi mức Thấp (đã sửa, chờ hồi quy)
+## 3. Lỗi mức Thấp (đã sửa, hồi quy đạt)
 
 Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi sửa. Cách sửa ở ngay dưới bảng.
 
@@ -137,7 +150,7 @@ Bảng ghi lỗi như lúc tìm thấy, số dòng là của mã trước khi s�
 
 - **L-13, L-15, L-22:** token, tên ảnh, `dangDung: null` không còn gây lỗi 500; trả 401, 404, 422.
 - **L-14:** cấm `Infinity`, `NaN` một lần cho mọi API.
-- **L-16:** gắn khách vào hóa đơn nhận cùng các cách viết số điện thoại như khi tạo nhanh.
+- **L-16:** gắn khách vào hóa đơn nhận cùng các cách viết số điện thoại như khi tạo nhanh, ở cả API và màn F1.5.1.
 - **L-17:** gộp khoảng trắng trước khi so "khách quen".
 - **L-18, L-23:** id 0 là "không có" nên trả 404. Sửa ở mọi hàm có cùng cách viết, gồm gói decor, phụ kiện, chương trình giảm giá, phụ thu, chính sách điểm.
 - **L-19:** kiểm bản ghi tồn tại trước, trả 404.
@@ -203,7 +216,8 @@ Trong lúc viết, một số ca fail vì test kỳ vọng sai. Mỗi chỗ đư
 4. Thêm giới hạn số lần nhập sai mật khẩu và PIN nếu mở ra ngoài mạng nội bộ.
 5. Quyết định 4 điểm ở mục 5.
 6. Sửa L-25, L-26: đã xong, theo thiết kế.
-7. Chạy lại cả hai bộ test, không còn ca fail.
+7. Chạy lại cả hai bộ test, không còn ca fail: đã xong ngày 23/12/2026.
+8. Sửa E-01, E-02 ở giao diện.
 
 ## 10. Cách chạy lại
 

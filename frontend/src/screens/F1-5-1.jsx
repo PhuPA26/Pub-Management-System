@@ -70,7 +70,7 @@ export default function ScreenF1_5_1() {
   const ganVao = (d, xong) => (daTach ? lam(() => hoaDonApi.ganKhach(orderId, h.id, d), xong) : lap(d, xong));
   const ganKhach = () => {
     const v = khach.trim();
-    ganVao(/^0\d{9}$/.test(v) ? { sdt: v } : { maThanhVien: v }, "Đã gắn tài khoản khách.");
+    ganVao(/^(\+?84|0)\d{9}$/.test(v.replace(/[\s.()-]/g, "")) ? { sdt: v } : { maThanhVien: v }, "Đã gắn tài khoản khách.");
   };
   const taoNhanh = () => lam(async () => {
     const sdt = khach.trim();

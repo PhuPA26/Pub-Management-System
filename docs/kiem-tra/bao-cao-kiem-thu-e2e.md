@@ -1,6 +1,22 @@
 # Báo cáo kiểm thử E2E
 
-**Kết luận: chưa đủ điều kiện phát hành.** Cần sửa trước 4 lỗi mức Cao: E-01, E-02 và hai lỗi đã có trong báo cáo API (L-01, L-05). Các luồng chính chạy trọn vẹn trên giao diện: xếp bàn, gọi món, bếp làm, thanh toán, chốt ca, đặt phòng VIP, nhập kho, tích điểm. Số liệu ngày 14/11/2026 khớp biểu mẫu khảo sát (48.650.000 đồng, 186 chai bia Hà Nội, tồn 172).
+**Kết luận: chưa đủ điều kiện phát hành.** Còn 2 lỗi mức Cao: E-01, E-02. Hai lỗi Cao có trong báo cáo API (L-01, L-05) đã sửa. Các luồng chính chạy trọn vẹn trên giao diện: xếp bàn, gọi món, bếp làm, thanh toán, chốt ca, đặt phòng VIP, nhập kho, tích điểm. Số liệu ngày 14/11/2026 khớp biểu mẫu khảo sát (48.650.000 đồng, 186 chai bia Hà Nội, tồn 172).
+
+### Hồi quy ngày 23/12/2026
+
+| Mức | Số ca | Đạt | Fail |
+|---|---|---|---|
+| P0 | 264 | 257 | 7 |
+| P1 | 224 | 219 | 5 |
+| P2 | 111 | 110 | 1 |
+| P3 | 68 | 58 | 10 |
+| **Tổng** | **667** | **644** | **23** |
+
+- Chạy sau khi sửa 26 lỗi API và trộn `main`. **Không có lỗi mới:** 23 ca fail đúng là 15 lỗi giao diện chưa sửa, E-01, E-02 và E-04 đến E-16.
+- **Đã hết:** L-01, L-05, L-16 và E-03 (trên `main` đã lọc người nhận máy theo việc được giao).
+- Lượt chạy cả bộ có 26 ca fail. Ba ca gắn khách bằng số điện thoại (L-16) đạt sau khi sửa màn F1.5.1; sau đó chỉ chạy lại hai tệp hóa đơn và đặt bàn, không chạy lại cả bộ.
+
+### Lần chạy tìm lỗi, trước khi sửa
 
 | Mức | Phạm vi | Số ca | Đạt | Fail |
 |---|---|---|---|---|
@@ -41,7 +57,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 - **Gợi ý sửa:** đặt lại `--warning-bg`, nền báo lỗi và màu tiêu đề trong `.theme-dark`.
 - **Test (4 ca):** `test_chu_du_tuong_phan`
 
-### L-01 (đã có). Gõ tay mã thành viên vẫn dùng được voucher
+### L-01 (đã có, đã sửa). Gõ tay mã thành viên vẫn dùng được voucher
 
 - **Quy tắc:** QT-KQ-02: muốn dùng voucher phải quét QR trên app của khách.
 - **Tái hiện:** ở F1.5.1 lập hóa đơn bàn B05, gõ `TV-000001` vào ô gắn khách, bấm "Gắn".
@@ -49,7 +65,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 - **Thực tế:** nút "Dùng" bấm được. Mã thành viên không phải bí mật, ai biết mã cũng tiêu được voucher của khách.
 - **Test:** `test_go_tay_ma_thanh_vien_khong_duoc_coi_la_quet_qr`
 
-### L-05 (đã có). Hoàn tiền món đã phục vụ vẫn cộng lại vào kho
+### L-05 (đã có, đã sửa). Hoàn tiền món đã phục vụ vẫn cộng lại vào kho
 
 - **Tái hiện:** bán bia Hà Nội, phục vụ đã bấm "Đã phục vụ", thanh toán. Thu ngân lập hoàn 1 chai ở F1.5.6, bỏ tích "Đã phục vụ", gửi duyệt; quản lý ca duyệt.
 - **Mong đợi:** tồn kho giữ nguyên: hệ thống đã biết chai bia được mang ra bàn nên không tin ô tích của thu ngân.
@@ -58,7 +74,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 
 ## 2. Lỗi mức Trung bình
 
-### E-03. Người trong danh sách đóng quán nhận được mọi máy
+### E-03 (đã sửa). Người trong danh sách đóng quán nhận được mọi máy
 
 - **Quy tắc:** QT-NV-07: chỉ chọn được người có tên trong danh sách đóng quán *với việc tương ứng*.
 - **Tái hiện:** lúc 00:10 ngày 15/11, đăng nhập máy thu ngân, xem danh sách người trực. Danh sách đóng quán 14/11 giao pha chế việc kiểm kê, bếp trưởng việc hủy hàng tươi.
@@ -132,7 +148,7 @@ Giờ trong các bước tái hiện là giờ giả lập của hệ thống, n
 | E-14 | F1.4.10 trên máy quầy bar, biên bản không còn dòng chờ duyệt | Không có nút "Rà soát xong" (thiết kế backend: chỉ quản lý ca, chủ quán) | Có nút, bấm thì báo không đủ quyền | [F1-4-10.jsx:49](../../frontend/src/screens/F1-4-10.jsx) không xét vai. [router_kiem_ke.py:19](../../backend/app/kho/router_kiem_ke.py) còn cho cả máy kho rà soát, khác thiết kế |
 | E-15 | F1.6.3: đổi thu ngân thanh toán sang "Phụ trách bàn" khi ca đã có người phụ trách | Nói rõ ca đã có người phụ trách bàn (QT-BG-01) | Chặn đúng nhưng chỉ báo "Dữ liệu bị trùng với bản ghi đã có" | [loi.py:70](../../backend/app/chung/loi.py) dùng câu chung cho lỗi trùng. Kiểm trước trong hàm điều chuyển |
 | E-16 | F1.7.1 đến F1.7.5: kỳ "Tùy chọn", từ ngày 15/11, đến ngày 14/11 | Báo khoảng ngày sai | Hiện "Đang tải…" mãi ([ảnh](anh-e2e/e-16-khoang-ngay-nguoc.png)) | [ky.jsx:20](../../frontend/src/shell/ky.jsx) trả `null` nhưng không màn nào giải thích |
-| L-16 (đã có) | F1.5.1: gắn khách bằng `0900 000 001`, `0900.000.001`, `+84900000001` | Tìm ra khách | Báo không tìm thấy | Chuẩn hóa số điện thoại trước khi tra |
+| L-16 (đã có, đã sửa) | F1.5.1: gắn khách bằng `0900 000 001`, `0900.000.001`, `+84900000001` | Tìm ra khách | Báo không tìm thấy | Chuẩn hóa số điện thoại trước khi tra |
 
 ## 4. Ghi nhận thêm
 
