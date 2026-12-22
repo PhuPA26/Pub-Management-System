@@ -33,7 +33,7 @@ export default function ScreenF1_6_6() {
       <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "stretch", minHeight: 640 }}>
         <div className="card"><div className="card-b" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", textAlign: "center" }}>
           <div style={{ fontSize: 88, lineHeight: 1, fontWeight: 800, color: "var(--brand-700)" }}>{time}</div>
-          <div className="muted mt-2">Giờ hệ thống · {day}</div>
+          <div className="muted mt-2">Giờ hệ thống, {day}</div>
           <div className="mt-6"><Seg gt={kieu} onDoi={setKieu} ds={[["vao", "Chấm vào"], ["ra", "Chấm ra"]]} /></div>
           <form className="stack mt-6" style={{ width: "100%", maxWidth: 360, textAlign: "left" }} onSubmit={cham} autoComplete="off">
             <Truong nhan="Tên đăng nhập" bb><input className="input" aria-label="Tên đăng nhập" value={u} onChange={(e) => setU(e.target.value)} /></Truong>
@@ -45,11 +45,11 @@ export default function ScreenF1_6_6() {
         <div className="stack-lg">
           {kq ? <div className="card" style={{ border: `2px solid var(--${loi ? "warning" : "success"}-line)` }}><div className="card-b">
             <div className="row between"><h2>{kq.nhanVien.hoTen}</h2><Tag mau={loi ? "s-warning" : "s-success"}>{kq.diMuonPhut ? `Đi muộn ${kq.diMuonPhut} phút` : kq.veSomPhut ? `Về sớm ${kq.veSomPhut} phút` : "Đã chấm"}</Tag></div>
-            <div className="mt-3"><Kv ds={[["Ca", `Ca ${kq.ca.ma} · ${kq.ca.gioBatDau}–${kq.ca.gioKetThuc}${kq.ca.khuVuc ? " · " + kq.ca.khuVuc : ""}`], [kq.kieu === "vao" ? "Chấm vào" : "Chấm ra", kq.gio], ["Giờ công", gioPhut(kq.gioCongPhut)]]} /></div>
+            <div className="mt-3"><Kv ds={[["Ca", `Ca ${kq.ca.ma}, ${kq.ca.gioBatDau}–${kq.ca.gioKetThuc}${kq.ca.khuVuc ? ", " + kq.ca.khuVuc : ""}`], [kq.kieu === "vao" ? "Chấm vào" : "Chấm ra", kq.gio], ["Giờ công", gioPhut(kq.gioCongPhut)]]} /></div>
             <p className="sm mt-3">{kq.thongDiep}</p><p className="cap muted mt-2">Màn quay về sau {con} giây.</p>
           </div></div> : <div className="card"><div className="card-b muted">Mời nhân viên tiếp theo chấm công.</div></div>}
           <div className="card"><div className="card-h"><h3>Vừa chấm</h3></div><div className="card-b"><Tai q={q}>{(d) => <div className="checklist sm">
-            {d.duLieu.map((x, i) => <div className="ci" key={i}><span className="avatar">{initials(x.hoTen)}</span><span className="grow"><b>{x.hoTen}</b> · {x.kieu === "vao" ? "vào" : "ra"} {gio(x.gio)}</span><Tag mau={/muộn/.test(x.nhan) ? "s-warning" : x.kieu === "vao" ? "s-success" : "s-neutral"}>{x.nhan}</Tag></div>)}
+            {d.duLieu.map((x, i) => <div className="ci" key={i}><span className="avatar">{initials(x.hoTen)}</span><span className="grow"><b>{x.hoTen}</b>, {x.kieu === "vao" ? "vào" : "ra"} {gio(x.gio)}</span><Tag mau={/muộn/.test(x.nhan) ? "s-warning" : x.kieu === "vao" ? "s-success" : "s-neutral"}>{x.nhan}</Tag></div>)}
             {!d.duLieu.length && <span className="muted">Chưa có ai chấm trong ngày.</span>}
           </div>}</Tai></div></div>
           <Nhac>Quên chấm thì báo quản lý ca bổ sung có lý do.</Nhac>

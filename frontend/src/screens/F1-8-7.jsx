@@ -20,7 +20,7 @@ export default function ScreenF1_8_7() {
         const tt = (x) => (dung && x.id === dung.id ? "Đang áp dụng" : x.trangThai === "Đã ban hành" && homNay && x.hieuLucTu > homNay ? "Sắp hiệu lực" : x.trangThai === "Đã ban hành" ? "Hết hiệu lực" : x.trangThai);
         return (
           <div className="split">
-            <DanhSach chon={chon === "moi" ? null : c && c.id} onChon={setChon} ds={d.ds.map((x) => ({ k: x.id, t1: x.hieuLucTu ? "Từ " + ngay(x.hieuLucTu) : "Bản nháp " + x.id, tag: <Tag>{tt(x)}</Tag>, t2: `${tien(x.soTienMoiDiem)} = 1 điểm · điểm dùng trong ${x.hanDiemThang} tháng` }))} />
+            <DanhSach chon={chon === "moi" ? null : c && c.id} onChon={setChon} ds={d.ds.map((x) => ({ k: x.id, t1: x.hieuLucTu ? "Từ " + ngay(x.hieuLucTu) : "Bản nháp " + x.id, tag: <Tag>{tt(x)}</Tag>, t2: `${tien(x.soTienMoiDiem)} = 1 điểm, điểm dùng trong ${x.hanDiemThang} tháng` }))} />
             {chon === "moi" ? (homNay && <Moi d={d} goc={dung || d.ds[0]} homNay={homNay} lam={lam} busy={busy} onXong={setChon} />) : c ? (
               <The tieuDe={c.hieuLucTu ? "Chính sách từ " + ngay(c.hieuLucTu) : "Bản nháp"} phu={c.thoiDiemBanHanh && "Ban hành " + ngayGio(c.thoiDiemBanHanh)} tag={<Tag>{tt(c)}</Tag>} chan={c.trangThai === "Nháp" && <><span className="grow" /><Nut loai="primary" disabled={busy} onClick={() => setHop(true)}>Ban hành</Nut></>}>
                 <Kv ds={[["Tích điểm", `${tien(c.soTienMoiDiem)} = 1 điểm`], ["Hạn điểm", `${c.hanDiemThang} tháng từ ngày tích`], ["Xét hạng", `Ngày ${c.ngayXetHang} hằng tháng, theo chi tiêu ${c.soThangXetHang} tháng`]]} />

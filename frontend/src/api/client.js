@@ -51,9 +51,9 @@ export async function request(method, path, body, laKhach) {
   }
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    /* 401 ở /auth/* là sai mật khẩu hoặc PIN; ở nơi khác là phiên hết hạn, phải đăng nhập lại */
+    /* 401 ở /auth/* hoặc có mã SAI_DANG_NHAP (máy chấm công) là gõ sai mật khẩu, PIN; ở nơi khác là phiên hết hạn */
     if (laKhach) { if (res.status === 401 && path !== "/app-khach/dang-nhap") phienKhach.xoa(); }
-    else if (res.status === 401 && (path === "/auth/toi" || !path.startsWith("/auth/"))) ketThucPhien();
+    else if (res.status === 401 && !(data && data.ma === "SAI_DANG_NHAP") && (path === "/auth/toi" || !path.startsWith("/auth/"))) ketThucPhien();
     /* Vite proxy trả 5xx không có nội dung JSON khi backend chưa chạy */
     const loi = (data && data.message) || (res.status >= 500 ? "Không kết nối được máy chủ." : res.statusText);
     throw new ApiError(res.status, loi, data);
@@ -75,7 +75,7 @@ export const http = {
   async taiFile(path, query) {
     const res = await fetch(BASE + path + toQuery(query), { headers: { Authorization: "Bearer " + token.get() } });
     if (!res.ok) { const d = await res.json().catch(() => null); throw new ApiError(res.status, (d && d.message) || "Không tải được file.", d); }
-    const ten = /filename="?([^";]+)/.exec(res.headers.get("Content-Disposition") || "");
+    const ten = /filename\*=UTF-8''([^;]+)/i.exec(res.headers.get("Content-Disposition") || "");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(await res.blob());
     a.download = ten ? decodeURIComponent(ten[1]) : "xuat.xlsx";
@@ -88,7 +88,7 @@ export const http = {
 export const khach = {
   get: (path, query) => request("GET", path + toQuery(query), undefined, true),
   post: (path, body) => request("POST", path, body, true),
-  del: (path) => request("DELETE", path, undefined, true),
+  del: (path, body) => request("DELETE", path, body, true),
 };
 
 function toQuery(q) {

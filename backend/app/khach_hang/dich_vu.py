@@ -6,13 +6,14 @@ HIEN_MA_OTP=1 thì trả mã trong phản hồi để demo.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import secrets
-
 from app.ban.chung import tham_so
 from app.chung import cau_hinh, dong_ho, mat_khau, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
-from app.chung.kieu import nguoi as kieu_nguoi
-from app.chung.loi import chua_dang_nhap, khong_hop_le, khong_tim_thay, vi_pham, xung_dot
+from app.chung.kieu import mau_like, nguoi as kieu_nguoi
+from app.chung.loi import LoiApi, chua_dang_nhap, khong_hop_le, khong_tim_thay, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi, tao_token
 
 
@@ -29,6 +30,13 @@ def chuan_sdt(sdt: str) -> str:
 def _ma_thanh_vien(conn) -> str:
     so = gia_tri(conn, "SELECT max(CAST(substr(ma_thanh_vien, 4) AS INTEGER)) FROM tai_khoan_khach WHERE ma_thanh_vien LIKE 'TV-%'")
     return f"TV-{(so or 0) + 1:06d}"
+
+
+def ma_qr_thanh_vien(k: dict) -> str:
+    """Nội dung mã QR thành viên: mã thành viên kèm chữ ký của máy chủ, không suy ra được từ số thứ tự (QT-KQ-02)."""
+    from app.chung import cau_hinh as ch
+    ky = hmac.new(ch.lay().bi_mat_token.encode(), f"qr:{k['id']}:{k['ma_thanh_vien']}".encode(), hashlib.sha256).hexdigest()
+    return f"{k['ma_thanh_vien']}.{ky[:16].upper()}"
 
 
 def _hang_thap_nhat(conn) -> int:
@@ -72,7 +80,7 @@ def _phat_voucher(conn, khach_id: int, mau: dict, han_dung: str | None = None) -
         "ma_voucher": _ma_voucher(conn, ngay),
         "tai_khoan_khach_id": khach_id, "mau_voucher_id": mau["id"], "loai_giam": mau["loai_giam"], "muc_giam": mau["muc_giam"],
         "giam_toi_da": mau["giam_toi_da"], "hoa_don_toi_thieu": mau["hoa_don_toi_thieu"], "pham_vi": mau["pham_vi"],
-        "nguon": mau["nguon"], "ngay_phat": ngay, "han_dung": han})
+        "nhom_mon_id": mau["nhom_mon_id"], "nguon": mau["nguon"], "ngay_phat": ngay, "han_dung": han})
 
 
 # --------------------------------------------------------------------------- F1.8.1 đăng ký, đăng nhập, OTP
@@ -102,16 +110,29 @@ def gui_otp(conn, sdt: str, muc_dich: str, dat_ban_id: int | None = None) -> dic
     return kq
 
 
-def _kiem_otp(conn, sdt: str, muc_dich: str, ma: str, dat_ban_id: int | None = None) -> None:
-    bay_gio = dong_ho.bay_gio(conn)
-    r = mot(conn, "SELECT * FROM ma_xac_nhan_sms WHERE sdt = ? AND muc_dich = ? AND dat_ban_id IS ? AND da_dung_luc IS NULL"
-                  " AND het_han > ? AND so_lan_thu < 5 ORDER BY id DESC LIMIT 1", (sdt, muc_dich, dat_ban_id, bay_gio))
+def _doi_chieu_otp(conn, sdt: str, muc_dich: str, ma: str, dat_ban_id: int | None = None) -> int:
+    """Kiểm mã gửi gần nhất. Gọi ngoài giao dịch của nghiệp vụ: lần nhập sai phải được lưu lại dù yêu cầu bị từ chối."""
+    with giao_dich(conn):
+        r = mot(conn, "SELECT * FROM ma_xac_nhan_sms WHERE sdt = ? AND muc_dich = ? AND dat_ban_id IS ? AND da_dung_luc IS NULL"
+                      " AND het_han > ? ORDER BY id DESC LIMIT 1", (sdt, muc_dich, dat_ban_id, dong_ho.bay_gio(conn)))
+        con_luot = r is not None and r["so_lan_thu"] < 5
+        dung = con_luot and mat_khau.kiem(r["ma_bam"], ma)
+        if con_luot and not dung:
+            conn.execute("UPDATE ma_xac_nhan_sms SET so_lan_thu = so_lan_thu + 1 WHERE id = ?", (r["id"],))
     if r is None:
         raise vi_pham("QT-KQ-01", "Mã xác nhận hết hạn hoặc đã dùng; gửi mã mới")
-    if not mat_khau.kiem(r["ma_bam"], ma):
-        conn.execute("UPDATE ma_xac_nhan_sms SET so_lan_thu = so_lan_thu + 1 WHERE id = ?", (r["id"],))
+    if not con_luot:
+        raise vi_pham("QT-KQ-01", "Đã nhập sai mã quá 5 lần; gửi mã mới")
+    if not dung:
         raise vi_pham("QT-KQ-01", "Mã xác nhận không đúng")
-    conn.execute("UPDATE ma_xac_nhan_sms SET da_dung_luc = ? WHERE id = ?", (bay_gio, r["id"]))
+    return r["id"]
+
+
+def _dung_otp(conn, otp_id: int) -> None:
+    """Gọi trong giao dịch của nghiệp vụ: mã dùng một lần, nghiệp vụ lỗi thì mã còn dùng được."""
+    if conn.execute("UPDATE ma_xac_nhan_sms SET da_dung_luc = ? WHERE id = ? AND da_dung_luc IS NULL",
+                    (dong_ho.bay_gio(conn), otp_id)).rowcount != 1:
+        raise vi_pham("QT-KQ-01", "Mã xác nhận đã dùng; gửi mã mới")
 
 
 def dang_ky(conn, d: dict) -> tuple[str, int]:
@@ -121,8 +142,11 @@ def dang_ky(conn, d: dict) -> tuple[str, int]:
     loi = mat_khau.kiem_tra_do_manh(d["mat_khau"])
     if loi:
         raise khong_hop_le(loi, [{"truong": "matKhau", "message": loi}])
+    if d.get("ngay_sinh") and d["ngay_sinh"] > dong_ho.bay_gio(conn)[:10]:
+        raise khong_hop_le("Ngày sinh ở tương lai", [{"truong": "ngaySinh", "message": "Ngày sinh ở tương lai"}])
+    otp_id = _doi_chieu_otp(conn, sdt, "Đăng ký", d["ma_otp"])
     with giao_dich(conn):
-        _kiem_otp(conn, sdt, "Đăng ký", d["ma_otp"])
+        _dung_otp(conn, otp_id)
         bay_gio = dong_ho.bay_gio(conn)
         bam = mat_khau.bam(d["mat_khau"])
         k = mot(conn, "SELECT * FROM tai_khoan_khach WHERE sdt = ?", (sdt,))
@@ -146,7 +170,7 @@ def dang_nhap(conn, sdt: str, mk: str) -> tuple[str, int]:
     if k is None or not mat_khau.kiem(k["mat_khau_bam"], mk):
         raise chua_dang_nhap("Sai số điện thoại hoặc mật khẩu")
     if k["trang_thai"] != "Hoạt động":
-        raise chua_dang_nhap(f"Tài khoản {k['trang_thai'].lower()}")
+        raise chua_dang_nhap(f"Tài khoản {k['trang_thai'].lower()}. Liên hệ quán để được hỗ trợ")
     return tao_token("kh", k["id"], k["mat_khau_bam"]), k["id"]
 
 
@@ -155,18 +179,26 @@ def dat_lai_mat_khau(conn, sdt: str, ma_otp: str, mk_moi: str) -> tuple[str, int
     loi = mat_khau.kiem_tra_do_manh(mk_moi)
     if loi:
         raise khong_hop_le(loi)
+    otp_id = _doi_chieu_otp(conn, sdt, "Quên mật khẩu", ma_otp)
     with giao_dich(conn):
-        _kiem_otp(conn, sdt, "Quên mật khẩu", ma_otp)
         k = mot(conn, "SELECT * FROM tai_khoan_khach WHERE sdt = ? AND trang_thai = 'Hoạt động'", (sdt,))
+        if k is None:
+            raise khong_tim_thay("tài khoản đang hoạt động với số điện thoại này")
+        _dung_otp(conn, otp_id)
         bam = mat_khau.bam(mk_moi)
         conn.execute("UPDATE tai_khoan_khach SET mat_khau_bam = ? WHERE id = ?", (bam, k["id"]))
     return tao_token("kh", k["id"], bam), k["id"]
 
 
-def xoa_tai_khoan(conn, khach_id: int) -> None:
+def xoa_tai_khoan(conn, khach_id: int, mk: str | None) -> None:
     """QT-KQ-01, NFR-10: xóa thông tin cá nhân, hủy điểm còn lại; giữ hóa đơn cũ để báo cáo."""
     with giao_dich(conn):
         k = mot(conn, "SELECT * FROM tai_khoan_khach WHERE id = ?", (khach_id,))
+        if not mk or not mat_khau.kiem(k["mat_khau_bam"], mk):
+            raise khong_hop_le("Mật khẩu không đúng" if mk else "Nhập mật khẩu để xác nhận xóa tài khoản",
+                               [{"truong": "matKhau", "message": "Không đúng" if mk else "Thiếu"}])
+        if gia_tri(conn, "SELECT 1 FROM hoa_don WHERE tai_khoan_khach_id = ? AND trang_thai = 'Tạm'", (khach_id,)):
+            raise vi_pham("QT-KQ-01", "Bạn còn hóa đơn đang chờ thanh toán; thanh toán xong rồi xóa tài khoản")
         bay_gio = dong_ho.bay_gio(conn)
         if k["diem_hien_co"] > 0:
             them(conn, "giao_dich_diem", {"tai_khoan_khach_id": khach_id, "thoi_diem": bay_gio, "loai": "Hủy do xóa tài khoản",
@@ -209,7 +241,7 @@ def ho_so(conn, khach_id: int, day_du: bool = True) -> dict:
           "hang": {"id": k["hang_thanh_vien_id"], "ten": k["hang"], "laKhachQuen": bool(k["la_khach_quen"])},
           "diemHienCo": k["diem_hien_co"], "chiTieu12Thang": chi_tieu, "lanGheGanNhat": k["lan_ghe_gan_nhat"],
           "lenHang": {"hang": hang_sau["ten"], "conThieu": max(0, hang_sau["chi_tieu_toi_thieu"] - chi_tieu)} if hang_sau else None,
-          "maQr": k["ma_thanh_vien"]}
+          "maQr": ma_qr_thanh_vien(k)}
     if day_du:
         kq["soDiem"] = [{"thoiDiem": r["thoi_diem"], "loai": r["loai"], "soDiem": r["so_diem"], "hanDiem": r["han_diem"],
                          "diemConLai": r["diem_con_lai"]} for r in nhieu(
@@ -222,15 +254,19 @@ def ho_so(conn, khach_id: int, day_du: bool = True) -> dict:
     return kq
 
 
-def tim_khach(conn, tu_khoa: str | None, hang_id: int | None, lau_chua_quay_lai_ngay: int | None) -> list[dict]:
+def tim_khach(conn, tu_khoa: str | None, hang_id: int | None, lau_chua_quay_lai_ngay: int | None,
+              trang_thai: str | None = None) -> list[dict]:
     dk, ts = ["k.trang_thai <> 'Đã xóa'"], []
+    if trang_thai:
+        dk.append("k.trang_thai = ?"); ts.append(trang_thai)
     if tu_khoa:
-        dk.append("(k.sdt LIKE ? OR k.ma_thanh_vien LIKE ? OR k.ho_ten LIKE ?)"); ts += [f"%{tu_khoa}%"] * 3
+        dk.append("(k.sdt LIKE ? ESCAPE '\\' OR k.ma_thanh_vien LIKE ? ESCAPE '\\' OR k.ho_ten LIKE ? ESCAPE '\\')")
+        ts += [mau_like(tu_khoa.strip())] * 3
     if hang_id:
         dk.append("k.hang_thanh_vien_id = ?"); ts.append(hang_id)
     if lau_chua_quay_lai_ngay:
-        dk.append("(k.lan_ghe_gan_nhat IS NULL OR k.lan_ghe_gan_nhat < ?)")
-        ts.append(dong_ho.cong_phut(dong_ho.bay_gio(conn), -lau_chua_quay_lai_ngay * 24 * 60))
+        dk.append("(k.lan_ghe_gan_nhat IS NULL OR date(k.lan_ghe_gan_nhat, '-6 hours') <= date(?, '-' || ? || ' days'))")
+        ts += [dong_ho.ngay_kd(conn), lau_chua_quay_lai_ngay]      # đếm theo ngày kinh doanh, không theo giờ ghé
     return [ho_so(conn, r["id"], False) for r in nhieu(conn, "SELECT k.id FROM tai_khoan_khach k WHERE " + " AND ".join(dk)
                                                         + " ORDER BY k.id", ts)]
 
@@ -258,11 +294,13 @@ def khoa_khach(conn, ng: NguoiGoi, khach_id: int, khoa: bool, ly_do: str | None)
 def vi_voucher(conn, khach_id: int) -> list[dict]:
     ngay = dong_ho.ngay_kd(conn)
     return [{"id": v["id"], "ma": v["ma_voucher"], "ten": v["ten"], "loaiGiam": v["loai_giam"], "mucGiam": v["muc_giam"],
-             "giamToiDa": v["giam_toi_da"], "hoaDonToiThieu": v["hoa_don_toi_thieu"], "phamVi": v["pham_vi"], "nguon": v["nguon"],
+             "giamToiDa": v["giam_toi_da"], "hoaDonToiThieu": v["hoa_don_toi_thieu"], "phamVi": v["ten_nhom"] or v["pham_vi"],
+             "nguon": v["nguon"],
              "ngayPhat": v["ngay_phat"], "hanDung": v["han_dung"],
              "trangThai": "Hết hạn" if v["trang_thai"] == "Còn hiệu lực" and v["han_dung"] < ngay else v["trang_thai"],
              "tienGiamThucTe": v["tien_giam_thuc_te"]} for v in nhieu(
-        conn, "SELECT v.*, m.ten FROM voucher v JOIN mau_voucher m ON m.id = v.mau_voucher_id WHERE v.tai_khoan_khach_id = ?"
+        conn, "SELECT v.*, m.ten, n.ten AS ten_nhom FROM voucher v JOIN mau_voucher m ON m.id = v.mau_voucher_id"
+              " LEFT JOIN nhom_mon n ON n.id = v.nhom_mon_id WHERE v.tai_khoan_khach_id = ?"
               " ORDER BY v.trang_thai, v.han_dung DESC", (khach_id,))]
 
 
@@ -293,7 +331,7 @@ def doi_diem(conn, khach_id: int, mau_id: int) -> int:
 # --------------------------------------------------------------------------- F1.8.4 đặt bàn online
 def dat_ban_online(conn, khach_id: int | None, d: dict) -> int:
     bay_gio = dong_ho.bay_gio(conn)
-    if d["gio_hen"] < dong_ho.cong_phut(bay_gio, tham_so(conn, "PHUT_DAT_ONLINE_TOI_THIEU", 60)):
+    if d["gio_hen"] < dong_ho.cong_phut(bay_gio[:16] + ":00", tham_so(conn, "PHUT_DAT_ONLINE_TOI_THIEU", 60)):
         raise vi_pham("QT-KQ-07", f"Đặt online trước ít nhất {int(tham_so(conn, 'PHUT_DAT_ONLINE_TOI_THIEU', 60))} phút")
     ten, sdt = d.get("ten_khach"), d.get("sdt_khach")
     if khach_id:
@@ -301,10 +339,22 @@ def dat_ban_online(conn, khach_id: int | None, d: dict) -> int:
         ten, sdt = ten or k["ho_ten"], sdt or k["sdt"]
     if not ten or not sdt:
         raise khong_hop_le("Nhập họ tên và số điện thoại")
+    from app.ban.dich_vu_dat_ban import kiem_dat_truoc_goi, ngoai_gio_mo_cua
+    gio = ngoai_gio_mo_cua(conn, d["gio_hen"])
+    if gio:
+        raise khong_hop_le(f"Quán mở cửa {gio}, chọn giờ hẹn trong khung này", [{"truong": "gioHen", "message": "Ngoài giờ mở cửa"}])
+    if d.get("goi_decor_id"):
+        kiem_dat_truoc_goi(conn, d["goi_decor_id"], d["gio_hen"], bay_gio)
     with giao_dich(conn):
         loai_ban = d.get("loai_ban") or ("VIP" if d.get("goi_decor_id") else None)
         khu = d.get("khu_vuc_mong_muon_id")
         if khu:
+            loai_khu = gia_tri(conn, "SELECT loai_xep FROM khu_vuc WHERE id = ? AND dang_dung = 1", (khu,))
+            if loai_khu is None:
+                raise khong_hop_le("Khu vực không có", [{"truong": "khuVucMongMuonId", "message": "Không có"}])
+            if loai_ban and (loai_ban == "VIP") != (loai_khu == "VIP"):
+                raise khong_hop_le("Khu vực mong muốn không có loại bàn đã chọn",
+                                   [{"truong": "khuVucMongMuonId", "message": f"Khu này không có bàn {loai_ban}"}])
             loai_ban = None
         elif not loai_ban:
             loai_ban = "Thường"
@@ -314,7 +364,8 @@ def dat_ban_online(conn, khach_id: int | None, d: dict) -> int:
             "loai": "Đặt trước", "kenh": "Web", "loai_ban_yeu_cau": loai_ban, "tai_khoan_khach_id": khach_id, "ten_khach": ten,
             "sdt_khach": chuan_sdt(sdt), "so_khach": d["so_khach"], "khu_vuc_mong_muon_id": khu,
             "goi_decor_mong_muon_id": d.get("goi_decor_id"), "gio_hen": d["gio_hen"], "trang_thai": "Chờ xác nhận",
-            "thoi_diem_gui": bay_gio, "ghi_chu": d.get("ghi_chu")})
+            "thoi_diem_gui": bay_gio[:16] + ":00" if d.get("goi_decor_id") else bay_gio,     # trigger kiểm thời gian đặt trước tới giây
+            "ghi_chu": d.get("ghi_chu")})
         loai = gia_tri(conn, "SELECT loai_ban FROM v_dat_ban WHERE id = ?", (id_,))
         if loai == "VIP":
             nhan = thong_bao.nguoi_theo_vi_tri(conn, "QUAN_LY_CA", chi_trong_ca=True)
@@ -326,19 +377,36 @@ def dat_ban_online(conn, khach_id: int | None, d: dict) -> int:
     return id_
 
 
+def _coc_neu_huy(conn, d: dict) -> dict | None:
+    """Báo trước cho khách: hủy lúc này thì được hoàn hay mất cọc (QT-BG-11)."""
+    if d["trangThai"] != "Chờ đến":
+        return None
+    tien = gia_tri(conn, "SELECT sum(c.so_tien) FROM phieu_thu_coc c JOIN yeu_cau_decor y ON y.id = c.yeu_cau_decor_id"
+                         " WHERE y.dat_ban_id = ? AND c.trang_thai = 'Đang giữ'", (d["id"],))
+    if not tien:
+        return None
+    gio = int(tham_so(conn, "GIO_HUY_HOAN_COC", 24))
+    hoan = dong_ho.bay_gio(conn)[:16] <= dong_ho.cong_phut(d["gioHen"], -gio * 60)[:16]
+    so = f"{tien:,}đ".replace(",", ".")
+    return {"soTien": tien, "duocHoan": hoan,
+            "thongBao": f"Hủy lúc này được hoàn đủ cọc {so}" if hoan else
+            f"Còn chưa tới {gio} giờ là đến giờ hẹn: hủy lúc này sẽ mất cọc {so}, quán không hoàn"}
+
+
 def tra_cuu_dat_ban(conn, sdt: str) -> list[dict]:
     from app.ban.dich_vu_dat_ban import chi_tiet
     giu = ("id", "soPhieu", "loaiBan", "soKhach", "gioHen", "ban", "trangThai", "lyDoTuChoi", "goiDecorMongMuonId")
     ds = [chi_tiet(conn, r["id"]) for r in nhieu(
         conn, "SELECT id FROM dat_ban WHERE sdt_khach = ? AND gio_hen >= ? ORDER BY gio_hen",
         (chuan_sdt(sdt), dong_ho.cong_phut(dong_ho.bay_gio(conn), -24 * 60)))]
-    return [{**{k: d[k] for k in giu}, "coDecor": bool(d["yeuCauDecor"])} for d in ds]
+    return [{**{k: d[k] for k in giu}, "coDecor": bool(d["yeuCauDecor"]), "cocNeuHuy": _coc_neu_huy(conn, d)} for d in ds]
 
 
 def dat_ban_cua_toi(conn, khach_id: int) -> list[dict]:
     from app.ban.dich_vu_dat_ban import chi_tiet
-    return [chi_tiet(conn, r["id"]) for r in nhieu(conn, "SELECT id FROM dat_ban WHERE tai_khoan_khach_id = ? ORDER BY gio_hen DESC",
-                                                   (khach_id,))]
+    ds = [chi_tiet(conn, r["id"]) for r in nhieu(conn, "SELECT id FROM dat_ban WHERE tai_khoan_khach_id = ? ORDER BY gio_hen DESC",
+                                                 (khach_id,))]
+    return [{**d, "cocNeuHuy": _coc_neu_huy(conn, d)} for d in ds]
 
 
 def huy_dat_ban_online(conn, khach_id: int | None, dat_id: int, sdt: str | None, ma_otp: str | None) -> dict:
@@ -351,8 +419,9 @@ def huy_dat_ban_online(conn, khach_id: int | None, dat_id: int, sdt: str | None,
     else:
         if not sdt or not ma_otp:
             raise khong_hop_le("Nhập số điện thoại và mã xác nhận để hủy")
+        otp_id = _doi_chieu_otp(conn, chuan_sdt(sdt), "Hủy đặt bàn", ma_otp, dat_id)
         with giao_dich(conn):
-            _kiem_otp(conn, chuan_sdt(sdt), "Hủy đặt bàn", ma_otp, dat_id)
+            _dung_otp(conn, otp_id)
     from app.ban.dich_vu_dat_ban import huy
     return huy(conn, None, dat_id, "Khách hủy trên app", "Khách app")
 
@@ -361,7 +430,7 @@ def huy_dat_ban_online(conn, khach_id: int | None, dat_id: int, sdt: str | None,
 def ban_qr(conn, ma_qr: str) -> tuple[dict, dict | None]:
     b = mot(conn, "SELECT b.*, k.ten AS ten_khu FROM ban b JOIN khu_vuc k ON k.id = b.khu_vuc_id WHERE b.ma_qr = ?", (ma_qr,))
     if b is None or not b["dang_dung"]:
-        raise khong_tim_thay("bàn (mã QR không hợp lệ)")
+        raise LoiApi(404, "KHONG_TIM_THAY", "Mã QR này không còn dùng được. Mời quét lại mã đang dán trên bàn hoặc gọi phục vụ")
     o = mot(conn, "SELECT o.* FROM v_ban_dang_mo m JOIN don_goi_mon o ON o.id = m.don_goi_mon_id WHERE m.ban_id = ?", (b["id"],))
     return b, o
 
@@ -370,7 +439,8 @@ def thuc_don_khach(conn) -> dict:
     """Thực đơn khách xem: thêm ảnh, mô tả và lý do bán chạy; bỏ số phần còn lại, chỉ báo còn hay hết."""
     from app.goi_mon.dich_vu import thuc_don
     them_ = {r["id"]: r for r in nhieu(conn, "SELECT id, hinh_anh, mo_ta FROM mon")}
-    ban_chay = {r["mon_id"]: r for r in nhieu(conn, "SELECT * FROM v_ban_chay_hien_hanh")}
+    ban_chay = {r["mon_id"]: r for r in nhieu(conn, "SELECT b.* FROM v_ban_chay_hien_hanh b JOIN mon m ON m.id = b.mon_id"
+                                                    " WHERE m.an_khoi_ban_chay = 0")}
     nhom = [{"nhom": n["nhom"], "loai": n["loai"], "mon": [
         {"id": m["id"], "ten": m["ten"], "donViBan": m["donViBan"], "gia": m["gia"], "anh": them_[m["id"]]["hinh_anh"],
          "moTa": them_[m["id"]]["mo_ta"], "conBan": m["trangThai"] == "Đang bán" and m["soPhanConBan"] != 0,
@@ -386,13 +456,19 @@ def thuc_don_khach(conn) -> dict:
 def trang_ban_qr(conn, ma_qr: str) -> dict:
     b, o = ban_qr(conn, ma_qr)
     from app.goi_mon.dich_vu import chi_tiet_order, thuc_don
-    kq = {"ban": b["ma"], "khuVuc": b["ten_khu"], "dangPhucVu": o is not None,
+    kq = {"ban": b["ma"], "khuVuc": b["ten_khu"], "dangPhucVu": o is not None and b["trang_thai"] != "Chờ thanh toán",
+          "choThanhToan": b["trang_thai"] == "Chờ thanh toán",
           "thucDon": [{**n, "mon": [m for m in n["mon"] if m["trangThai"] == "Đang bán"]} for n in thuc_don(conn)]}
     if o:
         ct = chi_tiet_order(conn, o["id"])
         kq["order"] = {"soOrder": ct["soOrder"], "tamTinh": ct["tamTinh"],
                        "dong": [{k: d[k] for k in ("id", "ten", "soLuongTinh", "gia", "thanhTien", "trangThai", "nguon")}
                                 for d in ct["dong"] if d["trangThai"] not in ("Đã hủy", "Hủy sau chế biến")],
+                       "dongBiTuChoi": [{"id": r["id"], "ten": r["ten"], "soLuong": r["so_luong"], "trangThai": "Đã hủy",
+                                         "lyDo": r["ly_do"], "thoiDiem": r["thoi_diem_de_nghi"]} for r in nhieu(
+                           conn, "SELECT h.id, h.so_luong, h.ly_do, h.thoi_diem_de_nghi, m.ten FROM huy_mon h"
+                                 " JOIN dong_order d ON d.id = h.dong_order_id JOIN mon m ON m.id = d.mon_id"
+                                 " WHERE d.don_goi_mon_id = ? AND h.giai_doan = 'Phục vụ từ chối dòng QR' ORDER BY h.id", (o["id"],))],
                        "dangGoiThanhToan": bool(gia_tri(conn, "SELECT 1 FROM thong_bao WHERE loai = 'Khách gọi thanh toán'"
                                                               " AND bang_lien_quan = 'don_goi_mon' AND ban_ghi_lien_quan_id = ?"
                                                               " AND da_huy = 0", (o["id"],)))}
@@ -406,8 +482,12 @@ def _order_qr(conn, ma_qr: str) -> tuple[dict, dict]:
     return b, o
 
 
-def goi_mon_qr(conn, ma_qr: str, khach_id: int | None, dong: list[dict]) -> dict:
-    _, o = _order_qr(conn, ma_qr)
+def goi_mon_qr(conn, ma_qr: str, khach_id: int | None, dong: list[dict], so_order: str | None = None) -> dict:
+    b, o = _order_qr(conn, ma_qr)
+    if b["trang_thai"] == "Chờ thanh toán":
+        raise vi_pham("QT-KQ-08", "Bàn đang chờ thanh toán, chưa gọi thêm được; nhờ phục vụ nếu muốn gọi tiếp")
+    if so_order and so_order != o["so_order"]:
+        raise vi_pham("QT-KQ-08", "Trang này thuộc lượt khách trước; quét lại mã QR trên bàn để gọi món")
     from app.goi_mon.dich_vu import gui_mon
     return gui_mon(conn, None, o["id"], dong, "QR", khach_id)
 
@@ -485,6 +565,10 @@ def ban_hanh_chinh_sach(conn, ng: NguoiGoi, id_: int) -> None:
         raise khong_tim_thay("chính sách điểm")
     if c["trang_thai"] != "Nháp":
         raise xung_dot("Chính sách đã ban hành")
+    thieu = [r["ten"] for r in nhieu(conn, "SELECT ten FROM hang_thanh_vien WHERE id NOT IN (SELECT hang_thanh_vien_id FROM nguong_hang"
+                                           " WHERE chinh_sach_diem_id = ?) ORDER BY thu_tu", (id_,))]
+    if thieu:
+        raise vi_pham("QT-KQ-04", "Chính sách chưa có ngưỡng chi tiêu cho hạng: " + ", ".join(thieu))
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
         hieu_luc = c["hieu_luc_tu"] or dong_ho.ngay_kd(conn)
@@ -497,23 +581,45 @@ def ban_hanh_chinh_sach(conn, ng: NguoiGoi, id_: int) -> None:
 
 def mau_voucher(conn, id_: int | None = None) -> list[dict]:
     return [{"id": m["id"], "ma": m["ma"], "ten": m["ten"], "loaiGiam": m["loai_giam"], "mucGiam": m["muc_giam"],
-             "giamToiDa": m["giam_toi_da"], "hoaDonToiThieu": m["hoa_don_toi_thieu"], "phamVi": m["pham_vi"],
+             "giamToiDa": m["giam_toi_da"], "hoaDonToiThieu": m["hoa_don_toi_thieu"], "phamVi": m["ten_nhom"] or m["pham_vi"],
              "soNgayHieuLuc": m["so_ngay_hieu_luc"], "nguon": m["nguon"], "soDiemDoi": m["so_diem_doi"],
              "dangDung": bool(m["dang_dung"]),
              "daPhat": gia_tri(conn, "SELECT count(*) FROM voucher WHERE mau_voucher_id = ?", (m["id"],))}
-            for m in nhieu(conn, "SELECT * FROM mau_voucher" + (" WHERE id = ?" if id_ else "") + " ORDER BY id",
+            for m in nhieu(conn, "SELECT m.*, n.ten AS ten_nhom FROM mau_voucher m LEFT JOIN nhom_mon n ON n.id = m.nhom_mon_id"
+                                 + (" WHERE m.id = ?" if id_ else "") + " ORDER BY m.id",
                            (id_,) if id_ else ())]
+
+
+PHAM_VI_CHUNG = ("Tất cả", "Món ăn", "Đồ uống")
+
+
+def _pham_vi(conn, ten: str) -> dict:
+    """phamVi của API là một trong ba phạm vi chung, hoặc tên một nhóm món (QT-KQ-05)."""
+    if ten in PHAM_VI_CHUNG:
+        return {"pham_vi": ten, "nhom_mon_id": None}
+    nhom = gia_tri(conn, "SELECT id FROM nhom_mon WHERE ten = ?", (ten,))
+    if nhom is None:
+        raise khong_hop_le(f"Không có phạm vi {ten}", [{"truong": "phamVi", "message": "Chọn Tất cả, Món ăn, Đồ uống hoặc một nhóm món"}])
+    return {"pham_vi": "Nhóm món", "nhom_mon_id": nhom}
 
 
 def ghi_mau_voucher(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
         gt = {k: (int(v) if isinstance(v, bool) else v) for k, v in d.items()}
+        if gt.get("pham_vi") is not None:
+            gt.update(_pham_vi(conn, gt["pham_vi"]))
+        cu = mot(conn, "SELECT loai_giam, muc_giam FROM mau_voucher WHERE id = ?", (id_,)) if id_ else {}
+        if cu is None:
+            raise khong_tim_thay("mẫu voucher")
+        loai, muc = gt.get("loai_giam", cu.get("loai_giam")), gt.get("muc_giam", cu.get("muc_giam"))
+        if loai == "Số tiền" and muc and muc != int(muc):
+            raise khong_hop_le("Mức giảm theo số tiền là số nguyên đồng", [{"truong": "mucGiam", "message": "Không có phần lẻ"}])
         if id_ is None:
             id_ = them(conn, "mau_voucher", {**gt, "nguoi_ban_hanh_id": ng.nhan_vien_id, "tao_boi": ng.nhan_vien_id, "tao_luc": bay_gio})
         else:
-            if not gia_tri(conn, "SELECT 1 FROM mau_voucher WHERE id = ?", (id_,)):
-                raise khong_tim_thay("mẫu voucher")
+            if not gt:
+                return id_
             conn.execute("UPDATE mau_voucher SET " + ", ".join(f"{k} = ?" for k in gt) + ", sua_boi = ?, sua_luc = ? WHERE id = ?",
                          (*gt.values(), ng.nhan_vien_id, bay_gio, id_))
         nhat_ky.ghi(conn, ng, "mau_voucher", id_, "Ghi", moi=d)
@@ -560,6 +666,8 @@ def ghi_dot_phat(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
             raise vi_pham("QT-KQ-05", "Đợt phát dùng mẫu voucher có nguồn Đợt phát")
         gt = {k: d[k] for k in ("mau_voucher_id", "dk_hang_tu_id", "dk_chi_tieu_tu", "dk_khong_ghe_tu", "han_dung", "loi_nhan")
               if k in d}
+        if gt.get("han_dung") and gt["han_dung"] < dong_ho.bay_gio(conn)[:10]:
+            raise vi_pham("F1.8.9", "Hạn dùng của đợt đã qua", [{"truong": "hanDung", "message": "Phải từ hôm nay trở đi"}])
         if id_ is None:
             id_ = them(conn, "dot_phat_voucher", {**gt, "so_dot": so_chung_tu.cap_so(conn, "DPV", dong_ho.ngay_kd(conn),
                                                                                     "dot_phat_voucher", "so_dot"),
@@ -567,25 +675,29 @@ def ghi_dot_phat(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
         else:
             if gia_tri(conn, "SELECT trang_thai FROM dot_phat_voucher WHERE id = ?", (id_,)) != "Nháp":
                 raise vi_pham("F1.8.9", "Đợt đã phát không sửa")
+            if not gt:
+                return id_
             conn.execute("UPDATE dot_phat_voucher SET " + ", ".join(f"{k} = ?" for k in gt) + " WHERE id = ?", (*gt.values(), id_))
         nhat_ky.ghi(conn, ng, "dot_phat_voucher", id_, "Ghi", moi=d)
     return id_
 
 
-def _khach_chon(conn, khach_ids: list[int]) -> list[dict]:
-    """Khách do chủ quán chọn đích danh: bớt khỏi danh sách lọc hoặc thêm bằng số điện thoại (QT-KQ-05)."""
-    ds = []
+def _khach_chon(conn, khach_ids: list[int]) -> tuple[list[dict], list[str]]:
+    """Khách do chủ quán chọn đích danh: bớt khỏi danh sách lọc hoặc thêm bằng số điện thoại (QT-KQ-05).
+    Trả (khách nhận được, câu báo các khách bỏ qua vì tài khoản không còn Hoạt động)."""
+    ds, bo_qua = [], []
     for kid in dict.fromkeys(khach_ids):
         k = mot(conn, "SELECT id, ho_ten, ma_thanh_vien, trang_thai FROM tai_khoan_khach WHERE id = ?", (kid,))
         if k is None:
             raise khong_tim_thay("khách hàng")
         if k["trang_thai"] != "Hoạt động":
-            raise vi_pham("QT-KQ-05", f"{k['ho_ten'] or k['ma_thanh_vien']}: tài khoản {k['trang_thai'].lower()}, không nhận voucher")
+            bo_qua.append(f"{k['ho_ten'] or k['ma_thanh_vien']}: tài khoản {k['trang_thai'].lower()}, không nhận voucher")
+            continue
         ds.append(k)
-    return ds
+    return ds, bo_qua
 
 
-def phat_dot(conn, ng: NguoiGoi, id_: int, khach_ids: list[int] | None = None) -> int:
+def phat_dot(conn, ng: NguoiGoi, id_: int, khach_ids: list[int] | None = None) -> list[str]:
     d = mot(conn, "SELECT * FROM dot_phat_voucher WHERE id = ?", (id_,))
     if d is None:
         raise khong_tim_thay("đợt phát voucher")
@@ -595,7 +707,9 @@ def phat_dot(conn, ng: NguoiGoi, id_: int, khach_ids: list[int] | None = None) -
         bay_gio = dong_ho.bay_gio(conn)
         if d["han_dung"] < bay_gio[:10]:
             raise vi_pham("F1.8.9", "Hạn dùng của đợt đã qua")
-        khach = _khach_cua_dot(conn, d) if khach_ids is None else _khach_chon(conn, khach_ids)
+        khach, bo_qua = (_khach_cua_dot(conn, d), []) if khach_ids is None else _khach_chon(conn, khach_ids)
+        if not khach and bo_qua:
+            raise vi_pham("QT-KQ-05", "; ".join(bo_qua))
         if not khach:
             raise vi_pham("F1.8.9", "Không có khách thỏa điều kiện" if khach_ids is None else "Chọn ít nhất một khách")
         conn.execute("UPDATE dot_phat_voucher SET trang_thai = 'Đã phát', thoi_diem_phat = ? WHERE id = ?", (bay_gio, id_))
@@ -605,8 +719,8 @@ def phat_dot(conn, ng: NguoiGoi, id_: int, khach_ids: list[int] | None = None) -
             them(conn, "dong_dot_phat", {"dot_phat_voucher_id": id_, "tai_khoan_khach_id": k["id"], "voucher_id": v,
                                          "da_gui_thong_bao": 1})
             gui_thong_bao_khach(conn, k["id"], "Voucher mới", d["loi_nhan"] or f"Bạn nhận voucher {mau['ten']}", "voucher", v)
-        nhat_ky.ghi(conn, ng, "dot_phat_voucher", id_, "Phát", moi={"soKhach": len(khach), "chonDichDanh": khach_ids is not None})
-    return len(khach)
+        nhat_ky.ghi(conn, ng, "dot_phat_voucher", id_, "Phát", moi={"soKhach": len(khach), "chonDichDanh": khach_ids is not None, "boQua": bo_qua})
+    return bo_qua
 
 
 # --------------------------------------------------------------------------- F1.8.10 báo cáo khách hàng thân thiết
@@ -614,7 +728,7 @@ def bao_cao(conn, tu: str, den: str, khong_ghe_ngay: int) -> dict:
     tu_tg, den_tg = f"{tu} 06:00:00", dong_ho.cong_phut(f"{den} 06:00:00", 24 * 60)
     theo_hang = [{"hang": r["ten"], "soThanhVien": r["n"]} for r in nhieu(
         conn, "SELECT h.ten, count(k.id) AS n FROM hang_thanh_vien h LEFT JOIN tai_khoan_khach k ON k.hang_thanh_vien_id = h.id"
-              " AND k.trang_thai IN ('Hoạt động', 'Chưa kích hoạt') GROUP BY h.id ORDER BY h.thu_tu")]
+              " AND k.trang_thai = 'Hoạt động' GROUP BY h.id ORDER BY h.thu_tu")]
     diem = {r["loai"]: r["s"] for r in nhieu(conn, "SELECT loai, sum(so_diem) AS s FROM giao_dich_diem WHERE thoi_diem >= ?"
                                                    " AND thoi_diem < ? GROUP BY loai", (tu_tg, den_tg))}
     vc_phat = gia_tri(conn, "SELECT count(*) FROM voucher WHERE ngay_phat BETWEEN ? AND ?", (tu, den))
@@ -624,8 +738,15 @@ def bao_cao(conn, tu: str, den: str, khong_ghe_ngay: int) -> dict:
                    " WHERE trang_thai = 'Đã thanh toán' AND tai_khoan_khach_id IS NOT NULL AND ngay_kd BETWEEN ? AND ?", (tu, den))
     tong = gia_tri(conn, "SELECT coalesce(sum(tong_phai_tra - phi_decor + tru_coc), 0) FROM v_hoa_don WHERE trang_thai = 'Đã thanh toán'"
                          " AND ngay_kd BETWEEN ? AND ?", (tu, den))
+    # QT-BC-01: doanh thu thuần trừ tiền hoàn đã duyệt, tính vào ngày hoàn như F1.7.1
+    hoan = mot(conn, "SELECT coalesce(sum(p.so_tien_hoan), 0) AS het, coalesce(sum(CASE WHEN h.tai_khoan_khach_id IS NOT NULL"
+                     " THEN p.so_tien_hoan END), 0) AS tv FROM phieu_hoan_tien p JOIN hoa_don h ON h.id = p.hoa_don_id"
+                     " WHERE p.trang_thai = 'Đã duyệt' AND p.ngay_kd BETWEEN ? AND ?", (tu, den))
+    dt["dt"] -= hoan["tv"]
+    tong -= hoan["het"]
+    chua_kich_hoat = gia_tri(conn, "SELECT count(*) FROM tai_khoan_khach WHERE trang_thai = 'Chưa kích hoạt'")
     lau = tim_khach(conn, None, None, khong_ghe_ngay)
-    return {"tuNgay": tu, "denNgay": den, "thanhVienTheoHang": theo_hang,
+    return {"tuNgay": tu, "denNgay": den, "thanhVienTheoHang": theo_hang, "chuaKichHoat": chua_kich_hoat,
             "diem": {"phat": diem.get("Tích", 0), "tieuDoiVoucher": -diem.get("Đổi voucher", 0),
                      "truHoanTien": -diem.get("Trừ do hoàn tiền", 0), "hetHan": -diem.get("Hết hạn", 0)},
             "voucher": {"phat": vc_phat, "dung": vc_dung["n"], "giaTriGiam": vc_dung["giam"]},

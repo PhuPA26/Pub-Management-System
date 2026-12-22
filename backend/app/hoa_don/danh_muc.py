@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from app.chung import dong_ho, nhat_ky
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, sua, them
-from app.chung.loi import khong_hop_le, khong_tim_thay
+from app.chung.loi import khong_hop_le, khong_tim_thay, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi
 
 
@@ -20,7 +20,23 @@ def chuong_trinh(conn, id_: int | None = None) -> list[dict]:
                            (id_,) if id_ else ())]
 
 
+def _kiem_chuong_trinh(conn, id_: int | None, d: dict) -> None:
+    """Chặn cấu hình mâu thuẫn: xét giá trị sau khi sửa."""
+    c = {**(mot(conn, "SELECT * FROM chuong_trinh_giam_gia WHERE id = ?", (id_,)) or {} if id_ else {}), **d}
+    if c.get("loai_giam") == "Số tiền" and c.get("muc_giam") is not None and c["muc_giam"] != int(c["muc_giam"]):
+        raise khong_hop_le("Mức giảm theo số tiền là số đồng nguyên", [{"truong": "mucGiam", "message": "Không nhận phần lẻ"}])
+    if c.get("gio_tu") and c["gio_tu"] == c.get("gio_den"):
+        raise khong_hop_le("Giờ từ và giờ đến phải khác nhau; áp cả ngày thì để trống cả hai",
+                           [{"truong": "gioDen", "message": "Trùng giờ từ"}])
+    if d.get("nhom_mon_ids") and c.get("pham_vi") != "Theo nhóm món" or d.get("mon_ids") and c.get("pham_vi") != "Theo món":
+        raise khong_hop_le(f"Phạm vi {c.get('pham_vi')} không đi với danh sách món hoặc nhóm món đã gửi",
+                           [{"truong": "phamVi", "message": "Không khớp danh sách món"}])
+
+
 def ghi_chuong_trinh(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
+    _kiem_chuong_trinh(conn, id_, d)
+    if d.get("thu_ap_dung"):
+        d["thu_ap_dung"] = "".join(sorted(set(d["thu_ap_dung"])))
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
         gt = {k: (int(v) if isinstance(v, bool) else v) for k, v in d.items() if k not in ("nhom_mon_ids", "mon_ids")}
@@ -62,6 +78,9 @@ def phu_thu(conn) -> dict:
 
 
 def ghi_phu_thu(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
+    c = {**(mot(conn, "SELECT cach_tinh, gia_tri FROM phu_thu WHERE id = ?", (id_,)) or {} if id_ else {}), **d}
+    if c.get("cach_tinh") == "%" and (c.get("gia_tri") or 0) > 100:
+        raise khong_hop_le("Phụ thu theo phần trăm không quá 100%", [{"truong": "giaTri", "message": "Từ 0 đến 100"}])
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
         gt = {k: (int(v) if isinstance(v, bool) else v) for k, v in d.items() if k != "khu_vuc_ids"}
@@ -79,14 +98,20 @@ def ghi_phu_thu(conn, ng: NguoiGoi, id_: int | None, d: dict) -> int:
     return id_
 
 
-def ghi_ngay_le(conn, ng: NguoiGoi, ngay: str, ten: str | None, phu_thu_id: int | None, xoa: bool = False) -> None:
+def ghi_ngay_le(conn, ng: NguoiGoi, ngay: str, ten: str | None, phu_thu_id: int | None, xoa: bool = False,
+                ghi_de: bool = False) -> None:
     with giao_dich(conn):
         if xoa:
+            if ngay < dong_ho.ngay_kd(conn):
+                raise vi_pham("QT-HD-03", "Ngày lễ đã qua, giữ lại để đối chiếu phụ thu đã tính")
             if not conn.execute("DELETE FROM ngay_le WHERE ngay = ?", (ngay,)).rowcount:
                 raise khong_tim_thay(f"ngày lễ {ngay}")
         else:
             if mot(conn, "SELECT loai FROM phu_thu WHERE id = ?", (phu_thu_id,)) != {"loai": "Ngày lễ"}:
                 raise khong_hop_le("Chọn phụ thu loại Ngày lễ")
+            co = gia_tri(conn, "SELECT ten FROM ngay_le WHERE ngay = ?", (ngay,))
+            if co and not ghi_de:
+                raise xung_dot(f"Ngày {ngay[8:]}/{ngay[5:7]}/{ngay[:4]} đã có: {co}. Mở ngày đó để sửa", "QT-HD-03")
             conn.execute("INSERT INTO ngay_le (ngay, ten, phu_thu_id) VALUES (?, ?, ?) ON CONFLICT (ngay)"
                          " DO UPDATE SET ten = excluded.ten, phu_thu_id = excluded.phu_thu_id", (ngay, ten, phu_thu_id))
         nhat_ky.ghi(conn, ng, "ngay_le", 0, "Xóa" if xoa else "Ghi", moi={"ngay": ngay, "ten": ten})

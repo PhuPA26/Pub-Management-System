@@ -21,7 +21,7 @@ def bao_tre(conn, bay_gio: str, nguoi=None) -> dict:
     moc = dong_ho.cong_phut(bay_gio, -tham_so(conn, "PHUT_CHO_XAC_NHAN_QR", 5))
     for d in nhieu(conn, "SELECT d.id, m.ten, b.ma FROM dong_order d JOIN mon m ON m.id = d.mon_id"
                          " JOIN don_goi_mon o ON o.id = d.don_goi_mon_id JOIN ban b ON b.id = o.ban_id"
-                         " WHERE o.trang_thai = 'Đang mở' AND d.trang_thai = 'Chờ xác nhận' AND d.thoi_diem_goi <= ?", (moc,)):
+                         " WHERE o.trang_thai = 'Đang mở' AND d.trang_thai = 'Chờ xác nhận' AND d.thoi_diem_goi < ?", (moc,)):
         if thong_bao.gui(conn, qlc, "QR chờ lâu", f"Bàn {d['ma']}: {d['ten']} gọi qua QR chưa được xác nhận", "dong_order",
                          d["id"], mot_lan_moi_ngay=True):
             qr.append(d["id"])

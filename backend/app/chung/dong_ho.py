@@ -46,6 +46,17 @@ def so_phut(tu: str, den: str) -> int:
     return int((doc(den[:16] + ":00") - doc(tu[:16] + ":00")).total_seconds() // 60)
 
 
+def da_chot_bao_cao(conn, ngay: str) -> bool:
+    """QT-NV-04, QT-BC-04: báo cáo của ngày kinh doanh đã chốt (tính đến giờ hiện tại của hệ thống)."""
+    from .ket_noi import gia_tri
+    return bool(gia_tri(conn, "SELECT 1 FROM bao_cao_ngay WHERE ngay_kd = ? AND trang_thai = 'Đã chốt' AND thoi_diem_chot <= ?",
+                        (ngay, bay_gio(conn))))
+
+
+def so_giay(tu: str, den: str) -> int:
+    return int((doc(den) - doc(tu)).total_seconds())
+
+
 def thu_hai(ngay: str) -> str:
     d = date.fromisoformat(ngay)
     return (d - timedelta(days=d.weekday())).isoformat()

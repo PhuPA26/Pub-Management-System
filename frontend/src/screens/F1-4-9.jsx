@@ -17,7 +17,7 @@ export default function ScreenF1_4_9() {
         const id = chon || (d.ds[0] && d.ds[0].id);
         return (
           <div className="split">
-            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.ds.map((p) => ({ k: p.id, t1: `${p.soPhieu} · ${p.viecDecor.phong}`, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.viecDecor.goi} · khách đến ${ngayGio(p.viecDecor.gioHen)}` }))} />
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.ds.map((p) => ({ k: p.id, t1: `${p.soPhieu}, ${p.viecDecor.phong}`, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.viecDecor.goi}, khách đến ${ngayGio(p.viecDecor.gioHen)}` }))} />
             {id ? <Phieu key={id} id={id} d={d} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chưa có việc decor nào bắt đầu.</div></div>}
           </div>
         );
@@ -37,7 +37,7 @@ function Phieu({ id, d, lam, busy }) {
       const gt = (x) => ({ soLuong: x.soLuong, lyDoChenh: x.lyDoChenh || "", ...sua[x.id] });
       const dat = (x, v) => setSua({ ...sua, [x.id]: { ...gt(x), ...v } });
       const canLyDo = (x) => x.soLuongDeXuat == null || gt(x).soLuong > x.soLuongDeXuat;
-      const thieu = p.dong.some((x) => !(gt(x).soLuong > 0) || (canLyDo(x) && !gt(x).lyDoChenh.trim())) || them.some((x) => !x.nguyenLieuId || !(x.soLuong > 0) || !x.lyDoChenh.trim());
+      const thieu = p.dong.some((x) => !(gt(x).soLuong > 0 || (gt(x).soLuong === 0 && x.nguon)) || (canLyDo(x) && !gt(x).lyDoChenh.trim())) || them.some((x) => !x.nguyenLieuId || !(x.soLuong > 0) || !x.lyDoChenh.trim());
       const doi = Object.keys(sua).length > 0 || them.length > 0;
       const xacNhan = () => lam(async () => {
         if (doi) await http.patch(`/kho/phieu-xuat/${id}/dong`, { dong: [...p.dong.filter((x) => sua[x.id]).map((x) => ({ id: x.id, soLuong: gt(x).soLuong, lyDoChenh: gt(x).lyDoChenh.trim() || null })), ...them] });
@@ -45,7 +45,7 @@ function Phieu({ id, d, lam, busy }) {
         return http.post(`/kho/phieu-xuat/${id}/xac-nhan`);
       }, "Đã xuất vật tư " + p.soPhieu);
       return (
-        <The tieuDe={`${p.soPhieu} · phòng ${p.viecDecor.phong}`} phu={`${p.lyDo || ""} · lập ${ngayGio(p.thoiDiemLap)}${p.nguoiXacNhan ? ` · ${p.nguoiXacNhan.hoTen} xác nhận ${ngayGio(p.thoiDiemXacNhan)}` : ""}`} tag={<Tag>{p.trangThai}</Tag>}
+        <The tieuDe={`${p.soPhieu}, phòng ${p.viecDecor.phong}`} phu={`${p.lyDo || ""}, lập ${ngayGio(p.thoiDiemLap)}${p.nguoiXacNhan ? `, ${p.nguoiXacNhan.hoTen} xác nhận ${ngayGio(p.thoiDiemXacNhan)}` : ""}`} tag={<Tag>{p.trangThai}</Tag>}
           chan={<><Nut icon="printer" onClick={() => window.print()}>In phiếu</Nut><span className="grow" />{p.thaoTacDuocPhep.includes("xacNhan") && <Nut loai="primary" icon="check" disabled={busy || thieu} onClick={() => setHop(true)}>Xác nhận xuất vật tư</Nut>}</>}>
           <Bang ds={p.dong} cot={[
             { t: "Vật tư", b: 1, r: (x) => x.ten }, { t: "Nguồn", sm: 1, r: (x) => x.nguon || (x.soLuongDeXuat == null ? "Ngoài danh mục" : "Gói decor") }, { t: "Tồn", num: 1, r: (x) => sl(x.tonSoSach) }, { t: "Theo danh mục", num: 1, r: (x) => (x.soLuongDeXuat == null ? "—" : `${sl(x.soLuongDeXuat)} ${x.dvtKho}`) },

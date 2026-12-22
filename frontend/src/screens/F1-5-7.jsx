@@ -17,7 +17,7 @@ export default function ScreenF1_5_7() {
         if (!y) return <div className="card"><div className="card-b muted">Không có yêu cầu decor nào chờ cọc.</div></div>;
         return (
           <div className="split">
-            <DanhSach tieuDe="Chờ thu cọc" chon={y.id} onChon={setChon} ds={ds.map((x) => ({ k: x.id, t1: x.datBan.tenKhach, tag: <span>{tien(x.tienCoc)}</span>, t2: `${x.datBan.soPhieu} · khách đến ${ngayGio(x.datBan.gioHen)} · hạn cọc ${ngayGio(x.hanCoc)}` }))} />
+            <DanhSach tieuDe="Chờ thu cọc" chon={y.id} onChon={setChon} ds={ds.map((x) => ({ k: x.id, t1: x.datBan.tenKhach, tag: <span>{tien(x.cocConThieu)}</span>, t2: `${x.datBan.soPhieu}, khách đến ${ngayGio(x.datBan.gioHen)}, hạn cọc ${ngayGio(x.hanCoc)}` }))} />
             <Thu key={y.id} y={y} pt={pt} lam={lam} busy={busy} />
           </div>
         );
@@ -31,10 +31,11 @@ function Thu({ y, pt, lam, busy }) {
   const p = pt.find((x) => x.id === f.pt) || {};
   const choDuyet = y.phuKien.some((k) => k.trangThaiDuyet === "Chờ duyệt");
   const con = -phutTu(y.hanCoc);
+  const thuBu = y.cocDangGiu > 0;      /* đổi gói sau khi cọc: thu bù phần thiếu, không xét hạn cọc lần đầu */
   return (
-    <The tieuDe={`Thu cọc ${y.soPhieu} · gói ${y.goi.ten}`} tag={<Tag>{y.trangThai}</Tag>}
-      chan={<><span className="grow" /><Nut loai="primary" icon="check" disabled={busy || choDuyet || con < 0 || !f.pt || (p.batBuocMaGd && !f.ma.trim())} onClick={() => lam(() => http.post(`/yeu-cau-decor/${y.id}/thu-coc`, { phuongThucTtId: f.pt, maGiaoDich: f.ma.trim() || null }), (r) => `Đã thu cọc ${tien(y.tienCoc)}, phiếu ${r.phieuThuCoc ? r.phieuThuCoc.soPhieu : ""}`)}>Thu cọc {tien(y.tienCoc)}</Nut></>}>
-      <Kv ds={[["Đặt phòng", `${y.datBan.soPhieu} · ${y.datBan.tenKhach} · ${y.datBan.sdtKhach}`], ["Khách đến", ngayGio(y.datBan.gioHen)], ["Phí decor", tien(y.phiDecor)], ["Tiền cọc", <b key="c">{tien(y.tienCoc)}</b>], ["Hạn cọc", <span key="h" className={con < 0 ? "danger-t" : undefined}>{ngayGio(y.hanCoc)}{con < 0 ? " · đã quá hạn" : ` · còn ${Math.floor(con / 60)} giờ ${con % 60} phút`}</span>]]} />
+    <The tieuDe={`Thu cọc ${y.soPhieu}, gói ${y.goi.ten}`} tag={<Tag>{y.trangThai}</Tag>}
+      chan={<><span className="grow" /><Nut loai="primary" icon="check" disabled={busy || choDuyet || (con < 0 && !thuBu) || !f.pt || (p.batBuocMaGd && !f.ma.trim())} onClick={() => lam(() => http.post(`/yeu-cau-decor/${y.id}/thu-coc`, { phuongThucTtId: f.pt, maGiaoDich: f.ma.trim() || null }), (r) => `Đã thu cọc ${tien(y.cocConThieu)}, phiếu ${r.phieuThuCoc ? r.phieuThuCoc.soPhieu : ""}`)}>{thuBu ? "Thu bù cọc" : "Thu cọc"} {tien(y.cocConThieu)}</Nut></>}>
+      <Kv ds={[["Đặt phòng", `${y.datBan.soPhieu}, ${y.datBan.tenKhach}, ${y.datBan.sdtKhach}`], ["Khách đến", ngayGio(y.datBan.gioHen)], ["Phí decor", tien(y.phiDecor)], ["Tiền cọc", <b key="c">{tien(y.tienCoc)}</b>], ["Đã giữ cọc", thuBu && `${tien(y.cocDangGiu)}, còn thiếu ${tien(y.cocConThieu)}`], ["Hạn cọc", <span key="h" className={con < 0 ? "danger-t" : undefined}>{ngayGio(y.hanCoc)}{con < 0 ? ", đã quá hạn" : `, còn ${Math.floor(con / 60)} giờ ${con % 60} phút`}</span>]]} />
       {choDuyet && <div className="mt-4"><Nhac loai="warning" icon="hourglass">Còn phụ kiện ngoài bảng giá chờ chủ quán duyệt giá nên chưa thu cọc được.</Nhac></div>}
       <div className="form-grid mt-4">
         <Truong nhan="Phương thức" bb c={6}><Seg gt={f.pt} onDoi={dat("pt")} ds={pt.map((x) => [x.id, x.ten])} /></Truong>

@@ -12,11 +12,13 @@ def _ton(may, nl):
 
 def test_kiem_ke_duyet_va_vuot_nguong(may):
     may.dat_gio(GIO_CA_B)
-    r = may.post(MAY_BAR, "/kho/kiem-ke", {"loai": "Cuối ngày"})
+    # dữ liệu mẫu đã có KK-20261114-01: mỗi ngày một biên bản cuối ngày, nên đếm lại bằng biên bản Toàn bộ
+    assert may.post(MAY_BAR, "/kho/kiem-ke", {"loai": "Cuối ngày"}).status_code == 409
+    r = may.post(MAY_BAR, "/kho/kiem-ke", {"loai": "Toàn bộ"})
     assert r.status_code == 201, r.text
     bb = r.json()
     assert bb["soBienBan"] == "KK-20261114-02"
-    assert {d["ten"] for d in bb["danhSachCanDem"]} == {"Bia Hà Nội chai 450 ml", "Coca-Cola lon", "Tôm sú đông lạnh",
+    assert {d["ten"] for d in bb["danhSachCanDem"]} >= {"Bia Hà Nội chai 450 ml", "Coca-Cola lon", "Tôm sú đông lạnh",
                                                         "Mực ống tươi", "Thịt ba chỉ"}
     # ảnh chụp tồn lúc 23:00 theo sổ cái (trg_dong_kiem_ke_anh_chup_them): bia 195, coca 78, tôm 1,6
     ton = {d["ten"]: d["tonSoSach"] for d in bb["danhSachCanDem"]}
@@ -140,6 +142,10 @@ def test_lo_can_han_va_viec_danh_dau_lo(may):
     assert may.post(CHU_QUAN, "/he-thong/viec-tu-dong/kho.danh_dau_lo/chay").status_code == 409
     assert may.post(CHU_QUAN, "/he-thong/viec-tu-dong/kho.danh_dau_lo/chay", {"chayLai": True}).status_code == 200
     # lô hết hạn còn tồn hiện trong gợi ý phiếu hủy
+    may.sql("INSERT INTO lich_ca_tuan (tuan_bat_dau, nguoi_lap_id, thoi_diem_lap) VALUES ('2026-12-21', 2, '2026-12-18 09:00:00')")
+    may.sql("INSERT INTO phan_ca (nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id) VALUES (13, '2026-12-21', 3, 8)")
+    may.dat_gio("2026-12-21 08:00:00")
+    may.vao_ca("2026-12-21")
     goi_y = may.get(MAY_KHO, "/kho/phieu-xuat/goi-y", params={"loai": "Hủy hết hạn"}).json()["duLieu"]
     assert [g["maLo"] for g in goi_y] == ["COC-261020", "NGO-261115"]
 

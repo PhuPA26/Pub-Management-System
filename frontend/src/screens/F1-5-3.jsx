@@ -41,10 +41,10 @@ function ThanhToan({ id }) {
   useEffect(() => {
     if (khoan || !hd.data || !pt.data) return;
     const tm = pt.data.find((p) => p.laTienMat) || pt.data[0];
-    setKhoan(tm ? [{ pt: tm, soTien: hd.data.tongPhaiTra, khachDua: "", maGd: "" }] : []);
+    setKhoan(tm && hd.data.tongPhaiTra > 0 ? [{ pt: tm, soTien: hd.data.tongPhaiTra, khachDua: "", maGd: "" }] : []);
   }, [khoan, hd.data, pt.data]);
 
-  if (hd.error || pt.error) return <div className="content"><ThongBao tb={{ ok: false, text: (hd.error || pt.error).message }} onThuLai={() => { hd.reload(); pt.reload(); }} /></div>;
+  if ((hd.error && !hd.data) || (pt.error && !pt.data)) return /* đã có hóa đơn trên màn thì giữ nguyên các khoản đang nhập */ <div className="content"><ThongBao tb={{ ok: false, text: (hd.error || pt.error).message }} onThuLai={() => { hd.reload(); pt.reload(); }} /></div>;
   if (!h || !khoan) return <div className="content"><p className="muted">Đang tải hóa đơn…</p></div>;
 
   const daTT = h.trangThai === "Đã thanh toán";
@@ -56,7 +56,7 @@ function ThanhToan({ id }) {
   const thieu = khoan.find((k) => k.soTien <= 0) ? "Mỗi khoản phải lớn hơn 0."
     : khoan.find((k) => k.pt.laTienMat && k.khachDua && docSo(k.khachDua) < k.soTien) ? "Tiền khách đưa ít hơn số tiền mặt phải thu."
     : khoan.find((k) => k.pt.batBuocMaGd && !k.maGd.trim()) ? "Nhập mã giao dịch cho khoản không phải tiền mặt." : "";
-  const duoc = !daTT && !daHuy && khoan.length > 0 && conLai === 0 && !thieu;
+  const duoc = !daTT && !daHuy && (khoan.length > 0 || h.tongPhaiTra === 0) && conLai === 0 && !thieu;
   const ck = cacPt.find((p) => p.soTaiKhoan);
   const khoanCk = khoan.find((k) => ck && k.pt.id === ck.id);
 
@@ -83,12 +83,13 @@ function ThanhToan({ id }) {
       </header>
       <div className="content stack">
         <ThongBao tb={tb} />
+        {kq && kq.canhBao && kq.canhBao.map((x) => <ThongBao key={x} tb={{ ok: false, text: x }} />)}
         {daHuy && <ThongBao tb={{ ok: false, text: `Hóa đơn đã hủy: ${h.lyDoHuy}. Lập lại ở màn Hóa đơn bàn.` }} />}
         {daTT && (
           <div className="banner b-success" role="status">
             <Icon name="check-circle-2" />
             <div className="grow">
-              <b>Đã thanh toán {h.ban} · {tien(h.tongPhaiTra)}.</b>
+              <b>Đã thanh toán {h.ban}, {tien(h.tongPhaiTra)}.</b>
               {h.khoan.some((k) => k.tienThua > 0) && ` Trả lại khách ${tien(h.khoan.reduce((s, k) => s + (k.tienThua || 0), 0))}.`}
               {h.diemCong ? ` Khách được cộng ${so(h.diemCong)} điểm.` : ""}
               {kq && !kq.orderDaDong ? " Bàn còn hóa đơn tách chưa thanh toán." : ""}
@@ -117,7 +118,7 @@ function ThanhToan({ id }) {
                         <tr key={k.id}>
                           <td className="b">{k.phuongThuc.ten}</td>
                           <td className="num">{so(k.soTien)}</td>
-                          <td className="sm">{k.maGiaoDich ? "Mã giao dịch " + k.maGiaoDich : `Khách đưa ${so(k.tienKhachDua)} · tiền thừa ${so(k.tienThua)}`}</td>
+                          <td className="sm">{k.maGiaoDich ? "Mã giao dịch " + k.maGiaoDich : `Khách đưa ${so(k.tienKhachDua)}, tiền thừa ${so(k.tienThua)}`}</td>
                           <td />
                         </tr>
                       )) : khoan.map((k, i) => (
@@ -158,7 +159,7 @@ function ThanhToan({ id }) {
                     <dt>Nội dung</dt>
                     <dd>{(ck.mauNoiDungCk || "{so_hoa_don}").replace("{so_hoa_don}", h.soHoaDon)}</dd>
                     <dt>Tài khoản</dt>
-                    <dd>{ck.soTaiKhoan} · {ck.nganHang} · {ck.chuTaiKhoan}</dd>
+                    <dd>{ck.soTaiKhoan}, {ck.nganHang}, {ck.chuTaiKhoan}</dd>
                   </dl>
                   <p className="hint mt-2">Thu ngân nhập mã giao dịch khi đối chiếu đã nhận tiền.</p>
                 </div>
@@ -172,7 +173,7 @@ function ThanhToan({ id }) {
                 <div className="ln"><span>Ưu đãi {h.voucher ? h.voucher.ma : h.chuongTrinh ? h.chuongTrinh.ma : ""}</span><span>{h.tienGiamUuDai ? "−" : ""}{tien(h.tienGiamUuDai)}</span></div>
                 {h.tienGiamNgoaiCt > 0 && <div className="ln"><span>Giảm giá ngoài chương trình</span><span>−{tien(h.tienGiamNgoaiCt)}</span></div>}
                 <div className="ln"><span>Phụ thu</span><span>{tien(h.phuThuPhongRieng + h.phuThuNgayLe)}</span></div>
-                {h.phiDecor > 0 && <div className="ln"><span>Phí decor · trừ cọc</span><span>{tien(h.phiDecor)} · −{tien(h.truCoc)}</span></div>}
+                {h.phiDecor > 0 && <div className="ln"><span>Phí decor (trừ cọc)</span><span>{tien(h.phiDecor)} − {tien(h.truCoc)}</span></div>}
                 <div className="ln big"><span>Phải trả</span><span>{tien(h.tongPhaiTra)}</span></div>
                 {!daTT && (
                   <>

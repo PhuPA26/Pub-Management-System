@@ -16,7 +16,7 @@ export default function ScreenF1_0_5() {
       <Tai q={q}>{(ds) => <Bang ds={ds} lop={(p) => (p.dangDung ? "" : "off")} cot={[
         { t: "Phương thức", b: 1, r: (p) => <span className="row"><Icon name={ICON[p.ma] || "wallet"} />{p.ten}</span> },
         { t: "Cần mã giao dịch", r: (p) => (p.batBuocMaGd ? "Có" : "Không") },
-        { t: "Tài khoản nhận", sm: 1, r: (p) => (p.laTienMat ? "Két quầy thu ngân · tính tiền thừa" : p.soTaiKhoan ? `${p.nganHang} · ${p.soTaiKhoan} · ${p.chuTaiKhoan}` : "Không ghi tài khoản") },
+        { t: "Tài khoản nhận", sm: 1, r: (p) => (p.laTienMat ? "Két quầy thu ngân, tính tiền thừa" : p.soTaiKhoan ? `${p.nganHang}, ${p.soTaiKhoan}, ${p.chuTaiKhoan}` : "Không ghi tài khoản") },
         { t: "Hiện trên màn thanh toán", r: (p) => <Cong nhan={"Hiện " + p.ten} gt={p.hienTrenManTt} disabled={busy} onDoi={(v) => doi(p, { hienTrenManTt: v }, v ? `Đã hiện ${p.ten}` : `Đã ẩn ${p.ten}`)} /> },
         { t: "Đang dùng", r: (p) => <span className="row"><Cong nhan={"Dùng " + p.ten} gt={p.dangDung} disabled={busy} onDoi={(v) => doi(p, { dangDung: v }, v ? `Dùng lại ${p.ten}` : `Ngừng dùng ${p.ten}`)} /><Tag>{p.dangDung ? "Đang dùng" : "Ngừng dùng"}</Tag></span> },
         { t: "", r: (p) => <Nut nho loai="text" onClick={() => setSua(p)}>Sửa</Nut> },

@@ -9,10 +9,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 import app as goi_app
-from app.chung import cau_hinh, dong_ho, loi, viec_tu_dong
-from app.chung.ket_noi import mo_ket_noi
+from app.chung import bo_sung_csdl, cau_hinh, dong_ho, loi, viec_tu_dong
+from app.chung.ket_noi import KHO_KET_NOI, mo_ket_noi
 
 log = logging.getLogger("backend")
+# Kết nối mở sẵn lúc bật máy chủ, cỡ 3 MB mỗi cái. Đủ cho 30 máy gửi món cùng lúc ngay từ lượt đầu (NFR-06); cần thêm thì
+# mở thêm và giữ lại, nhiều nhất bằng số luồng của máy chủ.
+SO_KET_NOI_SAN = 32
 
 
 def _nap_module(fastapi_app: FastAPI) -> None:
@@ -37,15 +40,21 @@ async def _vong_doi(_: FastAPI):
     logging.basicConfig(level=ch.muc_nhat_ky)
     conn = mo_ket_noi()
     try:
+        if bo_sung_csdl.con_thieu(conn):
+            raise RuntimeError(f"CSDL {ch.duong_dan_csdl} tạo từ bản trước. Chạy: python tao_csdl.py --nang-cap (giữ dữ liệu, tự sao lưu)")
         dong_ho.dat_moc(conn, dong_ho.moc_tiep_tuc(conn, ch.gio_gia_lap))
         log.info("Đồng hồ hệ thống: %s", dong_ho.thong_tin(conn))
     finally:
         conn.close()
+    KHO_KET_NOI.mo(SO_KET_NOI_SAN)
     bo_chay = viec_tu_dong.BoChay()
     if ch.bat_viec_tu_dong:
         bo_chay.bat_dau()
-    yield
-    bo_chay.dung()
+    try:
+        yield
+    finally:
+        bo_chay.dung()
+        KHO_KET_NOI.dong()
 
 
 def tao_app() -> FastAPI:

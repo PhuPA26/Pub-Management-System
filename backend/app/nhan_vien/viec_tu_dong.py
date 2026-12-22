@@ -18,7 +18,8 @@ def khoa_dong_quan(conn, ky: str, nguoi=None) -> dict:
     return {"soBanGhi": so, "ngayKd": ngay_kd}
 
 
-@viec_dinh_ky("nhan_vien.cap_nhat_nghi_viec", "Chuyển nhân viên đến ngày nghỉ việc sang Đã nghỉ", luc="06:00")
+# QT-NV-01: khóa từ ngày nghỉ, tức từ 00:00 của ngày đó
+@viec_dinh_ky("nhan_vien.cap_nhat_nghi_viec", "Chuyển nhân viên đến ngày nghỉ việc sang Đã nghỉ", luc="00:00")
 def cap_nhat_nghi_viec(conn, ky: str, nguoi=None) -> dict:
     ds = nhieu(conn, "SELECT id, ngay_nghi_viec FROM nhan_vien WHERE trang_thai = 'Đang làm' AND ngay_nghi_viec <= ?", (ky,))
     for nv in ds:

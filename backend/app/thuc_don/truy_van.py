@@ -137,6 +137,10 @@ def mon_chi_tiet(conn, mon_id: int, nguoi_goi: NguoiGoi) -> dict | None:
         "lanDoiThoiGianGanNhat": {"thoiDiem": gan["thoi_diem_duyet"], "tuPhut": gan["phut_hien_tai"],
                                   "denPhut": gan["phut_de_xuat"],
                                   "nguoiDuyet": nguoi(gan["nguoi_duyet_id"], gan["ten_duyet"])} if gan else None,
+        "lichSuGia": [{"gia": g["gia"], "hieuLucTu": g["hieu_luc_tu"], "soPhieu": g["so_phieu"]} for g in nhieu(
+            conn, "SELECT g.gia, p.hieu_luc_tu, p.so_phieu FROM gia_ban g JOIN phieu_ban_hanh_gia p"
+                  " ON p.id = g.phieu_ban_hanh_gia_id WHERE g.mon_id = ? AND p.trang_thai = 'Đã ban hành'"
+                  " ORDER BY p.hieu_luc_tu DESC", (mon_id,))],
         "deXuat": [de_xuat(d) for d in nhieu(conn, _SQL_DE_XUAT + " WHERE d.mon_id = ? ORDER BY d.id DESC", (mon_id,))],
         "thaoTacDuocPhep": thao_tac,
     })
@@ -227,7 +231,7 @@ def tong_quan_dinh_muc(conn) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- tình trạng bán
-def tinh_trang_ban(conn, mon_id: int | None = None) -> list[dict]:
+def tinh_trang_ban(conn, mon_id: int | None = None, ng: NguoiGoi | None = None) -> list[dict]:
     dk = "m.trang_thai <> 'Ngừng kinh doanh'" + (" AND m.id = ?" if mon_id else "")
     kq = []
     for m in nhieu(conn, f"SELECT m.* FROM mon m JOIN nhom_mon n ON n.id = m.nhom_mon_id WHERE {dk}"
@@ -239,5 +243,6 @@ def tinh_trang_ban(conn, mon_id: int | None = None) -> list[dict]:
         kq.append({"monId": m["id"], "ma": m["ma"], "ten": m["ten"], "noiCheBien": m["noi_che_bien"],
                    "soPhanConBan": sp, "trangThai": m["trang_thai"], "lyDoTamNgung": m["ly_do_tam_ngung"],
                    "tuLuc": tu, "tuDong": tu_dong,
-                   "duocMoBanLai": m["trang_thai"] == "Tạm ngưng" and not tu_dong and sp != 0})
+                   "duocMoBanLai": m["trang_thai"] == "Tạm ngưng" and not tu_dong and sp != 0
+                   and (ng is None or m["ly_do_tam_ngung"] != "Quản lý ca tạm ngưng" or co_mot_quyen(conn, ng, "QUAN_LY_CA"))})
     return kq

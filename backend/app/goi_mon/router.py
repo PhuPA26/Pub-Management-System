@@ -21,7 +21,7 @@ BEP = yeu_cau_quyen("BEP_BAR", "MAY_BEP", "MAY_BAR")
 class DongGui(MoHinh):
     mon_id: int
     so_luong: int = Field(gt=0, le=200)
-    ghi_chu: str | None = None
+    ghi_chu: str | None = Field(None, max_length=200)
 
 
 class GuiMon(MoHinh):
@@ -51,7 +51,7 @@ def ban_cua_toi(conn=Depends(ket_noi), ng: NguoiGoi = Depends(PHUC_VU)):
 
 
 @router.get("/goi-mon/thuc-don")
-def thuc_don(conn=Depends(ket_noi), _=Depends(XEM_ORDER)):
+def thuc_don(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen("PHUC_VU", "QUAN_LY_CA", "CHU_QUAN"))):
     return dv.thuc_don(conn)
 
 

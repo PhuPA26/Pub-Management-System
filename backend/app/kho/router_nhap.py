@@ -8,7 +8,7 @@ from pydantic import Field
 
 from app.chung import dong_ho
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import MaLo, MoHinh, danh_sach
+from app.chung.kieu import MaLo, MoHinh, Ngay, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_nhap as dv, truy_van
@@ -18,7 +18,6 @@ XEM_DN = yeu_cau_quyen("MAY_KHO", "MAY_BEP", "MAY_BAR", "BEP_TRUONG", "QUAN_LY_C
 LAP_DN = yeu_cau_quyen("MAY_BEP", "MAY_BAR", "BEP_TRUONG", "MAY_KHO")
 KHO = yeu_cau_quyen("MAY_KHO")
 XEM_PN = yeu_cau_quyen("MAY_KHO", "MAY_BEP", "MAY_BAR", "QUAN_LY_CA", "CHU_QUAN")
-NGAY = r"^\d{4}-\d{2}-\d{2}$"
 
 
 class DongDeNghi(MoHinh):
@@ -28,7 +27,7 @@ class DongDeNghi(MoHinh):
 
 
 class DeNghi(MoHinh):
-    ngay_can_hang: str = Field(pattern=NGAY)
+    ngay_can_hang: Ngay
     ghi_chu: str | None = None
     dong: list[DongDeNghi]
 
@@ -97,8 +96,8 @@ class DongNhap(MoHinh):
     so_luong_tra_lai: float = Field(0, ge=0)
     don_gia: int = Field(ge=0)
     ma_lo: MaLo | None = None
-    han_su_dung: str | None = Field(None, pattern=NGAY)
-    ngay_san_xuat: str | None = Field(None, pattern=NGAY)
+    han_su_dung: Ngay | None = None
+    ngay_san_xuat: Ngay | None = None
     ghi_chu: str | None = None
 
 
@@ -124,7 +123,7 @@ def _pn(conn, phieu_id: int, nguoi: NguoiGoi) -> dict:
 
 
 @router.get("/kho/phieu-nhap")
-def ds_phieu_nhap(ngay_kd: str | None = Query(None, alias="ngayKd"), trang_thai: str | None = Query(None, alias="trangThai"),
+def ds_phieu_nhap(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), trang_thai: str | None = Query(None, alias="trangThai"),
                   nha_cung_cap_id: int | None = Query(None, alias="nhaCungCapId"),
                   cho_nhan_hang: bool = Query(False, alias="choNhanHang"), trang: int = 1,
                   so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(XEM_PN)):

@@ -38,7 +38,7 @@ export default function ScreenF1_3_2() {
         return (
           <div className="split">
             <div>
-              <DanhSach chon={moi ? null : id} onChon={chon} trong="Không có món nào." ds={d.duLieu.map((m) => ({ k: m.id, t1: `${m.ma} ${m.ten}`, tag: m.deXuatDangCho ? <Tag>Chờ duyệt</Tag> : !bt && <span className="sm">{m.giaHienHanh == null ? "Chưa có giá" : tien(m.giaHienHanh)}</span>, t2: `${m.nhomMon.ten} · ${m.noiCheBien} · ${m.thoiGianChuanPhut} phút${m.trangThai !== "Đang bán" ? " · " + m.trangThai.toLowerCase() : ""}` }))} />
+              <DanhSach chon={moi ? null : id} onChon={chon} trong="Không có món nào." ds={d.duLieu.map((m) => ({ k: m.id, t1: `${m.ma} ${m.ten}`, tag: m.deXuatDangCho ? <Tag>Chờ duyệt</Tag> : !bt && <span className="sm">{m.giaHienHanh == null ? "Chưa có giá" : tien(m.giaHienHanh)}</span>, t2: `${m.nhomMon.ten}, ${m.noiCheBien}, ${m.thoiGianChuanPhut} phút${m.trangThai !== "Đang bán" ? ", " + m.trangThai.toLowerCase() : ""}` }))} />
               <Trangs d={d} onDoi={setTrang} />
             </div>
             {moi ? <Mon m={MOI} nhom={d.nhom} lam={lam} busy={busy} onXong={chon} /> : id ? <ChiTiet key={id} id={id} dem={d} bt={bt} role={role} nhom={d.nhom} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chọn một món.</div></div>}
@@ -68,7 +68,7 @@ function Mon({ m, nhom, role, lam, busy, onXong }) {
     if (r && moi) onXong(r.id);
   };
   return (
-    <The tieuDe={moi ? "Món mới" : m.ten} phu={!moi && `${m.ma} · tạo ${ngayGio(m.taoLuc)}`} tag={!moi && <Tag>{m.trangThai}</Tag>}
+    <The tieuDe={moi ? "Món mới" : m.ten} phu={!moi && `${m.ma}, tạo ${ngayGio(m.taoLuc)}`} tag={!moi && <Tag>{m.trangThai}</Tag>}
       chan={<>{!moi && role === "chuquan" && (ngung ? <Nut loai="text" disabled={busy} onClick={() => lam(() => http.post(u + "/kinh-doanh-lai"), "Đã kinh doanh lại " + m.ten)}>Kinh doanh lại</Nut> : <Nut loai="danger-o" onClick={() => setHop("ngung")}>Ngừng kinh doanh</Nut>)}<span className="grow" /><Nut loai="primary" disabled={busy || !f.ten.trim() || !f.nhomMonId || !f.donViBan.trim() || (moi && (!f.ma.trim() || !(f.thoiGianChuanPhut > 0)))} onClick={luu}>Lưu món</Nut></>}>
       {cho && <div className="banner b-info"><Icon name="chef-hat" /><div className="grow"><b>Bếp trưởng {cho.nguoiDeXuat.hoTen} đề xuất thời gian chuẩn {cho.phutDeXuat} phút (hiện {cho.phutHienTai} phút), gửi {ngayGio(cho.thoiDiemDeXuat)}.</b> Lý do: {cho.lyDo}{role !== "chuquan" && <div className="cap mt-2">Chỉ chủ quán duyệt hoặc từ chối đề xuất này.</div>}</div>
         {role === "chuquan" && <><Nut nho icon="check" disabled={busy} onClick={() => lam(() => http.post(`/thuc-don/de-xuat-thoi-gian/${cho.id}/duyet`), `Đã duyệt thời gian chuẩn ${cho.phutDeXuat} phút`)}>Duyệt {cho.phutDeXuat} phút</Nut><Nut nho loai="text" disabled={busy} onClick={() => setHop("tu-choi")}>Từ chối</Nut></>}</div>}
@@ -86,6 +86,7 @@ function Mon({ m, nhom, role, lam, busy, onXong }) {
         {!moi && <Truong nhan="Ảnh món" c={4}><span className="row"><Anh src={m.hinhAnh} alt={m.ten} style={{ width: 72, height: 54, objectFit: "cover", borderRadius: 8, display: "grid", placeItems: "center" }} /><Nut nho loai="text" disabled={busy} onClick={() => tep.current.click()}>{m.hinhAnh ? "Đổi ảnh" : "Thêm ảnh"}</Nut></span><input ref={tep} type="file" accept="image/jpeg,image/png" hidden onChange={(e) => { const t = e.target.files[0]; e.target.value = ""; if (t) lam(() => http.guiTep(u + "/anh", t), "Đã đổi ảnh"); }} /></Truong>}
       </div>
       {!moi && <p className="hint mt-3">{m.coDinhMuc ? `Định mức: ${m.dinhMucHienHanh ? m.dinhMucHienHanh.tomTat : "chưa có, món sẽ không bán được"}.` : "Món không trừ kho."} <Link to={screenPath("F1.3.4") + "?mon=" + m.id}>Xem định mức</Link></p>}
+      {!moi && m.lichSuGia.length > 0 && <div className="history mt-4">{m.lichSuGia.map((x) => <div className="ev" key={x.soPhieu}><div className="t">Hiệu lực {ngayGio(x.hieuLucTu)}, {x.soPhieu}</div>{tien(x.gia)}</div>)}</div>}
       {hop === "ngung" && <XacNhan tieuDe={"Ngừng kinh doanh " + m.ten} moTa="Món ẩn khỏi thực đơn, không xóa dữ liệu cũ." lyDo nut="Ngừng kinh doanh" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={(lyDo) => lam(() => http.post(u + "/ngung-kinh-doanh", { lyDo }), "Đã ngừng kinh doanh " + m.ten)} />}
       {hop === "tu-choi" && <XacNhan tieuDe={`Từ chối ${cho.phutDeXuat} phút`} lyDo nut="Từ chối" busy={busy} onDong={() => setHop(null)} onOk={(lyDo) => lam(() => http.post(`/thuc-don/de-xuat-thoi-gian/${cho.id}/tu-choi`, { lyDo }), "Đã từ chối đề xuất")} />}
     </The>
@@ -97,9 +98,9 @@ function BepTruong({ m, lam, busy }) {
   const cho = m.deXuat.find((x) => x.trangThai === "Chờ duyệt");
   const r = m.thoiGianRaMonHomNay, l = m.lanDoiThoiGianGanNhat;
   return (
-    <The tieuDe={m.ten} phu={`${m.ma} · ${m.nhomMon.ten} · ${m.donViBan} · trạm ${m.noiCheBien.toLowerCase()}`} tag={<Tag>{m.trangThai}</Tag>}
+    <The tieuDe={m.ten} phu={`${m.ma}, ${m.nhomMon.ten}, ${m.donViBan}, trạm ${m.noiCheBien.toLowerCase()}`} tag={<Tag>{m.trangThai}</Tag>}
       chan={!cho && <Nut loai="primary" icon="send" disabled={busy || !(f.phut > 0) || f.phut === m.thoiGianChuanPhut || !f.lyDo.trim()} onClick={() => lam(() => http.post(`/thuc-don/mon/${m.id}/de-xuat-thoi-gian`, { phutDeXuat: f.phut, lyDo: f.lyDo.trim() }), "Đã gửi chủ quán duyệt")}>Gửi chủ quán duyệt</Nut>}>
-      <Kv ds={[["Thời gian chuẩn hiện hành", `${m.thoiGianChuanPhut} phút`], ["Thời gian ra món hôm nay", r && r.soDong ? `Trung bình ${sl(r.trungBinhPhut)} phút · trễ hạn ${r.soTreHan}/${r.soDong} dòng` : "Chưa có dòng nào"], ["Lần đổi gần nhất", l ? `${ngayGio(l.thoiDiem)} · ${l.tuPhut} → ${l.denPhut} phút` : "Chưa đổi lần nào"], ["Định mức", m.dinhMucHienHanh && m.dinhMucHienHanh.tomTat]]} />
+      <Kv ds={[["Thời gian chuẩn hiện hành", `${m.thoiGianChuanPhut} phút`], ["Thời gian ra món hôm nay", r && r.soDong ? `Trung bình ${sl(r.trungBinhPhut)} phút, trễ hạn ${r.soTreHan}/${r.soDong} dòng` : "Chưa có dòng nào"], ["Lần đổi gần nhất", l ? `${ngayGio(l.thoiDiem)}, ${l.tuPhut} → ${l.denPhut} phút` : "Chưa đổi lần nào"], ["Định mức", m.dinhMucHienHanh && m.dinhMucHienHanh.tomTat]]} />
       <h3 className="mt-6">Đề xuất thời gian chuẩn</h3>
       {cho ? <div className="mt-2"><Nhac loai="warning" icon="hourglass"><b>Chờ chủ quán duyệt: {cho.phutHienTai} → {cho.phutDeXuat} phút, gửi {ngayGio(cho.thoiDiemDeXuat)}.</b> Lý do: {cho.lyDo} <Nut nho loai="text" icon="undo-2" disabled={busy} onClick={() => lam(() => http.post(`/thuc-don/de-xuat-thoi-gian/${cho.id}/rut-lai`), "Đã rút đề xuất")}>Rút lại đề xuất</Nut></Nhac></div> : (
         <div className="form-grid mt-3">
@@ -107,7 +108,7 @@ function BepTruong({ m, lam, busy }) {
           <Truong nhan="Lý do" bb c={8}><Dai gt={f.lyDo} onDoi={dat("lyDo")} placeholder="Căn cứ đề xuất, ví dụ số dòng trễ hạn" /></Truong>
         </div>
       )}
-      {m.deXuat.filter((x) => x !== cho).length > 0 && <div className="history mt-4">{m.deXuat.filter((x) => x !== cho).map((x) => <div className="ev" key={x.id}><div className="t">{ngayGio(x.thoiDiemDeXuat)} · {x.trangThai}</div>{x.phutHienTai} → {x.phutDeXuat} phút{x.lyDoTuChoi ? " · " + x.lyDoTuChoi : ""}</div>)}</div>}
+      {m.deXuat.filter((x) => x !== cho).length > 0 && <div className="history mt-4">{m.deXuat.filter((x) => x !== cho).map((x) => <div className="ev" key={x.id}><div className="t">{ngayGio(x.thoiDiemDeXuat)}, {x.trangThai}</div>{x.phutHienTai} → {x.phutDeXuat} phút{x.lyDoTuChoi ? ", " + x.lyDoTuChoi : ""}</div>)}</div>}
     </The>
   );
 }

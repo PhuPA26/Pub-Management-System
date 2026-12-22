@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Chu, Dai, DanhSach, Hop, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useCham, useForm, useLam, useScreen } from "../shell";
+import { Chips, Chu, Dai, DanhSach, Hop, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useCham, useForm, useLam, useScreen } from "../shell";
 import { ngay, ngayGio, so, tien } from "../shell/tien";
 
 export const meta = { screen: "F1.5.9", api: true };
@@ -11,6 +11,7 @@ export default function ScreenF1_5_9() {
   const { role } = useScreen();
   const [ngayKd, setNgay] = useState("");
   const [chon, setChon] = useState(null);
+  const [tt, setTt] = useState("");
   const [xt, setXt] = useState(0);
   const q = useApi(async () => {
     const [ds, ca] = await Promise.all([http.get("/chot-ca", { ngayKd }), role === "thungan" ? http.get("/chot-ca/xem-truoc").catch(() => null) : null]);
@@ -18,14 +19,15 @@ export default function ScreenF1_5_9() {
   }, [ngayKd, role, xt]);
   const { lam, busy, tb } = useLam(q.reload);
   return (
-    <Trang tieuDe="Phiếu chốt ca thu ngân" tb={tb} ctx="Thu ngân đếm tiền và gửi phiếu; quản lý ca đếm lại rồi xác nhận nhận bàn giao" toolbar={<Chu type="date" aria-label="Ngày kinh doanh" gt={ngayKd} onDoi={(v) => { setNgay(v); setChon(null); }} style={{ width: 160 }} />}>
-      <Tai q={q}>{({ ds, ca }) => {
+    <Trang tieuDe="Phiếu chốt ca thu ngân" tb={tb} ctx="Thu ngân đếm tiền và gửi phiếu; quản lý ca đếm lại rồi xác nhận nhận bàn giao" toolbar={<><Chu type="date" aria-label="Ngày kinh doanh" gt={ngayKd} onDoi={(v) => { setNgay(v); setChon(null); }} style={{ width: 160 }} /><Chips gt={tt} onDoi={(v) => { setTt(v); setChon(null); }} ds={[["", "Tất cả"], ["Chờ nhận", "Chờ nhận"], ["Trả lại", "Trả lại"], ["Đã nhận", "Đã nhận"]]} /></>}>
+      <Tai q={q}>{({ ds: tatCa, ca }) => {
+        const ds = tatCa.filter((x) => !tt || x.trangThai === tt);
         const moi = ca && !ca.daChot;
         const c = chon === null ? (moi ? null : ds[ds.length - 1]) : ds.find((x) => x.id === chon);
         return (
           <div className="split">
-            <DanhSach trong="Chưa có phiếu chốt ca trong ngày." chon={c ? c.id : "moi"} onChon={(k) => setChon(k === "moi" ? -1 : k)} ds={[...(moi ? [{ k: "moi", t1: "Chốt ca của tôi", tag: <Tag mau="s-warning">Chưa chốt</Tag>, t2: `Ngày kinh doanh ${ngay(ca.ngayKd)} · ${ca.soHoaDon} hóa đơn` }] : []),
-              ...ds.map((x) => ({ k: x.id, t1: x.soPhieu, tag: <Tag>{x.trangThai}</Tag>, t2: `${x.thuNgan.hoTen} · ${x.soHoaDon} hóa đơn${x.chenhLech ? " · lệch " + am(x.chenhLech) : ""}` }))]} />
+            <DanhSach trong="Chưa có phiếu chốt ca trong ngày." chon={c ? c.id : "moi"} onChon={(k) => setChon(k === "moi" ? -1 : k)} ds={[...(moi ? [{ k: "moi", t1: "Chốt ca của tôi", tag: <Tag mau="s-warning">Chưa chốt</Tag>, t2: `Ngày kinh doanh ${ngay(ca.ngayKd)}, ${ca.soHoaDon} hóa đơn` }] : []),
+              ...ds.map((x) => ({ k: x.id, t1: x.soPhieu, tag: <Tag>{x.trangThai}</Tag>, t2: `${x.thuNgan.hoTen}, ${x.soHoaDon} hóa đơn${x.chenhLech ? ", lệch " + am(x.chenhLech) : ""}` }))]} />
             {c ? <Phieu key={c.id + c.trangThai} c={c} role={role} lam={lam} busy={busy} /> : moi ? <Chot lam={lam} busy={busy} onXong={(r) => { setChon(r.id); setXt(xt + 1); }} /> : <div className="card"><div className="card-b muted">Chưa có phiếu chốt ca.</div></div>}
           </div>
         );
@@ -103,7 +105,7 @@ function Phieu({ c, role, lam, busy }) {
   const nhan = c.trangThai === "Chờ nhận" && role !== "thungan";
   const thuc = suaLai ? d.gt : (x) => x.soThucTe;
   return (
-    <The tieuDe={c.soPhieu} phu={`Thu ngân ${c.thuNgan.hoTen} · ${c.soHoaDon} hóa đơn · gửi ${ngayGio(c.thoiDiemChot)}${c.thoiDiemNhan ? " · nhận " + ngayGio(c.thoiDiemNhan) : ""}`} tag={<Tag>{c.trangThai}</Tag>}
+    <The tieuDe={c.soPhieu} phu={`Thu ngân ${c.thuNgan.hoTen}, ${c.soHoaDon} hóa đơn, gửi ${ngayGio(c.thoiDiemChot)}${c.thoiDiemNhan ? ", nhận " + ngayGio(c.thoiDiemNhan) : ""}`} tag={<Tag>{c.trangThai}</Tag>}
       chan={<><Nut icon="printer" onClick={() => window.print()}>In phiếu</Nut><span className="grow" />
         {nhan && <><Nut loai="text" disabled={busy} onClick={() => setTra(true)}>Trả lại thu ngân đếm lại</Nut><Nut loai="primary" icon="check" disabled={busy} onClick={() => lam(() => http.post(`/chot-ca/${c.id}/nhan`), "Đã nhận bàn giao " + c.soPhieu)}>Xác nhận nhận bàn giao</Nut></>}
         {suaLai && <Nut loai="primary" icon="send" disabled={busy || !d.du || (d.lech && !lyDo.trim())} onClick={() => lam(() => http.put(`/chot-ca/${c.id}`, { soThucTe: d.body(), lyDoChenhLech: lyDo.trim() || null }), "Đã gửi lại " + c.soPhieu)}>Gửi lại phiếu</Nut>}

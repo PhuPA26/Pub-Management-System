@@ -30,8 +30,8 @@ export default function ScreenF1_8_1() {
   return (
     <div className={"site-in join" + (tab === "reg" ? "" : " is-login")}>
       <div className="join-art">
-        <div className="eyebrow" style={{ color: "var(--accent-500)" }}>Sông Quê Club</div>
-        <h1>Thành viên quán <em>ưu đãi mỗi lần ghé</em></h1>
+        <h1>Sông Quê Club</h1>
+        <p className="mt-2" style={{ opacity: 0.9 }}>Thành viên quán, ưu đãi mỗi lần ghé.</p>
         <ul>
           <li><Icon name="coins" />Tích điểm theo hóa đơn, đổi voucher ngay trên điện thoại</li>
           <li><Icon name="cake" />Voucher sinh nhật trong tháng sinh</li>
@@ -95,7 +95,7 @@ function DangNhap({ onXong, onQuen, onDangKy }) {
         <Loi tb={tb} />
         <div className="right sm"><button type="button" className="btn btn-text btn-sm" onClick={onQuen}>Quên mật khẩu?</button></div>
         <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy || !sdt || !pw}>Đăng nhập</button>
-        <p className="hint center">Chưa có tài khoản? <a href="#dang-ky" onClick={(e) => { e.preventDefault(); onDangKy(); }}>Đăng ký thành viên</a> · Nhân viên quán? <Link to={screenPath("F1.0.1")}>Đăng nhập hệ thống</Link></p>
+        <p className="hint center">Chưa có tài khoản? <a href="#dang-ky" onClick={(e) => { e.preventDefault(); onDangKy(); }}>Đăng ký thành viên</a>, Nhân viên quán? <Link to={screenPath("F1.0.1")}>Đăng nhập hệ thống</Link></p>
       </form>
     </>
   );

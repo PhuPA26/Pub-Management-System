@@ -16,7 +16,6 @@ export default function ThucDon() {
     <>
       <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1606787366850-de6330128bfc?w=1800&q=70&auto=format&fit=crop')" }}>
         <div className="site-in">
-          <div className="eyebrow" style={{ color: "var(--accent-500)" }}>Thực đơn</div>
           <h1>Mồi ngon, bia tươi, giá niêm yết</h1>
           <p>Giá đã gồm thuế. Phòng VIP phụ thu theo phần trăm trên tiền món sau giảm giá (không tính phí trang trí); ngày lễ có phụ thu theo thông báo của quán. Món hết trong ngày hiện "Hết món".</p>
           <div className="row mt-6" style={{ gap: 12, flexWrap: "wrap" }}><Link className="btn btn-primary btn-lg" to={screenPath("F1.8.4")}><Icon name="calendar-check" />Đặt bàn</Link></div>

@@ -23,7 +23,7 @@ export function ManPhieuXuat({ kieu }) {
         const id = chon || (d.ds[0] && d.ds[0].id);
         return (
           <div className="split">
-            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${ngayGio(p.thoiDiemLap)} · ${p.nguoiLap ? p.nguoiLap.hoTen : "Hệ thống"} · ${tien(p.tongGiaTri)}` }))} />
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${ngayGio(p.thoiDiemLap)}, ${p.nguoiLap ? p.nguoiLap.hoTen : "Hệ thống"}, ${tien(p.tongGiaTri)}` }))} />
             {id === "moi" ? <Soan key="moi" p={{ dong: [], lyDo: "", nhaCungCap: null }} d={d} kieu={kieu} lam={lam} busy={busy} onXong={setChon} /> : id ? <Phieu key={id} id={id} d={d} kieu={kieu} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chưa có phiếu nào.</div></div>}
           </div>
         );
@@ -33,7 +33,7 @@ export function ManPhieuXuat({ kieu }) {
 }
 
 export const cotXuat = (kieu) => [
-  { t: "Nguyên liệu", b: 1, r: (x) => x.ten }, kieu.coLo !== false && { t: "Lô · hạn", sm: 1, r: (x) => (x.maLo ? <>{x.maLo}<span className="sub">{ngay(x.hanSuDung)}{x.trangThaiLo && x.trangThaiLo !== "Bình thường" ? " · " + x.trangThaiLo : ""}</span></> : "—") },
+  { t: "Nguyên liệu", b: 1, r: (x) => x.ten }, kieu.coLo !== false && { t: "Lô, hạn", sm: 1, r: (x) => (x.maLo ? <>{x.maLo}<span className="sub">{ngay(x.hanSuDung)}{x.trangThaiLo && x.trangThaiLo !== "Bình thường" ? ", " + x.trangThaiLo : ""}</span></> : "—") },
   { t: "Số lượng", num: 1, b: 1, r: (x) => `${sl(x.soLuong)} ${x.dvtKho}` }, kieu.goiY === "tuoi" && { t: "Số cân", num: 1, r: (x) => (x.soCanThucTe == null ? "—" : sl(x.soCanThucTe)) }, kieu.goiY === "tuoi" && { t: "Lệch khi cân", num: 1, r: (x) => (x.lechKhiCan == null ? "—" : sl(x.lechKhiCan)) },
   kieu.lyDoDong && { t: "Lý do", sm: 1, r: (x) => x.lyDo }, { t: "Giá trị", num: 1, r: (x) => tien(x.giaTri) },
 ];
@@ -49,7 +49,7 @@ function Phieu({ id, d, kieu, lam, busy }) {
       if (sua) return <Soan p={p} d={d} kieu={kieu} lam={lam} busy={busy} onXong={() => setSua(false)} onHuy={() => setSua(false)} />;
       const ds = cotXuat(kieu);
       return (
-        <The tieuDe={p.soPhieu} phu={`${p.nguoiLap ? p.nguoiLap.hoTen : "Hệ thống"} lập ${ngayGio(p.thoiDiemLap)}${p.nhaCungCap ? " · " + p.nhaCungCap.ten : ""}${p.nguoiXacNhan ? ` · ${p.nguoiXacNhan.hoTen} xác nhận ${ngayGio(p.thoiDiemXacNhan)}` : ""}`} tag={<Tag>{p.trangThai}</Tag>}
+        <The tieuDe={p.soPhieu} phu={`${p.nguoiLap ? p.nguoiLap.hoTen : "Hệ thống"} lập ${ngayGio(p.thoiDiemLap)}${p.nhaCungCap ? ", " + p.nhaCungCap.ten : ""}${p.nguoiXacNhan ? `, ${p.nguoiXacNhan.hoTen} xác nhận ${ngayGio(p.thoiDiemXacNhan)}` : ""}`} tag={<Tag>{p.trangThai}</Tag>}
           chan={p.thaoTacDuocPhep.length ? <>
             {duoc("huy") && <Nut loai="text" onClick={() => setHop("huy")}>Hủy phiếu</Nut>}{duoc("traLai") && <Nut loai="text" onClick={() => setHop("tra-lai")}>Trả lại để sửa</Nut>}
             <span className="grow">{duoc("rutLai") && !duoc("xacNhan") && <span className="sm muted">Đã gửi, chờ xác nhận.</span>}</span>
@@ -86,8 +86,8 @@ function Soan({ p, d, kieu, lam, busy, onXong, onHuy }) {
     onXong(x.id);
     return x;
   };
-  const luaChon = het ? goiY.filter((x) => !f.dong.some((y) => y.nguyenLieuId === x.nguyenLieuId && y.maLo === x.maLo)).map((x, i) => [i, `${x.ten} · lô ${x.maLo} · ${sl(x.soLuong ?? x.tonLo)} ${x.dvtKho || ""}`, x])
-    : d.ton.flatMap((y) => (y.lo.length ? y.lo.map((l) => [y.nguyenLieuId + "|" + l.maLo, `${y.ten} · lô ${l.maLo} · còn ${sl(l.tonLo)} ${y.dvtKho}${l.trangThai !== "Bình thường" ? " · " + l.trangThai : ""}`, { nguyenLieuId: y.nguyenLieuId, maLo: l.maLo, ten: y.ten }]) : y.tonSoSach > 0 ? [[y.nguyenLieuId + "|", `${y.ten} · còn ${sl(y.tonSoSach)} ${y.dvtKho}`, { nguyenLieuId: y.nguyenLieuId, maLo: null, ten: y.ten }]] : []))
+  const luaChon = het ? goiY.filter((x) => !f.dong.some((y) => y.nguyenLieuId === x.nguyenLieuId && y.maLo === x.maLo)).map((x, i) => [i, `${x.ten}, lô ${x.maLo}, ${sl(x.soLuong ?? x.tonLo)} ${x.dvtKho || ""}`, x])
+    : d.ton.flatMap((y) => (y.lo.length ? y.lo.map((l) => [y.nguyenLieuId + "|" + l.maLo, `${y.ten}, lô ${l.maLo}, còn ${sl(l.tonLo)} ${y.dvtKho}${l.trangThai !== "Bình thường" ? ", " + l.trangThai : ""}`, { nguyenLieuId: y.nguyenLieuId, maLo: l.maLo, ten: y.ten }]) : y.tonSoSach > 0 ? [[y.nguyenLieuId + "|", `${y.ten}, còn ${sl(y.tonSoSach)} ${y.dvtKho}`, { nguyenLieuId: y.nguyenLieuId, maLo: null, ten: y.ten }]] : []))
       .filter(([, , x]) => !f.dong.some((y) => y.nguyenLieuId === x.nguyenLieuId && (y.maLo || null) === x.maLo));
   const ten = (x) => x.ten || n(x.nguyenLieuId).ten || (goiY.find((y) => y.nguyenLieuId === x.nguyenLieuId) || {}).ten || (p.dong.find((y) => y.nguyenLieuId === x.nguyenLieuId) || {}).ten;
   return (

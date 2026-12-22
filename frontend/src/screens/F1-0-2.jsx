@@ -1,33 +1,36 @@
 import { useEffect, useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Chon, Chu, Cong, DanhSach, Hop, Icon, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Tich, Trang, Truong, XacNhan, Bang, useForm, useLam } from "../shell";
+import { Chon, Chu, Cong, DanhSach, Hop, Icon, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Tich, Tim, Trang, Truong, XacNhan, Bang, useForm, useLam } from "../shell";
 import { ngay, ngayGio } from "../shell/tien";
 
 export const meta = { screen: "F1.0.2", api: true };
 
 const ICON_MAY = { "Thu ngân": "monitor", "Phục vụ": "tablet-smartphone", "Bếp": "chef-hat", "Quầy bar": "beer", Kho: "package", "Chấm công": "fingerprint" };
 const maVai = (t) => t.vaiTro.map((v) => v.ma);
+const boDau = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+const khop = (t, k) => [t.tenDangNhap, t.nhanVien && t.nhanVien.hoTen, t.nhanVien && t.nhanVien.ma, t.loaiMay].some((x) => boDau(x).includes(boDau(k.trim())));
 
 export default function ScreenF1_0_2() {
   const [tab, setTab] = useState("Cá nhân");
   const [chon, setChon] = useState(null);
   const [hop, setHop] = useState(null);
+  const [tim, setTim] = useState("");
   const q = useApi(() => http.get("/quan-tri/tai-khoan"), []);
   const { lam, busy, tb } = useLam(q.reload);
   return (
     <Trang tieuDe="Tài khoản và phân quyền" tb={tb} ctx="Mỗi người một tài khoản cá nhân; máy đặt tại quán dùng tài khoản máy"
       acts={tab === "Máy" ? <Nut icon="monitor-smartphone" onClick={() => setHop("thiet-bi")}>Thêm máy</Nut> : <Nut icon="user-plus" onClick={() => setHop("tao")}>Tạo tài khoản cá nhân</Nut>}
-      toolbar={q.data && <Tabs gt={tab} onDoi={(k) => { setTab(k); setChon(null); }} ds={["Cá nhân", "Máy"].map((l) => [l, l === "Máy" ? "Máy của quán" : "Tài khoản cá nhân", q.data.duLieu.filter((t) => t.loai === l).length])} />}>
+      toolbar={q.data && <><Tim gt={tim} onDoi={setTim} goiY="Tìm tên, tên đăng nhập" /><Tabs gt={tab} onDoi={(k) => { setTab(k); setChon(null); }} ds={["Cá nhân", "Máy"].map((l) => [l, l === "Máy" ? "Máy của quán" : "Tài khoản cá nhân", q.data.duLieu.filter((t) => t.loai === l).length])} /></>}>
       <Tai q={q}>{(d) => {
-        const ds = d.duLieu.filter((t) => t.loai === tab);
+        const ds = d.duLieu.filter((t) => t.loai === tab && khop(t, tim));
         const t = ds.find((x) => x.id === chon) || ds[0];
         return (
           <div className="split">
-            <DanhSach tieuDe={tab === "Máy" ? "Máy đặt tại quán" : "Tài khoản cá nhân"} chon={t && t.id} onChon={setChon} ds={ds.map((x) => ({
+            <DanhSach tieuDe={tab === "Máy" ? "Máy đặt tại quán" : "Tài khoản cá nhân"} trong="Không có tài khoản nào khớp." chon={t && t.id} onChon={setChon} ds={ds.map((x) => ({
               k: x.id,
               t1: tab === "Máy" ? <span><Icon name={ICON_MAY[x.loaiMay]} className="ic-sm" /> Máy {x.loaiMay.toLowerCase()}</span> : x.nhanVien.hoTen,
-              t2: tab === "Máy" ? `${x.tenDangNhap} · ${x.thietBi.filter((m) => m.dangDung).length} thiết bị` : `${x.tenDangNhap} · ${x.nhanVien.viTri}`,
+              t2: tab === "Máy" ? `${x.tenDangNhap}, ${x.thietBi.filter((m) => m.dangDung).length} thiết bị` : `${x.tenDangNhap}, ${x.nhanVien.viTri}`,
               tag: x.trangThai === "Hoạt động" ? (tab === "Máy" ? null : <span className="cap muted">{x.vaiTro.map((v) => v.ten).join(", ")}</span>) : <Tag>{x.trangThai}</Tag>,
             }))} />
             {t && (tab === "Máy" ? <May key={t.id} t={t} lam={lam} busy={busy} setHop={setHop} /> : <CaNhan key={t.id} t={t} vaiTro={d.vaiTro} lam={lam} busy={busy} setHop={setHop} />)}
@@ -54,7 +57,7 @@ function CaNhan({ t, vaiTro, lam, busy, setHop }) {
   const [bt, setBt] = useState(t.quyenBepTruong);
   const doi = vai.slice().sort().join() !== maVai(t).sort().join() || bt !== t.quyenBepTruong;
   return (
-    <The tieuDe={t.nhanVien.hoTen} phu={`Hồ sơ ${t.nhanVien.ma} · ${t.nhanVien.viTri} · ${t.nhanVien.trangThai}`} tag={<Tag>{t.trangThai}</Tag>}
+    <The tieuDe={t.nhanVien.hoTen} phu={`Hồ sơ ${t.nhanVien.ma}, ${t.nhanVien.viTri}, ${t.nhanVien.trangThai}`} tag={<Tag>{t.trangThai}</Tag>}
       chan={<>
         <NutKhoa t={t} lam={lam} busy={busy} setHop={setHop} />
         <Nut icon="key-round" onClick={() => setHop("dat-lai")}>Đặt lại mật khẩu, PIN</Nut>
@@ -72,9 +75,9 @@ function CaNhan({ t, vaiTro, lam, busy, setHop }) {
           const cap = t.vaiTro.find((x) => x.ma === v.ma);
           return (
             <div className="ci" key={v.ma}>
-              <Tich gt={vai.includes(v.ma)} onDoi={(b) => { setVai((x) => (b ? [...x, v.ma] : x.filter((m) => m !== v.ma))); if (v.ma === "BEP_BAR" && !b) setBt(false); }}><b>{v.ten}</b> · {v.heThongCon}</Tich>
+              <Tich gt={vai.includes(v.ma)} onDoi={(b) => { setVai((x) => (b ? [...x, v.ma] : x.filter((m) => m !== v.ma))); if (v.ma === "BEP_BAR" && !b) setBt(false); }}><b>{v.ten}</b>, {v.heThongCon}</Tich>
               <span className="grow" />
-              <span className="cap muted">{cap ? "cấp " + ngay(cap.ngayCap) : ""}{v.gioiHanCa ? " · chỉ trong ca" : ""}</span>
+              <span className="cap muted">{cap ? "cấp " + ngay(cap.ngayCap) : ""}{v.gioiHanCa ? ", chỉ trong ca" : ""}</span>
             </div>
           );
         })}
@@ -94,7 +97,7 @@ function May({ t, lam, busy, setHop }) {
     ...(khongTruc ? {} : { cachDoiNguoiTruc: f.cachDoiNguoiTruc, viTriNhanMay: f.viTri }),
   }), "Đã lưu máy " + t.tenDangNhap);
   return (
-    <The tieuDe={"Máy " + t.loaiMay.toLowerCase()} phu={`Tài khoản máy ${t.tenDangNhap} · dùng chung trong ca`} tag={<Tag>{t.trangThai}</Tag>}
+    <The tieuDe={"Máy " + t.loaiMay.toLowerCase()} phu={`Tài khoản máy ${t.tenDangNhap}, dùng chung trong ca`} tag={<Tag>{t.trangThai}</Tag>}
       chan={<>
         <NutKhoa t={t} lam={lam} busy={busy} setHop={setHop} />
         <Nut icon="key-round" onClick={() => setHop("dat-lai")}>Đặt lại mật khẩu máy</Nut>
@@ -138,7 +141,7 @@ function TaoTaiKhoan({ d, lam, busy, onDong, onXong }) {
         return r;
       }}>
       <Truong nhan="Nhân viên" bb goi={nv.data && !chuaCo.length ? "Mọi nhân viên đang làm đã có tài khoản. Thêm hồ sơ ở màn Hồ sơ nhân viên trước." : null}>
-        <Chon gt={f.nhanVienId} onDoi={dat("nhanVienId")} ds={chuaCo.map((n) => [n.id, `${n.ma} · ${n.hoTen} · ${n.viTri.ten}`])} /></Truong>
+        <Chon gt={f.nhanVienId} onDoi={dat("nhanVienId")} ds={chuaCo.map((n) => [n.id, `${n.ma}, ${n.hoTen}, ${n.viTri.ten}`])} /></Truong>
       <Truong nhan="Tên đăng nhập" goi="Để trống thì lấy mã nhân viên"><Chu gt={f.tenDangNhap} onDoi={dat("tenDangNhap")} autoComplete="off" /></Truong>
       <div className="form-grid">
         <Truong nhan="Mật khẩu tạm" bb c={6} goi="Ít nhất 8 ký tự"><Chu type="password" autoComplete="new-password" gt={f.matKhauTam} onDoi={dat("matKhauTam")} /></Truong>

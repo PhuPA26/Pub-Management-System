@@ -6,7 +6,7 @@ import { Chips, Chon, Dai, DanhSach, Icon, Nut, Tag, Tai, The, Trang, Truong, Xa
 import { congNgay, ngay, ngayGio, thuHai, thuNgan } from "../shell/tien";
 
 export const meta = { screen: "F1.6.5", api: true };
-const tenCa = (c) => `Ca ${c.ca} · ${thuNgan(c.ngay)} ${ngay(c.ngay).slice(0, 5)}${c.khuVuc ? " · " + c.khuVuc : ""}${c.vaiThuNgan || c.vai ? " · " + (c.vaiThuNgan || c.vai) : ""}`;
+const tenCa = (c) => `Ca ${c.ca}, ${thuNgan(c.ngay)} ${ngay(c.ngay).slice(0, 5)}${c.khuVuc ? ", " + c.khuVuc : ""}${c.vaiThuNgan || c.vai ? ", " + (c.vaiThuNgan || c.vai) : ""}`;
 
 export default function ScreenF1_6_5() {
   const { role } = useScreen();

@@ -115,10 +115,10 @@ function OrderBan({ ma }) {
         <div style={{ display: "flex", flexDirection: "column", background: "var(--surface)" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
             <div className="row between">
-              <h2>{ma}{o ? ` · ${o.soKhach} khách` : ""}</h2>
+              <h2>{ma}{o ? `, ${o.soKhach} khách` : ""}</h2>
               {o && <span className={"tag " + (TAG_BAN[o.trangThaiBan] || "s-brand")}>{o.trangThaiBan}</span>}
             </div>
-            {o && <div className="sm muted">Order {o.soOrder} · vào {gio(o.thoiDiemMo)}{o.banGhep.length ? ` · ghép ${o.banGhep.join(", ")}` : ""}</div>}
+            {o && <div className="sm muted">Order {o.soOrder}, vào {gio(o.thoiDiemMo)}{o.banGhep.length ? `, ghép ${o.banGhep.join(", ")}` : ""}</div>}
           </div>
           <div style={{ padding: "8px 20px", flex: "1" }}>
             {od.error && <ThongBao tb={{ ok: false, text: od.error.message }} onThuLai={od.reload} />}
@@ -127,7 +127,7 @@ function OrderBan({ ma }) {
               <div className="ci row" key={d.id} style={{ background: "var(--warning-bg)", margin: "0 -20px", padding: "12px 20px" }}>
                 <div className="grow">
                   <b>{d.ten} × {d.soLuongTinh}</b>
-                  <div className="cap"><span className="tag s-warning">Chờ xác nhận</span> {gio(d.thoiDiemGoi)} · đã giữ tồn{d.ghiChu ? " · " + d.ghiChu : ""}</div>
+                  <div className="cap"><span className="tag s-warning">Chờ xác nhận</span> {gio(d.thoiDiemGoi)}, đã giữ tồn{d.ghiChu ? ", " + d.ghiChu : ""}</div>
                 </div>
                 <button className="btn btn-danger-o btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.tuChoiQr(d.id))}>Từ chối</button>
                 <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.xacNhanQr(d.id))}>Xác nhận</button>
@@ -142,10 +142,10 @@ function OrderBan({ ma }) {
                     <div className={"grow" + (huy ? " muted" : "")}>
                       <b className={huy ? "strike" : undefined}>{d.ten} × {huy ? d.soLuongGoi : d.soLuongTinh}</b>
                       <div className="cap muted">
-                        {gio(d.thoiDiemGoi)} · {d.noiCheBien.toLowerCase()}
-                        {["Chờ làm", "Đang làm"].includes(d.trangThai) ? ` · hạn ${gio(d.hanRaMon)}` : ""}
-                        {d.ghiChu ? " · " + d.ghiChu : ""}
-                        {d.soLuongTraLai ? ` · gọi ${d.soLuongGoi}, trả lại ${d.soLuongTraLai}` : ""}
+                        {gio(d.thoiDiemGoi)}, {d.noiCheBien.toLowerCase()}
+                        {["Chờ làm", "Đang làm"].includes(d.trangThai) ? `, hạn ${gio(d.hanRaMon)}` : ""}
+                        {d.ghiChu ? ", " + d.ghiChu : ""}
+                        {d.soLuongTraLai ? `, gọi ${d.soLuongGoi}, trả lại ${d.soLuongTraLai}` : ""}
                       </div>
                     </div>
                     <span className={"tag " + (d.mau === "Đỏ" ? "s-danger" : d.mau === "Vàng" ? "s-warning" : TAG[d.trangThai])}>{d.mau === "Đỏ" ? "Quá hạn" : d.trangThai}</span>
@@ -153,8 +153,8 @@ function OrderBan({ ma }) {
                       <>
                         {d.trangThai === "Đã xong" && <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.daPhucVu(d.id))}>Đã phục vụ</button>}
                         {d.trangThai === "Chờ làm" && <button className="btn btn-danger-o btn-sm" onClick={() => setHop({ loai: "huy", d })}>Hủy món</button>}
-                        {d.loaiNhom === "Đồ uống" && ["Đã xong", "Đã phục vụ"].includes(d.trangThai) && d.soLuongTinh > 0 && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "tra", d })}>Trả lại</button>}
-                        {["Đang làm", "Đã xong", "Đã phục vụ"].includes(d.trangThai) && d.loaiNhom !== "Đồ uống" && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "de-nghi", d })}>Đề nghị hủy</button>}
+                        {d.traLaiDuoc && ["Đã xong", "Đã phục vụ"].includes(d.trangThai) && d.soLuongTinh > 0 && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "tra", d })}>Trả lại</button>}
+                        {["Đang làm", "Đã xong"].includes(d.trangThai) && !d.traLaiDuoc && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "de-nghi", d })}>Đề nghị hủy</button>}
                       </>
                     )}
                   </div>
@@ -179,7 +179,7 @@ function OrderBan({ ma }) {
             ))}
             {!gio_.length && <p className="sm muted mt-2">Bấm + ở thực đơn để thêm món.</p>}
           </div>
-          <div style={{ padding: "16px 20px", borderTop: "1px solid var(--border)", position: "sticky", bottom: 0, background: "var(--surface)" }}>
+          <div className="pv-gui">
             <ThongBao tb={tb} />
             <div className="row between sm mt-2">
               <span className="muted">Tạm tính (giá đã gồm thuế)</span>
@@ -190,7 +190,7 @@ function OrderBan({ ma }) {
               {gio_.length ? `Gửi bếp/bar (${gio_.length} món)` : "Không còn món chưa gửi"}
             </button>
             {o && o.trangThaiBan === "Đang phục vụ" && !gio_.length && o.tamTinh > 0 && (
-              <button className="btn btn-secondary btn-block mt-2" disabled={busy} onClick={() => lam(() => goiMonApi.yeuCauThanhToan(ma), "Đã báo thu ngân, bàn chờ thanh toán.")}>
+              <button className="btn btn-secondary btn-block mt-2" disabled={busy} onClick={() => lam(() => goiMonApi.yeuCauThanhToan(ma), (r) => ["Đã báo thu ngân, bàn chờ thanh toán.", ...((r && r.canhBao) || [])].join(" "))}>
                 <Icon name="receipt" />
                 Yêu cầu thanh toán
               </button>

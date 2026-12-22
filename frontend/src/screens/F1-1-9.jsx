@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Chon, Chu, Dai, DanhSach, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, useForm, useLam } from "../shell";
+import { Chon, Chu, Dai, DanhSach, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, useForm, useLam } from "../shell";
 import { tien } from "../shell/tien";
 
 export const meta = { screen: "F1.1.9", api: true };
@@ -17,7 +17,7 @@ export default function ScreenF1_1_9() {
         const g = chon === "moi" ? MOI : d.goi.find((x) => x.id === chon) || d.goi[0];
         return (
           <div className="split">
-            <DanhSach chon={g.id} onChon={setChon} ds={d.goi.map((x) => ({ k: x.id, t1: x.ten, tag: x.dangDung ? <span>{tien(x.gia)}</span> : <Tag>Ngừng dùng</Tag>, t2: `Đặt trước ${x.datTruocToiThieuGio} giờ · chuẩn bị ${x.thoiGianChuanBiPhut} phút` }))} />
+            <DanhSach chon={g.id} onChon={setChon} ds={d.goi.map((x) => ({ k: x.id, t1: x.ten, tag: x.dangDung ? <span>{tien(x.gia)}</span> : <Tag>Ngừng dùng</Tag>, t2: `Đặt trước ${x.datTruocToiThieuGio} giờ, chuẩn bị ${x.thoiGianChuanBiPhut} phút` }))} />
             <Goi key={g.id} g={g} vatTu={d.vatTu} lam={lam} busy={busy} onXong={setChon} />
           </div>
         );
@@ -41,6 +41,7 @@ function Goi({ g, vatTu, lam, busy, onXong }) {
   return (
     <The tieuDe={moi ? "Gói decor mới" : "Gói " + g.ten} tag={!moi && <Tag>{g.dangDung ? "Đang dùng" : "Ngừng dùng"}</Tag>}
       chan={<>{!moi && <Nut loai="text" disabled={busy} onClick={() => lam(() => http.patch(`/decor/goi/${g.id}`, { dangDung: !g.dangDung }), g.dangDung ? "Đã ngừng dùng gói" : "Đã dùng lại gói")}>{g.dangDung ? "Ngừng dùng gói" : "Dùng lại gói"}</Nut>}<span className="grow" /><Nut loai="primary" disabled={busy || !du} onClick={luu}>Lưu gói decor</Nut></>}>
+      {g.canhBao && g.canhBao.length > 0 && <div className="mb-4"><Nhac loai="warning" icon="alert-triangle">{g.canhBao.join(". ")}.</Nhac></div>}
       <div className="form-grid">
         {moi && <Truong nhan="Mã gói" bb c={3}><Chu gt={f.ma} onDoi={(v) => dat("ma")(v.toUpperCase())} placeholder="GD04" /></Truong>}
         <Truong nhan="Tên gói" bb c={3}><Chu gt={f.ten} onDoi={dat("ten")} /></Truong><Truong nhan="Giá gói (đ)" bb c={3}><Tien gt={f.gia} onDoi={dat("gia")} /></Truong>

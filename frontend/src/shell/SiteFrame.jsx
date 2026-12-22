@@ -1,5 +1,5 @@
-import { Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Fragment, createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { phienKhach } from "../api/client";
 import { screenPath } from "../data/bfd";
 import { Icon } from "./Icon";
@@ -39,9 +39,14 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
   const member = store.get("sq-member");
   const canDangNhap = meta.member && !member;
 
-  const memberOut = (e) => { e.preventDefault(); phienKhach.xoa(); navigate("/"); };
+  const daVao = useRef(!!member); /* mở trang khi còn phiên rồi mất phiên: phiên hết hạn hoặc tài khoản bị khóa */
+  useEffect(() => { if (member) daVao.current = true; }, [member]);
+
+  const memberOut = (e) => { e.preventDefault(); daVao.current = false; navigate("/"); phienKhach.xoa(); };
   const crumbs = CRUMBS[id] || [[title]];
   const backFall = crumbs.length > 1 ? crumbs[crumbs.length - 2][1] : "/";
+
+  if (canDangNhap && daVao.current) return <Navigate to={screenPath("F1.8.1") + "#dang-nhap"} state={{ from: loc.pathname }} replace />;
 
   return (
     <>

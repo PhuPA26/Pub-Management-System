@@ -138,6 +138,15 @@ def kiem_tra_phieu_nhap(conn, phieu_id: int) -> list[dict]:
     return loi
 
 
+def thuoc_tram(conn, nl_id: int, ng: NguoiGoi) -> bool:
+    """Bếp nhận nguyên liệu của món bếp, bar nhận nguyên liệu của món bar (theo định mức). Nguyên liệu chưa vào
+    định mức nào thì trạm nào nhận cũng được."""
+    tram = {r["noi"] for r in nhieu(conn, "SELECT DISTINCT m.noi_che_bien AS noi FROM dinh_muc d JOIN mon m ON m.id = d.mon_id"
+                                          " WHERE d.nguyen_lieu_id = ? AND d.trang_thai = 'Đã duyệt'", (nl_id,))}
+    return not tram or ("Bar" in tram and co_mot_quyen(conn, ng, "MAY_BAR")) \
+        or (bool(tram - {"Bar"}) and co_mot_quyen(conn, ng, "MAY_BEP"))
+
+
 def phieu_nhap(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong: bool = True) -> dict | None:
     r = mot(conn, "SELECT p.*, n.ten AS ten_ncc, nv.ho_ten, dn.so_phieu AS so_de_nghi FROM phieu_nhap p"
                   " JOIN nha_cung_cap n ON n.id = p.nha_cung_cap_id JOIN nhan_vien nv ON nv.id = p.nguoi_lap_id"
@@ -165,6 +174,9 @@ def phieu_nhap(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong:
         "thanhTien": d["thanh_tien"], "ghiChu": d["ghi_chu"], "nguoiNhan": nguoi(d["nguoi_nhan_id"], d["ten_nhan"]),
         "thoiDiemNhan": d["thoi_diem_nhan"], "ketQuaNhan": d.get("ket_qua_nhan"), "ghiChuNhan": d.get("ghi_chu_nhan"),
     } for d in dong]
+    kq["phieuDieuChinh"] = [{"id": p["id"], "soPhieu": p["so_phieu"], "trangThai": p["trang_thai"], "lyDo": p["ly_do"]}
+                            for p in nhieu(conn, "SELECT id, so_phieu, trang_thai, ly_do FROM phieu_dieu_chinh"
+                                                 " WHERE phieu_nhap_id = ? ORDER BY id", (phieu_id,))]
     kq["kiemTra"] = kiem_tra_phieu_nhap(conn, phieu_id) if r["trang_thai"] == "Nháp" else []
     # giá vốn sau nhập: nháp thì ước tính theo QT-KH-01, đã nhập thì đọc sổ cái
     gv = {}
@@ -203,7 +215,8 @@ def phieu_nhap(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong:
         if r["trang_thai"] == "Nháp" and co_mot_quyen(conn, nguoi_goi, "MAY_KHO"):
             thao_tac = ["sua", "xoa", "nhapKho"]
         if r["trang_thai"] == "Đã nhập kho" and r["ngay_kd"] == dong_ho.ngay_kd(conn) \
-                and co_mot_quyen(conn, nguoi_goi, "MAY_BEP", "MAY_BAR") and len(xn) < len(kq["dong"]):
+                and co_mot_quyen(conn, nguoi_goi, "MAY_BEP", "MAY_BAR") \
+                and any(not d["nguoiNhan"] and thuoc_tram(conn, d["nguyenLieuId"], nguoi_goi) for d in kq["dong"]):
             thao_tac = ["xacNhanNhan"]
     kq["thaoTacDuocPhep"] = thao_tac
     return kq
@@ -243,6 +256,8 @@ def phieu_xuat(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong:
         "lechKhiCan": lam_tron(d["so_can_thuc_te"] - d["so_luong"]) if d["so_can_thuc_te"] is not None else None,
         "giaVon": round(d["gia_von"], 2), "giaTri": d["gia_tri"], "lyDo": d["ly_do"], "lyDoChenh": d["ly_do_chenh"],
         "nguon": d["nguon"],
+        "thieu": max(0, lam_tron(d["so_luong"] - (d["ton_so_sach"] - d["luong_dang_giu"])))
+        if r["loai"] == "Xuất vật tư decor" and r["trang_thai"] == "Chờ xác nhận" else 0,
     } for d in nhieu(conn, "SELECT d.*, nl.ten, nl.dvt_kho, nl.ton_so_sach, nl.luong_dang_giu, l.han_su_dung, l.ton_lo,"
                            " l.trang_thai AS trang_thai_lo FROM v_dong_xuat d JOIN nguyen_lieu nl ON nl.id = d.nguyen_lieu_id"
                            " LEFT JOIN lo_hang l ON l.nguyen_lieu_id = d.nguyen_lieu_id AND l.ma_lo = d.ma_lo"
@@ -269,7 +284,7 @@ def thao_tac_phieu_xuat(conn, r: dict, ng: NguoiGoi) -> list[str]:
     if tt == "Chờ xác nhận":
         if la_nguoi_lap:
             kq += ["rutLai", "huy"]
-        if quy_tac_xuat.duoc_xac_nhan(conn, r["loai"], ng):
+        if quy_tac_xuat.duoc_xac_nhan(conn, r["loai"], ng) and not (la_nguoi_lap and r["loai"] != "Trả nhà cung cấp"):
             kq += ["xacNhan"] + (["traLai"] if r["nguoi_lap_id"] is not None else [])
             if r["loai"] == "Xuất vật tư decor":
                 kq.append("suaThucXuat")

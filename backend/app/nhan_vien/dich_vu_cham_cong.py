@@ -67,6 +67,15 @@ def tinh_cong(conn, phan_ca_id: int, so_phut_lam_them: int | None = None) -> Non
                  " gio_cong_phut = ? WHERE phan_ca_id = ?", (di_muon, ve_som, lam_them, xac_nhan, gio_cong, phan_ca_id))
 
 
+def lam_them_duoc_tinh(conn, c: dict) -> int:
+    """Số phút làm thêm đã tính vào giờ công: quản lý ca có thể chỉ xác nhận một phần (QT-NV-03)."""
+    if not c.get("lam_them_da_xac_nhan") or c.get("gio_cong_phut") is None:
+        return 0
+    k = _khung(conn, c["phan_ca_id"])
+    trong_ca = max(0, dong_ho.so_phut(max(c["gio_vao"], k["bat_dau"]), min(c["gio_ra"], k["ket_thuc"])))
+    return max(0, c["gio_cong_phut"] - trong_ca)
+
+
 def _ket_qua(conn, phan_ca_id: int, kieu: str, gio: str) -> dict:
     k = _khung(conn, phan_ca_id)
     c = mot(conn, "SELECT * FROM cham_cong WHERE phan_ca_id = ?", (phan_ca_id,))
@@ -103,11 +112,13 @@ def cham_cong(conn, may, ten_dang_nhap: str, ma_pin: str, kieu: str) -> dict:
             else:
                 them(conn, "cham_cong", {"phan_ca_id": p["phan_ca_id"], "gio_vao_he_thong": bay_gio, "gio_vao": bay_gio})
         else:
-            p = mot(conn, "SELECT c.phan_ca_id FROM cham_cong c JOIN phan_ca pc ON pc.id = c.phan_ca_id"
+            p = mot(conn, "SELECT c.phan_ca_id, c.gio_vao FROM cham_cong c JOIN phan_ca pc ON pc.id = c.phan_ca_id"
                           " WHERE pc.nhan_vien_id = ? AND c.gio_vao IS NOT NULL AND c.gio_ra IS NULL AND c.gio_vao <= ?"
                           " ORDER BY c.gio_vao DESC LIMIT 1", (nv_id, bay_gio))
             if p is None:
                 raise vi_pham("QT-NV-03", "Chưa chấm vào ca nào")
+            if p["gio_vao"] >= bay_gio:
+                raise vi_pham("QT-NV-03", f"Bạn vừa chấm vào lúc {p['gio_vao'][11:16]}, chưa chấm ra được ngay")
             conn.execute("UPDATE cham_cong SET gio_ra_he_thong = ?, gio_ra = ? WHERE phan_ca_id = ?",
                          (bay_gio, bay_gio, p["phan_ca_id"]))
         tinh_cong(conn, p["phan_ca_id"])
@@ -153,7 +164,8 @@ def dong_cham_cong(conn, ngay_kd: str, ca_id: int | None = None, nhan_vien_id: i
                    "gioRaHeThong": c.get("gio_ra_he_thong"), "laBoSung": bool(c.get("la_bo_sung")),
                    "lyDoBoSung": c.get("ly_do_bo_sung"), "diMuonPhut": c.get("di_muon_phut", 0),
                    "veSomPhut": c.get("ve_som_phut", 0), "lamThemPhut": c.get("lam_them_phut", 0),
-                   "lamThemDaXacNhan": bool(c.get("lam_them_da_xac_nhan")), "gioCongPhut": c.get("gio_cong_phut"),
+                   "lamThemDaXacNhan": bool(c.get("lam_them_da_xac_nhan")), "lamThemDuocTinhPhut": lam_them_duoc_tinh(conn, c),
+                   "gioCongPhut": c.get("gio_cong_phut"),
                    "ghiChu": c.get("ghi_chu"), "canXuLy": can})
     return kq
 
@@ -165,6 +177,8 @@ def bo_sung(conn, ng, phan_ca_id: int, gio_vao: str | None, gio_ra: str | None, 
         if not gio_vao and not gio_ra:
             raise khong_hop_le("Nhập giờ vào hoặc giờ ra cần bổ sung")
         k = _khung(conn, phan_ca_id)
+        if max(filter(None, (gio_vao, gio_ra))) > dong_ho.bay_gio(conn):
+            raise khong_hop_le("Giờ bổ sung không được sau giờ hiện tại")
         bien_duoi, bien_tren = dong_ho.cong_phut(k["bat_dau"], -240), dong_ho.cong_phut(k["ket_thuc"], 240)
         for g in filter(None, (gio_vao, gio_ra)):
             if not (bien_duoi <= g <= bien_tren):
@@ -191,6 +205,8 @@ def lam_them(conn, ng, phan_ca_id: int, xac_nhan: bool, so_phut: int | None, ghi
             raise xung_dot("Chưa có giờ ra để xác nhận làm thêm")
         if not c["lam_them_phut"]:
             raise vi_pham("QT-NV-03", "Không có giờ làm thêm")
+        if xac_nhan and so_phut is not None and so_phut > c["lam_them_phut"]:
+            raise khong_hop_le(f"Người này chỉ ở lại {c['lam_them_phut']} phút sau ca; nhập tối đa {c['lam_them_phut']}")
         conn.execute("UPDATE cham_cong SET lam_them_da_xac_nhan = ?, ghi_chu = coalesce(?, ghi_chu) WHERE phan_ca_id = ?",
                      (int(xac_nhan), ghi_chu, phan_ca_id))
         tinh_cong(conn, phan_ca_id, so_phut if xac_nhan else None)
@@ -210,25 +226,30 @@ def bang_cong(conn, thang: str, vi_tri_id: int | None = None, nhan_vien_id: int 
     for r in nhieu(conn, "SELECT nv.id, nv.ho_ten, v.ten AS vi_tri, count(p.id) AS so_ca, coalesce(sum(c.gio_cong_phut), 0) AS gio_cong,"
                          " sum(CASE WHEN c.di_muon_phut > 0 THEN 1 ELSE 0 END) AS di_muon,"
                          " sum(CASE WHEN c.ve_som_phut > 0 THEN 1 ELSE 0 END) AS ve_som,"
-                         " sum(CASE WHEN c.la_bo_sung = 1 THEN 1 ELSE 0 END) AS bo_sung,"
-                         " sum(CASE WHEN c.lam_them_da_xac_nhan = 1 THEN c.lam_them_phut ELSE 0 END) AS lam_them"
+                         " sum(CASE WHEN c.la_bo_sung = 1 THEN 1 ELSE 0 END) AS bo_sung"
                          " FROM phan_ca p JOIN nhan_vien nv ON nv.id = p.nhan_vien_id JOIN vi_tri v ON v.id = nv.vi_tri_id"
                          " LEFT JOIN cham_cong c ON c.phan_ca_id = p.id WHERE p.ngay BETWEEN ? AND ? AND p.trang_thai = 'Hiệu lực'"
                          " AND (? IS NULL OR nv.vi_tri_id = ?) AND (? IS NULL OR nv.id = ?) GROUP BY nv.id ORDER BY v.id, nv.ma",
                    (tu, den, vi_tri_id, vi_tri_id, nhan_vien_id, nhan_vien_id)):
+        lam_them = sum(lam_them_duoc_tinh(conn, c) for c in nhieu(
+            conn, "SELECT c.* FROM cham_cong c JOIN phan_ca p ON p.id = c.phan_ca_id WHERE p.nhan_vien_id = ?"
+                  " AND p.ngay BETWEEN ? AND ? AND p.trang_thai = 'Hiệu lực' AND c.lam_them_da_xac_nhan = 1", (r["id"], tu, den)))
         kq.append({"nhanVien": nguoi(r["id"], r["ho_ten"]), "viTri": r["vi_tri"], "soCa": r["so_ca"],
                    "tongGioCongPhut": r["gio_cong"], "diMuon": r["di_muon"] or 0, "veSom": r["ve_som"] or 0,
-                   "boSung": r["bo_sung"] or 0, "lamThemPhut": r["lam_them"] or 0})
+                   "boSung": r["bo_sung"] or 0, "lamThemPhut": lam_them})
     return kq
 
 
 def chi_tiet_cong(conn, nhan_vien_id: int, thang: str) -> list[dict]:
     tu, den = _thang(thang)
+    bay_gio = dong_ho.bay_gio(conn)
     return [{"ngay": r["ngay"], "ca": r["ca"], "khuVuc": r["khu"], "gioVao": r["gio_vao"], "gioRa": r["gio_ra"],
              "gioCongPhut": r["gio_cong_phut"], "diMuonPhut": r["di_muon_phut"] or 0, "veSomPhut": r["ve_som_phut"] or 0,
-             "lamThemPhut": r["lam_them_phut"] or 0, "lamThemDaXacNhan": bool(r["lam_them_da_xac_nhan"]),
+             "lamThemPhut": lam_them_duoc_tinh(conn, r) if r["lam_them_da_xac_nhan"] else r["lam_them_phut"] or 0,
+             "lamThemDaXacNhan": bool(r["lam_them_da_xac_nhan"]),
+             "thieuGioRa": bool(r["gio_vao"] and not r["gio_ra"] and _khung(conn, r["id_ca"])["ket_thuc"] <= bay_gio),
              "boSung": bool(r["la_bo_sung"]), "ghiChu": r["ghi_chu"] or r["ly_do_bo_sung"]}
-            for r in nhieu(conn, "SELECT p.ngay, ca.ma AS ca, kv.ten AS khu, c.* FROM phan_ca p"
+            for r in nhieu(conn, "SELECT p.id AS id_ca, p.ngay, ca.ma AS ca, kv.ten AS khu, c.* FROM phan_ca p"
                                  " JOIN ca_lam_viec ca ON ca.id = p.ca_lam_viec_id LEFT JOIN khu_vuc kv ON kv.id = p.khu_vuc_id"
                                  " LEFT JOIN cham_cong c ON c.phan_ca_id = p.id WHERE p.nhan_vien_id = ? AND p.ngay BETWEEN ? AND ?"
                                  " AND p.trang_thai = 'Hiệu lực' ORDER BY p.ngay DESC", (nhan_vien_id, tu, den))]
@@ -283,5 +304,10 @@ def lich_cua_toi(conn, nhan_vien_id: int, tuan: str) -> list[dict]:
                    (nhan_vien_id, ngay))
         kq.append({"ngay": ngay, "thu": dong_ho.ten_thu(ngay), "nghi": not ca,
                    "ca": [{"phanCaId": c["id"], "ca": c["ca"], "gioBatDau": c["gio_bat_dau"], "gioKetThuc": c["gio_ket_thuc"], "khuVuc": c["khu"],
-                           "vai": c["vai_thu_ngan"]} for c in ca]})
+                           "vai": c["vai_thu_ngan"],
+                           "dieuChuyen": [{"gio": d["thoi_diem"][11:16], "tu": d["vai_cu"] or d["khu_cu"], "sang": d["vai_moi"] or d["khu_moi"]}
+                                          for d in nhieu(conn, "SELECT d.*, a.ten AS khu_cu, b.ten AS khu_moi FROM dieu_chuyen_trong_ca d"
+                                                               " LEFT JOIN khu_vuc a ON a.id = d.khu_vuc_cu_id"
+                                                               " LEFT JOIN khu_vuc b ON b.id = d.khu_vuc_moi_id"
+                                                               " WHERE d.phan_ca_id = ? ORDER BY d.id", (c["id"],))]} for c in ca]})
     return kq

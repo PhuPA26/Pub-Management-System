@@ -17,7 +17,7 @@ export default function ScreenF1_5_11() {
         <div className="grid stack-1200" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1.2fr)", alignItems: "start" }}>
           <The tieuDe="Mức phụ thu">
             <Bang ds={d.phuThu} lop={(p) => (p.dangDung ? "" : "off")} cot={[
-              { t: "Phụ thu", b: 1, r: (p) => <>{p.ten}<span className="sub">{p.loai}{p.khuVuc.length ? " · " + p.khuVuc.map((k) => k.ten).join(", ") : ""}</span></> }, { t: "Mức", num: 1, r: muc },
+              { t: "Phụ thu", b: 1, r: (p) => <>{p.ten}<span className="sub">{p.loai}{p.khuVuc.length ? ", " + p.khuVuc.map((k) => k.ten).join(", ") : ""}</span></> }, { t: "Mức", num: 1, r: muc },
               { t: "Áp dụng", r: (p) => <Cong nhan={"Áp dụng " + p.ten} disabled={busy} gt={p.dangDung} onDoi={(v) => lam(() => http.patch(`/phu-thu/${p.id}`, { dangDung: v }), `${v ? "Đã bật" : "Đã tắt"} ${p.ten}`)} /> },
               { t: "", r: (p) => <Nut nho loai="text" onClick={() => setHop({ kieu: "pt", p })}>Sửa</Nut> },
             ]} />
@@ -46,7 +46,7 @@ function SuaPt({ p, khu, lam, busy, onDong }) {
     return lam(() => (moi ? http.post("/phu-thu", { ...b, ma: f.ma.trim(), loai: f.loai }) : http.patch(`/phu-thu/${p.id}`, b)), "Đã lưu " + b.ten);
   };
   return (
-    <Hop tieuDe={moi ? "Thêm phụ thu" : "Sửa " + p.ten} busy={busy} onDong={onDong} onOk={luu} khoa={!f.ten.trim() || !(f.giaTri > 0) || (moi && !f.ma.trim()) || (f.loai === "Phòng riêng" && !f.khuVucIds.length)}>
+    <Hop tieuDe={moi ? "Thêm phụ thu" : "Sửa " + p.ten} busy={busy} onDong={onDong} onOk={luu} khoa={!f.ten.trim() || f.giaTri == null || f.giaTri < 0 || (moi && !f.ma.trim()) || (f.loai === "Phòng riêng" && !f.khuVucIds.length)}>
       <div className="form-grid">
         {moi && <Truong nhan="Mã" bb c={4}><Chu gt={f.ma} onDoi={(v) => dat("ma")(v.toUpperCase())} placeholder="PT03" /></Truong>}
         <Truong nhan="Tên" bb c={moi ? 8 : 12}><Chu gt={f.ten} onDoi={dat("ten")} /></Truong>
@@ -62,9 +62,9 @@ function SuaPt({ p, khu, lam, busy, onDong }) {
 function SuaLe({ x, pt, lam, busy, onDong }) {
   const [f, dat] = useForm({ ngay: x.ngay || "", ten: x.ten || "", pt: x.phuThuId || (pt[0] && pt[0].id) || null });
   return (
-    <Hop tieuDe={x.ngay ? "Sửa ngày lễ" : "Thêm ngày lễ"} busy={busy} onDong={onDong} khoa={!f.ngay || !f.ten.trim() || !f.pt} onOk={() => lam(() => http.put("/ngay-le", { ngay: f.ngay, ten: f.ten.trim(), phuThuId: f.pt }), "Đã lưu ngày lễ " + f.ten)}>
+    <Hop tieuDe={x.ngay ? "Sửa ngày lễ" : "Thêm ngày lễ"} busy={busy} onDong={onDong} khoa={!f.ngay || !f.ten.trim() || !f.pt} onOk={() => lam(() => http.put("/ngay-le", { ngay: f.ngay, ten: f.ten.trim(), phuThuId: f.pt, ghiDe: f.ngay === x.ngay }), "Đã lưu ngày lễ " + f.ten)}>
       <div className="form-grid"><Truong nhan="Ngày" bb c={5}><Chu type="date" disabled={!!x.ngay} gt={f.ngay} onDoi={dat("ngay")} /></Truong><Truong nhan="Tên ngày lễ" bb c={7}><Chu gt={f.ten} onDoi={dat("ten")} /></Truong></div>
-      <Truong nhan="Mức phụ thu" bb goi={pt.length ? null : "Thêm phụ thu loại Ngày lễ trước"}><Chon gt={f.pt} onDoi={dat("pt")} ds={pt.map((p) => [p.id, `${p.ten} · ${muc(p)}`])} /></Truong>
+      <Truong nhan="Mức phụ thu" bb goi={pt.length ? null : "Thêm phụ thu loại Ngày lễ trước"}><Chon gt={f.pt} onDoi={dat("pt")} ds={pt.map((p) => [p.id, `${p.ten}, ${muc(p)}`])} /></Truong>
     </Hop>
   );
 }

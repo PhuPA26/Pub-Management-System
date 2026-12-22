@@ -34,7 +34,7 @@ export default function ScreenF1_4_12() {
         const dv = t.nguyenLieu.dvtKho;
         return (
           <>
-            <Kpi ds={[["Tồn đầu", sl(t.tonDau), dv], ["Nhập", "+" + sl(t.nhap), t.hoanNhap ? `thêm hoàn nhập ${sl(t.hoanNhap)}` : dv], ["Xuất", "−" + sl(t.xuat.tong), XUAT.filter(([k]) => t.xuat[k]).map(([k, n]) => `${n} ${sl(t.xuat[k])}`).join(" · ") || dv], ["Tồn cuối", sl(t.tonCuoi), dv]]} />
+            <Kpi ds={[["Tồn đầu", sl(t.tonDau), dv], ["Nhập", "+" + sl(t.nhap), t.hoanNhap ? `thêm hoàn nhập ${sl(t.hoanNhap)}` : dv], ["Xuất", "−" + sl(t.xuat.tong), XUAT.filter(([k]) => t.xuat[k]).map(([k, n]) => `${n} ${sl(t.xuat[k])}`).join(", ") || dv], ["Tồn cuối", sl(t.tonCuoi), dv]]} />
             <Bang ds={t.dong} trong="Không có chứng từ nào trong kỳ." cot={[
               { t: "Thời điểm", r: (x) => ngayGio(x.thoiDiem) }, { t: "Chứng từ", r: (x) => (x.chungTu ? x.chungTu.so : "—") }, { t: "Diễn giải", r: (x) => x.dienGiai }, { t: "Lô", sm: 1, r: (x) => x.maLo },
               { t: "Nhập", num: 1, r: (x) => x.soLuong > 0 && sl(x.soLuong) }, { t: "Xuất", num: 1, r: (x) => x.soLuong < 0 && sl(-x.soLuong) }, { t: "Tồn", num: 1, b: 1, r: (x) => sl(x.tonSau) },

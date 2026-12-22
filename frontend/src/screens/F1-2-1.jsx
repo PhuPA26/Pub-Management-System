@@ -42,6 +42,7 @@ export default function ScreenF1_2_1() {
   const o = order.data && sel && order.data.id === sel.orderId ? order.data : null;
 
   const lam = async (fn, xong) => { await chay(fn, xong); reload(); };
+  const yeuCauTT = (ma) => lam(() => goiMonApi.yeuCauThanhToan(ma), (r) => [`Đã báo thu ngân: ${ma} chờ thanh toán.`, ...((r && r.canhBao) || [])].join(" "));
   const viec = ban.filter(coViec);
   /* Thông báo bàn mới: mở order của bàn và đánh dấu đã đọc */
   const banMoi = (data ? data.thongBao : []).filter((t) => t.loai === "Bàn mới")
@@ -72,7 +73,7 @@ export default function ScreenF1_2_1() {
               return (
                 <div key={b.ma} className={`tcard ${card}${chon === b.ma ? " sel" : ""}`} style={{ cursor: "pointer" }} onClick={() => setChon(b.ma)}>
                   <div className="code">{b.ma}</div>
-                  <div className="seat">{b.soKhach && !b.ghepVoi ? `${b.soKhach} khách · ${thoiLuong(b.vaoLuc)}` : `${b.soCho} chỗ`}</div>
+                  <div className="seat">{b.soKhach && !b.ghepVoi ? `${b.soKhach} khách, ${thoiLuong(b.vaoLuc)}` : `${b.soCho} chỗ`}</div>
                   <span className={"tag " + tag}>{ten}</span>
                   {g && <div className={"meta " + g[0]}>{g[1]}</div>}
                 </div>
@@ -83,17 +84,17 @@ export default function ScreenF1_2_1() {
             <div className="card mt-4">
               <div className="card-b row between">
                 <div>
-                  <h3>{sel.ma}{sel.soKhach ? ` · ${sel.soKhach} khách` : ` · ${sel.soCho} chỗ`}</h3>
+                  <h3>{sel.ma}{sel.soKhach ? `, ${sel.soKhach} khách` : `, ${sel.soCho} chỗ`}</h3>
                   {sel.orderId ? (
                     <>
                       <div className="sm muted">Vào {sel.gioVao}</div>
-                      {o && <div className="sm muted">Order {o.soOrder} · {o.dong.length} dòng · tạm tính {tien(o.tamTinh)}</div>}
+                      {o && <div className="sm muted">Order {o.soOrder}, {o.dong.length} dòng, tạm tính {tien(o.tamTinh)}</div>}
                     </>
                   ) : <div className="sm muted">{TT[sel.trangThai][2]}</div>}
                 </div>
                 <div className="row">
                   {sel.trangThai === "phuc-vu" && (
-                    <button className="btn btn-secondary" disabled={busy} onClick={() => lam(() => goiMonApi.yeuCauThanhToan(sel.ma), `Đã báo thu ngân: ${sel.ma} chờ thanh toán.`)}>
+                    <button className="btn btn-secondary" disabled={busy} onClick={() => yeuCauTT(sel.ma)}>
                       <Icon name="receipt" />
                       Yêu cầu thanh toán
                     </button>
@@ -128,7 +129,7 @@ export default function ScreenF1_2_1() {
                   <Icon name="user-plus" className="info-t" />
                   <div className="grow">
                     <b>{t.noiDung}</b>
-                    <div className="cap muted">{gio(t.thoiDiem)} · bàn mới</div>
+                    <div className="cap muted">{gio(t.thoiDiem)}, bàn mới</div>
                   </div>
                   <button className="btn btn-secondary btn-sm" onClick={() => moOrder(t.ban, t.id)}>Mở order</button>
                 </div>
@@ -137,13 +138,13 @@ export default function ScreenF1_2_1() {
                 <div className="ci" key={b.ma}>
                   <Icon name={b.trangThai === "cho-don" ? "sparkles" : b.choBung ? "chef-hat" : b.choXacNhanQr ? "qr-code" : "hand"} className={b.choBung ? "success-t" : "warning-t"} />
                   <div className="grow">
-                    <b>{b.ma} · {b.trangThai === "cho-don" ? "khách đã về" : ghiChu(b)[1]}</b>
+                    <b>{b.ma}, {b.trangThai === "cho-don" ? "khách đã về" : ghiChu(b)[1]}</b>
                     {b.trangThai === "cho-don" && <div className="cap muted">Bàn Chờ dọn</div>}
                   </div>
                   {b.trangThai === "cho-don" ? (
                     <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.donXong(b.ma), `${b.ma} đã dọn xong, về Trống.`)}>Dọn xong</button>
                   ) : !b.choBung && !b.choXacNhanQr ? (
-                    <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => lam(() => goiMonApi.yeuCauThanhToan(b.ma), `Đã báo thu ngân: ${b.ma} chờ thanh toán.`)}>Báo thu ngân</button>
+                    <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => yeuCauTT(b.ma)}>Báo thu ngân</button>
                   ) : (
                     <button className="btn btn-secondary btn-sm" onClick={() => moOrder(b)}>{b.choBung ? "Bưng ra" : "Xem"}</button>
                   )}

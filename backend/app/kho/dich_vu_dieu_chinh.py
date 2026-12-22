@@ -110,11 +110,21 @@ def chung_tu_goc(conn, loai: str) -> list[dict]:
 
 # --------------------------------------------------------------------------- ghi
 def _chuan_bi(conn, d: dict) -> list[dict]:
-    loi, kq = [], []
+    loi, kq, da_co = [], [], set()
     nhap = d["loai"] == "Sửa phiếu nhập"
     for i, x in enumerate(d["dong"]):
         if (x.get("so_luong_sau") is None) == (x.get("don_gia_sau") is None):
             loi.append({"truong": f"dong[{i}]", "message": "Mỗi dòng sửa đúng một thứ: số lượng hoặc đơn giá"})
+            continue
+        khoa = (x.get("dong_nhap_id") if nhap else x.get("dong_xuat_id"), x.get("don_gia_sau") is not None)
+        if khoa in da_co:       # hai dòng cùng tính từ một số gốc thì tồn bị cộng hai lần
+            loi.append({"truong": f"dong[{i}]", "message": "Trùng dòng gốc: mỗi dòng của chứng từ chỉ sửa một lần trên một phiếu"})
+            continue
+        da_co.add(khoa)
+        dvt = mot(conn, f"SELECT n.ten, n.dvt_kho FROM {'dong_nhap' if nhap else 'dong_xuat'} d JOIN nguyen_lieu n"
+                        " ON n.id = d.nguyen_lieu_id WHERE d.id = ?", (khoa[0],))
+        if dvt and ton_kho.phai_nguyen(dvt["dvt_kho"], x.get("so_luong_sau")):
+            loi.append({"truong": f"dong[{i}].soLuongSau", "message": f"{dvt['ten']}: nhập số {dvt['dvt_kho']} nguyên"})
             continue
         if nhap:
             dn = mot(conn, "SELECT d.*, p.trang_thai FROM dong_nhap d JOIN phieu_nhap p ON p.id = d.phieu_nhap_id"

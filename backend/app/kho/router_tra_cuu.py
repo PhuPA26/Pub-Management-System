@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.chung import dong_ho, xuat_excel
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import danh_sach, khop
+from app.chung.kieu import Ngay, danh_sach, khop, kiem_khoang_ngay
 from app.chung.loi import khong_hop_le, khong_tim_thay
 from app.chung.xac_thuc import yeu_cau_quyen
 from app.kho import tra_cuu
@@ -27,7 +27,9 @@ def ton_kho(loai: str | None = None, canh_bao: str | None = Query(None, alias="c
     ds = [r for r in ds if khop(tu_khoa, r["ma"], r["ten"]) and (not loai or r["loai"] == loai)]
     dem = {nhan: sum(1 for r in ds if any(c.startswith(nhan) for c in r["canhBao"])) for nhan in CANH_BAO.values()}
     if canh_bao:
-        nhan = CANH_BAO.get(canh_bao)
+        if canh_bao not in CANH_BAO:
+            raise khong_hop_le("Bộ lọc cảnh báo không có: " + canh_bao)
+        nhan = CANH_BAO[canh_bao]
         ds = [r for r in ds if any(c.startswith(nhan) for c in r["canhBao"])]
     if dinh_dang == "xlsx":
         return xuat_excel.tao(f"ton-kho_{dong_ho.ngay_kd(conn)}.xlsx", "Tồn kho hiện tại",
@@ -38,8 +40,8 @@ def ton_kho(loai: str | None = None, canh_bao: str | None = Query(None, alias="c
 
 
 @router.get("/kho/the-kho")
-def the_kho(nguyen_lieu_id: int = Query(alias="nguyenLieuId"), tu_ngay: str | None = Query(None, alias="tuNgay"),
-            den_ngay: str | None = Query(None, alias="denNgay"), ma_lo: str | None = Query(None, alias="maLo"),
+def the_kho(nguyen_lieu_id: int = Query(alias="nguyenLieuId"), tu_ngay: Ngay | None = Query(None, alias="tuNgay"),
+            den_ngay: Ngay | None = Query(None, alias="denNgay"), ma_lo: str | None = Query(None, alias="maLo"),
             dinh_dang: str | None = Query(None, alias="dinhDang"), conn=Depends(ket_noi), _=Depends(THE_KHO)):
     if not conn.execute("SELECT 1 FROM nguyen_lieu WHERE id = ?", (nguyen_lieu_id,)).fetchone():
         raise khong_tim_thay("nguyên liệu")
@@ -57,7 +59,7 @@ def the_kho(nguyen_lieu_id: int = Query(alias="nguyenLieuId"), tu_ngay: str | No
 
 
 @router.get("/kho/lo-hang/can-han")
-def lo_can_han(trang_thai: str | None = Query(None, alias="trangThai"), bao_truoc_ngay: int = Query(30, alias="baoTruocNgay"),
+def lo_can_han(trang_thai: str | None = Query(None, alias="trangThai"), bao_truoc_ngay: int | None = Query(None, alias="baoTruocNgay", ge=0),
                conn=Depends(ket_noi), _=Depends(XEM_LO)):
     kq = tra_cuu.lo_can_han(conn, bao_truoc_ngay)
     dem = {"Hết hạn": sum(r["trangThai"] == "Hết hạn" for r in kq["duLieu"]),
@@ -68,18 +70,20 @@ def lo_can_han(trang_thai: str | None = Query(None, alias="trangThai"), bao_truo
 
 
 @router.get("/kho/bao-cao-hang-tuoi")
-def bao_cao_hang_tuoi(nguyen_lieu_id: int = Query(alias="nguyenLieuId"), tu_ngay: str | None = Query(None, alias="tuNgay"),
-                      den_ngay: str | None = Query(None, alias="denNgay"), dinh_dang: str | None = Query(None, alias="dinhDang"),
+def bao_cao_hang_tuoi(nguyen_lieu_id: int = Query(alias="nguyenLieuId"), tu_ngay: Ngay | None = Query(None, alias="tuNgay"),
+                      den_ngay: Ngay | None = Query(None, alias="denNgay"), dinh_dang: str | None = Query(None, alias="dinhDang"),
                       conn=Depends(ket_noi), _=Depends(XEM_TON)):
     if conn.execute("SELECT loai FROM nguyen_lieu WHERE id = ?", (nguyen_lieu_id,)).fetchone() is None:
         raise khong_tim_thay("nguyên liệu")
     den = den_ngay or dong_ho.ngay_kd(conn)
     tu = tu_ngay or (date.fromisoformat(den) - timedelta(days=6)).isoformat()
+    kiem_khoang_ngay(tu, den)
     kq = tra_cuu.bao_cao_hang_tuoi(conn, nguyen_lieu_id, tu, den)
     if kq["nguyenLieu"]["loai"] != "Tươi trong ngày":
         raise khong_hop_le("Báo cáo này chỉ dành cho hàng tươi trong ngày")
     if dinh_dang == "xlsx":
         return xuat_excel.tao(f"hang-tuoi_{nguyen_lieu_id}_{tu}_{den}.xlsx", f"Hủy hàng tươi {kq['nguyenLieu']['ten']}",
                               [("ngayKd", "Ngày"), ("nhap", "Nhập"), ("xuatBan", "Xuất bán"), ("huyCuoiNgay", "Hủy cuối ngày"),
-                               ("gioHetTon", "Giờ hết tồn"), ("lanGoiBiChan", "Lần gọi bị chặn")], kq["ngay"])
+                               ("giaTriHuy", "Giá trị hủy"), ("gioHetTonChu", "Giờ hết tồn"), ("lanGoiBiChan", "Lần gọi bị chặn")],
+                              [{**d, "gioHetTonChu": ", ".join(d["cacGioHetTon"])} for d in kq["ngay"]])
     return kq

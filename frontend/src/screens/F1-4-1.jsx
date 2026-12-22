@@ -48,7 +48,7 @@ function Sua({ n, lam, busy, onXong }) {
     if (r && moi) onXong(r.id);
   };
   return (
-    <The tieuDe={moi ? "Nguyên liệu mới" : n.ten} phu={!moi && `${n.ma} · tồn sổ sách ${sl(n.tonSoSach)} ${n.dvtKho}`} tag={!moi && <Tag>{n.dangDung ? "Đang dùng" : "Ngừng dùng"}</Tag>}
+    <The tieuDe={moi ? "Nguyên liệu mới" : n.ten} phu={!moi && `${n.ma}, tồn sổ sách ${sl(n.tonSoSach)} ${n.dvtKho}`} tag={!moi && <Tag>{n.dangDung ? "Đang dùng" : "Ngừng dùng"}</Tag>}
       chan={<>{!moi && <Nut loai="text" disabled={busy} onClick={() => lam(() => http.patch(`/kho/nguyen-lieu/${n.id}`, { dangDung: !n.dangDung }), n.dangDung ? "Đã ngừng dùng " + n.ten : "Đã dùng lại " + n.ten)}>{n.dangDung ? "Ngừng dùng" : "Dùng lại"}</Nut>}<span className="grow" /><Nut loai="primary" disabled={busy || !f.ten.trim() || !f.dvtKho.trim() || (moi && !f.ma.trim())} onClick={luu}>Lưu nguyên liệu</Nut></>}>
       <div className="stack">
         {moi && <Truong nhan="Mã" bb><Chu gt={f.ma} onDoi={(v) => dat("ma")(v.toUpperCase())} placeholder="NL014" /></Truong>}

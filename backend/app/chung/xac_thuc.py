@@ -21,7 +21,7 @@ from fastapi import Depends, Header
 
 from . import cau_hinh, dong_ho, mat_khau
 from .ket_noi import gia_tri, ket_noi, mot, nhieu
-from .loi import chua_dang_nhap, khong_du_quyen
+from .loi import LoiApi, chua_dang_nhap, khong_du_quyen
 
 
 @dataclass(frozen=True)
@@ -36,15 +36,37 @@ class NguoiGoi:
     la_bep_truong: bool = False
     vi_tri: str | None = None
     phan_ca_id: int | None = None       # ca đang hiệu lực của người thao tác lúc gọi
+    da_cham_vao: bool = False           # đã chấm công vào ca đó (QT-NV-04)
+
+    @property
+    def trong_ca(self) -> bool:
+        """QT-NV-04, QT-BG-08: thao tác nghiệp vụ cần ca đang hiệu lực và đã chấm công vào."""
+        return self.phan_ca_id is not None and self.da_cham_vao
 
 
-def _ca_hien_tai(conn, nhan_vien_id: int | None) -> int | None:
+def _ca_hien_tai(conn, nhan_vien_id: int | None) -> dict:
     if nhan_vien_id is None:
-        return None
+        return {}
     bay_gio = dong_ho.bay_gio(conn)
-    return gia_tri(conn, "SELECT phan_ca_id FROM v_phan_ca_khung_gio WHERE nhan_vien_id = ?"
-                         " AND ? >= bat_dau AND ? < ket_thuc ORDER BY bat_dau DESC LIMIT 1",
-                   (nhan_vien_id, bay_gio, bay_gio))
+    return mot(conn, "SELECT phan_ca_id, da_cham_vao FROM v_phan_ca_khung_gio WHERE nhan_vien_id = ?"
+                     " AND ? >= bat_dau AND ? < ket_thuc ORDER BY bat_dau DESC LIMIT 1",
+               (nhan_vien_id, bay_gio, bay_gio)) or {}
+
+
+def con_duoc_truc(conn, nhan_vien_id: int, bay_gio: str) -> bool:
+    """QT-NV-07: ca trong ngày kinh doanh chưa kết thúc, ca đang chạy (kể cả ca bắt đầu trước 06:00, lúc ngày kinh doanh
+    còn là hôm trước), hoặc có tên trong danh sách đóng quán còn hiệu lực."""
+    from app.nhan_vien import dong_quan
+    return bool(gia_tri(conn, "SELECT 1 FROM v_phan_ca_khung_gio WHERE nhan_vien_id = ? AND (ngay = ? OR bat_dau <= ?)"
+                              " AND ket_thuc > ?", (nhan_vien_id, dong_ho.ngay_kd_cua(bay_gio), bay_gio, bay_gio))) \
+        or dong_quan.co_ten(conn, nhan_vien_id, bay_gio)
+
+
+def kiem_con_lam(conn, nhan_vien_id: int | None) -> None:
+    """QT-NV-01: tài khoản bị khóa từ ngày nghỉ việc, không đợi đến lần chạy việc tự động."""
+    nghi = gia_tri(conn, "SELECT ngay_nghi_viec FROM nhan_vien WHERE id = ?", (nhan_vien_id,)) if nhan_vien_id else None
+    if nghi and nghi <= dong_ho.bay_gio(conn)[:10]:
+        raise chua_dang_nhap("Tài khoản đã khóa: nhân viên đã nghỉ việc")
 
 
 def dung_nguoi_goi(conn, tai_khoan_id: int, thiet_bi_id: int | None = None,
@@ -55,6 +77,7 @@ def dung_nguoi_goi(conn, tai_khoan_id: int, thiet_bi_id: int | None = None,
         raise chua_dang_nhap("Tài khoản không tồn tại hoặc đã khóa")
     if tk["loai"] == "Cá nhân":
         nv_id = tk["nhan_vien_id"]
+        kiem_con_lam(conn, nv_id)
         vai = nhieu(conn, "SELECT vt.ma, pq.quyen_bep_truong FROM phan_quyen pq JOIN vai_tro vt ON vt.id = pq.vai_tro_id"
                           " WHERE pq.tai_khoan_id = ?", (tai_khoan_id,))
         vai_tro = frozenset(v["ma"] for v in vai)
@@ -63,14 +86,17 @@ def dung_nguoi_goi(conn, tai_khoan_id: int, thiet_bi_id: int | None = None,
         nv_id = nhan_vien_truc_id
         if nv_id is None and thiet_bi_id is not None:
             nv_id = gia_tri(conn, "SELECT nhan_vien_id FROM v_nguoi_truc_hien_tai WHERE thiet_bi_id = ?", (thiet_bi_id,))
+            if nv_id is not None and not con_duoc_truc(conn, nv_id, dong_ho.bay_gio(conn)):
+                nv_id = None            # hết ca mà chưa giao máy: máy đòi chọn người trực mới (QT-NV-07)
         vai_tro = frozenset(filter(None, [gia_tri(conn, "SELECT ma FROM vai_tro WHERE id = ?", (tk["vai_tro_id"],))]))
         bep_truong = False
     nv = mot(conn, "SELECT nv.ho_ten, v.ma AS vi_tri FROM nhan_vien nv JOIN vi_tri v ON v.id = nv.vi_tri_id"
                    " WHERE nv.id = ?", (nv_id,)) if nv_id else None
+    ca = _ca_hien_tai(conn, nv_id)
     return NguoiGoi(
         tai_khoan_id=tai_khoan_id, loai_tai_khoan=tk["loai"], loai_may=tk["loai_may"], thiet_bi_id=thiet_bi_id,
         nhan_vien_id=nv_id, ho_ten=nv["ho_ten"] if nv else None, vai_tro=vai_tro, la_bep_truong=bep_truong,
-        vi_tri=nv["vi_tri"] if nv else None, phan_ca_id=_ca_hien_tai(conn, nv_id),
+        vi_tri=nv["vi_tri"] if nv else None, phan_ca_id=ca.get("phan_ca_id"), da_cham_vao=bool(ca.get("da_cham_vao")),
     )
 
 
@@ -155,16 +181,16 @@ def co_quyen(conn, nguoi: NguoiGoi, ma: str) -> bool:
     if ma == "CHU_QUAN":
         return ca_nhan and "CHU_QUAN" in nguoi.vai_tro
     if ma == "QUAN_LY_CA":
-        return ca_nhan and "QUAN_LY_CA" in nguoi.vai_tro and nguoi.phan_ca_id is not None
+        return ca_nhan and "QUAN_LY_CA" in nguoi.vai_tro and nguoi.trong_ca
     if ma == "BEP_TRUONG":
-        return ca_nhan and "BEP_BAR" in nguoi.vai_tro and nguoi.la_bep_truong and nguoi.phan_ca_id is not None
+        return ca_nhan and "BEP_BAR" in nguoi.vai_tro and nguoi.la_bep_truong and nguoi.trong_ca
     if ma in _MAY:
         if nguoi.loai_tai_khoan != "Máy" or nguoi.loai_may != _MAY[ma]:
             return False
-        return ma == "MAY_CHAM_CONG" or nguoi.nhan_vien_id is not None
+        return ma == "MAY_CHAM_CONG" or nguoi.trong_ca
     if ma in _VAI_TRONG_CA:
         vai_tro, vi_tri, vai = _VAI_TRONG_CA[ma]
-        if vai_tro not in nguoi.vai_tro:
+        if ca_nhan or vai_tro not in nguoi.vai_tro or not nguoi.trong_ca:    # nghiệp vụ làm trên máy của quán (QT-NV-01)
             return False
         p = phan_ca_hien_tai(conn, nguoi)
         return p is not None and (vi_tri is None or p["ma_vi_tri"] == vi_tri) \
@@ -172,8 +198,11 @@ def co_quyen(conn, nguoi: NguoiGoi, ma: str) -> bool:
     if ma.startswith("DONG_QUAN:"):
         if nguoi.nhan_vien_id is None:
             return False
+        viec = ma.split(":", 1)[1]
+        if ca_nhan and viec in ("Thanh toán bàn cuối", "Chốt ca"):           # việc của thu ngân, làm trên máy thu ngân
+            return False
         from app.nhan_vien import dong_quan
-        return dong_quan.co_viec(conn, nguoi.nhan_vien_id, ma.split(":", 1)[1], dong_ho.bay_gio(conn))
+        return dong_quan.co_viec(conn, nguoi.nhan_vien_id, viec, dong_ho.bay_gio(conn))
     raise ValueError(f"Mã quyền không có: {ma}")
 
 
@@ -181,9 +210,28 @@ def co_mot_quyen(conn, nguoi: NguoiGoi, *ma: str) -> bool:
     return any(co_quyen(conn, nguoi, m) for m in ma)
 
 
+def tu_choi(nguoi: NguoiGoi, *ma: str) -> LoiApi:
+    """Lỗi 403 nêu lý do khi người gọi thiếu điều kiện về ca (QT-NV-04), máy hoặc người trực (QT-NV-07)."""
+    can_ca = [m for m in ma if m in _VAI_TRONG_CA or m in ("QUAN_LY_CA", "BEP_TRUONG") or m in _MAY]
+    may = nguoi.loai_tai_khoan == "Máy"
+    dung_vai = any((may and nguoi.loai_may == _MAY.get(m)) or
+                   ("BEP_BAR" if m == "BEP_TRUONG" else _VAI_TRONG_CA.get(m, (m,))[0]) in nguoi.vai_tro for m in can_ca)
+    if not dung_vai:
+        return khong_du_quyen()
+    if may and nguoi.nhan_vien_id is None:
+        return khong_du_quyen("Máy chưa có người trực đang trong ca. Chọn người trực máy rồi làm lại (QT-NV-07)")
+    if not may and not any(m in ("QUAN_LY_CA", "BEP_TRUONG") for m in can_ca):
+        return khong_du_quyen("Việc này làm trên máy đặt tại quán, không làm trên tài khoản cá nhân (QT-NV-01)")
+    if nguoi.phan_ca_id is None:
+        return khong_du_quyen("Ngoài giờ ca của bạn: ca chưa bắt đầu hoặc đã hết (QT-NV-04)")
+    if not nguoi.da_cham_vao:
+        return khong_du_quyen("Bạn chưa chấm công vào ca này nên chưa thao tác được (QT-NV-04)")
+    return khong_du_quyen()
+
+
 def kiem_tra(conn, nguoi: NguoiGoi, *ma: str) -> NguoiGoi:
     if not co_mot_quyen(conn, nguoi, *ma):
-        raise khong_du_quyen()
+        raise tu_choi(nguoi, *ma)
     return nguoi
 
 
@@ -203,7 +251,9 @@ def xac_minh_pin(conn, ten_dang_nhap: str, ma_pin: str) -> int:
     tk = mot(conn, "SELECT nhan_vien_id, ma_pin_bam FROM tai_khoan WHERE ten_dang_nhap = ? AND loai = 'Cá nhân'"
                    " AND trang_thai = 'Hoạt động'", ((ten_dang_nhap or "").strip().lower(),))
     if tk is None or not mat_khau.kiem(tk["ma_pin_bam"], ma_pin):
-        raise chua_dang_nhap("Sai tên đăng nhập hoặc mã PIN")
+        # Mã riêng để màn chấm công phân biệt "gõ sai PIN" với "phiên của máy hết hạn" (cùng là 401)
+        raise LoiApi(401, "SAI_DANG_NHAP", "Sai tên đăng nhập hoặc mã PIN")
+    kiem_con_lam(conn, tk["nhan_vien_id"])
     return tk["nhan_vien_id"]
 
 

@@ -3,11 +3,14 @@
     python tao_csdl.py                 # theo DUONG_DAN_CSDL
     python tao_csdl.py duong/dan.db    # tạo ở chỗ khác
     python tao_csdl.py --khong-mau     # không nạp dữ liệu mẫu
+    python tao_csdl.py --ghi-de        # xóa CSDL đang có rồi tạo lại
+    python tao_csdl.py --nang-cap      # giữ dữ liệu, đưa CSDL đang có lên định nghĩa mới nhất (tự sao lưu trước)
 """
 from __future__ import annotations
 
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 from app.chung import bo_sung_csdl, cau_hinh, mat_khau
@@ -46,8 +49,37 @@ def tao(duong_dan: Path, du_lieu_mau: bool = True) -> Path:
     return duong_dan
 
 
+def nang_cap(duong_dan: Path) -> tuple[list[str], Path | None]:
+    """Sao lưu ra file .truoc-nang-cap-<giờ>.db rồi nâng cấp tại chỗ. Trả (các thay đổi, file sao lưu)."""
+    duong_dan = Path(duong_dan)
+    conn = sqlite3.connect(str(duong_dan), isolation_level=None)
+    try:
+        conn.executescript(NOI_DUNG_KET_NOI_SQL)
+        sao_luu = duong_dan.with_name(f"{duong_dan.stem}.truoc-nang-cap-{time.strftime('%Y%m%d-%H%M%S')}.db")
+        dich = sqlite3.connect(str(sao_luu))
+        try:
+            conn.backup(dich)
+        finally:
+            dich.close()
+        da_doi = bo_sung_csdl.nang_cap(conn)
+    finally:
+        conn.close()
+    if not da_doi:                       # không có gì để đổi thì không để lại file thừa
+        sao_luu.unlink()
+        return [], None
+    return da_doi, sao_luu
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")      # bảng mã mặc định của PowerShell không in được tiếng Việt
     tham_so = [a for a in sys.argv[1:] if not a.startswith("--")]
     dich = Path(tham_so[0]) if tham_so else cau_hinh.lay().duong_dan_csdl
+    if "--nang-cap" in sys.argv:
+        if not Path(dich).exists():
+            sys.exit(f"Không có {dich} để nâng cấp.")
+        da_doi, sao_luu = nang_cap(dich)
+        print("\n".join(da_doi) + f"\nĐã nâng cấp {dich}; bản trước khi đổi: {sao_luu}" if da_doi else f"{dich} đã mới nhất.")
+        sys.exit()
+    if Path(dich).exists() and Path(dich).stat().st_size and "--ghi-de" not in sys.argv:
+        sys.exit(f"Đã có {dich}. Tạo lại sẽ xóa hết dữ liệu trong đó; thêm --ghi-de để xác nhận.")
     print("Đã tạo", tao(dich, "--khong-mau" not in sys.argv))

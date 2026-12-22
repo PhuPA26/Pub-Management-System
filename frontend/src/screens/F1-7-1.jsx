@@ -23,6 +23,7 @@ export default function ScreenF1_7_1() {
     <Trang tieuDe="Báo cáo doanh thu" tb={tb} ctx="Doanh thu thuần theo ngày kinh doanh (06:00 – 05:59 hôm sau)"
       acts={<><Nut icon="printer" onClick={() => window.print()}>In</Nut><Nut icon="file-spreadsheet" disabled={busy || !ky.q} onClick={() => lam(() => http.taiFile("/bao-cao/doanh-thu", { ...th, dinhDang: "xlsx" }))}>Xuất Excel</Nut></>}
       toolbar={<>{ky.o}<Chon aria-label="Khu vực" style={{ width: 180 }} gt={khu} trong="Mọi khu vực" onDoi={setKhu} ds={(kv.data || []).map((k) => [k.id, k.ten])} /><span className="grow" />{q.data && <Tag mau={chot.length ? "s-success" : "s-neutral"}>{chot.length === 1 ? chot[0][1] : chot.length ? `${chot.length} ngày đã chốt` : "Chưa chốt"}</Tag>}</>}>
+      {q.loading && <p className="hint" role="status" aria-busy="true">Đang tải báo cáo…</p>}
       <Tai q={q}>{(d) => {
         const t = d.tongQuan, tong = d.theoPhuongThuc.reduce((s, p) => s + p.soTien, 0);
         const ca = d.theoCa.filter((c) => c.ca);
@@ -32,10 +33,10 @@ export default function ScreenF1_7_1() {
         return (
           <>
             <Kpi ds={[
-              ["Doanh thu thuần", so(t.doanhThuThuan), t.tangGiamPhanTram != null ? `${t.tangGiamPhanTram >= 0 ? "▲" : "▼"} ${Math.abs(t.tangGiamPhanTram).toLocaleString("vi-VN")}% so với ${so(t.doanhThuThuanKySoSanh)} (${d.kySoSanh.nhan})` : d.kySoSanh ? `${d.kySoSanh.nhan}: chưa có số liệu` : ""],
-              ["Số hóa đơn", t.soHoaDon, Object.entries(t.soHoaDonTheoCa).map(([c, n]) => `Ca ${c} ${n}`).join(" · ")],
+              ["Doanh thu thuần", so(t.doanhThuThuan), t.tangGiamPhanTram != null ? `${t.tangGiamPhanTram >= 0 ? "▲" : "▼"} ${Math.abs(t.tangGiamPhanTram).toLocaleString("vi-VN")}% so với ${so(t.doanhThuThuanKySoSanh)} (${d.kySoSanh.nhan})` : d.kySoSanh ? `${d.kySoSanh.nhan}: chưa có số liệu${khu ? "" : ", chênh " + (t.doanhThuThuan > 0 ? "+" : "") + am(t.doanhThuThuan)}` : ""],
+              ["Số hóa đơn", t.soHoaDon, Object.entries(t.soHoaDonTheoCa).map(([c, n]) => `Ca ${c} ${n}`).join(", ")],
               ["Lượt khách", t.luotKhach, t.binhQuanKhach ? `Bình quân ${so(t.binhQuanKhach)} đ/khách` : ""],
-              ["Giảm giá", so(t.giamGia), `Chương trình, voucher ${so(t.giamTheoChuongTrinh)} · ngoài ${so(t.giamNgoaiChuongTrinh)}`],
+              ["Giảm giá", so(t.giamGia), `Chương trình, voucher ${so(t.giamTheoChuongTrinh)}, ngoài ${so(t.giamNgoaiChuongTrinh)}`],
             ]} />
             {d.ghiChu && <p className="hint">{d.ghiChu}.</p>}
             <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)" }}>

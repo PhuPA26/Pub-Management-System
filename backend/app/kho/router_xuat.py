@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import MaLo, MoHinh, danh_sach
+from app.chung.kieu import MaLo, MoHinh, Ngay, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_phieu_xuat as dv, quy_tac_xuat, truy_van
@@ -49,7 +49,7 @@ class LyDo(MoHinh):
 class DongThucXuat(MoHinh):
     id: int | None = None
     nguyen_lieu_id: int | None = None
-    so_luong: float = Field(gt=0)
+    so_luong: float = Field(ge=0)
     ly_do_chenh: str | None = None
 
 
@@ -66,7 +66,7 @@ def _px(conn, phieu_id: int, nguoi: NguoiGoi) -> dict:
 
 @router.get("/kho/phieu-xuat")
 def ds_phieu_xuat(loai: str | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
-                  ngay_kd: str | None = Query(None, alias="ngayKd"), cho_toi_xac_nhan: bool = Query(False, alias="choToiXacNhan"),
+                  ngay_kd: Ngay | None = Query(None, alias="ngayKd"), cho_toi_xac_nhan: bool = Query(False, alias="choToiXacNhan"),
                   trang: int = 1, so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi),
                   nguoi: NguoiGoi = Depends(XEM)):
     ds = [truy_van.phieu_xuat(conn, r["id"], kem_dong=False) for r in nhieu(
@@ -79,7 +79,7 @@ def ds_phieu_xuat(loai: str | None = None, trang_thai: str | None = Query(None, 
 
 
 @router.get("/kho/phieu-xuat/goi-y")
-def goi_y(loai: str, ngay_kd: str | None = Query(None, alias="ngayKd"),
+def goi_y(loai: str, ngay_kd: Ngay | None = Query(None, alias="ngayKd"),
           nguyen_lieu_id: int | None = Query(None, alias="nguyenLieuId"), so_luong: float | None = Query(None, alias="soLuong"),
           conn=Depends(ket_noi), _=Depends(XEM)):
     return {"duLieu": dv.goi_y(conn, loai, ngay_kd, nguyen_lieu_id, so_luong)}

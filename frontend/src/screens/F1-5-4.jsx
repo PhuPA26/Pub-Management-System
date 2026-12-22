@@ -57,8 +57,8 @@ export default function ScreenF1_5_4() {
             <div className="list">
               {ds.map((x) => (
                 <div className={"li" + (x.id === g.id ? " on" : "")} key={x.id} style={{ cursor: "pointer" }} onClick={() => { setChon(x.id); setLyDo(""); }}>
-                  <div className="t1">{x.ban} · −{tien(x.soTienGiam)} <span className={"tag " + (TAG[x.trangThai] || "s-neutral")}>{x.trangThai}</span></div>
-                  <div className="t2">{x.tyLeTrenTamTinh.toLocaleString("vi-VN")}% · {x.lyDoChiTiet}</div>
+                  <div className="t1">{x.ban}, −{tien(x.soTienGiam)} <span className={"tag " + (TAG[x.trangThai] || "s-neutral")}>{x.trangThai}</span></div>
+                  <div className="t2">{x.tyLeTrenTamTinh.toLocaleString("vi-VN")}%, {x.lyDoChiTiet}</div>
                 </div>
               ))}
             </div>
@@ -66,7 +66,7 @@ export default function ScreenF1_5_4() {
               <div className="card-h">
                 <div>
                   <h2>Bàn {g.ban}</h2>
-                  <div className="muted sm">Đề nghị bởi {g.nguoiDeNghi.hoTen} · {gio(g.thoiDiem)}</div>
+                  <div className="muted sm">Đề nghị bởi {g.nguoiDeNghi.hoTen}, {gio(g.thoiDiem)}</div>
                 </div>
                 <span className={"tag " + (TAG[g.trangThai] || "s-neutral")}>{g.trangThai}</span>
               </div>
@@ -79,7 +79,7 @@ export default function ScreenF1_5_4() {
                   <div className="card kpi">
                     <div className="k">Mức giảm đề nghị</div>
                     <div className="v">−{tien(g.soTienGiam)}</div>
-                    <div className="d muted">{g.tyLeTrenTamTinh.toLocaleString("vi-VN")}% · cấp duyệt {g.capDuyet.toLowerCase()}</div>
+                    <div className="d muted">{g.tyLeTrenTamTinh.toLocaleString("vi-VN")}%, cấp duyệt {g.capDuyet.toLowerCase()}</div>
                   </div>
                   <div className="card kpi">
                     <div className="k">Sau giảm</div>

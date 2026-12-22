@@ -20,7 +20,7 @@ export default function ScreenF1_4_10() {
         const id = chon || (d.duLieu[0] && d.duLieu[0].id);
         return (
           <div className="split">
-            <DanhSach chon={id} onChon={setChon} trong="Chưa có biên bản nào." ds={d.duLieu.map((b) => ({ k: b.id, t1: b.soBienBan, tag: b.tomTat.choDuyet ? <Tag mau="s-warning">{b.tomTat.choDuyet} chờ duyệt</Tag> : b.nguoiRaSoat ? <Tag mau="s-success">Đã rà soát</Tag> : null, t2: `${b.loai} · ngày ${ngay(b.ngayKd)} · ${b.tomTat.tatCa} dòng, ${b.tomTat.coChenhLech} lệch` }))} />
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có biên bản nào." ds={d.duLieu.map((b) => ({ k: b.id, t1: b.soBienBan, tag: b.tomTat.choDuyet ? <Tag mau="s-warning">{b.tomTat.choDuyet} chờ duyệt</Tag> : b.nguoiRaSoat ? <Tag mau="s-success">Đã rà soát</Tag> : null, t2: `${b.loai}, ngày ${ngay(b.ngayKd)}, ${b.tomTat.tatCa} dòng, ${b.tomTat.coChenhLech} lệch` }))} />
             {id ? <BienBan key={id} id={id} d={d} dem={dem} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chưa có biên bản nào.</div></div>}
           </div>
         );
@@ -42,17 +42,17 @@ function BienBan({ id, d, dem, lam, busy }) {
       const t = b.tomTat;
       if (nhap) return <NhapDem b={b} lam={lam} busy={busy} onXong={() => setNhap(false)} />;
       const ds = b.dong.filter((x) => ({ "tat-ca": true, lech: x.chenhLech !== 0, toi: x.duocDuyetBoiToi, cq: x.trangThai === "Chờ duyệt" && x.canChuQuanDuyet })[loc]);
-      const conCho = t.choDuyet || t.demLai;
+      const conCho = t.demLai;
       return (
-        <The tieuDe={`${b.soBienBan} · ${b.loai.toLowerCase()} ${ngay(b.ngayKd)}`} phu={`${b.nguoiLap.hoTen} bắt đầu ${ngayGio(b.thoiDiemBatDau)} · ngưỡng ${sl(b.nguong.tyLe)}% hoặc ${so(b.nguong.giaTri)} đ${b.nguoiRaSoat ? ` · ${b.nguoiRaSoat.hoTen} rà soát` : ""}`}
+        <The tieuDe={`${b.soBienBan}, ${b.loai.toLowerCase()} ${ngay(b.ngayKd)}`} phu={`${b.nguoiLap.hoTen} bắt đầu ${ngayGio(b.thoiDiemBatDau)}, ngưỡng ${sl(b.nguong.tyLe)}% hoặc ${so(b.nguong.giaTri)} đ${b.nguoiRaSoat ? `, ${b.nguoiRaSoat.hoTen} rà soát` : ""}`}
           chan={<><Nut icon="printer" onClick={() => window.print()}>In biên bản</Nut><span className="grow" />
             {b.dong.length > 0 && !conCho && !b.nguoiRaSoat && <Nut disabled={busy} onClick={() => lam(() => http.post(`/kho/kiem-ke/${id}/ra-soat`), "Đã ghi người rà soát")}>Rà soát xong</Nut>}
-            {dem && !b.nguoiRaSoat && <Nut loai="primary" icon="clipboard-list" onClick={() => setNhap(true)}>{b.dong.length ? "Đếm tiếp, đếm lại" : "Nhập số đếm"}</Nut>}</>}>
+            {dem && (!b.nguoiRaSoat || t.demLai > 0) && <Nut loai="primary" icon="clipboard-list" onClick={() => setNhap(true)}>{b.dong.length ? "Đếm tiếp, đếm lại" : "Nhập số đếm"}</Nut>}</>}>
           <Chips gt={loc} onDoi={setLoc} ds={[["tat-ca", "Tất cả", t.tatCa], ["lech", "Có chênh lệch", t.coChenhLech], ["toi", "Chờ tôi duyệt", t.choToiDuyet], ["cq", "Chờ chủ quán", t.choChuQuan]]} />
           <div className="mt-4"><Bang ds={ds} trong={b.dong.length ? "Không có dòng nào." : "Chưa nhập số đếm."} lop={(x) => (x.trangThai === "Chờ duyệt" || x.trangThai === "Đếm lại" ? "warn" : "")} cot={[
-            { t: "Nguyên liệu · lô", b: 1, r: (x) => <>{x.ten}{x.maLo && <span className="sub">{x.maLo}</span>}</> }, { t: "Tồn sổ sách", num: 1, r: (x) => `${sl(x.tonSoSach)} ${x.dvtKho}` }, { t: "Đang giữ đã ra món", num: 1, r: (x) => sl(x.luongDaRaMon) }, { t: "Thực tế", num: 1, r: (x) => sl(x.soThucTe) },
+            { t: "Nguyên liệu, lô", b: 1, r: (x) => <>{x.ten}{x.maLo && <span className="sub">{x.maLo}</span>}</> }, { t: "Tồn sổ sách", num: 1, r: (x) => `${sl(x.tonSoSach)} ${x.dvtKho}` }, { t: "Đang giữ đã ra món", num: 1, r: (x) => sl(x.luongDaRaMon) }, { t: "Thực tế", num: 1, r: (x) => sl(x.soThucTe) },
             { t: "Chênh lệch", num: 1, r: (x) => <span className={x.chenhLech ? "danger-t b" : undefined}>{dau(x.chenhLech, sl)}</span> }, { t: "Giá trị lệch", num: 1, r: (x) => dau(x.giaTriChenhLech, so) }, { t: "Lý do", sm: 1, r: (x) => <>{x.lyDo}<span className="sub">{x.nguoiDem.hoTen} đếm</span></> },
-            { t: "Duyệt", r: (x) => !x.trangThai ? <span className="sm muted">Không lệch</span> : <><Tag>{x.trangThai}</Tag>{x.nguoiDuyet && <span className="sub">{x.nguoiDuyet.hoTen}{x.phieuDieuChinh ? " · " + x.phieuDieuChinh.soPhieu : ""}{x.lyDoTuChoi ? " · " + x.lyDoTuChoi : ""}</span>}{x.trangThai === "Chờ duyệt" && x.canChuQuanDuyet && !x.duocDuyetBoiToi && <span className="sub">Chủ quán duyệt</span>}
+            { t: "Duyệt", r: (x) => !x.trangThai ? <span className="sm muted">Không lệch</span> : <><Tag>{x.trangThai}</Tag>{x.nguoiDuyet && <span className="sub">{x.nguoiDuyet.hoTen}{x.phieuDieuChinh ? ", " + x.phieuDieuChinh.soPhieu : ""}{x.lyDoTuChoi ? ", " + x.lyDoTuChoi : ""}</span>}{x.trangThai === "Chờ duyệt" && x.canChuQuanDuyet && !x.duocDuyetBoiToi && <span className="sub">Chủ quán duyệt</span>}
               {x.duocDuyetBoiToi && <span className="row mt-2"><Nut nho loai="primary" disabled={busy} onClick={() => lam(() => http.post(`/kho/kiem-ke/dong/${x.id}/duyet`), (r) => `Đã duyệt, lập ${r.phieuDieuChinh.soPhieu}`)}>Duyệt</Nut><Nut nho loai="text" onClick={() => setTuChoi(x)}>Đếm lại</Nut></span>}</> },
           ]} /></div>
           <p className="hint mt-3">Duyệt một dòng thì hệ thống lập phiếu điều chỉnh tồn; tồn sổ sách không bị sửa đè. Người đếm không tự duyệt dòng của mình.</p>
@@ -79,9 +79,9 @@ function NhapDem({ b, lam, busy, onXong }) {
       const gui = dong.filter((x) => gt[x.k] && gt[x.k].sl != null);
       const lech = (x) => gt[x.k] && gt[x.k].sl != null && Math.abs(gt[x.k].sl - x.so) > 0.0005;
       return (
-        <The tieuDe={"Nhập số đếm · " + b.soBienBan} chan={<><Nut loai="text" onClick={onXong}>Quay lại</Nut><span className="grow" /><Nut loai="primary" icon="save" disabled={busy || !gui.length || gui.some((x) => lech(x) && !gt[x.k].lyDo.trim())} onClick={async () => { if (await lam(() => http.put(`/kho/kiem-ke/${b.id}/dong`, { dong: gui.map((x) => ({ nguyenLieuId: x.nguyenLieuId, maLo: x.maLo, soThucTe: gt[x.k].sl, lyDo: gt[x.k].lyDo.trim() || null })) }), `Đã lưu ${gui.length} dòng`)) onXong(); }}>Lưu biên bản</Nut></>}>
+        <The tieuDe={"Nhập số đếm, " + b.soBienBan} chan={<><Nut loai="text" onClick={onXong}>Quay lại</Nut><span className="grow" /><Nut loai="primary" icon="save" disabled={busy || !gui.length || gui.some((x) => lech(x) && !gt[x.k].lyDo.trim())} onClick={async () => { if (await lam(() => http.put(`/kho/kiem-ke/${b.id}/dong`, { dong: gui.map((x) => ({ nguyenLieuId: x.nguyenLieuId, maLo: x.maLo, soThucTe: gt[x.k].sl, lyDo: gt[x.k].lyDo.trim() || null })) }), `Đã lưu ${gui.length} dòng`)) onXong(); }}>Lưu biên bản</Nut></>}>
           <Bang khoa="k" ds={dong} trong="Chọn mặt hàng cần đếm ở dưới." cot={[
-            { t: "Nguyên liệu", b: 1, r: (x) => <>{x.ten}{x.maLo && <span className="sub">Lô {x.maLo} · {ngay(x.hanSuDung)}</span>}{!x.maLo && x.lo.length > 1 && <button type="button" className="btn btn-text btn-sm" onClick={() => setTheoLo({ ...theoLo, [x.nguyenLieuId]: true })}>Đếm theo từng lô</button>}</> },
+            { t: "Nguyên liệu", b: 1, r: (x) => <>{x.ten}{x.maLo && <span className="sub">Lô {x.maLo}, {ngay(x.hanSuDung)}</span>}{!x.maLo && x.lo.length > 1 && <button type="button" className="btn btn-text btn-sm" onClick={() => setTheoLo({ ...theoLo, [x.nguyenLieuId]: true })}>Đếm theo từng lô</button>}</> },
             { t: "Lần đếm trước", num: 1, r: (x) => (x.cu ? `${sl(x.cu.soThucTe)} ${x.dvtKho}` : "") },
             { t: "Số đếm được", num: 1, r: (x) => (daDuyet.includes(x.k) ? <span className="sm muted">Đã duyệt</span> : <span className="row" style={{ justifyContent: "flex-end" }}><SoLuong nho aria-label={"Số đếm " + x.ten} gt={gt[x.k] ? gt[x.k].sl : null} onDoi={(v) => dat(x.k, { sl: v })} />{x.dvtKho}</span>) },
             { t: "Lý do nếu lệch", r: (x) => lech(x) && <Chu nho aria-label={"Lý do lệch " + x.ten} placeholder="Khác sổ sách, ghi lý do" gt={gt[x.k].lyDo} onDoi={(v) => dat(x.k, { lyDo: v })} /> },

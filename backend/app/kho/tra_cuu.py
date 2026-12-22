@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from app.chung import dong_ho
 from app.chung.ket_noi import gia_tri, mot, nhieu
 from app.chung.kieu import lam_tron
+from app.hoa_don.hoa_don_tam import BAN_HOA_DON
 
 
 # --------------------------------------------------------------------------- 9.12 tồn kho hiện tại
@@ -91,8 +92,8 @@ def _chung_tu(conn, g: dict) -> tuple[dict | None, str]:
         return {"loai": "Phiếu điều chỉnh", "so": r["so_phieu"], "id": r["id"]}, f"{dau}: {r['ly_do']}"
     if g["dong_hoa_don_id"]:
         r = mot(conn, "SELECT h.id, h.so_hoa_don, b.ma AS ban, o.so_luong_goi, o.so_luong_tra_lai FROM dong_hoa_don dh"
-                      " JOIN hoa_don h ON h.id = dh.hoa_don_id JOIN v_hoa_don vh ON vh.id = h.id"
-                      " LEFT JOIN ban b ON b.id = vh.ban_id JOIN dong_order o ON o.id = dh.dong_order_id WHERE dh.id = ?",
+                      " JOIN v_hoa_don h ON h.id = dh.hoa_don_id"
+                      f" LEFT JOIN ban b ON b.id = {BAN_HOA_DON} JOIN dong_order o ON o.id = dh.dong_order_id WHERE dh.id = ?",
               (g["dong_hoa_don_id"],))
         tra = f", {r['so_luong_tra_lai']} trả lại" if r["so_luong_tra_lai"] else ""
         return {"loai": "Hóa đơn", "so": r["so_hoa_don"], "id": r["id"]}, \
@@ -144,17 +145,21 @@ def the_kho(conn, nl_id: int, tu_ngay: str, den_ngay: str, ma_lo: str | None = N
 
 
 # --------------------------------------------------------------------------- 9.14 lô cận hạn, hết hạn
-def lo_can_han(conn, bao_truoc_ngay: int = 30) -> dict:
+def lo_can_han(conn, bao_truoc_ngay: int | None = None) -> dict:
+    """Không truyền số ngày: mọi lô Cận hạn, Hết hạn và lô còn ≤ 30 ngày (O-6). Có truyền: lô hết hạn và lô còn ≤ số đó."""
     lan = mot(conn, "SELECT max(ket_thuc) AS luc FROM lan_chay_viec WHERE ma_viec = 'kho.danh_dau_lo' AND trang_thai = 'Xong'")
     kq = []
     for r in nhieu(conn, "SELECT v.*, nl.dvt_kho FROM v_lo_hang_con_han v JOIN nguyen_lieu nl ON nl.id = v.nguyen_lieu_id"
-                         " WHERE v.trang_thai IN ('Cận hạn', 'Hết hạn') OR v.so_ngay_con_lai <= ? ORDER BY v.han_su_dung",
-                   (bao_truoc_ngay,)):
+                         " WHERE v.trang_thai = 'Hết hạn' OR (v.trang_thai = 'Cận hạn' AND ?) OR v.so_ngay_con_lai <= ?"
+                         " ORDER BY v.han_su_dung",
+                   (int(bao_truoc_ngay is None), 30 if bao_truoc_ngay is None else bao_truoc_ngay)):
         ph = mot(conn, "SELECT p.id, p.so_phieu, p.trang_thai FROM dong_xuat d JOIN phieu_xuat p ON p.id = d.phieu_xuat_id"
                        " WHERE d.nguyen_lieu_id = ? AND d.ma_lo = ? AND p.loai = 'Hủy hết hạn' AND p.trang_thai <> 'Đã hủy'"
                        " ORDER BY p.id DESC LIMIT 1", (r["nguyen_lieu_id"], r["ma_lo"]))
         if r["trang_thai"] == "Hết hạn":
-            viec = f"Đã có phiếu hủy {ph['so_phieu']}" if ph else "Lô đã khóa, không bán. Lập phiếu hủy."
+            viec = "Lô đã khóa, không bán. Lập phiếu hủy." if not ph else \
+                f"Đã hủy một phần theo {ph['so_phieu']}, còn lại chưa hủy. Lập thêm phiếu hủy." \
+                if ph["trang_thai"] == "Đã xác nhận" else f"Đã có phiếu hủy {ph['so_phieu']}"
             nhan = "Hết hạn"
         elif r["trang_thai"] == "Cận hạn":
             viec, nhan = "Xuất trước, cân nhắc trả nhà cung cấp", "Cận hạn"
@@ -178,7 +183,7 @@ def bao_cao_hang_tuoi(conn, nl_id: int, tu_ngay: str, den_ngay: str) -> dict:
     mon_ids = [r["mon_id"] for r in nhieu(conn, "SELECT DISTINCT mon_id FROM dinh_muc WHERE nguyen_lieu_id = ?"
                                                 " AND trang_thai = 'Đã duyệt'", (nl_id,))]
     dau = ",".join("?" for _ in mon_ids) or "NULL"
-    dong, het_truoc_22, huy_tong, lech_tong, chan_sau, ngay_chan = [], [], 0.0, 0.0, 0, 0
+    dong, het_truoc_22, huy_tong, lech_tong, chan_sau, ngay_chan, tien_huy = [], [], 0.0, 0.0, 0, 0, 0
     for ngay in ngay_ds:
         sl = lambda loai: round(-gia_tri(conn, "SELECT coalesce(sum(so_luong), 0) FROM giao_dich_kho WHERE nguyen_lieu_id = ?"
                                                " AND ngay_kd = ? AND loai = ?", (nl_id, ngay, loai)), 3)
@@ -190,8 +195,13 @@ def bao_cao_hang_tuoi(conn, nl_id: int, tu_ngay: str, den_ngay: str) -> dict:
                              " JOIN phieu_xuat p ON p.id = d.phieu_xuat_id WHERE d.nguyen_lieu_id = ? AND p.ngay_kd = ?"
                              " AND p.loai = 'Hủy hàng tươi cuối ngày' AND p.trang_thai = 'Đã xác nhận'"
                              " AND d.so_can_thuc_te IS NOT NULL", (nl_id, ngay))
-        het = gia_tri(conn, "SELECT min(thoi_diem_het) FROM nhat_ky_het_ton WHERE nguyen_lieu_id = ? AND ngay_kd = ?",
-                      (nl_id, ngay))
+        gia_tri_huy = round(gia_tri(conn, "SELECT coalesce(sum(d.so_luong * d.gia_von), 0) FROM dong_xuat d JOIN phieu_xuat p"
+                                          " ON p.id = d.phieu_xuat_id WHERE d.nguyen_lieu_id = ? AND p.ngay_kd = ? AND"
+                                          " p.loai = 'Hủy hàng tươi cuối ngày' AND p.trang_thai = 'Đã xác nhận'", (nl_id, ngay)))
+        nk_het = nhieu(conn, "SELECT thoi_diem_het AS t, thoi_diem_co_lai AS co_lai FROM nhat_ky_het_ton WHERE nguyen_lieu_id = ?"
+                                               " AND ngay_kd = ? ORDER BY thoi_diem_het", (nl_id, ngay))
+        cac_het = [r["t"] for r in nk_het]
+        het = cac_het[0] if cac_het else None
         chan = gia_tri(conn, f"SELECT count(*) FROM nhat_ky_goi_bi_chan WHERE ngay_kd = ? AND mon_id IN ({dau})"
                              + (" AND thoi_diem >= ?" if het else ""), (ngay, *mon_ids, *([het] if het else [])))
         if het and het < f"{ngay} 22:00:00":
@@ -201,11 +211,14 @@ def bao_cao_hang_tuoi(conn, nl_id: int, tu_ngay: str, den_ngay: str) -> dict:
             ngay_chan += 1
         huy_tong += huy
         lech_tong += lech
+        tien_huy += gia_tri_huy
         dong.append({"ngayKd": ngay, "thu": dong_ho.ten_thu(ngay), "nhap": nhap, "xuatBan": sl("Xuất bán"),
-                     "huyCuoiNgay": round(huy, 3), "lechKhiCan": round(lech, 3), "gioHetTon": het[11:16] if het else None,
+                     "huyCuoiNgay": round(huy, 3), "lechKhiCan": round(lech, 3), "giaTriHuy": gia_tri_huy,
+                     "gioHetTon": het[11:16] if het else None, "cacGioHetTon": [x[11:16] for x in cac_het],
+                     "cacGioCoLai": [r["co_lai"][11:16] if r["co_lai"] else None for r in nk_het],
                      "lanGoiBiChan": chan})
     return {"nguyenLieu": {"id": nl["id"], "ten": nl["ten"], "dvtKho": nl["dvt_kho"], "loai": nl["loai"]},
             "tomTat": {"soNgayHetTruoc22h": len(het_truoc_22), "soNgay": len(ngay_ds), "ngayHet": het_truoc_22,
-                       "huyCuoiNgay": round(huy_tong, 3), "lechKhiCan": round(lech_tong, 3),
+                       "huyCuoiNgay": round(huy_tong, 3), "giaTriHuy": tien_huy, "lechKhiCan": round(lech_tong, 3),
                        "goiBiChanSauHetTon": {"soLan": chan_sau, "soNgay": ngay_chan}},
             "ngay": dong}

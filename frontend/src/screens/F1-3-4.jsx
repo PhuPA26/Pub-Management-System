@@ -51,7 +51,7 @@ function ChiTiet({ id, moi, role, nl, lam, busy }) {
         const luu = (viec, xong) => async () => { if (await lam(viec, xong)) setSoan(null); };
         const body = { dong: soan };
         return (
-          <The tieuDe={`${d.mon.ten} · soạn bản mới`} phu={"Đơn vị món: 1 " + d.mon.donViBan} tag={<Tag>Nháp</Tag>}
+          <The tieuDe={`${d.mon.ten}, soạn bản mới`} phu={"Đơn vị món: 1 " + d.mon.donViBan} tag={<Tag>Nháp</Tag>}
             chan={<><Nut loai="text" onClick={() => setSoan(null)}>Hủy</Nut><span className="grow" />
               <Nut disabled={busy || !ok} onClick={luu(() => http.put(u, body), "Đã lưu nháp")}>Lưu nháp</Nut>
               {chu ? <Nut loai="primary" icon="check" disabled={busy || !ok} onClick={luu(() => http.put(u, { ...body, duyetNgay: true }), "Đã áp dụng định mức mới")}>Lưu và áp dụng</Nut> : <Nut loai="primary" icon="send" disabled={busy || !ok} onClick={luu(async () => { await http.put(u, body); return http.post(u + "/gui"); }, "Đã gửi chủ quán duyệt")}>Gửi chủ quán duyệt</Nut>}</>}>
@@ -67,7 +67,7 @@ function ChiTiet({ id, moi, role, nl, lam, busy }) {
       }
       const xem = b || hl;
       return (
-        <The tieuDe={`${d.mon.ten}${xem ? " · bản " + xem.soBan : ""}`} phu={`Đơn vị món: 1 ${d.mon.donViBan}${xem && xem.nguoiLap ? " · " + xem.nguoiLap.hoTen + " lập" : ""}${xem ? ` · hiệu lực ${gio(xem.hieuLucTu)} ${ngay(xem.hieuLucTu)}` : ""}`} tag={<Tag>{b ? b.trangThai : hl ? "Còn hiệu lực" : "Chưa có"}</Tag>}
+        <The tieuDe={`${d.mon.ten}${xem ? ", bản " + xem.soBan : ""}`} phu={`Đơn vị món: 1 ${d.mon.donViBan}${xem && xem.nguoiLap ? ", " + xem.nguoiLap.hoTen + " lập" : ""}${xem ? `, hiệu lực ${gio(xem.hieuLucTu)} ${ngay(xem.hieuLucTu)}` : ""}`} tag={<Tag>{b ? b.trangThai : hl ? "Còn hiệu lực" : "Chưa có"}</Tag>}
           chan={<>
             {b && b.trangThai === "Chờ duyệt" && chu && <><Nut loai="danger-o" onClick={() => setTuChoi(true)}>Từ chối</Nut><span className="grow" /><Nut loai="primary" icon="check" disabled={busy} onClick={() => lam(() => http.post(u + "/duyet"), `Đã duyệt bản ${b.soBan}`)}>Duyệt bản {b.soBan}</Nut></>}
             {b && b.trangThai === "Chờ duyệt" && bt && <><span className="sm muted grow">Đang chờ chủ quán duyệt.</span><Nut loai="text" disabled={busy} onClick={() => lam(() => http.post(u + "/rut-lai"), "Đã rút về nháp")}>Rút lại đề xuất</Nut></>}
@@ -80,7 +80,7 @@ function ChiTiet({ id, moi, role, nl, lam, busy }) {
           ]} />
           {b && hl && hl.dong.filter((x) => !b.dong.some((y) => y.nguyenLieuId === x.nguyenLieuId)).map((x) => <p className="sm warning-t mt-2" key={x.id}>Bản mới bỏ {x.ten} ({sl(x.luongDung)} {x.dvtKho}).</p>)}
           {d.biTuChoi.slice(0, 1).map((x, i) => <p className="sm muted mt-3" key={i}>Lần bị từ chối gần nhất: {x.lyDoTuChoi}</p>)}
-          {d.lichSu.length > 1 && <><h4 className="mt-4">Các bản đã duyệt</h4><div className="history mt-2">{d.lichSu.slice().reverse().map((x) => <div className="ev" key={x.soBan}><div className="t">Bản {x.soBan} · từ {ngayGio(x.hieuLucTu)}{x.hieuLucDen ? " đến " + ngayGio(x.hieuLucDen) : ""}</div>{x.dong.map((y) => `${y.ten} ${sl(y.luongDung)} ${y.dvtKho}`).join(", ")}</div>)}</div></>}
+          {d.lichSu.length > 1 && <><h4 className="mt-4">Các bản đã duyệt</h4><div className="history mt-2">{d.lichSu.slice().reverse().map((x) => <div className="ev" key={x.soBan}><div className="t">Bản {x.soBan}, từ {ngayGio(x.hieuLucTu)}{x.hieuLucDen ? " đến " + ngayGio(x.hieuLucDen) : ""}</div>{x.dong.map((y) => `${y.ten} ${sl(y.luongDung)} ${y.dvtKho}`).join(", ")}</div>)}</div></>}
           {tuChoi && <XacNhan tieuDe={`Từ chối bản ${b.soBan}`} moTa={hl ? `Bản ${hl.soBan} tiếp tục hiệu lực.` : null} lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setTuChoi(false)} onOk={(lyDo) => lam(() => http.post(u + "/tu-choi", { lyDo }), "Đã từ chối")} />}
         </The>
       );

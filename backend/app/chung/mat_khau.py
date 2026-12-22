@@ -39,12 +39,12 @@ def dau_van_tay(da_bam: str | None) -> str:
 def kiem_tra_do_manh(mat_khau: str) -> str | None:
     if len(mat_khau) < 8:
         return "Mật khẩu ít nhất 8 ký tự"
-    if mat_khau.isdigit() or mat_khau.isalpha():
+    if not (any(c.isalpha() for c in mat_khau) and any(c.isdigit() for c in mat_khau)):
         return "Mật khẩu phải có cả chữ và số"
     return None
 
 
 def kiem_tra_pin(pin: str) -> str | None:
-    if not pin.isdigit() or not 4 <= len(pin) <= 6:
+    if not (pin.isascii() and pin.isdigit()) or not 4 <= len(pin) <= 6:
         return "Mã PIN gồm 4 đến 6 chữ số"
     return None

@@ -1,13 +1,14 @@
 """F1.0 Quản trị hệ thống: đăng nhập (F1.0.1) và các danh mục F1.0.2–F1.0.6 (thiết kế backend 16)."""
 from __future__ import annotations
 
-from typing import Literal
+import re
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import MoHinh, danh_sach
+from app.chung.kieu import ChuoiCo, MatKhau, MoHinh, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, nguoi_goi, yeu_cau_quyen
 from app.quan_tri import dich_vu_dang_nhap as dn, dich_vu_danh_muc as dm
@@ -20,13 +21,13 @@ GIO = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
 # --------------------------------------------------------------------------- F1.0.1 đăng nhập
 class DangNhap(MoHinh):
     ten_dang_nhap: str = Field(min_length=1)
-    mat_khau: str = Field(min_length=1)
+    mat_khau: MatKhau
 
 
 class MoMay(MoHinh):
     may: str = Field(min_length=1, description="Tên đăng nhập máy (may-thu-ngan) hoặc loại máy (Thu ngân)")
     ma_dinh_danh: str = Field(min_length=1)
-    mat_khau: str = Field(min_length=1)
+    mat_khau: MatKhau
     nguoi_truc: str | None = Field(None, description="Tên đăng nhập người nhận máy, nếu nhận luôn")
     ma_pin: str | None = None
 
@@ -34,7 +35,7 @@ class MoMay(MoHinh):
 class NhanMay(MoHinh):
     ten_dang_nhap: str = Field(min_length=1)
     ma_pin: str | None = None
-    mat_khau: str | None = None
+    mat_khau: MatKhau | None = None
 
 
 class MaPin(MoHinh):
@@ -42,12 +43,12 @@ class MaPin(MoHinh):
 
 
 class DoiMatKhau(MoHinh):
-    mat_khau_cu: str = Field(min_length=1)
-    mat_khau_moi: str = Field(min_length=1)
+    mat_khau_cu: MatKhau
+    mat_khau_moi: MatKhau
 
 
 class DoiPin(MoHinh):
-    mat_khau: str = Field(min_length=1)
+    mat_khau: MatKhau
     ma_pin_moi: str = Field(min_length=1)
 
 
@@ -119,7 +120,7 @@ MaVaiTro = Literal["CHU_QUAN", "QUAN_LY_CA", "THU_NGAN", "PHUC_VU", "BEP_BAR", "
 class TaiKhoanMoi(MoHinh):
     nhan_vien_id: int
     ten_dang_nhap: str | None = None
-    mat_khau_tam: str = Field(min_length=1)
+    mat_khau_tam: MatKhau
     ma_pin_tam: str | None = None
     vai_tro: list[MaVaiTro] = Field(min_length=1)
     quyen_bep_truong: bool = False
@@ -135,14 +136,14 @@ class LyDo(MoHinh):
 
 
 class DatLai(MoHinh):
-    mat_khau_moi: str | None = None
+    mat_khau_moi: MatKhau | None = None
     ma_pin_moi: str | None = None
 
 
 class TaiKhoanMay(MoHinh):
     phut_tu_khoa: int | None = Field(None, gt=0)
     cach_doi_nguoi_truc: Literal["PIN cá nhân", "Mật khẩu cá nhân"] | None = None
-    vi_tri_nhan_may: list[int] | None = None
+    vi_tri_nhan_may: list[int] | None = Field(None, min_length=1)
 
 
 class ThietBiMoi(MoHinh):
@@ -153,8 +154,8 @@ class ThietBiMoi(MoHinh):
 
 
 class ThietBiSua(MoHinh):
-    ten: str | None = None
-    ma_dinh_danh: str | None = None
+    ten: ChuoiCo | None = None
+    ma_dinh_danh: ChuoiCo | None = None
     dang_dung: bool | None = None
 
 
@@ -236,7 +237,7 @@ class KhuVucMoi(MoHinh):
 
 
 class KhuVucSua(MoHinh):
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     loai_xep: Literal["Thường", "VIP"] | None = None
     la_phong_rieng: bool | None = None
     dang_dung: bool | None = None
@@ -245,7 +246,7 @@ class KhuVucSua(MoHinh):
 class BanMoi(MoHinh):
     khu_vuc_id: int
     so_cho: int = Field(gt=0)
-    ma: str | None = None
+    ma: ChuoiCo | None = None
 
 
 class BanSua(MoHinh):
@@ -303,7 +304,8 @@ def ds_ban_qt(khu_vuc_id: int | None = None, conn=Depends(ket_noi), _=Depends(CH
 
 @router.post("/quan-tri/ban", status_code=201)
 def them_ban(body: BanMoi, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
-    return _ban_qt(conn, ban_id=dm.them_ban(conn, ng, body.model_dump()))[0]
+    b = _ban_qt(conn, ban_id=dm.them_ban(conn, ng, body.model_dump()))[0]
+    return {**b, "canhBao": dm.canh_bao_ma_ban(conn, b["id"])}
 
 
 @router.patch("/quan-tri/ban/{id_}")
@@ -335,7 +337,7 @@ class CaMoi(MoHinh):
 
 
 class CaSua(MoHinh):
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     gio_bat_dau: str | None = Field(None, pattern=GIO)
     gio_ket_thuc: str | None = Field(None, pattern=GIO)
     co_ds_dong_quan: bool | None = None
@@ -376,13 +378,24 @@ def ghi_dinh_bien(body: DinhBien, conn=Depends(ket_noi), ng: NguoiGoi = Depends(
 
 
 # --------------------------------------------------------------------------- F1.0.5 phương thức thanh toán
+def _kiem_so_tai_khoan(v: str) -> str:
+    """Sai số tài khoản thì khách chuyển nhầm tiền: bỏ khoảng trắng gõ xen, còn lại phải toàn chữ số."""
+    so = v.replace(" ", "")
+    if not re.fullmatch(r"[0-9]{6,19}", so):
+        raise ValueError("Số tài khoản chỉ gồm chữ số, từ 6 đến 19 số")
+    return so
+
+
+SoTaiKhoan = Annotated[str, AfterValidator(_kiem_so_tai_khoan)]
+
+
 class PhuongThuc(MoHinh):
-    ma: str | None = None
-    ten: str | None = None
+    ma: ChuoiCo | None = None
+    ten: ChuoiCo | None = None
     la_tien_mat: bool | None = None
     bat_buoc_ma_gd: bool | None = None
     ngan_hang: str | None = None
-    so_tai_khoan: str | None = None
+    so_tai_khoan: SoTaiKhoan | None = None
     chu_tai_khoan: str | None = None
     mau_noi_dung_ck: str | None = None
     hien_tren_man_tt: bool | None = None
@@ -415,6 +428,26 @@ class GiaTri(MoHinh):
     gia_tri: str = Field(min_length=1)
 
 
+class DongThamSo(GiaTri):
+    ma: str = Field(pattern=r"^[A-Z_]+$")
+
+
+class NhieuThamSo(MoHinh):
+    dong: list[DongThamSo] = Field(min_length=1)
+
+
+@router.get("/quan-tri/tham-so/nhat-ky")
+def nhat_ky_tham_so(conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
+    return {"duLieu": dm.nhat_ky_tham_so(conn)}
+
+
+@router.put("/quan-tri/tham-so")
+def sua_nhieu_tham_so(body: NhieuThamSo, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
+    """Màn F1.0.6 lưu nhiều ô một lần: một ô sai thì không ô nào được lưu."""
+    dm.sua_tham_so(conn, ng, {d.ma: d.gia_tri for d in body.dong})
+    return dm.tham_so(conn)
+
+
 @router.get("/quan-tri/tham-so")
 def ds_tham_so(conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
     return dm.tham_so(conn)
@@ -423,5 +456,5 @@ def ds_tham_so(conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
 @router.put("/quan-tri/tham-so/{ma}")
 def sua_tham_so(body: GiaTri, ma: str = Path(pattern=r"^[A-Z_]+$"), conn=Depends(ket_noi),
                 ng: NguoiGoi = Depends(CHU_QUAN)):
-    dm.sua_tham_so(conn, ng, ma, body.gia_tri.strip())
+    dm.sua_tham_so(conn, ng, {ma: body.gia_tri})
     return next(t for t in dm.tham_so(conn) if t["ma"] == ma)

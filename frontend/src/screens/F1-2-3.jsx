@@ -35,16 +35,16 @@ export default function ScreenF1_2_3() {
               {ds.map((x) => (
                 <div className={"li" + (x.id === h.id ? " on" : "")} key={x.id} style={{ cursor: "pointer" }} onClick={() => { setChon(x.id); setLyDo(""); }}>
                   <div className="t1">
-                    {x.ban} · {x.mon} × {x.soLuong} <span className={"tag " + (TAG[x.trangThaiDong] || "s-neutral")}>{x.trangThaiDong}</span>
+                    {x.ban}, {x.mon} × {x.soLuong} <span className={"tag " + (TAG[x.trangThaiDong] || "s-neutral")}>{x.trangThaiDong}</span>
                   </div>
-                  <div className="t2">{x.nguoiDeNghi ? x.nguoiDeNghi.hoTen : ""} · {gio(x.thoiDiem)} · {x.lyDo}</div>
+                  <div className="t2">{x.nguoiDeNghi ? x.nguoiDeNghi.hoTen : ""}, {gio(x.thoiDiem)}, {x.lyDo}</div>
                 </div>
               ))}
             </div>
             <div className="card">
               <div className="card-h">
                 <div>
-                  <h2>{h.ban} · {h.mon} × {h.soLuong}</h2>
+                  <h2>{h.ban}, {h.mon} × {h.soLuong}</h2>
                   <div className="muted sm">Order {h.soOrder}</div>
                 </div>
                 <span className={"tag " + (TAG[h.trangThaiDong] || "s-neutral")}>{h.trangThaiDong}</span>
@@ -52,11 +52,11 @@ export default function ScreenF1_2_3() {
               <div className="card-b">
                 <dl className="kv">
                   <dt>Người đề nghị</dt>
-                  <dd>{h.nguoiDeNghi ? h.nguoiDeNghi.hoTen : "—"} · {gio(h.thoiDiem)}</dd>
+                  <dd>{h.nguoiDeNghi ? h.nguoiDeNghi.hoTen : "—"}, {gio(h.thoiDiem)}</dd>
                   <dt>Lý do</dt>
                   <dd>{h.lyDo}</dd>
                   <dt>Giá bán</dt>
-                  <dd>{tien(h.giaTriUocTinh)} · không tính vào hóa đơn nếu duyệt</dd>
+                  <dd>{tien(h.giaTriUocTinh)}, không tính vào hóa đơn nếu duyệt</dd>
                 </dl>
                 <p className="hint mt-4">
                   Khi duyệt, lượng nguyên liệu đang giữ theo định mức chuyển thành xuất hao hụt. Khoản này hiện trên báo cáo

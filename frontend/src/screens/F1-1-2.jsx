@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Chon, Chu, CtxLine, Dai, DanhSach, Hop, Kv, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Trang, Truong, XacNhan, phutTu, useForm, useLam } from "../shell";
-import { gio, ngay, ngayGio } from "../shell/tien";
+import { Chon, Chu, CtxLine, Dai, DanhSach, Hop, Kv, Nhac, Nut, SoLuong, Tabs, Tag, Tai, The, Tim, Trang, Truong, XacNhan, phutTu, useForm, useLam } from "../shell";
+import { gio, khongDau, ngay, ngayGio } from "../shell/tien";
 
 export const meta = { screen: "F1.1.2", api: true };
+const TRANG_THAI = ["Chờ đến", "Đã nhận bàn", "Không đến", "Đã hủy", "Bị từ chối"].map((t) => [t, t]);
 const KENH = ["Điện thoại", "Zalo", "Tại quầy"].map((k) => [k, k]);
 
 export default function ScreenF1_1_2() {
@@ -12,6 +13,8 @@ export default function ScreenF1_1_2() {
   const [ngayXem, setNgay] = useState("");
   const [chon, setChon] = useState(null);
   const [hop, setHop] = useState(null);
+  const [tim, setTim] = useState("");
+  const [tt, setTt] = useState(null);
   const q = useApi(async () => {
     const [d, khu] = await Promise.all([http.get("/dat-ban", { ngay: ngayXem }), http.get("/khu-vuc")]);
     return { ds: d.duLieu.filter((x) => x.loaiBan !== "VIP"), khu: khu.filter((k) => k.loaiXep !== "VIP") };
@@ -19,7 +22,7 @@ export default function ScreenF1_1_2() {
   const { lam, busy, tb } = useLam(q.reload);
   const nhom = { dat: (x) => x.loai === "Đặt trước" && x.trangThai !== "Chờ xác nhận", online: (x) => x.trangThai === "Chờ xác nhận", cho: (x) => x.loai === "Danh sách chờ" };
   const tat = q.data ? q.data.ds : [];
-  const ds = tat.filter(nhom[tab]);
+  const ds = tat.filter(nhom[tab]).filter((d) => (!tt || tab === "online" || d.trangThai === tt) && khongDau(`${d.tenKhach} ${d.soPhieu}`).includes(khongDau(tim.trim())));
   const x = ds.find((d) => d.id === chon) || ds[0];
   return (
     <Trang tieuDe="Phiếu đặt bàn và danh sách chờ" tb={tb} ctx={<CtxLine extra="Bàn thường tầng 1 và sân" />}
@@ -27,13 +30,15 @@ export default function ScreenF1_1_2() {
       toolbar={<>
         <Tabs gt={tab} onDoi={(k) => { setTab(k); setChon(null); }} ds={[["dat", "Đặt bàn", tat.filter(nhom.dat).length], ["online", "Yêu cầu online", tat.filter(nhom.online).length], ["cho", "Danh sách chờ", tat.filter(nhom.cho).length]]} />
         <span className="grow" />
+        <Tim gt={tim} onDoi={setTim} goiY="Tìm tên khách, số phiếu" />
+        {tab !== "online" && <Chon aria-label="Trạng thái" gt={tt} onDoi={setTt} trong="Mọi trạng thái" ds={TRANG_THAI} style={{ width: 170 }} />}
         <Chu type="date" aria-label="Ngày" gt={ngayXem} onDoi={setNgay} style={{ width: 160 }} />
       </>}>
       <Tai q={q}>{(d) => (
         <div className="split">
           <DanhSach tieuDe={tab === "cho" ? "Hết bàn hợp số khách, theo thứ tự đến" : "Theo giờ hẹn"} chon={x && x.id} onChon={setChon} trong="Không có phiếu nào." ds={ds.map((p) => ({
-            k: p.id, t1: p.loai === "Danh sách chờ" ? p.tenKhach || "Khách chờ" : `${gio(p.gioHen)} · ${p.tenKhach}`,
-            t2: [`${p.soKhach} khách`, p.ban && "giữ " + p.ban, p.kenh, p.loai === "Danh sách chờ" && p.trangThai === "Chờ đến" && `chờ ${Math.max(0, phutTu(p.thoiDiemGui))} phút`, p.trangThai === "Chờ xác nhận" && ngay(p.gioHen)].filter(Boolean).join(" · "),
+            k: p.id, t1: p.loai === "Danh sách chờ" ? p.tenKhach || "Khách chờ" : `${gio(p.gioHen)}, ${p.tenKhach}`,
+            t2: [`${p.soKhach} khách`, p.ban && "giữ " + p.ban, p.kenh, p.loai === "Danh sách chờ" && p.trangThai === "Chờ đến" && `chờ ${Math.max(0, phutTu(p.thoiDiemGui))} phút`, p.trangThai === "Chờ xác nhận" && ngay(p.gioHen)].filter(Boolean).join(", "),
             tag: <Tag mau={p.trangThai === "Chờ đến" ? "s-info" : undefined}>{p.trangThai}</Tag>,
           }))} />
           {x ? <Phieu key={x.id + x.trangThai} p={x} khu={d.khu} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chọn một phiếu ở danh sách bên trái.</div></div>}
@@ -54,7 +59,7 @@ function ChonBan({ soKhach, khu, khuId, gt, onDoi }) {
       <div className="tables">
         {ds.map((x) => (
           <button type="button" key={x.id} className={"tcard t-free" + (gt === x.id ? " sel" : "")} style={{ cursor: "pointer", font: "inherit", textAlign: "left" }} onClick={() => onDoi(x.id)}>
-            <div className="code">{x.ma}</div><div className="seat">{x.soCho} chỗ · {x.khuVuc.ten}</div>
+            <div className="code">{x.ma}</div><div className="seat">{x.soCho} chỗ, {x.khuVuc.ten}</div>
             {x.datTruoc && <div className="meta info-t">Có đặt {gio(x.datTruoc.gioHen)}</div>}
           </button>
         ))}
@@ -70,7 +75,7 @@ function Phieu({ p, khu, lam, busy }) {
   const u = `/dat-ban/${p.id}`;
   const choXn = p.trangThai === "Chờ xác nhận", choDen = p.trangThai === "Chờ đến";
   return (
-    <The tieuDe={`${p.soPhieu} · ${p.tenKhach || "Khách chờ"}`} tag={<Tag mau={choDen ? "s-info" : undefined}>{p.trangThai}</Tag>}
+    <The tieuDe={`${p.soPhieu}, ${p.tenKhach || "Khách chờ"}`} tag={<Tag mau={choDen ? "s-info" : undefined}>{p.trangThai}</Tag>}
       chan={choXn ? <>
         <Nut loai="danger-o" onClick={() => setHop("tu-choi")}>Từ chối yêu cầu</Nut><span className="grow" />
         <Nut loai="primary" icon="check" disabled={busy || !banId} onClick={() => lam(() => http.post(u + "/xac-nhan", { banId }), (r) => `Đã xác nhận, giữ ${r.ban}. Khách được báo.`)}>Xác nhận và giữ bàn</Nut>
@@ -81,10 +86,11 @@ function Phieu({ p, khu, lam, busy }) {
         <Nut loai="primary" onClick={() => setHop("sua")}>Sửa phiếu</Nut>
       </> : null}>
       {choXn && <Nhac icon="calendar-check">Khách gửi từ web lúc {ngayGio(p.thoiDiemGui)}. Xác nhận hoặc từ chối thì khách được báo qua số điện thoại và trên trang đặt bàn.</Nhac>}
+      <CanhBao ds={p.canhBao} />
       <div className={choXn ? "mt-4" : undefined}><Kv ds={[
         ["Số điện thoại", p.sdtKhach], ["Nguồn", p.kenh], ["Giờ hẹn", p.gioHen && `${gio(p.gioHen)} ngày ${ngay(p.gioHen)}`], ["Số khách", p.soKhach],
         ["Bàn giữ", p.ban], ["Khu mong muốn", (khu.find((k) => k.id === p.khuVucMongMuonId) || {}).ten], ["Ghi chú", p.ghiChu],
-        ["Lý do từ chối", p.lyDoTuChoi], ["Hủy", p.lyDoHuy && `${p.lyDoHuy} · ${p.benHuy} · ${ngayGio(p.thoiDiemHuy)}`],
+        ["Lý do từ chối", p.lyDoTuChoi], ["Hủy", p.lyDoHuy && `${p.lyDoHuy}, ${p.benHuy}, ${ngayGio(p.thoiDiemHuy)}`],
       ]} /></div>
       {choXn && <><div className="fs mt-6"><div className="fs-t">Chọn bàn giữ cho khách</div></div><ChonBan soKhach={p.soKhach} khu={khu} khuId={p.khuVucMongMuonId} gt={banId} onDoi={setBan} /></>}
       {hop === "tu-choi" && <XacNhan tieuDe="Từ chối yêu cầu đặt bàn" moTa="Khách nhận được lý do này." lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={(lyDo) => lam(() => http.post(u + "/tu-choi", { lyDo }), "Đã từ chối yêu cầu")} />}
@@ -93,6 +99,10 @@ function Phieu({ p, khu, lam, busy }) {
       {hop === "sua" && <Sua p={p} khu={khu} lam={lam} busy={busy} onDong={() => setHop(null)} />}
     </The>
   );
+}
+
+function CanhBao({ ds }) {
+  return ds && ds.length ? <div className="mt-2"><Nhac loai="warning" icon="alert-triangle">{ds.join(". ")}.</Nhac></div> : null;
 }
 
 function Sua({ p, khu, lam, busy, onDong }) {

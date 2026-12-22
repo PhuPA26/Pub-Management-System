@@ -15,7 +15,7 @@ function docGio() {
   /* Ngày kinh doanh kéo dài đến 06:00 hôm sau */
   const kd = new Date(d.getTime() - 6 * 3600 * 1000);
   return {
-    ngay: `${THU[d.getDay()]} ${ngayViet(d)}${kd.getDate() !== d.getDate() ? " · Ngày kinh doanh " + ngayViet(kd) : ""}`,
+    ngay: `${THU[d.getDay()]} ${ngayViet(d)}${kd.getDate() !== d.getDate() ? ", Ngày kinh doanh " + ngayViet(kd) : ""}`,
     gio: `${hai(d.getHours())}:${hai(d.getMinutes())}`,
   };
 }

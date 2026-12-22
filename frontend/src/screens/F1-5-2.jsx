@@ -53,7 +53,7 @@ export default function ScreenF1_5_2() {
         <div>
           <div className="breadcrumb">Hóa đơn {data && data.ban ? data.ban.ban : ""} › <b>Tách hóa đơn</b></div>
           <h1 className="mt-2">Tách hóa đơn {data && data.ban ? "bàn " + data.ban.ban : ""}</h1>
-          <p className="ctx">Món chưa chia nằm ở hóa đơn 1; bấm + ở hóa đơn khác để chuyển sang.</p>
+          <p className="ctx">Món chưa chia nằm ở hóa đơn 1; bấm + ở hóa đơn khác để chuyển sang. Khách muốn trả chung nhiều bàn thì gộp bàn ở sơ đồ bàn trước khi lập hóa đơn.</p>
         </div>
         <div className="acts">
           {soHd > 2 && <button className="btn btn-text btn-sm" onClick={() => setSoHd((n) => n - 1)}>Bớt hóa đơn</button>}
@@ -118,7 +118,7 @@ export default function ScreenF1_5_2() {
               ))}
             </div>
             <p className="hint">
-              Ưu đãi, phụ thu tính lại cho từng hóa đơn khi bấm Tách; điều kiện chương trình vẫn xét trên cả order. Khách đã gắn, phí decor và trừ cọc vào hóa đơn 1.
+              Ưu đãi, phụ thu tính lại cho từng hóa đơn khi bấm Tách; điều kiện chương trình vẫn xét trên cả order. Khách đã gắn, phí decor và trừ cọc vào hóa đơn 1; khách của các hóa đơn khác gắn ở màn Hóa đơn bàn sau khi tách.
               Order chỉ đóng khi mọi hóa đơn đã thanh toán.
             </p>
             <div className="row" style={{ justifyContent: "flex-end" }}>

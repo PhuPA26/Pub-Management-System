@@ -8,11 +8,13 @@ from __future__ import annotations
 from app.ban.chung import quan_ly_ca_trong_ca, tham_so, thu_ngan_trong_ca
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
+from app.chung.kieu import bo_dau, che_sdt, mau_like
 from app.chung.kieu import nguoi as kieu_nguoi
 from app.chung.loi import khong_du_quyen, khong_hop_le, khong_tim_thay, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi, co_mot_quyen
+from app.chung.xac_thuc import tu_choi as tu_choi_quyen
 from app.hoa_don import tinh_tien
-from app.hoa_don.hoa_don_tam import huy_hoa_don_tam
+from app.hoa_don.hoa_don_tam import BAN_HOA_DON, huy_hoa_don_tam
 from app.kho import ton_kho
 
 
@@ -28,6 +30,27 @@ def ca_thu_tien(conn, ng: NguoiGoi) -> int:
     return p
 
 
+def _ca_con_mo(conn, ng: NguoiGoi) -> int:
+    """Ca ghi nhận tiền thu, chi. QT-HD-07: ca đã lập phiếu chốt thì không thu, chi thêm, nếu không tiền lọt ngoài mọi phiếu.
+    QT-NV-04: báo cáo ngày đã chốt thì không ghi thêm tiền vào ngày đó."""
+    ca = ca_thu_tien(conn, ng)
+    so = gia_tri(conn, "SELECT so_phieu FROM phieu_chot_ca WHERE phan_ca_id = ? AND thoi_diem_chot <= ?",
+                 (ca, dong_ho.bay_gio(conn)))
+    if so:
+        raise vi_pham("QT-HD-07", f"Ca của bạn đã chốt (phiếu {so}), không thu chi thêm vào ca này")
+    if dong_ho.da_chot_bao_cao(conn, dong_ho.ngay_kd(conn)):
+        raise vi_pham("QT-NV-04", "Báo cáo của ngày kinh doanh này đã chốt, không thu chi thêm được")
+    return ca
+
+
+def _ma_giao_dich(pt: dict, ma: str | None) -> str | None:
+    """QT-HD-04: chuyển khoản, thẻ phải có mã giao dịch; chuỗi rỗng hay khoảng trắng coi như chưa nhập."""
+    ma = (ma or "").strip() or None
+    if pt["bat_buoc_ma_gd"] and not ma:
+        raise vi_pham("QT-HD-04", "Chuyển khoản, thẻ phải ghi mã giao dịch")
+    return ma
+
+
 def _hoa_don(conn, h_id: int) -> dict:
     h = mot(conn, "SELECT * FROM v_hoa_don WHERE id = ?", (h_id,))
     if h is None:
@@ -40,7 +63,9 @@ def ban_cho_thanh_toan(conn) -> list[dict]:
     kq = []
     for o in nhieu(conn, "SELECT o.*, b.ma AS ban, b.trang_thai AS tt_ban FROM don_goi_mon o JOIN ban b ON b.id = o.ban_id"
                          " WHERE o.trang_thai = 'Đang mở' AND b.trang_thai IN ('Chờ thanh toán', 'Đang phục vụ')"
-                         " ORDER BY b.trang_thai DESC, o.thoi_diem_mo"):
+                         " ORDER BY (b.trang_thai <> 'Chờ thanh toán'), (SELECT max(t.thoi_diem) FROM thong_bao t"
+                         " WHERE t.loai = 'Chờ thanh toán' AND t.bang_lien_quan = 'don_goi_mon' AND t.ban_ghi_lien_quan_id = o.id),"
+                         " o.thoi_diem_mo"):
         tam = nhieu(conn, "SELECT id, so_hoa_don FROM hoa_don WHERE don_goi_mon_id = ? AND trang_thai = 'Tạm'", (o["id"],))
         g = mot(conn, "SELECT * FROM de_nghi_giam_gia WHERE don_goi_mon_id = ? ORDER BY id DESC LIMIT 1", (o["id"],))
         kq.append({"orderId": o["id"], "soOrder": o["so_order"], "ban": o["ban"], "trangThaiBan": o["tt_ban"],
@@ -55,12 +80,29 @@ def ban_cho_thanh_toan(conn) -> list[dict]:
 
 
 def lap(conn, ng: NguoiGoi, order_id: int, tach: list[list[dict]] | None, ma_thanh_vien: str | None, sdt: str | None,
-        voucher_id: int | None) -> list[int]:
+        voucher_id: int | None, khach_cua: int | None = None) -> list[int]:
     with giao_dich(conn):
-        khach = tinh_tien.tim_khach(conn, ma_thanh_vien, sdt)
+        if khach_cua is not None:           # lập lại hóa đơn: giữ khách và cách gắn của hóa đơn cũ
+            cu = _hoa_don(conn, khach_cua)
+            if cu["don_goi_mon_id"] != order_id:
+                raise khong_hop_le("Hóa đơn không thuộc order này")
+            khach = (cu["tai_khoan_khach_id"], cu["cach_gan_tai_khoan"]) if cu["tai_khoan_khach_id"] else None
+        else:
+            khach = tinh_tien.tim_khach(conn, ma_thanh_vien, sdt)
         ids = tinh_tien.lap_hoa_don(conn, ng, order_id, tach, khach, voucher_id)
         nhat_ky.ghi(conn, ng, "don_goi_mon", order_id, "Lập hóa đơn tạm", moi={"hoaDon": ids, "voucherId": voucher_id})
     return ids
+
+
+def gan_khach(conn, ng: NguoiGoi, order_id: int, h_id: int, ma_thanh_vien: str | None, sdt: str | None) -> int:
+    if _hoa_don(conn, h_id)["don_goi_mon_id"] != order_id:
+        raise khong_hop_le("Hóa đơn không thuộc order này")
+    with giao_dich(conn):
+        khach = tinh_tien.tim_khach(conn, ma_thanh_vien, sdt)
+        tinh_tien.gan_khach(conn, h_id, khach)
+        nhat_ky.ghi(conn, ng, "hoa_don", h_id, "Gắn khách" if khach else "Bỏ gắn khách",
+                    moi={"taiKhoanKhachId": khach[0]} if khach else None)
+    return h_id
 
 
 def uu_dai(conn, h_id: int) -> dict:
@@ -72,7 +114,8 @@ def uu_dai(conn, h_id: int) -> dict:
     return {"chuongTrinh": [{"id": c["id"], "ma": c["ma"], "ten": c["ten"]}
                             for c in tinh_tien.chuong_trinh_hop_le(conn, bay_gio, tam_tinh_order)],
             "voucher": [{"id": v["id"], "ma": v["ma_voucher"], "loaiGiam": v["loai_giam"], "mucGiam": v["muc_giam"],
-                         "giamToiDa": v["giam_toi_da"], "hoaDonToiThieu": v["hoa_don_toi_thieu"], "phamVi": v["pham_vi"],
+                         "giamToiDa": v["giam_toi_da"], "hoaDonToiThieu": v["hoa_don_toi_thieu"],
+                         "phamVi": v["ten_nhom"] or v["pham_vi"],
                          "hanDung": v["han_dung"]}
                         for v in tinh_tien.voucher_dung_duoc(conn, h["tai_khoan_khach_id"], h["ngay_kd"])],
             "chiDungVoucherKhiQuetQr": h["cach_gan_tai_khoan"] != "QR"}
@@ -120,11 +163,18 @@ def thanh_toan(conn, ng: NguoiGoi, h_id: int, phien_ban: int, khoan: list[dict])
         raise vi_pham("QT-HD-04", f"Tổng các khoản {tong:,} khác tổng phải trả {h['tong_phai_tra']:,}".replace(",", "."))
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
-        ca = ca_thu_tien(conn, ng)
+        ca = _ca_con_mo(conn, ng)
+        canh_bao = []
         for k in khoan:
             pt = mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ? OR ma = ?", (k.get("phuong_thuc_tt_id"), k.get("ma")))
             if pt is None or not pt["dang_dung"]:
                 raise khong_hop_le("Phương thức thanh toán không có hoặc đã ngừng dùng")
+            k["ma_giao_dich"] = _ma_giao_dich(pt, k.get("ma_giao_dich"))
+            trung = k["ma_giao_dich"] and gia_tri(
+                conn, "SELECT group_concat(DISTINCT h.so_hoa_don) FROM khoan_thanh_toan x JOIN hoa_don h ON h.id = x.hoa_don_id"
+                      " WHERE x.ma_giao_dich = ? AND x.phuong_thuc_tt_id = ? AND x.hoa_don_id <> ?", (k["ma_giao_dich"], pt["id"], h_id))
+            if trung:
+                canh_bao.append(f"Mã giao dịch {k['ma_giao_dich']} đã ghi ở hóa đơn {trung}, kiểm tra lại sao kê")
             if pt["la_tien_mat"] and k.get("tien_khach_dua") is None:
                 k["tien_khach_dua"] = k["so_tien"]
             them(conn, "khoan_thanh_toan", {"hoa_don_id": h_id, "phuong_thuc_tt_id": pt["id"], "so_tien": k["so_tien"],
@@ -154,6 +204,7 @@ def thanh_toan(conn, ng: NguoiGoi, h_id: int, phien_ban: int, khoan: list[dict])
         nhat_ky.ghi(conn, ng, "hoa_don", h_id, "Thanh toán", moi={"khoan": khoan, "diemCong": diem})
     kq = tinh_tien.chi_tiet(conn, h_id)
     kq["orderDaDong"] = dong
+    kq["canhBao"] = canh_bao
     return kq
 
 
@@ -162,6 +213,8 @@ def de_nghi_giam_gia(conn, ng: NguoiGoi, order_id: int, d: dict) -> int:
     o = mot(conn, "SELECT * FROM don_goi_mon WHERE id = ?", (order_id,))
     if o is None or o["trang_thai"] != "Đang mở":
         raise xung_dot("Order không còn mở")
+    if "khach quen" in bo_dau(d["ly_do_chi_tiet"]):
+        raise vi_pham("QT-KQ-04", "Không nhận lý do khách quen: ưu đãi cho khách quen dùng voucher trong ví của khách")
     with giao_dich(conn):
         if gia_tri(conn, "SELECT 1 FROM de_nghi_giam_gia WHERE don_goi_mon_id = ? AND trang_thai IN ('Chờ duyệt', 'Đã duyệt')",
                    (order_id,)):
@@ -174,7 +227,8 @@ def de_nghi_giam_gia(conn, ng: NguoiGoi, order_id: int, d: dict) -> int:
         if so_tien <= 0 or so_tien > tam_tinh:
             raise khong_hop_le("Mức giảm không hợp lệ")
         ty_le = round(so_tien * 100 / tam_tinh, 2)
-        cap = "Chủ quán" if ty_le > tham_so(conn, "NGUONG_GIAM_GIA_QLC", 20) else "Quản lý ca"
+        # so cả tỷ lệ đã nhập: làm tròn tiền có thể kéo 20,01% về đúng 20%
+        cap = "Chủ quán" if max(ty_le, d["muc_giam"] if d["loai_giam"] == "%" else 0) > tham_so(conn, "NGUONG_GIAM_GIA_QLC", 20) else "Quản lý ca"
         id_ = them(conn, "de_nghi_giam_gia", {
             "don_goi_mon_id": order_id, "loai_giam": d["loai_giam"], "muc_giam": d["muc_giam"], "so_tien_giam": so_tien,
             "ty_le_tren_tam_tinh": ty_le, "nhom_ly_do": d["nhom_ly_do"], "ly_do_chi_tiet": d["ly_do_chi_tiet"],
@@ -223,23 +277,26 @@ def duyet_giam_gia(conn, ng: NguoiGoi, id_: int, duyet: bool, ly_do: str | None)
 
 # --------------------------------------------------------------------------- F1.5.5 tra cứu
 def tra_cuu(conn, so: str | None, ban: str | None, ngay_kd: str | None, phan_ca_id: int | None,
-            trang_thai: str | None) -> list[dict]:
+            trang_thai: str | None, ca: str | None = None) -> list[dict]:
     dk, ts = [], []
     if so:
-        dk.append("h.so_hoa_don LIKE ?"); ts.append(f"%{so.strip()}%")
+        dk.append("h.so_hoa_don LIKE ? ESCAPE '\\'"); ts.append(mau_like(so.strip()))
     if ban:
         dk.append("b.ma = ?"); ts.append(ban.upper())
     if ngay_kd:
         dk.append("h.ngay_kd = ?"); ts.append(ngay_kd)
-    if phan_ca_id:
-        dk.append("h.phan_ca_id = ?"); ts.append(phan_ca_id)
+    for cot, gt in (("phan_ca_id", phan_ca_id), ("ca", ca)):
+        if gt:      # hóa đơn tạm, hủy chưa gắn ca thu tiền: lấy ca của người lập lúc lập
+            dk.append(f"EXISTS (SELECT 1 FROM v_phan_ca_khung_gio k WHERE k.{cot} = ? AND (k.phan_ca_id = h.phan_ca_id OR"
+                      " (h.phan_ca_id IS NULL AND k.nhan_vien_id = h.nguoi_lap_id AND h.thoi_diem_lap >= k.bat_dau"
+                      " AND h.thoi_diem_lap < k.ket_thuc)))"); ts.append(gt)
     if trang_thai:
         dk.append("h.trang_thai = ?"); ts.append(trang_thai)
     return [{"id": r["id"], "soHoaDon": r["so_hoa_don"], "ban": r["ma"], "ngayKd": r["ngay_kd"], "trangThai": r["trang_thai"],
              "tongPhaiTra": r["tong_phai_tra"], "thoiDiemThanhToan": r["thoi_diem_thanh_toan"], "soLanIn": r["so_lan_in"],
              "phanCaId": r["phan_ca_id"], "coHoanTien": bool(r["hoan"])} for r in nhieu(
         conn, "SELECT h.*, b.ma, (SELECT count(*) FROM phieu_hoan_tien p WHERE p.hoa_don_id = h.id) AS hoan FROM v_hoa_don h"
-              " JOIN ban b ON b.id = h.ban_id" + (" WHERE " + " AND ".join(dk) if dk else "")
+              " JOIN ban b ON b.id = " + BAN_HOA_DON + (" WHERE " + " AND ".join(dk) if dk else "")
               + " ORDER BY h.thoi_diem_lap DESC, h.id DESC", ts)]
 
 
@@ -248,8 +305,14 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
     h = _hoa_don(conn, h_id)
     if h["trang_thai"] != "Đã thanh toán":
         raise vi_pham("QT-HD-05", "Chỉ hoàn tiền cho hóa đơn đã thanh toán")
+    pt = mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ?", (d["phuong_thuc_tt_id"],))
+    if pt is None:
+        raise khong_hop_le("Phương thức hoàn tiền không hợp lệ", [{"truong": "phuongThucTtId", "message": "Không có phương thức này"}])
+    ma_gd = (d.get("ma_giao_dich") or "").strip() or None
     with giao_dich(conn):
         dong, tong = [], 0
+        con = h["tong_cong"] - gia_tri(conn, "SELECT coalesce(sum(so_tien_hoan), 0) FROM phieu_hoan_tien WHERE hoa_don_id = ?"
+                                             " AND trang_thai <> 'Từ chối'", (h_id,))
         for i, x in enumerate(d["dong"]):
             dh = mot(conn, "SELECT dh.*, d.gia_luc_goi, d.trang_thai, d.thoi_diem_phuc_vu FROM dong_hoa_don dh"
                            " JOIN dong_order d ON d.id = dh.dong_order_id WHERE dh.id = ? AND dh.hoa_don_id = ?",
@@ -257,7 +320,9 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
             if dh is None:
                 raise khong_hop_le("Dòng không thuộc hóa đơn", [{"truong": f"dong[{i}]", "message": "Không thuộc hóa đơn"}])
             da_tra = dh["so_luong"] * dh["gia_luc_goi"] - dh["giam_gia_phan_bo"] + dh["phu_thu_phan_bo"]
-            so_tien = x.get("so_tien") or int(da_tra * x["so_luong"] // dh["so_luong"])
+            # QT-HD-04: tiền hoàn làm tròn như hóa đơn; làm tròn lên không được vượt phần còn lại của hóa đơn
+            phan = da_tra * x["so_luong"] / dh["so_luong"]
+            so_tien = x.get("so_tien") or min(tinh_tien.lam_tron(conn, phan) or int(phan), max(con - tong, 0))
             da_phuc_vu = x.get("da_phuc_vu")
             if da_phuc_vu is None:
                 da_phuc_vu = dh["trang_thai"] == "Đã phục vụ" or dh["thoi_diem_phuc_vu"] is not None
@@ -276,7 +341,8 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
         bay_gio = dong_ho.bay_gio(conn)
         id_ = them(conn, "phieu_hoan_tien", {
             "so_phieu": so_chung_tu.cap_so(conn, "HT", dong_ho.ngay_kd_cua(bay_gio), "phieu_hoan_tien"), "hoa_don_id": h_id,
-            "ngay_kd": dong_ho.ngay_kd_cua(bay_gio), "so_tien_hoan": tong, "phuong_thuc_tt_id": d["phuong_thuc_tt_id"],
+            "ngay_kd": dong_ho.ngay_kd_cua(bay_gio), "so_tien_hoan": tong, "phuong_thuc_tt_id": pt["id"],
+            "ma_giao_dich": ma_gd if pt["bat_buoc_ma_gd"] else None,
             "ly_do": d["ly_do"], "nguoi_de_nghi_id": ng.nhan_vien_id, "thoi_diem_lap": bay_gio, "cap_duyet": cap,
             "phan_ca_id": ca_thu_tien(conn, ng), "diem_tru": diem_tru})
         for x in dong:
@@ -289,7 +355,7 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
 
 
 def chi_tiet_hoan_tien(conn, id_: int) -> dict:
-    p = mot(conn, "SELECT p.*, h.so_hoa_don, t.ten AS ten_pt, nv.ho_ten FROM phieu_hoan_tien p JOIN hoa_don h ON h.id = p.hoa_don_id"
+    p = mot(conn, "SELECT p.*, h.so_hoa_don, t.ten AS ten_pt, t.bat_buoc_ma_gd, nv.ho_ten FROM phieu_hoan_tien p JOIN hoa_don h ON h.id = p.hoa_don_id"
                   " JOIN phuong_thuc_tt t ON t.id = p.phuong_thuc_tt_id JOIN nhan_vien nv ON nv.id = p.nguoi_de_nghi_id"
                   " WHERE p.id = ?", (id_,))
     if p is None:
@@ -298,6 +364,7 @@ def chi_tiet_hoan_tien(conn, id_: int) -> dict:
             "ngayKd": p["ngay_kd"], "soTienHoan": p["so_tien_hoan"], "phuongThuc": p["ten_pt"], "lyDo": p["ly_do"],
             "nguoiDeNghi": kieu_nguoi(p["nguoi_de_nghi_id"], p["ho_ten"]), "thoiDiemLap": p["thoi_diem_lap"],
             "capDuyet": p["cap_duyet"], "trangThai": p["trang_thai"], "diemTru": p["diem_tru"],
+            "maGiaoDich": p["ma_giao_dich"], "canMaGiaoDich": bool(p["bat_buoc_ma_gd"]), "lyDoTuChoi": p["ly_do_tu_choi"],
             "dong": [{"dongHoaDonId": r["dong_hoa_don_id"], "mon": r["ten"], "soLuong": r["so_luong"], "soTien": r["so_tien"],
                       "daPhucVu": bool(r["da_phuc_vu"]), "hoanNhapKho": bool(r["hoan_nhap_kho"])} for r in nhieu(
                 conn, "SELECT x.*, m.ten FROM dong_hoan x JOIN dong_hoa_don dh ON dh.id = x.dong_hoa_don_id JOIN dong_order d"
@@ -321,7 +388,7 @@ def _tieu_diem(conn, khach_id: int, so: int) -> None:
         so -= lay
 
 
-def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool) -> None:
+def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool, ly_do: str | None = None, ma_giao_dich: str | None = None) -> None:
     p = mot(conn, "SELECT * FROM phieu_hoan_tien WHERE id = ?", (id_,))
     if p is None:
         raise khong_tim_thay("phiếu hoàn tiền")
@@ -333,8 +400,13 @@ def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool) -> None:
         raise vi_pham("QT-HD-05", "Không tự duyệt phiếu của mình")
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
-        conn.execute("UPDATE phieu_hoan_tien SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
-                     ("Đã duyệt" if duyet else "Từ chối", ng.nhan_vien_id, bay_gio, id_))
+        ma = p["ma_giao_dich"]
+        if duyet:                          # hoàn qua chuyển khoản, thẻ phải đối chiếu được như lúc thu (QT-HD-04, 05)
+            ma = _ma_giao_dich(mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ?", (p["phuong_thuc_tt_id"],)), ma_giao_dich or ma)
+        conn.execute("UPDATE phieu_hoan_tien SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ?, ma_giao_dich = ?,"
+                     " ly_do_tu_choi = ? WHERE id = ?", ("Đã duyệt" if duyet else "Từ chối", ng.nhan_vien_id, bay_gio, ma,
+                                                         None if duyet else ly_do, id_))
+        goc = mot(conn, "SELECT so_hoa_don, ngay_kd FROM hoa_don WHERE id = ?", (p["hoa_don_id"],))
         if duyet:
             nl = set()
             for x in nhieu(conn, "SELECT * FROM dong_hoan WHERE phieu_hoan_tien_id = ? AND hoan_nhap_kho = 1", (id_,)):
@@ -361,16 +433,22 @@ def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool) -> None:
                                               "so_diem": -p["diem_tru"], "phieu_hoan_tien_id": id_})
                 _tieu_diem(conn, kh, p["diem_tru"])
         thong_bao.gui(conn, [p["nguoi_de_nghi_id"]], "Hoàn tiền", f"Phiếu {p['so_phieu']} " + ("đã duyệt, chi tiền cho khách"
-                                                                                              if duyet else "bị từ chối"),
+                                                                                              if duyet else "bị từ chối"
+                                                                                              + (f": {ly_do}" if ly_do else "")),
                       "phieu_hoan_tien", id_)
-        nhat_ky.ghi(conn, ng, "phieu_hoan_tien", id_, "Duyệt" if duyet else "Từ chối")
+        if duyet and goc["ngay_kd"] < p["ngay_kd"] and dong_ho.da_chot_bao_cao(conn, goc["ngay_kd"]):     # QT-BC-04
+            them(conn, "ghi_chu_bao_cao", {
+                "ngay_kd": goc["ngay_kd"], "ngay_kd_phat_sinh": p["ngay_kd"], "loai_chung_tu": "Phiếu hoàn tiền",
+                "so_chung_tu": p["so_phieu"], "thoi_diem": bay_gio, "nguoi_ghi_id": ng.nhan_vien_id,
+                "noi_dung": "Hoàn " + f"{p['so_tien_hoan']:,}đ".replace(",", ".") + f" của hóa đơn {goc['so_hoa_don']}: {p['ly_do']}"})
+        nhat_ky.ghi(conn, ng, "phieu_hoan_tien", id_, "Duyệt" if duyet else "Từ chối", ly_do=ly_do)
 
 
 # --------------------------------------------------------------------------- F1.5.7 thu cọc, F1.5.8 hoàn cọc (7.12)
 def coc_cho_thu(conn) -> list[dict]:
     from app.ban.dich_vu_dat_ban import yeu_cau_decor
     return [{**yeu_cau_decor(conn, r["id"]), "datBan": {"soPhieu": r["so_dat"], "tenKhach": r["ten_khach"],
-                                                        "sdtKhach": r["sdt_khach"], "gioHen": r["gio_hen"]}}
+                                                        "sdtKhach": che_sdt(r["sdt_khach"]), "gioHen": r["gio_hen"]}}
             for r in nhieu(conn, "SELECT y.id, d.so_phieu AS so_dat, d.ten_khach, d.sdt_khach, d.gio_hen FROM yeu_cau_decor y"
                                  " JOIN dat_ban d ON d.id = y.dat_ban_id WHERE y.trang_thai = 'Chờ cọc'"
                                  " AND d.trang_thai = 'Chờ đến' ORDER BY y.han_coc")]
@@ -384,26 +462,28 @@ def thu_coc(conn, ng: NguoiGoi, y_id: int, phuong_thuc_tt_id: int, ma_giao_dich:
         if y["trang_thai"] != "Chờ cọc":
             raise xung_dot(f"Yêu cầu decor đang {y['trang_thai']}", "QT-HD-09")
         bay_gio = dong_ho.bay_gio(conn)
-        if y["han_coc"] < bay_gio:
+        giu = gia_tri(conn, "SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc WHERE yeu_cau_decor_id = ?"
+                            " AND trang_thai = 'Đang giữ'", (y_id,))
+        thu = y["tien_coc"] - giu          # đổi gói sau khi cọc (QT-BG-11): chỉ thu phần còn thiếu, không xét hạn cọc lần đầu
+        if y["han_coc"] < bay_gio and not giu:
             raise vi_pham("QT-BG-11", "Đã quá hạn đặt cọc")
         if gia_tri(conn, "SELECT 1 FROM yc_decor_phu_kien WHERE yeu_cau_decor_id = ? AND trang_thai_duyet = 'Chờ duyệt'", (y_id,)):
             raise vi_pham("QT-BG-10", "Còn phụ kiện ngoài bảng giá chờ chủ quán duyệt giá")
         pt = mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ? AND dang_dung = 1", (phuong_thuc_tt_id,))
         if pt is None:
             raise khong_hop_le("Phương thức thanh toán không hợp lệ")
-        if pt["bat_buoc_ma_gd"] and not ma_giao_dich:
-            raise vi_pham("QT-HD-04", "Chuyển khoản, thẻ phải ghi mã giao dịch")
+        ma_giao_dich = _ma_giao_dich(pt, ma_giao_dich)
         id_ = them(conn, "phieu_thu_coc", {
             "so_phieu": so_chung_tu.cap_so(conn, "TC", dong_ho.ngay_kd_cua(bay_gio), "phieu_thu_coc"), "yeu_cau_decor_id": y_id,
-            "so_tien": y["tien_coc"], "phuong_thuc_tt_id": pt["id"], "ma_giao_dich": ma_giao_dich, "thoi_diem": bay_gio,
-            "ngay_kd": dong_ho.ngay_kd_cua(bay_gio), "thu_ngan_id": ng.nhan_vien_id, "phan_ca_id": ca_thu_tien(conn, ng)})
+            "so_tien": thu, "phuong_thuc_tt_id": pt["id"], "ma_giao_dich": ma_giao_dich, "thoi_diem": bay_gio,
+            "ngay_kd": dong_ho.ngay_kd_cua(bay_gio), "thu_ngan_id": ng.nhan_vien_id, "phan_ca_id": _ca_con_mo(conn, ng)})
         conn.execute("UPDATE yeu_cau_decor SET trang_thai = 'Đã xác nhận' WHERE id = ?", (y_id,))
         from app.ban.dich_vu_decor import tao_viec_decor
         tao_viec_decor(conn, y_id)
         thong_bao.gui(conn, [y["nguoi_tao_id"]] + quan_ly_ca_trong_ca(conn), "Đã thu cọc",
-                      f"{y['so_phieu']} đã thu cọc {y['tien_coc']:,}đ, yêu cầu decor đã xác nhận".replace(",", "."),
+                      f"{y['so_phieu']} đã thu cọc {thu:,}đ, yêu cầu decor đã xác nhận".replace(",", "."),
                       "yeu_cau_decor", y_id)
-        nhat_ky.ghi(conn, ng, "phieu_thu_coc", id_, "Thêm", moi={"yeuCauDecor": y["so_phieu"], "soTien": y["tien_coc"]})
+        nhat_ky.ghi(conn, ng, "phieu_thu_coc", id_, "Thêm", moi={"yeuCauDecor": y["so_phieu"], "soTien": thu})
     return id_
 
 
@@ -412,17 +492,34 @@ def lap_hoan_coc(conn, ng: NguoiGoi, t_id: int, phuong_thuc_tt_id: int, ma_giao_
                   " JOIN yeu_cau_decor y ON y.id = t.yeu_cau_decor_id JOIN dat_ban d ON d.id = y.dat_ban_id WHERE t.id = ?", (t_id,))
     if t is None:
         raise khong_tim_thay("phiếu thu cọc")
+    ly_do = {"Đã trừ vào hóa đơn": "Cọc đã trừ vào hóa đơn của tiệc, không hoàn",
+             "Đã hoàn": "Cọc của phiếu này đã hoàn cho khách rồi",
+             "Đã chuyển doanh thu": "Cọc đã chuyển doanh thu vì khách hủy muộn hoặc không đến"}.get(t["trang_thai"])
+    if ly_do:
+        raise vi_pham("QT-HD-11", ly_do)
     if t["tt_dat"] != "Đã hủy" or t["ben_huy"] == "Hệ thống":
         raise vi_pham("QT-BG-11", "Chỉ hoàn cọc khi khách hủy đặt phòng")
+    co = mot(conn, "SELECT id, so_phieu, trang_thai FROM phieu_hoan_coc WHERE phieu_thu_coc_id = ?", (t_id,))
+    if co and co["trang_thai"] != "Từ chối":
+        raise xung_dot(f"Đã có phiếu hoàn cọc {co['so_phieu']} ({co['trang_thai'].lower()})", "QT-HD-11")
+    if phuong_thuc_tt_id != t["phuong_thuc_tt_id"]:
+        raise vi_pham("QT-HD-11", "Hoàn bằng đúng phương thức khách đã cọc")
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
-        id_ = them(conn, "phieu_hoan_coc", {
-            "so_phieu": so_chung_tu.cap_so(conn, "HCO", dong_ho.ngay_kd_cua(bay_gio), "phieu_hoan_coc"), "phieu_thu_coc_id": t_id,
-            "thoi_diem_khach_huy": t["thoi_diem_huy"], "so_tien": t["so_tien"], "phuong_thuc_tt_id": phuong_thuc_tt_id,
-            "ma_giao_dich": ma_giao_dich, "han_hoan": dong_ho.cong_phut(bay_gio, 3 * 24 * 60)[:10], "nguoi_lap_id": ng.nhan_vien_id})
+        if co:                             # QT-HD-11: phiếu bị từ chối thì lập lại trên chính phiếu đó, gửi duyệt lần nữa
+            id_ = co["id"]
+            conn.execute("UPDATE phieu_hoan_coc SET trang_thai = 'Chờ duyệt', ma_giao_dich = ?, nguoi_lap_id = ?,"
+                         " nguoi_duyet_id = NULL, thoi_diem_duyet = NULL WHERE id = ?", (ma_giao_dich, ng.nhan_vien_id, id_))
+        else:
+            id_ = them(conn, "phieu_hoan_coc", {
+                "so_phieu": so_chung_tu.cap_so(conn, "HCO", dong_ho.ngay_kd_cua(bay_gio), "phieu_hoan_coc"), "phieu_thu_coc_id": t_id,
+                # cùng mốc theo phút với _xu_ly_coc_khi_huy; trigger so tới giây
+                "thoi_diem_khach_huy": t["thoi_diem_huy"][:16] + ":00", "so_tien": t["so_tien"], "phuong_thuc_tt_id": phuong_thuc_tt_id,
+                "ma_giao_dich": ma_giao_dich, "han_hoan": dong_ho.cong_phut(t["thoi_diem_huy"], 3 * 24 * 60)[:10],
+                "nguoi_lap_id": ng.nhan_vien_id})
         thong_bao.gui(conn, quan_ly_ca_trong_ca(conn), "Chờ duyệt", f"Phiếu hoàn cọc {t['so_tien']:,}đ chờ duyệt".replace(",", "."),
                       "phieu_hoan_coc", id_)
-        nhat_ky.ghi(conn, ng, "phieu_hoan_coc", id_, "Thêm", moi={"phieuThuCoc": t["so_phieu"]})
+        nhat_ky.ghi(conn, ng, "phieu_hoan_coc", id_, "Lập lại" if co else "Thêm", moi={"phieuThuCoc": t["so_phieu"]})
     return id_
 
 
@@ -435,23 +532,26 @@ def ds_hoan_coc(conn) -> dict:
     def thu(r) -> dict:
         return {"phieuThuCoc": {"id": r["thu_id"], "soPhieu": r["so_thu"], "soTien": r["tien_thu"], "thoiDiem": r["luc_thu"],
                                 "phuongThuc": {"id": r["pt_id"], "ten": r["pt_ten"]}, "trangThai": r["tt_thu"]},
-                "datBan": {"soPhieu": r["so_dat"], "tenKhach": r["ten_khach"], "sdtKhach": r["sdt_khach"], "gioHen": r["gio_hen"],
+                "datBan": {"soPhieu": r["so_dat"], "tenKhach": r["ten_khach"], "sdtKhach": che_sdt(r["sdt_khach"]), "gioHen": r["gio_hen"],
                            "ban": r["ban"], "thoiDiemHuy": r["thoi_diem_huy"], "lyDoHuy": r["ly_do_huy"]}}
 
     can = nhieu(conn, f"SELECT {cot}{ngu_canh} WHERE t.trang_thai = 'Đang giữ' AND d.trang_thai = 'Đã hủy' AND d.ben_huy <> 'Hệ thống'"
                       " AND NOT EXISTS (SELECT 1 FROM phieu_hoan_coc h WHERE h.phieu_thu_coc_id = t.id) ORDER BY d.thoi_diem_huy")
     phieu = nhieu(conn, f"SELECT h.id, h.so_phieu, h.so_tien, h.ma_giao_dich, h.han_hoan, h.trang_thai, h.thoi_diem_duyet, h.thoi_diem_chi,"
+                        " h.ly_do_tu_choi,"
                         f" l.ho_ten AS nguoi_lap, n.ho_ten AS nguoi_duyet, p2.ten AS pt_hoan, {cot}{ngu_canh}"
                         " JOIN phieu_hoan_coc h ON h.phieu_thu_coc_id = t.id JOIN phuong_thuc_tt p2 ON p2.id = h.phuong_thuc_tt_id"
                         " JOIN nhan_vien l ON l.id = h.nguoi_lap_id LEFT JOIN nhan_vien n ON n.id = h.nguoi_duyet_id ORDER BY h.id DESC")
     return {"canHoan": [thu(r) for r in can],
             "phieu": [{"id": r["id"], "soPhieu": r["so_phieu"], "soTien": r["so_tien"], "maGiaoDich": r["ma_giao_dich"],
-                       "hanHoan": r["han_hoan"], "trangThai": r["trang_thai"], "thoiDiemDuyet": r["thoi_diem_duyet"],
+                       "hanHoan": r["han_hoan"], "trangThai": r["trang_thai"], "lyDoTuChoi": r["ly_do_tu_choi"],
+                       "thoiDiemDuyet": r["thoi_diem_duyet"],
                        "thoiDiemChi": r["thoi_diem_chi"], "nguoiLap": r["nguoi_lap"], "nguoiDuyet": r["nguoi_duyet"],
                        "phuongThucHoan": r["pt_hoan"], **thu(r)} for r in phieu]}
 
 
-def xu_ly_hoan_coc(conn, ng: NguoiGoi, id_: int, hanh_dong: str) -> None:
+def xu_ly_hoan_coc(conn, ng: NguoiGoi, id_: int, hanh_dong: str, ma_giao_dich: str | None = None,
+                   ly_do: str | None = None) -> None:
     p = mot(conn, "SELECT * FROM phieu_hoan_coc WHERE id = ?", (id_,))
     if p is None:
         raise khong_tim_thay("phiếu hoàn cọc")
@@ -459,25 +559,29 @@ def xu_ly_hoan_coc(conn, ng: NguoiGoi, id_: int, hanh_dong: str) -> None:
         bay_gio = dong_ho.bay_gio(conn)
         if hanh_dong in ("duyet", "tu-choi"):
             if not co_mot_quyen(conn, ng, "QUAN_LY_CA", "CHU_QUAN"):
-                raise khong_du_quyen()
+                raise tu_choi_quyen(ng, "QUAN_LY_CA", "CHU_QUAN")
             if p["trang_thai"] != "Chờ duyệt":
                 raise xung_dot(f"Phiếu đang {p['trang_thai']}")
-            conn.execute("UPDATE phieu_hoan_coc SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
-                         ("Đã duyệt" if hanh_dong == "duyet" else "Từ chối", ng.nhan_vien_id, bay_gio, id_))
-            if hanh_dong == "tu-choi":
-                conn.execute("UPDATE phieu_thu_coc SET trang_thai = 'Đã chuyển doanh thu', ngay_kd_ghi_doanh_thu = ?"
-                             " WHERE id = ? AND trang_thai = 'Đang giữ'", (dong_ho.ngay_kd_cua(bay_gio), p["phieu_thu_coc_id"]))
+            # Từ chối chỉ trả phiếu về để lập lại: khách đã hủy đúng hạn nên cọc vẫn là tiền phải hoàn (QT-HD-11)
+            conn.execute("UPDATE phieu_hoan_coc SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ?, ly_do_tu_choi = ?"
+                         " WHERE id = ?", ("Đã duyệt" if hanh_dong == "duyet" else "Từ chối", ng.nhan_vien_id, bay_gio,
+                                           p["ly_do_tu_choi"] if hanh_dong == "duyet" else ly_do, id_))
             thong_bao.gui(conn, [p["nguoi_lap_id"]], "Hoàn cọc", f"Phiếu {p['so_phieu']} " +
-                          ("đã duyệt, chi tiền cho khách" if hanh_dong == "duyet" else "bị từ chối"), "phieu_hoan_coc", id_)
+                          ("đã duyệt, chi tiền cho khách" if hanh_dong == "duyet" else "bị từ chối" + (f": {ly_do}" if ly_do else "")
+                           + ". Sửa rồi gửi duyệt lại"),
+                          "phieu_hoan_coc", id_)
         else:
             if not co_mot_quyen(conn, ng, "THU_NGAN_TT"):
                 raise khong_du_quyen("Thu ngân thanh toán trong ca chi tiền hoàn cọc")
             if p["trang_thai"] != "Đã duyệt":
                 raise xung_dot(f"Phiếu đang {p['trang_thai']}", "QT-HD-11")
-            conn.execute("UPDATE phieu_hoan_coc SET trang_thai = 'Đã chi', thoi_diem_chi = ?, phan_ca_id = ? WHERE id = ?",
-                         (bay_gio, ca_thu_tien(conn, ng), id_))
+            ma = _ma_giao_dich(mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ?", (p["phuong_thuc_tt_id"],)),
+                               ma_giao_dich or p["ma_giao_dich"])
+            conn.execute("UPDATE phieu_hoan_coc SET trang_thai = 'Đã chi', thoi_diem_chi = ?, phan_ca_id = ?, ma_giao_dich = ?"
+                         " WHERE id = ?", (bay_gio, _ca_con_mo(conn, ng), ma, id_))
             conn.execute("UPDATE phieu_thu_coc SET trang_thai = 'Đã hoàn' WHERE id = ?", (p["phieu_thu_coc_id"],))
-        nhat_ky.ghi(conn, ng, "phieu_hoan_coc", id_, {"duyet": "Duyệt", "tu-choi": "Từ chối", "chi": "Chi tiền"}[hanh_dong])
+        nhat_ky.ghi(conn, ng, "phieu_hoan_coc", id_, {"duyet": "Duyệt", "tu-choi": "Từ chối", "chi": "Chi tiền"}[hanh_dong],
+                    ly_do=ly_do if hanh_dong == "tu-choi" else None)
 
 
 # --------------------------------------------------------------------------- F1.5.9 chốt ca thu ngân (7.14)
@@ -517,12 +621,19 @@ def xem_truoc_chot_ca(conn, ng: NguoiGoi, tien_dau_ca: int) -> dict:
             "daChot": gia_tri(conn, "SELECT so_phieu FROM phieu_chot_ca WHERE phan_ca_id = ?", (p["id"],))}
 
 
+def _kiem_so_thuc_te(conn, so_thuc_te: dict) -> None:
+    la = set(so_thuc_te) - {r["ma"] for r in nhieu(conn, "SELECT ma FROM phuong_thuc_tt")}
+    if la:
+        raise khong_hop_le("Phương thức thanh toán không có: " + ", ".join(sorted(la)))
+
+
 def _ghi_dong_chot(conn, phieu_id: int, phan_ca_id: int, tien_dau_ca: int, so_thuc_te: dict) -> int:
     chenh_tm = 0
     for d in tong_hop_ca(conn, phan_ca_id, tien_dau_ca):
-        thuc = so_thuc_te.get(d["ma"], d["soHeThong"] if not d["laTienMat"] else None)
+        thuc = so_thuc_te.get(d["ma"])
         if thuc is None:
-            raise khong_hop_le("Nhập số tiền mặt đếm được", [{"truong": "soThucTe.TM", "message": "Bắt buộc"}])
+            raise khong_hop_le("Nhập số tiền mặt đếm được" if d["laTienMat"] else f"Nhập số {d['ten'].lower()} đã đối chiếu",
+                               [{"truong": f"soThucTe.{d['ma']}", "message": "Bắt buộc"}])
         conn.execute("INSERT INTO dong_chot_ca (phieu_chot_ca_id, phuong_thuc_tt_id, thu_hoa_don, hoan_tien, thu_coc, hoan_coc,"
                      " so_thuc_te) VALUES (?, ?, ?, ?, ?, ?, ?)",
                      (phieu_id, d["phuongThucTtId"], d["thuHoaDon"], d["hoanTien"], d["thuCoc"], d["hoanCoc"], thuc))
@@ -533,12 +644,16 @@ def _ghi_dong_chot(conn, phieu_id: int, phan_ca_id: int, tien_dau_ca: int, so_th
 
 def chot_ca(conn, ng: NguoiGoi, tien_dau_ca: int, so_thuc_te: dict, ly_do: str | None) -> int:
     p = _ca_chot(conn, ng)
+    ly_do = (ly_do or "").strip() or None       # lý do trống coi như chưa ghi (trigger chặn khi có chênh lệch)
+    _kiem_so_thuc_te(conn, so_thuc_te)
     with giao_dich(conn):
         if gia_tri(conn, "SELECT 1 FROM phieu_chot_ca WHERE phan_ca_id = ?", (p["id"],)):
             raise xung_dot("Ca này đã có phiếu chốt ca")
-        if gia_tri(conn, "SELECT 1 FROM hoa_don WHERE phan_ca_id IS NULL AND trang_thai = 'Tạm' AND nguoi_lap_id = ?",
-                   (ng.nhan_vien_id,)):
-            raise vi_pham("QT-HD-07", "Còn hóa đơn tạm bạn lập chưa thanh toán")
+        tam = nhieu(conn, "SELECT h.so_hoa_don, b.ma FROM v_hoa_don h JOIN ban b ON b.id = h.ban_id WHERE h.phan_ca_id IS NULL"
+                          " AND h.trang_thai = 'Tạm' AND h.nguoi_lap_id = ? ORDER BY h.id", (ng.nhan_vien_id,))
+        if tam:
+            raise vi_pham("QT-HD-07", "Còn hóa đơn tạm bạn lập chưa thanh toán: "
+                          + ", ".join(f"{h['so_hoa_don']} ({h['ma']})" for h in tam))
         bay_gio = dong_ho.bay_gio(conn)
         id_ = them(conn, "phieu_chot_ca", {
             "so_phieu": so_chung_tu.cap_so(conn, "CC", p["ngay"], "phieu_chot_ca"), "phan_ca_id": p["id"], "ngay_kd": p["ngay"],
@@ -601,6 +716,8 @@ def xu_ly_chot_ca(conn, ng: NguoiGoi, id_: int, hanh_dong: str, ly_do: str | Non
                 raise xung_dot(f"Phiếu đang {c['trang_thai']}", "QT-HD-07")
             if c["nhan_vien_id"] != ng.nhan_vien_id:
                 raise khong_du_quyen("Chỉ thu ngân của ca gửi lại phiếu")
+            ly_do_chenh = (ly_do_chenh or "").strip() or None
+            _kiem_so_thuc_te(conn, so_thuc_te or {})
             # dòng chốt ca không xóa (NFR-03): sửa số thực tế; lý do giữ tạm lý do cũ để trigger kiểm từng dòng
             if ly_do_chenh:
                 conn.execute("UPDATE phieu_chot_ca SET ly_do_chenh_lech = ? WHERE id = ?", (ly_do_chenh, id_))

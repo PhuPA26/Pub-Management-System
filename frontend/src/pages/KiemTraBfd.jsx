@@ -41,7 +41,7 @@ export default function KiemTraBfd() {
       <header className="hero">
         <div className="wrap">
           <div className="cap" style={{ opacity: ".75", textTransform: "uppercase", letterSpacing: ".06em", fontWeight: "700" }}>
-            Tài liệu nội bộ của nhóm · không thuộc giao diện hệ thống
+            Tài liệu nội bộ của nhóm, không thuộc giao diện hệ thống
           </div>
           <h1>Bảng đối chiếu BFD với màn hình</h1>
           <p>

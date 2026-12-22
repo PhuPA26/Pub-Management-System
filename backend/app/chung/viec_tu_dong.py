@@ -10,7 +10,7 @@ from typing import Callable
 
 from . import cau_hinh, dong_ho
 from .ket_noi import giao_dich, gia_tri, mo_ket_noi, mot, nhieu
-from .loi import khong_tim_thay, xung_dot
+from .loi import khong_hop_le, khong_tim_thay, vi_pham, xung_dot
 
 log = logging.getLogger("backend.viec_tu_dong")
 
@@ -70,6 +70,21 @@ def ky_den_han(viec: Viec, bay_gio: str) -> str:
     return (hom_nay if da_qua_gio else hom_nay - timedelta(days=1)).isoformat()
 
 
+def _kiem_ky(viec: Viec, ky: str, bay_gio: str) -> str:
+    """Kỳ nhập tay phải đúng định dạng và không ở tương lai: chạy trước kỳ sẽ xử lý dữ liệu chưa đến hạn."""
+    thang = viec.ky == "thang"
+    try:
+        if len(ky) != (7 if thang else 10):
+            raise ValueError
+        date.fromisoformat(ky + "-01" if thang else ky)
+    except ValueError:
+        raise khong_hop_le("Kỳ phải có dạng " + ("YYYY-MM" if thang else "YYYY-MM-DD"),
+                           [{"truong": "ky", "message": "Sai định dạng"}]) from None
+    if ky > bay_gio[:len(ky)]:
+        raise vi_pham(None, f"Kỳ {ky} sau ngày hiện tại {bay_gio[:10]}, chưa chạy được")
+    return ky
+
+
 def _so_lan(conn, ma: str, ky: str, trang_thai: str) -> int:
     return gia_tri(conn, "SELECT count(*) FROM lan_chay_viec WHERE ma_viec = ? AND ky = ? AND trang_thai = ?",
                    (ma, ky, trang_thai))
@@ -81,7 +96,7 @@ def chay(conn, ma: str, kich_hoat: str = "Tự động", nguoi=None, ky: str | N
     viec = DANH_SACH.get(ma)
     if viec is None:
         raise khong_tim_thay(f"việc tự động {ma}")
-    ky = ky or ky_den_han(viec, dong_ho.bay_gio(conn))
+    ky = _kiem_ky(viec, ky, dong_ho.bay_gio(conn)) if ky else ky_den_han(viec, dong_ho.bay_gio(conn))
     if _so_lan(conn, ma, ky, "Xong") and not chay_lai:
         raise xung_dot("Việc đã chạy cho kỳ này")
     with giao_dich(conn):

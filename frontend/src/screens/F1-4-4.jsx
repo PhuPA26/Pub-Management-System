@@ -29,7 +29,7 @@ export default function ScreenF1_4_4() {
         return (
           <div className="stack-lg">
             <div className="split">
-              <DanhSach chon={id} onChon={setChon} trong={cho ? "Không có phiếu nào chờ nhận hàng." : "Chưa có phiếu nhập."} ds={d.ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.nhaCungCap.ten} · ${tien(p.tongTien)} · ${ngayGio(p.thoiDiem)}` }))} />
+              <DanhSach chon={id} onChon={setChon} trong={cho ? "Không có phiếu nào chờ nhận hàng." : "Chưa có phiếu nhập."} ds={d.ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.nhaCungCap.ten}, ${tien(p.tongTien)}, ${ngayGio(p.thoiDiem)}` }))} />
               {id === "moi" ? <Soan p={moi} d={d} lam={lam} busy={busy} onXong={setChon} /> : id ? <Phieu key={id} id={id} d={d} kho={kho} lam={lam} busy={busy} onXong={setChon} /> : <div className="card"><div className="card-b muted">Chọn một phiếu.</div></div>}
             </div>
           </div>
@@ -47,14 +47,15 @@ function Phieu({ id, d, kho, lam, busy, onXong }) {
     <Tai q={q}>{(p) => {
       if (p.trangThai === "Nháp" && kho) return <Soan key={p.dong.length + "-" + p.tongTien + "-" + p.kiemTra.length} p={p} d={d} lam={lam} busy={busy} onXong={onXong} />;
       return (
-        <The tieuDe={p.soPhieu} phu={`${p.nhaCungCap.ten} · ${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiem)}${p.phieuDeNghiNhap ? " · từ " + p.phieuDeNghiNhap.soPhieu : ""}`} tag={<Tag>{p.trangThai}</Tag>}>
+        <The tieuDe={p.soPhieu} phu={`${p.nhaCungCap.ten}, ${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiem)}${p.phieuDeNghiNhap ? ", từ " + p.phieuDeNghiNhap.soPhieu : ""}`} tag={<Tag>{p.trangThai}</Tag>}>
           <Bang ds={p.dong} cot={[
             { t: "Nguyên liệu", b: 1, r: (x) => <>{x.ten}{x.ghiChu && <span className="sub">{x.ghiChu}</span>}</> }, { t: "SL giao", num: 1, r: (x) => `${sl(x.soLuongGiao)} ${x.dvtNhap}` }, { t: "Trả lại", num: 1, r: (x) => sl(x.soLuongTraLai) }, { t: "Nhập kho", num: 1, b: 1, r: (x) => `${sl(x.soLuongKho)} ${x.dvtKho}` },
-            { t: "Lô · hạn", sm: 1, r: (x) => (x.maLo ? `${x.maLo} · ${ngay(x.hanSuDung)}` : "—") }, kho && { t: "Đơn giá", num: 1, r: (x) => so(x.donGia) }, kho && { t: "Thành tiền", num: 1, r: (x) => so(x.thanhTien) },
+            { t: "Lô, hạn", sm: 1, r: (x) => (x.maLo ? `${x.maLo}, ${ngay(x.hanSuDung)}` : "—") }, kho && { t: "Đơn giá", num: 1, r: (x) => so(x.donGia) }, kho && { t: "Thành tiền", num: 1, r: (x) => so(x.thanhTien) },
           ]} chan={kho ? <tr><td colSpan="6">Tổng giá trị nhập</td><td className="num">{so(p.tongTien)}</td></tr> : null} />
           {kho && p.giaVonSauNhap.length > 0 && <p className="sm mt-4"><b>Giá vốn bình quân sau nhập:</b> {p.giaVonSauNhap.map((g) => { const x = p.dong.find((y) => y.nguyenLieuId === g.nguyenLieuId); return `${x ? x.ten : ""} ${so(Math.round(g.giaVonSau))} đ/${g.dvtKho}`; }).join("; ")}.</p>}
+          {p.phieuDieuChinh.length > 0 && <p className="sm mt-4"><b>Phiếu điều chỉnh:</b> {p.phieuDieuChinh.map((x) => `${x.soPhieu} (${x.trangThai.toLowerCase()}): ${x.lyDo}`).join("; ")}</p>}
           <h4 className="mt-4">Bếp, bar nhận hàng <Tag>{p.nhanHang.trangThai}</Tag></h4>
-          {p.nhanHang.lan.map((l, i) => <p className="sm mt-2" key={i}>{l.nguoi.hoTen} · {ngayGio(l.thoiDiem)} · {l.ketQua}{l.ghiChu ? ": " + l.ghiChu : ""}</p>)}
+          {p.nhanHang.lan.map((l, i) => <p className="sm mt-2" key={i}>{l.nguoi.hoTen}, {ngayGio(l.thoiDiem)}, {l.ketQua}{l.ghiChu ? ": " + l.ghiChu : ""}</p>)}
           {p.thaoTacDuocPhep.includes("xacNhanNhan") && <div className="stack mt-3"><p className="sm">Kiểm số lượng tại trạm rồi xác nhận. Thiếu hoặc hỏng thì ghi rõ để thủ kho xử lý.</p><Dai gt={ghiChu} onDoi={setGhiChu} aria-label="Ghi chú nhận hàng" placeholder="Ví dụ: thiếu 2 lon Coca-Cola" /><div className="row"><Nut loai="danger-o" disabled={busy || !ghiChu.trim()} onClick={() => nhan("Thiếu hoặc hỏng")}>Báo thiếu hoặc hỏng</Nut><Nut loai="primary" icon="check" disabled={busy} onClick={() => nhan("Đủ")}>Đã nhận đủ</Nut></div></div>}
         </The>
       );

@@ -15,7 +15,7 @@ export default function ScreenF1_0_3() {
   const khu = q.data && (q.data.khu.find((k) => k.id === chon) || q.data.khu[0]);
   const banKhu = khu ? q.data.ban.filter((b) => b.khuVuc.id === khu.id) : [];
   return (
-    <Trang tieuDe="Khu vực và bàn" tb={tb} ctx={q.data && `${q.data.khu.length} khu vực · ${q.data.ban.filter((b) => b.dangDung).length} bàn · mỗi bàn có một mã QR cố định cho khách gọi món`}
+    <Trang tieuDe="Khu vực và bàn" tb={tb} ctx={q.data && `${q.data.khu.length} khu vực, ${q.data.ban.filter((b) => b.dangDung).length} bàn, mỗi bàn có một mã QR cố định cho khách gọi món`}
       acts={<>
         <Nut icon="printer" disabled={!banKhu.length} onClick={() => inQrBan(banKhu.filter((b) => b.dangDung))}>In mã QR khu đang chọn</Nut>
         <Nut icon="plus" onClick={() => setHop({ loai: "khu" })}>Thêm khu vực</Nut>
@@ -25,7 +25,7 @@ export default function ScreenF1_0_3() {
           <DanhSach tieuDe="Khu vực" chon={khu.id} onChon={setChon} ds={d.khu.map((k) => {
             const b = d.ban.filter((x) => x.khuVuc.id === k.id && x.dangDung);
             return { k: k.id, t1: k.ten, tag: k.dangDung ? <span className="muted sm">{k.soBan} {k.loaiXep === "VIP" ? "phòng" : "bàn"}</span> : <Tag>Ngừng dùng</Tag>,
-              t2: b.length ? `${b[0].ma}–${b[b.length - 1].ma} · ${Math.min(...b.map((x) => x.soCho))}–${Math.max(...b.map((x) => x.soCho))} chỗ` : "Chưa có bàn" };
+              t2: b.length ? `${b[0].ma}–${b[b.length - 1].ma}, ${Math.min(...b.map((x) => x.soCho))}–${Math.max(...b.map((x) => x.soCho))} chỗ` : "Chưa có bàn" };
           })} />
           <div className="stack-lg">
             <Khu key={khu.id} k={khu} lam={lam} busy={busy} />
@@ -84,14 +84,14 @@ function ThemKhu({ lam, busy, onDong, onXong }) {
 function SuaBan({ b, khu, ds, lam, busy, onDong }) {
   const [f, dat] = useForm({ soCho: b ? b.soCho : 4, ma: "", lienKe: b ? b.lienKe : [], dangDung: b ? b.dangDung : true });
   const luu = () => lam(async () => {
-    if (!b) return http.post("/quan-tri/ban", { khuVucId: khu.id, soCho: f.soCho, ma: f.ma.trim() || null });
+    if (!b) return http.post("/quan-tri/ban", { khuVucId: khu.id, soCho: f.soCho, ma: f.ma.trim() || null });      /* trả kèm canhBao */
     const d = {};
     if (f.soCho !== b.soCho) d.soCho = f.soCho;
     if (f.dangDung !== b.dangDung) d.dangDung = f.dangDung;
     if (Object.keys(d).length) await http.patch(`/quan-tri/ban/${b.id}`, d);
     if (f.lienKe.slice().sort().join() !== b.lienKe.join()) await http.put(`/quan-tri/ban/${b.id}/lien-ke`, { banIds: ds.filter((x) => f.lienKe.includes(x.ma)).map((x) => x.id) });
     return true;
-  }, b ? "Đã lưu bàn " + b.ma : "Đã thêm bàn");
+  }, b ? "Đã lưu bàn " + b.ma : (r) => ["Đã thêm bàn " + r.ma, ...(r.canhBao || [])].join(". "));
   return (
     <Hop tieuDe={b ? "Bàn " + b.ma : "Thêm bàn vào " + khu.ten} busy={busy} onDong={onDong} khoa={!(f.soCho > 0)} onOk={luu}>
       <div className="form-grid">

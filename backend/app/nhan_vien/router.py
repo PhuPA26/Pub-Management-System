@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from app.chung import dong_ho, xuat_excel
 from app.chung.ket_noi import gia_tri, ket_noi, nhieu
-from app.chung.kieu import MoHinh, danh_sach, khop
+from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, NgaySinh, Sdt, Thang, danh_sach, khop
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.nhan_vien import dich_vu_cham_cong as cc, dich_vu_ho_so as hs, dich_vu_lich_ca as lc
@@ -20,8 +20,11 @@ NHAN_VIEN = yeu_cau_quyen("NHAN_VIEN")
 CQ = yeu_cau_quyen("CHU_QUAN")
 QLC = yeu_cau_quyen("QUAN_LY_CA")
 QLC_CQ = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN")
-NGAY = r"^\d{4}-\d{2}-\d{2}$"
-GIO = r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"
+# Chấm bổ sung và xác nhận làm thêm diễn ra sau khi ca B kết thúc, trong quyền tạm đóng quán (QT-NV-03, QT-NV-04)
+_DONG_QUAN = "DONG_QUAN:Duyệt và chốt báo cáo"
+QLC_DQ = yeu_cau_quyen("QUAN_LY_CA", _DONG_QUAN)
+QLC_CQ_DQ = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN", _DONG_QUAN)
+SoCccd = Annotated[str, Field(pattern=r"^[0-9]{12}$")]
 
 
 # ============================================================ 10.1 danh mục chỉ đọc
@@ -45,26 +48,26 @@ def dinh_bien(conn=Depends(ket_noi), _=Depends(QLC_CQ)):
 
 # ============================================================ 10.2 hồ sơ
 class NhanVienMoi(MoHinh):
-    ma: str | None = None
+    ma: ChuoiCo | None = None
     ho_ten: str = Field(min_length=1)
-    ngay_sinh: str | None = Field(None, pattern=NGAY)
-    sdt: str | None = None
-    so_cccd: str | None = None
+    ngay_sinh: NgaySinh | None = None
+    sdt: Sdt | None = None
+    so_cccd: SoCccd | None = None
     dia_chi: str | None = None
     vi_tri_id: int
     hinh_thuc: Literal["Chính thức", "Bán thời gian"]
-    ngay_vao_lam: str = Field(pattern=NGAY)
+    ngay_vao_lam: Ngay
 
 
 class NhanVienSua(MoHinh):
-    ho_ten: str | None = None
-    ngay_sinh: str | None = Field(None, pattern=NGAY)
-    sdt: str | None = None
-    so_cccd: str | None = None
+    ho_ten: ChuoiCo | None = None
+    ngay_sinh: NgaySinh | None = None
+    sdt: Sdt | None = None
+    so_cccd: SoCccd | None = None
     dia_chi: str | None = None
     vi_tri_id: int | None = None
     hinh_thuc: Literal["Chính thức", "Bán thời gian"] | None = None
-    ngay_nghi_viec: str | None = Field(None, pattern=NGAY)
+    ngay_nghi_viec: Ngay | None = None
 
 
 def _nv(conn, nv_id: int) -> dict:
@@ -109,13 +112,13 @@ def sua_ho_so(nv_id: int, body: NhanVienSua, conn=Depends(ket_noi), nguoi: Nguoi
 
 # ============================================================ 10.3 lịch ca tuần
 class LapLich(MoHinh):
-    tuan_bat_dau: str = Field(pattern=NGAY)
-    chep_tu_tuan: str | None = Field(None, pattern=NGAY)
+    tuan_bat_dau: Ngay
+    chep_tu_tuan: Ngay | None = None
 
 
 class ThayDoiCa(MoHinh):
     nhan_vien_id: int
-    ngay: str = Field(pattern=NGAY)
+    ngay: Ngay
     ca_lam_viec_id: int | None
     vi_tri_id: int | None = None
     vai_thu_ngan: Literal["Phụ trách bàn", "Thanh toán", "Cả hai"] | None = None
@@ -138,7 +141,7 @@ def _lich_theo_id(conn, lich_id: int, nguoi: NguoiGoi) -> dict:
 
 
 @router.get("/nhan-vien/lich-ca")
-def xem_lich(tuan: str = Query(pattern=NGAY), vi_tri_id: int | None = Query(None, alias="viTriId"), conn=Depends(ket_noi),
+def xem_lich(tuan: Ngay, vi_tri_id: int | None = Query(None, alias="viTriId"), conn=Depends(ket_noi),
              nguoi: NguoiGoi = Depends(QLC_CQ)):
     return lc.lich_ca(conn, tuan, vi_tri_id, nguoi)
 
@@ -188,8 +191,8 @@ def ca_hien_tai(conn=Depends(ket_noi), _=Depends(QLC)):
 
 @router.post("/nhan-vien/dieu-chuyen")
 def dieu_chuyen(body: DieuChuyen, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC)):
-    lc.dieu_chuyen(conn, nguoi, body.model_dump())
-    return lc.ca_hien_tai(conn)
+    canh_bao = lc.dieu_chuyen(conn, nguoi, body.model_dump())
+    return {**lc.ca_hien_tai(conn), "canhBao": canh_bao}
 
 
 # ============================================================ 10.5 đóng quán
@@ -199,7 +202,7 @@ class DongDongQuan(MoHinh):
 
 
 class DongQuan(MoHinh):
-    ngay_kd: str = Field(pattern=NGAY)
+    ngay_kd: Ngay
     dong: list[DongDongQuan]
 
 
@@ -209,23 +212,23 @@ class XongViec(MoHinh):
 
 
 @router.get("/nhan-vien/dong-quan")
-def xem_dong_quan(ngay_kd: str | None = Query(None, alias="ngayKd"), conn=Depends(ket_noi),
+def xem_dong_quan(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), conn=Depends(ket_noi),
                   nguoi: NguoiGoi = Depends(DA_DANG_NHAP)):
     ngay = ngay_kd or dong_ho.ngay_kd(conn)
     kq = lc.danh_sach_dong_quan(conn, ngay)
     from app.chung.xac_thuc import co_mot_quyen
     if not co_mot_quyen(conn, nguoi, "QUAN_LY_CA", "CHU_QUAN") and \
             not any(d["nhanVien"]["id"] == nguoi.nhan_vien_id for d in kq["dong"]):
-        from app.chung.loi import khong_du_quyen
-        raise khong_du_quyen()
+        from app.chung.xac_thuc import tu_choi
+        raise tu_choi(nguoi, "QUAN_LY_CA", "CHU_QUAN")
     return kq
 
 
 @router.put("/nhan-vien/dong-quan")
 def luu_dong_quan(body: DongQuan, conn=Depends(ket_noi),
                   nguoi: NguoiGoi = Depends(yeu_cau_quyen("QUAN_LY_CA", "DONG_QUAN:Duyệt và chốt báo cáo"))):
-    lc.luu_dong_quan(conn, nguoi, body.ngay_kd, [d.model_dump() for d in body.dong])
-    return lc.danh_sach_dong_quan(conn, body.ngay_kd)
+    canh_bao = lc.luu_dong_quan(conn, nguoi, body.ngay_kd, [d.model_dump() for d in body.dong])
+    return {**lc.danh_sach_dong_quan(conn, body.ngay_kd), "canhBao": canh_bao}
 
 
 @router.post("/nhan-vien/dong-quan/{ds_id}/xong-viec")
@@ -298,8 +301,8 @@ class ChamCong(MoHinh):
 
 
 class BoSung(MoHinh):
-    gio_vao: str | None = Field(None, pattern=GIO)
-    gio_ra: str | None = Field(None, pattern=GIO)
+    gio_vao: NgayGio | None = None
+    gio_ra: NgayGio | None = None
     ly_do: str = Field(min_length=1)
 
 
@@ -320,22 +323,22 @@ def vua_cham(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen("MAY_CHAM_CONG"))):
 
 
 @router.get("/nhan-vien/cham-cong")
-def ds_cham_cong(ngay_kd: str | None = Query(None, alias="ngayKd"), ca_lam_viec_id: int | None = Query(None, alias="caLamViecId"),
-                 can_xu_ly: bool = Query(False, alias="canXuLy"), conn=Depends(ket_noi), _=Depends(QLC_CQ)):
+def ds_cham_cong(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), ca_lam_viec_id: int | None = Query(None, alias="caLamViecId"),
+                 can_xu_ly: bool = Query(False, alias="canXuLy"), conn=Depends(ket_noi), _=Depends(QLC_CQ_DQ)):
     ds = cc.dong_cham_cong(conn, ngay_kd or dong_ho.ngay_kd(conn), ca_lam_viec_id)
     dem = {"Cần xử lý": sum(1 for d in ds if d["canXuLy"]), "Tất cả": len(ds)}
     return danh_sach([d for d in ds if not can_xu_ly or d["canXuLy"]], 1, 200, demTheo=dem)
 
 
 @router.post("/nhan-vien/cham-cong/{phan_ca_id}/bo-sung")
-def bo_sung(phan_ca_id: int, body: BoSung, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC)):
+def bo_sung(phan_ca_id: int, body: BoSung, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC_DQ)):
     cc.bo_sung(conn, nguoi, phan_ca_id, body.gio_vao, body.gio_ra, body.ly_do)
     return next(d for d in cc.dong_cham_cong(conn, gia_tri(conn, "SELECT ngay FROM phan_ca WHERE id = ?", (phan_ca_id,)))
                 if d["phanCaId"] == phan_ca_id)
 
 
 @router.post("/nhan-vien/cham-cong/{phan_ca_id}/lam-them")
-def lam_them(phan_ca_id: int, body: LamThem, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC)):
+def lam_them(phan_ca_id: int, body: LamThem, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC_DQ)):
     cc.lam_them(conn, nguoi, phan_ca_id, body.xac_nhan, body.so_phut, body.ghi_chu)
     return next(d for d in cc.dong_cham_cong(conn, gia_tri(conn, "SELECT ngay FROM phan_ca WHERE id = ?", (phan_ca_id,)))
                 if d["phanCaId"] == phan_ca_id)
@@ -348,56 +351,67 @@ def cua_toi(conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
 
 
 @router.get("/nhan-vien/cua-toi/lich-ca")
-def lich_cua_toi(tuan: str | None = Query(None, pattern=NGAY), conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
-    return {"duLieu": cc.lich_cua_toi(conn, nguoi.nhan_vien_id, tuan or dong_ho.thu_hai(dong_ho.ngay_kd(conn)))}
+def lich_cua_toi(tuan: Ngay | None = None, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
+    tuan = tuan or dong_ho.thu_hai(dong_ho.ngay_kd(conn))
+    return {"duLieu": cc.lich_cua_toi(conn, nguoi.nhan_vien_id, tuan), "daCongBo": lc.da_cong_bo(conn, tuan)}
 
 
 @router.get("/nhan-vien/cua-toi/loi")
-def loi_cua_toi(thang: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"), conn=Depends(ket_noi),
+def loi_cua_toi(thang: Thang | None = None, conn=Depends(ket_noi),
                 nguoi: NguoiGoi = Depends(NHAN_VIEN)):
     return {"duLieu": cc.loi_cua_toi(conn, nguoi.nhan_vien_id, thang or dong_ho.ngay_kd(conn)[:7])}
 
 
 @router.get("/nhan-vien/cua-toi/cham-cong")
-def cham_cong_cua_toi(thang: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"), conn=Depends(ket_noi),
+def cham_cong_cua_toi(thang: Thang | None = None, conn=Depends(ket_noi),
                       nguoi: NguoiGoi = Depends(NHAN_VIEN)):
     return {"duLieu": cc.chi_tiet_cong(conn, nguoi.nhan_vien_id, thang or dong_ho.ngay_kd(conn)[:7])}
 
 
 # ============================================================ 10.10 bảng công
+def _dong_bang_cong(conn, d: dict, thang: str) -> list[dict]:
+    """Excel: một dòng tổng của nhân viên, sau đó mỗi ca một dòng có giờ vào, giờ ra (YC-NV, QT-NV-03)."""
+    ten = {"hoTen": d["nhanVien"]["hoTen"], "viTri": d["viTri"]}
+    return [{**d, **ten, "gio": round(d["tongGioCongPhut"] / 60, 2)}] + [
+        {**ten, "ngay": c["ngay"], "ca": c["ca"], "gioVao": c["gioVao"], "gioRa": c["gioRa"],
+         "gioCa": None if c["gioCongPhut"] is None else round(c["gioCongPhut"] / 60, 2)}
+        for c in reversed(cc.chi_tiet_cong(conn, d["nhanVien"]["id"], thang))]
+
+
 @router.get("/nhan-vien/bang-cong")
-def bang_cong(thang: str = Query(pattern=r"^\d{4}-\d{2}$"), vi_tri_id: int | None = Query(None, alias="viTriId"),
+def bang_cong(thang: Thang, vi_tri_id: int | None = Query(None, alias="viTriId"),
               dinh_dang: str | None = Query(None, alias="dinhDang"), conn=Depends(ket_noi), _=Depends(QLC_CQ)):
     ds = cc.bang_cong(conn, thang, vi_tri_id)
     if dinh_dang == "xlsx":
         return xuat_excel.tao(f"bang-cong_{thang}.xlsx", f"Bảng công tháng {thang}",
                               [("hoTen", "Nhân viên"), ("viTri", "Vị trí"), ("soCa", "Số ca"), ("gio", "Tổng giờ công"),
-                               ("diMuon", "Đi muộn"), ("veSom", "Về sớm"), ("boSung", "Bổ sung"), ("lamThemPhut", "Làm thêm (phút)")],
-                              [{**d, "hoTen": d["nhanVien"]["hoTen"], "gio": round(d["tongGioCongPhut"] / 60, 2)} for d in ds])
+                               ("diMuon", "Đi muộn"), ("veSom", "Về sớm"), ("boSung", "Bổ sung"), ("lamThemPhut", "Làm thêm (phút)"),
+                               ("ngay", "Ngày"), ("ca", "Ca"), ("gioVao", "Giờ vào"), ("gioRa", "Giờ ra"), ("gioCa", "Giờ công ca")],
+                              [x for d in ds for x in _dong_bang_cong(conn, d, thang)])
     ngay = dong_ho.ngay_kd(conn)
     return {"thang": thang, "tinhDen": ngay if ngay.startswith(thang) else None, "duLieu": ds}
 
 
 @router.get("/nhan-vien/bang-cong/{nv_id}")
-def chi_tiet_bang_cong(nv_id: int, thang: str = Query(pattern=r"^\d{4}-\d{2}$"), conn=Depends(ket_noi), _=Depends(QLC_CQ)):
+def chi_tiet_bang_cong(nv_id: int, thang: Thang, conn=Depends(ket_noi), _=Depends(QLC_CQ)):
     return {"thang": thang, "duLieu": cc.chi_tiet_cong(conn, nv_id, thang)}
 
 
 # ============================================================ 10.11 đăng ký ca
 class DongDangKy(MoHinh):
-    ngay: str = Field(pattern=NGAY)
+    ngay: Ngay
     ca_lam_viec_id: int
     ghi_chu: str | None = None
 
 
 class DangKy(MoHinh):
-    tuan_bat_dau: str = Field(pattern=NGAY)
+    tuan_bat_dau: Ngay
     ghi_chu: str | None = None
     dong: list[DongDangKy]
 
 
 class GuiDangKy(MoHinh):
-    tuan_bat_dau: str = Field(pattern=NGAY)
+    tuan_bat_dau: Ngay
 
 
 def _tuan_sau(conn) -> str:
@@ -405,7 +419,7 @@ def _tuan_sau(conn) -> str:
 
 
 @router.get("/nhan-vien/dang-ky-ca/cua-toi")
-def xem_dang_ky(tuan: str | None = Query(None, pattern=NGAY), conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
+def xem_dang_ky(tuan: Ngay | None = None, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(NHAN_VIEN)):
     return lc.phieu_dang_ky(conn, nguoi, tuan or _tuan_sau(conn))
 
 
@@ -422,7 +436,7 @@ def gui_dang_ky(body: GuiDangKy, conn=Depends(ket_noi), nguoi: NguoiGoi = Depend
 
 
 @router.get("/nhan-vien/dang-ky-ca")
-def ds_dang_ky(tuan: str = Query(pattern=NGAY), conn=Depends(ket_noi), _=Depends(QLC_CQ)):
+def ds_dang_ky(tuan: Ngay, conn=Depends(ket_noi), _=Depends(QLC_CQ)):
     return {"duLieu": [{"nhanVienId": r["nhan_vien_id"], "hoTen": r["ho_ten"], "ngay": r["ngay"], "ca": r["ca"],
                         "ghiChu": r["ghi_chu"], "dungHan": bool(r["dung_han"]), "daXep": bool(r["da_xep"])}
                        for r in nhieu(conn, "SELECT * FROM v_dang_ky_ca WHERE tuan_bat_dau = ? ORDER BY ho_ten, ngay", (tuan,))]}

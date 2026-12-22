@@ -18,7 +18,10 @@ def test_ho_so(may):
     assert r.status_code == 201 and r.json()["ma"] == "NV014" and r.json()["taiKhoan"] is None
     # còn ca sau ngày nghỉ việc
     assert may.patch(CHU_QUAN, "/nhan-vien/ho-so/8", {"ngayNghiViec": "2026-11-14"}).status_code == 409
-    r = may.patch(CHU_QUAN, "/nhan-vien/ho-so/12", {"ngayNghiViec": "2026-11-14"})      # Lan không còn ca sau 14/11
+    # tài khoản khóa từ ngày nghỉ việc nên còn ca đúng ngày đó cũng chặn; Lan không có ca từ 15/11
+    assert may.patch(CHU_QUAN, "/nhan-vien/ho-so/12", {"ngayNghiViec": "2026-11-14"}).status_code == 409
+    may.dat_gio("2026-11-15 08:00:00")
+    r = may.patch(CHU_QUAN, "/nhan-vien/ho-so/12", {"ngayNghiViec": "2026-11-15"})
     assert r.json()["trangThai"] == "Đã nghỉ" and r.json()["taiKhoan"]["trangThai"] == "Đã khóa"
 
 
@@ -78,6 +81,7 @@ def test_dong_quan(may):
     assert r.status_code == 409
     # danh sách ngày 15/11 do quản lý ca B lập, 02:00 hôm sau tự khóa
     may.dat_gio("2026-11-15 23:00:00")
+    may.vao_ca("2026-11-15")
     r = may.put(QLC_B, "/nhan-vien/dong-quan", {"ngayKd": "2026-11-15", "dong": [
         {"nhanVienId": 6, "viec": ["Thanh toán bàn cuối", "Chốt ca"]}, {"nhanVienId": 2, "viec": ["Duyệt và chốt báo cáo"]}]})
     assert r.status_code == 200, r.text
@@ -98,7 +102,7 @@ def test_doi_ca(may):
     r = may.post(NAM, "/nhan-vien/doi-ca", {"phanCaXinId": 22, "nguoiNhanId": 9, "lyDo": "Có việc gia đình buổi tối"})
     assert r.status_code == 201, r.text
     p = r.json()
-    assert p["soPhieu"] == "DOICA-20261114-02" and p["trangThai"] == "Chờ người nhận" and p["kiemTra"]["cungViTri"]
+    assert p["soPhieu"] == "DOICA-20261115-01" and p["trangThai"] == "Chờ người nhận" and p["kiemTra"]["cungViTri"]
     assert may.post(MAI, f"/nhan-vien/doi-ca/{p['id']}/dong-y").status_code == 403
     assert may.post(LONG, f"/nhan-vien/doi-ca/{p['id']}/dong-y").json()["trangThai"] == "Chờ duyệt"
     r = may.post(QLC_B, f"/nhan-vien/doi-ca/{p['id']}/duyet")
@@ -137,6 +141,8 @@ def test_bo_sung_va_lam_them(may):
     assert nam["canXuLy"] == ["Làm thêm chờ xác nhận"]
     r = may.post(QLC_B, "/nhan-vien/cham-cong/8/lam-them", {"xacNhan": True, "ghiChu": "Ở lại dọn bàn"}).json()
     assert r["gioCongPhut"] == 482 and r["canXuLy"] == []
+    assert may.post(QLC_B, "/nhan-vien/cham-cong/7/bo-sung", {"gioRa": "2026-11-14 23:58:00", "lyDo": "x"}).status_code == 422
+    may.dat_gio("2026-11-14 23:59:00")                   # giờ bổ sung không được ở tương lai
     r = may.post(QLC_B, "/nhan-vien/cham-cong/7/bo-sung", {"gioRa": "2026-11-14 23:58:00", "lyDo": "Máy treo"})
     assert r.status_code == 200 and r.json()["veSomPhut"] == 2 and r.json()["laBoSung"]
 

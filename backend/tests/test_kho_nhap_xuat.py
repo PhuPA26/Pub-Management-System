@@ -152,6 +152,7 @@ def test_huy_hang_tuoi_cuoi_ngay(may):
     may.sql("INSERT INTO phan_ca (nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id) VALUES (11, '2026-11-15', 4, 5)")
     # 15/11 dữ liệu mẫu chưa nhập hàng tươi: nhập 4,6 kg ba chỉ lúc 14:00 (thủ kho trong ca kho)
     may.dat_gio("2026-11-15 14:00:00")
+    may.vao_ca("2026-11-15")
     pn = may.post(MAY_KHO, "/kho/phieu-nhap", {"nhaCungCapId": 1, "dong": [
         {"nguyenLieuId": 8, "dvtNhap": "kg", "soLuongGiao": 4.6, "donGia": 140000}]}).json()
     assert may.post(MAY_KHO, f"/kho/phieu-nhap/{pn['id']}/nhap-kho").status_code == 200
@@ -167,6 +168,10 @@ def test_huy_hang_tuoi_cuoi_ngay(may):
     assert r.status_code == 200, r.text
     assert [m["ten"] for m in r.json()["monTamNgung"]] == ["Ba chỉ nướng"]
     assert may.sql("SELECT ton_so_sach FROM nguyen_lieu WHERE id = 8")[0]["ton_so_sach"] == 0
+    # DEF-094: cân lệch 0,1 kg ghi thành chênh lệch kiểm kê đã duyệt, giá trị 0 vì phiếu hủy đã tính
+    kk = may.sql("SELECT chenh_lech, gia_tri_chenh_lech, trang_thai, nguoi_dem_id, nguoi_duyet_id FROM v_dong_kiem_ke"
+                 " WHERE nguyen_lieu_id = 8 ORDER BY id DESC LIMIT 1")[0]
+    assert kk == {"chenh_lech": -0.1, "gia_tri_chenh_lech": 0, "trang_thai": "Đã duyệt", "nguoi_dem_id": 11, "nguoi_duyet_id": 2}
 
 
 def test_phieu_xuat_decor_da_co(may):

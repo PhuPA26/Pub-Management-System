@@ -8,7 +8,7 @@ from pydantic import Field
 
 from app.chung import dong_ho
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import MoHinh, danh_sach, dem_theo
+from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, danh_sach, dem_theo
 from app.chung.loi import khong_hop_le
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.hoa_don import danh_muc as dm, dich_vu as dv, tinh_tien
@@ -17,11 +17,12 @@ router = APIRouter(tags=["F1.5 Hóa đơn và thanh toán"])
 THU_NGAN_TT = yeu_cau_quyen("THU_NGAN_TT", "DONG_QUAN:Thanh toán bàn cuối")
 THU_NGAN = yeu_cau_quyen("THU_NGAN", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Thanh toán bàn cuối")
 DUYET = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN")
+# Sau nửa đêm quản lý ca hết ca nhưng có tên trong danh sách đóng quán vẫn nhận chốt ca để chốt báo cáo (QT-NV-04)
+XEM_CHOT_CA = yeu_cau_quyen("THU_NGAN", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Chốt ca", "DONG_QUAN:Duyệt và chốt báo cáo")
+NHAN_CHOT_CA = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Duyệt và chốt báo cáo")
 CHOT_CA = yeu_cau_quyen("THU_NGAN", "DONG_QUAN:Chốt ca")
 CHU_QUAN = yeu_cau_quyen("CHU_QUAN")
 DA_DANG_NHAP = yeu_cau_quyen("DA_DANG_NHAP")
-NGAY = r"^\d{4}-\d{2}-\d{2}$"
-THOI_DIEM = r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"
 
 
 class DongTach(MoHinh):
@@ -33,7 +34,9 @@ class LapHoaDon(MoHinh):
     ma_thanh_vien: str | None = Field(None, description="Quét QR thành viên (dùng được voucher)")
     sdt: str | None = Field(None, description="Gắn bằng số điện thoại (chỉ tích điểm)")
     voucher_id: int | None = None
-    tach: list[list[DongTach]] | None = Field(None, description="F1.5.2: mỗi phần tử là một hóa đơn tách")
+    tach: list[list[DongTach]] | None = Field(None, min_length=1, description="F1.5.2: mỗi phần tử là một hóa đơn tách")
+    hoa_don_id: int | None = Field(None, description="Chỉ gắn khách vào hóa đơn tạm này (hóa đơn tách), không lập lại")
+    khach_cua_hoa_don_id: int | None = Field(None, description="Lập lại và giữ khách đã gắn ở hóa đơn này")
 
 
 class LyDo(MoHinh):
@@ -50,7 +53,7 @@ class Khoan(MoHinh):
 
 class ThanhToan(MoHinh):
     phien_ban: int
-    khoan: list[Khoan] = Field(min_length=1)
+    khoan: list[Khoan] = Field(description="Rỗng khi tổng phải trả bằng 0")
 
 
 class DeNghiGiam(MoHinh):
@@ -69,16 +72,21 @@ def ban_cho_thanh_toan(conn=Depends(ket_noi), _=Depends(THU_NGAN)):
 @router.post("/order/{order_id}/hoa-don", status_code=201)
 def lap_hoa_don(order_id: int, body: LapHoaDon | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(THU_NGAN_TT)):
     body = body or LapHoaDon()
+    if body.hoa_don_id is not None:
+        return [tinh_tien.chi_tiet(conn, dv.gan_khach(conn, ng, order_id, body.hoa_don_id, body.ma_thanh_vien, body.sdt))]
     tach = [[x.model_dump() for x in hd] for hd in body.tach] if body.tach else None
-    ids = dv.lap(conn, ng, order_id, tach, body.ma_thanh_vien, body.sdt, body.voucher_id)
-    return [tinh_tien.chi_tiet(conn, i) for i in ids]
+    ids = dv.lap(conn, ng, order_id, tach, body.ma_thanh_vien, body.sdt, body.voucher_id, body.khach_cua_hoa_don_id)
+    kq = [tinh_tien.chi_tiet(conn, i) for i in ids]
+    if body.voucher_id:
+        kq[0]["lyDoKhongApVoucher"] = tinh_tien.ly_do_khong_ap_voucher(conn, ids[0], body.voucher_id)
+    return kq
 
 
 @router.get("/hoa-don")
-def tra_cuu(so: str | None = None, ban: str | None = None, ngay_kd: str | None = Query(None, alias="ngayKd"),
-            phan_ca_id: int | None = Query(None, alias="phanCaId"), trang_thai: str | None = Query(None, alias="trangThai"),
+def tra_cuu(so: str | None = None, ban: str | None = None, ngay_kd: Ngay | None = Query(None, alias="ngayKd"),
+            phan_ca_id: int | None = Query(None, alias="phanCaId"), ca: str | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
             trang: int = 1, so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), _=Depends(THU_NGAN)):
-    ds = dv.tra_cuu(conn, so, ban, ngay_kd, phan_ca_id, trang_thai)
+    ds = dv.tra_cuu(conn, so, ban, ngay_kd, phan_ca_id, trang_thai, ca)
     return danh_sach(ds, trang, so_dong, demTheo=dem_theo(ds, "trangThai"))
 
 
@@ -109,7 +117,8 @@ def thanh_toan(h_id: int, body: ThanhToan, conn=Depends(ket_noi), ng: NguoiGoi =
 
 
 @router.get("/phuong-thuc-tt")
-def phuong_thuc(conn=Depends(ket_noi), _=Depends(DA_DANG_NHAP)):
+def phuong_thuc(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen(
+        "NHAN_VIEN", "THU_NGAN", "DONG_QUAN:Thanh toán bàn cuối", "DONG_QUAN:Chốt ca"))):
     from app.quan_tri.dich_vu_danh_muc import phuong_thuc as ds
     return [p for p in ds(conn, chi_dang_dung=True) if p["hienTrenManTt"]]
 
@@ -149,6 +158,7 @@ class DongHoan(MoHinh):
 class HoanTien(MoHinh):
     phuong_thuc_tt_id: int
     ly_do: str = Field(min_length=1)
+    ma_giao_dich: str | None = Field(None, description="Bắt buộc trước khi duyệt nếu hoàn bằng chuyển khoản, thẻ")
     dong: list[DongHoan] = Field(min_length=1)
 
 
@@ -163,15 +173,19 @@ def ds_hoan_tien(trang_thai: str | None = Query(None, alias="trangThai"), conn=D
     return dv.hoan_tien(conn, trang_thai)
 
 
+class DuyetHoan(MoHinh):
+    ma_giao_dich: str | None = None
+
+
 @router.post("/hoan-tien/{id_}/duyet")
-def duyet_hoan(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
-    dv.duyet_hoan_tien(conn, ng, id_, True)
+def duyet_hoan(id_: int, body: DuyetHoan | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
+    dv.duyet_hoan_tien(conn, ng, id_, True, ma_giao_dich=body.ma_giao_dich if body else None)
     return dv.chi_tiet_hoan_tien(conn, id_)
 
 
 @router.post("/hoan-tien/{id_}/tu-choi")
-def tu_choi_hoan(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
-    dv.duyet_hoan_tien(conn, ng, id_, False)
+def tu_choi_hoan(id_: int, body: LyDo | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
+    dv.duyet_hoan_tien(conn, ng, id_, False, body.ly_do if body else None)
     return dv.chi_tiet_hoan_tien(conn, id_)
 
 
@@ -204,10 +218,15 @@ def ds_hoan_coc(conn=Depends(ket_noi), _=Depends(THU_NGAN)):
     return dv.ds_hoan_coc(conn)
 
 
+class XuLyHoanCoc(MoHinh):
+    ma_giao_dich: str | None = None          # khi chi tiền
+    ly_do: str | None = Field(None, max_length=200)      # khi từ chối
+
+
 @router.post("/hoan-coc/{id_}/{hanh_dong}")
-def xu_ly_hoan_coc(id_: int, hanh_dong: Literal["duyet", "tu-choi", "chi"], conn=Depends(ket_noi),
+def xu_ly_hoan_coc(id_: int, hanh_dong: Literal["duyet", "tu-choi", "chi"], body: XuLyHoanCoc | None = None, conn=Depends(ket_noi),
                    ng: NguoiGoi = Depends(yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN", "THU_NGAN_TT"))):
-    dv.xu_ly_hoan_coc(conn, ng, id_, hanh_dong)
+    dv.xu_ly_hoan_coc(conn, ng, id_, hanh_dong, body.ma_giao_dich if body else None, body.ly_do if body else None)
     from app.chung.ket_noi import mot
     r = mot(conn, "SELECT id, so_phieu, trang_thai FROM phieu_hoan_coc WHERE id = ?", (id_,))
     return {"id": r["id"], "soPhieu": r["so_phieu"], "trangThai": r["trang_thai"]}
@@ -236,25 +255,25 @@ def chot_ca(body: ChotCa, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHOT_CA)
 
 
 @router.get("/chot-ca")
-def ds_chot_ca(ngay_kd: str | None = Query(None, alias="ngayKd"), conn=Depends(ket_noi), _=Depends(THU_NGAN)):
+def ds_chot_ca(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), conn=Depends(ket_noi), _=Depends(XEM_CHOT_CA)):
     from app.chung.ket_noi import nhieu
     return [dv.chi_tiet_chot_ca(conn, r["id"]) for r in nhieu(conn, "SELECT id FROM phieu_chot_ca WHERE ngay_kd = ? ORDER BY id",
                                                              (ngay_kd or dong_ho.ngay_kd(conn),))]
 
 
 @router.get("/chot-ca/{id_}")
-def xem_chot_ca(id_: int, conn=Depends(ket_noi), _=Depends(THU_NGAN)):
+def xem_chot_ca(id_: int, conn=Depends(ket_noi), _=Depends(XEM_CHOT_CA)):
     return dv.chi_tiet_chot_ca(conn, id_)
 
 
 @router.post("/chot-ca/{id_}/nhan")
-def nhan_chot_ca(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
+def nhan_chot_ca(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(NHAN_CHOT_CA)):
     dv.xu_ly_chot_ca(conn, ng, id_, "nhan")
     return dv.chi_tiet_chot_ca(conn, id_)
 
 
 @router.post("/chot-ca/{id_}/tra-lai")
-def tra_lai_chot_ca(id_: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
+def tra_lai_chot_ca(id_: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = Depends(NHAN_CHOT_CA)):
     dv.xu_ly_chot_ca(conn, ng, id_, "tra-lai", body.ly_do)
     return dv.chi_tiet_chot_ca(conn, id_)
 
@@ -268,7 +287,7 @@ def gui_lai_chot_ca(id_: int, body: GuiLaiChotCa, conn=Depends(ket_noi), ng: Ngu
 # --------------------------------------------------------------------------- F1.5.10, F1.5.11 danh mục
 class ChuongTrinh(MoHinh):
     ma: str | None = None
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     loai_giam: Literal["%", "Số tiền"] | None = None
     muc_giam: float | None = Field(None, gt=0)
     giam_toi_da: int | None = Field(None, gt=0)
@@ -277,8 +296,8 @@ class ChuongTrinh(MoHinh):
     gio_tu: str | None = Field(None, pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
     gio_den: str | None = Field(None, pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
     thu_ap_dung: str | None = Field(None, pattern=r"^[2-8]{1,7}$")
-    hieu_luc_tu: str | None = Field(None, pattern=THOI_DIEM)
-    hieu_luc_den: str | None = Field(None, pattern=THOI_DIEM)
+    hieu_luc_tu: NgayGio | None = None
+    hieu_luc_den: NgayGio | None = None
     dang_dung: bool | None = None
     nhom_mon_ids: list[int] | None = None
     mon_ids: list[int] | None = None
@@ -286,24 +305,24 @@ class ChuongTrinh(MoHinh):
 
 class PhuThu(MoHinh):
     ma: str | None = None
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     loai: Literal["Phòng riêng", "Ngày lễ"] | None = None
     cach_tinh: Literal["%", "Số tiền"] | None = None
-    gia_tri: float | None = Field(None, gt=0)
-    hieu_luc_tu: str | None = Field(None, pattern=NGAY)
-    hieu_luc_den: str | None = Field(None, pattern=NGAY)
+    gia_tri: float | None = Field(None, ge=0, description="0: ngày lễ, phòng riêng có khai nhưng không thu thêm")
+    hieu_luc_tu: Ngay | None = None
+    hieu_luc_den: Ngay | None = None
     dang_dung: bool | None = None
     khu_vuc_ids: list[int] | None = None
 
 
 class NgayLe(MoHinh):
-    ngay: str = Field(pattern=NGAY)
+    ngay: Ngay
     ten: str = Field(min_length=1)
     phu_thu_id: int
-
+    ghi_de: bool = Field(False, description="Sửa ngày lễ đã có; không đặt mà trùng ngày thì báo lỗi")
 
 @router.get("/chuong-trinh-giam-gia")
-def ds_chuong_trinh(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen("CHU_QUAN", "QUAN_LY_CA", "THU_NGAN"))):
+def ds_chuong_trinh(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen("CHU_QUAN", "QUAN_LY_CA"))):
     return dm.chuong_trinh(conn)
 
 
@@ -322,7 +341,7 @@ def sua_chuong_trinh(id_: int, body: ChuongTrinh, conn=Depends(ket_noi), ng: Ngu
 
 
 @router.get("/phu-thu")
-def ds_phu_thu(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen("CHU_QUAN", "QUAN_LY_CA", "THU_NGAN"))):
+def ds_phu_thu(conn=Depends(ket_noi), _=Depends(yeu_cau_quyen("CHU_QUAN", "QUAN_LY_CA"))):
     return dm.phu_thu(conn)
 
 
@@ -344,11 +363,11 @@ def sua_phu_thu(id_: int, body: PhuThu, conn=Depends(ket_noi), ng: NguoiGoi = De
 
 @router.put("/ngay-le")
 def ghi_ngay_le(body: NgayLe, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
-    dm.ghi_ngay_le(conn, ng, body.ngay, body.ten, body.phu_thu_id)
+    dm.ghi_ngay_le(conn, ng, body.ngay, body.ten, body.phu_thu_id, ghi_de=body.ghi_de)
     return dm.phu_thu(conn)
 
 
 @router.delete("/ngay-le/{ngay}")
-def xoa_ngay_le(ngay: str, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
+def xoa_ngay_le(ngay: Ngay, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
     dm.ghi_ngay_le(conn, ng, ngay, None, None, xoa=True)
     return dm.phu_thu(conn)

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
-import { Bang, Chips, Chon, Dai, DanhSach, Kv, Nhac, Nut, Tag, Tai, The, Tich, Tien, Trang, Truong, XacNhan, useForm, useLam, useScreen } from "../shell";
+import { Bang, Chips, Chon, Chu, Dai, Hop, DanhSach, Kv, Nhac, Nut, Tag, Tai, The, Tich, Tien, Trang, Truong, XacNhan, useForm, useLam, useScreen } from "../shell";
 import { ngay, ngayGio, so, tien } from "../shell/tien";
 
 /* ?hoaDon=<id>: lập phiếu cho hóa đơn; ?id=<phiếu>: xem phiếu */
@@ -26,7 +26,7 @@ export default function ScreenF1_5_6() {
           const x = ds.find((p) => p.id === Number(qs.get("id"))) || ds[0];
           return (
             <div className="split">
-              <DanhSach chon={x && x.id} onChon={(id) => setQs({ id }, { replace: true })} trong="Chưa có phiếu hoàn tiền." ds={ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.hoaDon.soHoaDon} · ${tien(p.soTienHoan)} · ${ngay(p.ngayKd)}` }))} />
+              <DanhSach chon={x && x.id} onChon={(id) => setQs({ id }, { replace: true })} trong="Chưa có phiếu hoàn tiền." ds={ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.hoaDon.soHoaDon}, ${tien(p.soTienHoan)}, ${ngay(p.ngayKd)}` }))} />
               {x ? <Phieu key={x.id} x={x} role={role} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Thu ngân lập phiếu hoàn từ màn <Link to={screenPath("F1.5.5")}>Tra cứu hóa đơn</Link>.</div></div>}
             </div>
           );
@@ -39,40 +39,49 @@ export default function ScreenF1_5_6() {
 function Phieu({ x, role, lam, busy }) {
   const [hop, setHop] = useState(null);
   const duyet = x.trangThai === "Chờ duyệt" && (role === "chuquan" || (role === "quanly" && x.capDuyet === "Quản lý ca"));
-  const lamGi = (viec, xong) => () => lam(() => http.post(`/hoan-tien/${x.id}/${viec}`), xong);
+  const [ma, setMa] = useState(x.maGiaoDich || "");
+  const lamGi = (viec, xong) => (lyDo) => lam(() => http.post(`/hoan-tien/${x.id}/${viec}`, viec === "tu-choi" ? { lyDo } : { maGiaoDich: ma.trim() || null }), xong);
   return (
     <The tieuDe={x.soPhieu} phu={`Lập ${ngayGio(x.thoiDiemLap)} bởi ${x.nguoiDeNghi.hoTen}`} tag={<Tag>{x.trangThai}</Tag>}
       chan={duyet ? <><Nut loai="danger-o" disabled={busy} onClick={() => setHop("tu-choi")}>Từ chối</Nut><span className="grow" /><Nut loai="primary" icon="check" disabled={busy} onClick={() => setHop("duyet")}>Duyệt hoàn {tien(x.soTienHoan)}</Nut></> : x.trangThai === "Chờ duyệt" ? <span className="sm muted">Chờ {x.capDuyet.toLowerCase()} duyệt. Người lập không tự duyệt.</span> : null}>
-      <Kv ds={[["Hóa đơn gốc", <Link key="h" to={screenPath("F1.5.5") + "?id=" + x.hoaDon.id}>{x.hoaDon.soHoaDon}</Link>], ["Phương thức hoàn", x.phuongThuc], ["Cấp duyệt", x.capDuyet], ["Lý do", x.lyDo], ["Điểm khách bị trừ", x.diemTru ? so(x.diemTru) : "Không"]]} />
+      <Kv ds={[["Hóa đơn gốc", <Link key="h" to={screenPath("F1.5.5") + "?id=" + x.hoaDon.id}>{x.hoaDon.soHoaDon}</Link>], ["Phương thức hoàn", x.phuongThuc], ["Cấp duyệt", x.capDuyet], ["Mã giao dịch hoàn", x.maGiaoDich], ["Lý do", x.lyDo], ["Lý do từ chối", x.lyDoTuChoi], ["Điểm khách bị trừ", x.diemTru ? so(x.diemTru) : "Không"]]} />
       <div className="mt-4"><Bang khoa="dongHoaDonId" ds={x.dong} cot={[
         { t: "Món hoàn", b: 1, r: (d) => d.mon }, { t: "SL", num: 1, r: (d) => d.soLuong }, { t: "Đã phục vụ?", r: (d) => <Tag mau="s-neutral">{d.daPhucVu ? "Đã phục vụ" : "Chưa phục vụ"}</Tag> },
         { t: "Kho", r: (d) => (d.hoanNhapKho ? "Hoàn nhập theo định mức" : "Không hoàn nhập") }, { t: "Số tiền hoàn", num: 1, b: 1, r: (d) => tien(d.soTien) },
       ]} chan={<tr><td colSpan="4">Tổng hoàn</td><td className="num">{tien(x.soTienHoan)}</td></tr>} /></div>
-      {hop === "duyet" && <XacNhan tieuDe={`Duyệt hoàn ${tien(x.soTienHoan)}`} moTa={`Hoàn cho khách bằng ${x.phuongThuc.toLowerCase()}, trừ vào số của ca đang mở.`} nut="Duyệt" busy={busy} onDong={() => setHop(null)} onOk={lamGi("duyet", "Đã duyệt " + x.soPhieu)} />}
-      {hop === "tu-choi" && <XacNhan tieuDe={"Từ chối " + x.soPhieu} moTa="Phiếu trả về thu ngân, không hoàn tiền." nut="Từ chối" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={lamGi("tu-choi", "Đã từ chối " + x.soPhieu)} />}
+      {hop === "duyet" && <Hop tieuDe={`Duyệt hoàn ${tien(x.soTienHoan)}`} nut="Duyệt" busy={busy} khoa={x.canMaGiaoDich && !ma.trim()} onDong={() => setHop(null)} onOk={() => lamGi("duyet", "Đã duyệt " + x.soPhieu)()}>
+        <p className="sm">Hoàn cho khách bằng {x.phuongThuc.toLowerCase()}, trừ vào số của ca đang mở.</p>
+        {x.canMaGiaoDich && <Truong nhan="Mã giao dịch hoàn" bb goi="Lấy từ lệnh chuyển hoặc phiếu POS, để đối chiếu sao kê"><Chu gt={ma} onDoi={setMa} /></Truong>}
+      </Hop>}
+      {hop === "tu-choi" && <XacNhan tieuDe={"Từ chối " + x.soPhieu} moTa="Phiếu trả về thu ngân, không hoàn tiền." lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={lamGi("tu-choi", "Đã từ chối " + x.soPhieu)} />}
     </The>
   );
 }
 
 function Lap({ id, lam, busy, onXong }) {
   const q = useApi(async () => { const [h, pt] = await Promise.all([http.get(`/hoa-don/${id}`), http.get("/phuong-thuc-tt")]); return { h, pt }; }, [id]);
-  const [f, dat] = useForm({ pt: null, lyDo: "" });
+  const [f, dat] = useForm({ pt: null, lyDo: "", ma: "" });
   const [dong, setDong] = useState({});
   const dt = (d, v) => setDong((s) => ({ ...s, [d.id]: { sl: 0, tien: null, pv: true, ...s[d.id], ...v } }));
   return (
     <Tai q={q}>{({ h, pt }) => {
-      /* Tiền khách thực trả của một phần món: sau giảm giá và phụ thu đã chia về dòng */
-      const thuc = (d, n) => Math.round(((d.thanhTien - d.giamGiaPhanBo + d.phuThuPhanBo) * n) / d.soLuong);
+      /* Tiền khách thực trả của một phần món: sau giảm giá và phụ thu đã chia về dòng, làm tròn như hóa đơn (QT-HD-04) */
+      const dv = h.donViLamTron || 1;
+      const thuc = (d, n) => { const t = ((d.thanhTien - d.giamGiaPhanBo + d.phuThuPhanBo) * n) / d.soLuong; return Math.floor((t + dv / 2) / dv) * dv || Math.floor(t); };
       const chon = h.dong.filter((d) => dong[d.id] && dong[d.id].sl > 0);
-      const soTien = (d) => dong[d.id].tien ?? thuc(d, dong[d.id].sl);
+      /* Làm tròn lên ở nhiều dòng có thể quá tổng hóa đơn vài trăm đồng: dòng gợi ý cuối nhận phần còn lại */
+      const goiY = {};
+      chon.reduce((con, d) => { const t = dong[d.id].tien ?? Math.min(thuc(d, dong[d.id].sl), Math.max(con, 0)); goiY[d.id] = t; return con - t; }, h.tongCong);
+      const soTien = (d) => goiY[d.id];
+      const canMa = (pt.find((p) => p.id === f.pt) || {}).batBuocMaGd;
       const tong = chon.reduce((s, d) => s + soTien(d), 0);
       const gui = async () => {
-        const r = await lam(() => http.post(`/hoa-don/${id}/hoan-tien`, { phuongThucTtId: f.pt, lyDo: f.lyDo.trim(), dong: chon.map((d) => ({ dongHoaDonId: d.id, soLuong: dong[d.id].sl, soTien: soTien(d), daPhucVu: dong[d.id].pv })) }), (x) => `Đã gửi ${x.soPhieu}, chờ ${x.capDuyet.toLowerCase()} duyệt`);
+        const r = await lam(() => http.post(`/hoa-don/${id}/hoan-tien`, { phuongThucTtId: f.pt, lyDo: f.lyDo.trim(), maGiaoDich: (canMa && f.ma.trim()) || null, dong: chon.map((d) => ({ dongHoaDonId: d.id, soLuong: dong[d.id].sl, soTien: soTien(d), daPhucVu: dong[d.id].pv })) }), (x) => `Đã gửi ${x.soPhieu}, chờ ${x.capDuyet.toLowerCase()} duyệt`);
         if (r) onXong(r.id);
       };
       return (
         <div className="split-r">
-          <The tieuDe={`Hoàn tiền cho ${h.soHoaDon} · ${h.ban}`} phu={`Thanh toán ${ngayGio(h.thoiDiemThanhToan)} · ${tien(h.tongPhaiTra)}`}
+          <The tieuDe={`Hoàn tiền cho ${h.soHoaDon}, ${h.ban}`} phu={`Thanh toán ${ngayGio(h.thoiDiemThanhToan)}, ${tien(h.tongPhaiTra)}`}
             chan={<><Link className="btn btn-text" to={screenPath("F1.5.5") + "?id=" + id}>Hủy</Link><span className="grow" /><Nut loai="primary" icon="send" disabled={busy || !chon.length || !f.pt || !f.lyDo.trim()} onClick={gui}>Gửi duyệt hoàn {tien(tong)}</Nut></>}>
             <Bang ds={h.dong} lop={(d) => (dong[d.id] && dong[d.id].sl > 0 ? "sel" : "")} cot={[
               { t: "Món trên hóa đơn gốc", b: 1, r: (d) => d.ten }, { t: "SL đã tính", num: 1, r: (d) => d.soLuong },
@@ -83,6 +92,7 @@ function Lap({ id, lam, busy, onXong }) {
             <div className="form-grid mt-4">
               <Truong nhan="Lý do" bb c={8}><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong>
               <Truong nhan="Phương thức hoàn" bb c={4}><Chon gt={f.pt} onDoi={dat("pt")} ds={pt.map((p) => [p.id, p.ten])} /></Truong>
+              {canMa && <Truong nhan="Mã giao dịch hoàn" c={12} goi="Có thể để trống, người duyệt điền trước khi duyệt"><Chu gt={f.ma} onDoi={dat("ma")} /></Truong>}
             </div>
           </The>
           <div className="stack">

@@ -182,6 +182,20 @@ BEGIN
 END;
 
 -- ---------------------------------------------------------------------
+-- S7. Không đổi ngược trạng thái đã kết thúc của order và yêu cầu decor
+-- ---------------------------------------------------------------------
+CREATE TRIGGER trg_order_khong_mo_lai BEFORE UPDATE OF trang_thai ON don_goi_mon
+WHEN OLD.trang_thai = 'Đã đóng' AND NEW.trang_thai <> 'Đã đóng'
+BEGIN
+    SELECT RAISE(ABORT, 'QT-BG-03: order đã đóng không mở lại');
+END;
+CREATE TRIGGER trg_yeu_cau_decor_da_huy BEFORE UPDATE OF trang_thai ON yeu_cau_decor
+WHEN OLD.trang_thai = 'Đã hủy' AND NEW.trang_thai <> 'Đã hủy'
+BEGIN
+    SELECT RAISE(ABORT, 'QT-BG-11: yêu cầu decor đã hủy không dùng lại');
+END;
+
+-- ---------------------------------------------------------------------
 -- S6. Ghi chú của quản lý ca trên báo cáo ngày (mục 7.6)
 -- ---------------------------------------------------------------------
 ALTER TABLE bao_cao_ngay ADD COLUMN ghi_chu_quan_ly TEXT;

@@ -1,7 +1,7 @@
 """Ca thử F1.8 Khách hàng thân thiết (thiết kế backend 20)."""
 from tests.conftest import CHU_QUAN, QLC_B
 
-TN_BAN, TN_TT, NAM = "nv005", "nv006", "nv007"
+TN_BAN, TN_TT, NAM = "may-thu-ngan@TB01#nv005", "may-thu-ngan@TB09#nv006", "may-phuc-vu@TB02#nv007"
 
 
 def _hd(token):
@@ -121,7 +121,7 @@ def test_phat_voucher_dich_danh(may):
     assert may.post(CHU_QUAN, url, {"khachIds": []}).status_code == 409
     assert may.post(CHU_QUAN, url, {"khachIds": [9999]}).status_code == 404
     may.post(CHU_QUAN, f"/khach-hang/{ids[0]}/khoa", {"lyDo": "Vi phạm"})
-    assert may.post(CHU_QUAN, url, {"khachIds": ids}).status_code == 409
+    assert may.post(CHU_QUAN, url, {"khachIds": ids[:1]}).status_code == 409       # chỉ có khách bị khóa; có khách khác thì bỏ qua người bị khóa
     r = may.post(CHU_QUAN, url, {"khachIds": [ids[1], ids[1]]}).json()
     assert r["soKhachNhan"] == 1 and [k["hoTen"] for k in r["khachNhan"]] == ["Khách Hai"]
 

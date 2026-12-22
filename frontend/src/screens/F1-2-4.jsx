@@ -6,7 +6,7 @@ import { ThongBao, useThaoTac } from "../shell/HopThoai";
 import { gio } from "../shell/tien";
 
 /* Màn chế biến theo trạm (BFD F1.2.4): máy bếp xem Bếp nóng, Bếp nướng; máy quầy bar xem Bar.
-   Máy chủ chọn trạm theo loại máy; mỗi phiếu là một dòng order. Tự tải lại mỗi 5 giây. */
+   Máy chủ chọn trạm theo loại máy; mỗi phiếu là một dòng order. Tự tải lại mỗi 2 giây để phiếu mới lên màn trong 3 giây (QT-BG-09). */
 export const meta = { screen: "F1.2.4", time: "19:05", api: true };
 
 /* Nơi chế biến của món (CSDL) → tên trạm trên màn */
@@ -36,7 +36,7 @@ export default function ScreenF1_2_4() {
   const cacTram = TRAM_CUA_MAY[role] || Object.keys(TRAM);
   const [chon, setTram] = useState(cacTram[0]);
   const tram = cacTram.includes(chon) ? chon : cacTram[0];
-  const { data, error, reload } = useApi(() => bepApi.phieu(), [role], 5);
+  const { data, error, reload } = useApi(() => bepApi.phieu(), [role], 2);
   const { busy, tb, chay } = useThaoTac();
   const lam = async (fn, xong) => { await chay(fn, xong); reload(); };
 
@@ -82,7 +82,7 @@ export default function ScreenF1_2_4() {
                       <span className="tk-table">{p.ban}</span>
                       <span className={"tag " + tag}>{nhanThoiGian(p)}</span>
                     </div>
-                    <div className="tk-time">Gọi {gio(p.thoiDiemGoi)} · Hạn {gio(p.hanRaMon)}</div>
+                    <div className="tk-time">Gọi {gio(p.thoiDiemGoi)}, Hạn {gio(p.hanRaMon)}</div>
                     <ul className="tk-items">
                       <li>
                         <span className="q">{p.soLuong}×</span>
@@ -122,7 +122,7 @@ export default function ScreenF1_2_4() {
           <div className="checklist mt-2 sm">
             {daXong.map((p) => (
               <div className="ci" key={p.id}>
-                <span className="grow">{p.ban} · {p.mon} × {p.soLuong}</span>
+                <span className="grow">{p.ban}, {p.mon} × {p.soLuong}</span>
                 <span className="muted">{gio(p.thoiDiemXong)}</span>
               </div>
             ))}

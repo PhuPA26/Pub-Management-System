@@ -24,7 +24,7 @@ export default function ScreenF1_3_3() {
         const id = chon === "moi" ? "moi" : chon || (d.ds[0] && d.ds[0].id);
         return (
           <div className="split">
-            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag mau={p.trangThai === "Đã ban hành" && p.hieuLucTu > d.nay ? "s-info" : undefined}>{p.trangThai === "Đã ban hành" && p.hieuLucTu > d.nay ? "Sắp hiệu lực" : p.trangThai}</Tag>, t2: `Hiệu lực ${gio(p.hieuLucTu)} ${ngay(p.hieuLucTu)} · ${p.soMon} món` }))} />
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.ds.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag mau={p.trangThai === "Đã ban hành" && p.hieuLucTu > d.nay ? "s-info" : undefined}>{p.trangThai === "Đã ban hành" && p.hieuLucTu > d.nay ? "Sắp hiệu lực" : p.trangThai}</Tag>, t2: `Hiệu lực ${gio(p.hieuLucTu)} ${ngay(p.hieuLucTu)}, ${p.soMon} món` }))} />
             {id === "moi" ? <Soan d={d} p={{ soPhieu: "Phiếu mới", hieuLucTu: congNgay(d.nay, 1) + " 06:00:00", dong: d.mon.filter((m) => m.id === Number(qs.get("mon"))).map((m) => ({ monId: m.id, giaMoi: null })) }} lam={lam} busy={busy} onXong={setChon} /> : id ? <Phieu key={id} id={id} d={d} chu={chu} lam={lam} busy={busy} onXong={setChon} /> : <div className="card"><div className="card-b muted">Chưa có phiếu ban hành giá.</div></div>}
           </div>
         );
@@ -39,7 +39,7 @@ function Phieu({ id, d, chu, ...r }) {
   const q = useApi(() => http.get(`/thuc-don/phieu-ban-hanh-gia/${id}`), [id, d]);
   return (
     <Tai q={q}>{(p) => (p.trangThai === "Nháp" && chu ? <Soan p={p} d={d} {...r} /> : (
-      <The tieuDe={p.soPhieu} phu={`${p.nguoiLap.hoTen} lập ${ngayGio(p.taoLuc)} · hiệu lực từ ${gio(p.hieuLucTu)} ${ngay(p.hieuLucTu)}`} tag={<Tag>{p.trangThai}</Tag>}>
+      <The tieuDe={p.soPhieu} phu={`${p.nguoiLap.hoTen} lập ${ngayGio(p.taoLuc)}, hiệu lực từ ${gio(p.hieuLucTu)} ${ngay(p.hieuLucTu)}`} tag={<Tag>{p.trangThai}</Tag>}>
         {p.lyDo && <p className="sm"><b>Lý do:</b> {p.lyDo}</p>}
         <div className="mt-3"><Bang ds={p.dong} cot={[{ t: "Món", b: 1, r: (x) => `${x.ma} ${x.ten}` }, { t: "Đơn vị", r: (x) => x.donViBan }, { t: "Giá trong phiếu", num: 1, b: 1, r: (x) => tien(x.giaMoi) }, { t: "Giá hiện hành", num: 1, r: (x) => (x.giaHienHanh == null ? "—" : tien(x.giaHienHanh)) }]} /></div>
         <p className="hint mt-3">Phiếu đã ban hành không sửa được. Hóa đơn lấy giá của phiếu có hiệu lực tại giờ gọi món.</p>

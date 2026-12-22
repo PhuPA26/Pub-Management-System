@@ -10,6 +10,18 @@ Hệ thống thông tin quản lý quán nhậu gồm quản lý bàn và gọi 
 | TV2 | 03 Quản lý hóa đơn và thanh toán, 04 Quản lý nhân viên và báo cáo, 05 Quản lý khách hàng thân thiết |
 | Chung | 00 Tổng quan quán nhậu, F1.0 quản trị hệ thống |
 
+## Chạy hệ thống
+
+Cần có sẵn Python và Node.js. Mở cmd ở thư mục này rồi gõ:
+
+```cmd
+chay
+```
+
+Trong PowerShell thì gõ `.\chay`. Lệnh bật backend và giao diện ở hai cửa sổ riêng rồi mở <http://localhost:5173>. Lần đầu trên máy mới, lệnh tự cài thư viện và tạo cơ sở dữ liệu mẫu. Muốn tắt thì đóng hai cửa sổ đó.
+
+Tài khoản mẫu và cách chạy từng phần: [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md).
+
 ## Tài liệu
 
 | Tài liệu | Vị trí |

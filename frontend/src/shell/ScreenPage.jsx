@@ -14,7 +14,7 @@ const modules = import.meta.glob("../screens/F1-*.jsx");
 const loaderOf = (id) => modules[`../screens/${id}.jsx`];
 
 /* Đường dẫn /man-hinh/F1-x-y: tải màn và đặt vào khung theo meta.frame
-   app (mặc định) hệ thống nội bộ · site trang khách · qr gọi món tại bàn · kiosk máy chấm công · bare không khung */
+   app (mặc định) hệ thống nội bộ, site trang khách, qr gọi món tại bàn, kiosk máy chấm công, bare không khung */
 export default function ScreenPage() {
   useSessionVersion();
   const { file: id } = useParams();

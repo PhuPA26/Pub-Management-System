@@ -49,7 +49,7 @@ function luuPhien(r) {
   const ketThuc = ca && gioPhut(ca.ketThuc);
   ghiPhien({
     hoTen: r.nguoiThaoTac ? r.nguoiThaoTac.hoTen : "",
-    ca: ca ? `${TEN_CA[ca.ca] || "Ca " + ca.ca} · ${gioPhut(ca.batDau)}–${ketThuc === "00:00" ? "24:00" : ketThuc}${ca.khuVuc ? " · " + ca.khuVuc.ten : ""}`
+    ca: ca ? `${TEN_CA[ca.ca] || "Ca " + ca.ca}, ${gioPhut(ca.batDau)}–${ketThuc === "00:00" ? "24:00" : ketThuc}${ca.khuVuc ? ", " + ca.khuVuc.ten : ""}`
       : r.viTri === "CHU_QUAN" ? "" : "Ngoài ca",
     chucDanh: (ca && VAI_THU_NGAN[ca.vaiThuNgan]) || VI_TRI[r.viTri] || "",
     phutTuKhoa: r.taiKhoan.phutTuKhoa,
@@ -112,7 +112,7 @@ export const thongBaoApi = {
   async danhSach(mau) {
     if (USE_MOCK) return { dong: mau.map((n) => ({ id: n, noiDung: n })), chuaDoc: mau.length };
     const r = await http.get("/thong-bao", { soDong: 20 });
-    return { dong: r.duLieu.map((x) => ({ id: x.id, noiDung: x.noiDung, gio: gioPhut(x.thoiDiem) })), chuaDoc: r.demChuaDoc };
+    return { dong: r.duLieu.map((x) => ({ id: x.id, noiDung: x.noiDung, gio: gioPhut(x.thoiDiem), daDoc: x.daDoc, loai: x.loai, bang: x.bangLienQuan })), chuaDoc: r.demChuaDoc };
   },
   daDocHet: () => http.post("/thong-bao/da-doc-het"),
   daDoc: (id) => http.post(`/thong-bao/${id}/da-doc`),
@@ -146,7 +146,7 @@ const doiBan = (b) => ({
 });
 
 export const banApi = {
-  khuVuc: async () => (await http.get("/khu-vuc")).map((k) => ({ ma: k.ma, ten: k.ten, loai: k.loaiXep === "VIP" ? "vip" : "thuong", soBan: k.soBan, soBanTrong: k.soBanTrong })),
+  khuVuc: async () => (await http.get("/khu-vuc")).map((k) => ({ ma: k.ma, ten: k.ten, loai: k.loaiXep === "VIP" ? "vip" : "thuong", soBan: k.soBan, soBanTrong: k.soBanTrong, trongTheoSoCho: k.banTrongTheoSoCho || {} })),
   danhSach: async (khuVuc) => (await http.get("/ban", { khuVuc })).duLieu.map(doiBan),
   soNhomCho: async () => (await http.get("/dat-ban", { loai: "Danh sách chờ", trangThai: "Chờ đến" })).tongSo,
   /* nhanDatTruoc = true khi xếp bàn Đã đặt cho đúng khách đã đặt (QT-BG-01); ghep = các bàn liền kề ghép thêm */
@@ -191,12 +191,14 @@ export const bepApi = {
 
 /* ----- F1.5 Hóa đơn và thanh toán ----- */
 /* Giữ khách đã gắn khi phải lập lại hóa đơn (tách, đổi voucher) */
-export const khachCuaHoaDon = (h) => (!h || !h.khach ? {} : h.khach.cachGan === "QR" ? { maThanhVien: h.khach.maThanhVien } : { sdt: h.khach.sdt });
+export const khachCuaHoaDon = (h) => (!h || !h.khach ? {} : { khachCuaHoaDonId: h.id });
 
 export const hoaDonApi = {
   banCho: () => http.get("/thu-ngan/ban-cho-thanh-toan"),
   /* Lập (hoặc lập lại) hóa đơn tạm; d: { maThanhVien | sdt, voucherId, tach }. Trả danh sách hóa đơn */
   lap: (orderId, d = {}) => http.post(`/order/${orderId}/hoa-don`, d),
+  /* Gắn hoặc bỏ khách của một hóa đơn tách, không lập lại các hóa đơn khác */
+  ganKhach: (orderId, hoaDonId, d = {}) => http.post(`/order/${orderId}/hoa-don`, { ...d, hoaDonId }),
   xem: (id) => http.get(`/hoa-don/${id}`),
   uuDai: (id) => http.get(`/hoa-don/${id}/uu-dai`),
   in: (id) => http.post(`/hoa-don/${id}/in`),

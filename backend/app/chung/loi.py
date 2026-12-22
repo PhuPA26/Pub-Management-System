@@ -66,14 +66,37 @@ def tu_loi_sqlite(e: sqlite3.Error) -> LoiApi:
     if m and m.group(1).startswith(_TIEN_TO_QUY_TAC):
         return vi_pham(m.group(1), _viet_hoa(m.group(2)))
     if "UNIQUE constraint failed" in thong_diep:
-        return LoiApi(409, "TRUNG_LAP", "Dữ liệu bị trùng (" + thong_diep.split(":", 1)[-1].strip() + ")")
+        log.info("Trùng khóa: %s", thong_diep)
+        return LoiApi(409, "TRUNG_LAP", "Dữ liệu bị trùng với bản ghi đã có")
     if any(k in thong_diep for k in ("CHECK constraint failed", "FOREIGN KEY constraint failed",
                                      "NOT NULL constraint failed")):
-        return khong_hop_le("Dữ liệu không hợp lệ: " + thong_diep)
+        log.warning("Vi phạm ràng buộc CSDL: %s", thong_diep)      # chi tiết kỹ thuật chỉ để ở nhật ký máy chủ
+        return khong_hop_le("Dữ liệu không hợp lệ" + (": có mục được chọn không tồn tại" if "FOREIGN KEY" in thong_diep
+                                                       else ": thiếu thông tin bắt buộc" if "NOT NULL" in thong_diep
+                                                       else ". Kiểm tra lại các ô đã nhập"))
     if "database is locked" in thong_diep:
         return LoiApi(503, "CSDL_BAN", "Cơ sở dữ liệu đang bận, thử lại sau ít giây")
     log.exception("Lỗi SQLite chưa phân loại", exc_info=e)
     return LoiApi(500, "LOI_HE_THONG", "Lỗi hệ thống")
+
+
+def _loi_truong(err: dict) -> str:
+    """Câu báo tiếng Việt cho lỗi kiểm dữ liệu hay gặp của pydantic."""
+    ctx = err.get("ctx") or {}
+    loai = err["type"]
+    if loai == "value_error":
+        return err["msg"].removeprefix("Value error, ")
+    if loai == "missing":
+        return "Thiếu thông tin bắt buộc"
+    if loai == "string_too_short":
+        return "Không được để trống" if ctx.get("min_length") == 1 else f"Ít nhất {ctx.get('min_length')} ký tự"
+    if loai == "string_too_long":
+        return f"Nhiều nhất {ctx.get('max_length')} ký tự"
+    for ma, khoa, cau in (("greater_than_equal", "ge", "Phải từ {} trở lên"), ("greater_than", "gt", "Phải lớn hơn {}"),
+                          ("less_than_equal", "le", "Không được quá {}"), ("less_than", "lt", "Phải nhỏ hơn {}")):
+        if loai == ma:
+            return cau.format(ctx.get(khoa))
+    return err["msg"]
 
 
 def dang_ky(app: FastAPI) -> None:
@@ -88,10 +111,15 @@ def dang_ky(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def _loi_du_lieu(_: Request, e: RequestValidationError):
-        chi_tiet = [{"truong": ".".join(str(x) for x in err["loc"] if x != "body"), "message": err["msg"]}
+        chi_tiet = [{"truong": ".".join(str(x) for x in err["loc"] if x != "body"), "message": _loi_truong(err)}
                     for err in e.errors()]
-        return JSONResponse({"message": "Dữ liệu gửi lên không hợp lệ", "ma": "KHONG_HOP_LE",
+        ro = next((c["message"] for c, err in zip(chi_tiet, e.errors()) if err["type"] == "value_error"), None)
+        return JSONResponse({"message": "Dữ liệu gửi lên không hợp lệ" + (f": {ro}" if ro else ""), "ma": "KHONG_HOP_LE",
                              "chiTiet": chi_tiet}, status_code=422)
+
+    @app.exception_handler(OverflowError)
+    async def _loi_so_qua_lon(_: Request, e: OverflowError):
+        return JSONResponse({"message": "Số gửi lên quá lớn", "ma": "KHONG_HOP_LE"}, status_code=422)
 
     @app.exception_handler(StarletteHTTPException)
     async def _loi_http(_: Request, e: StarletteHTTPException):

@@ -19,9 +19,9 @@ export default function ScreenF1_8_3() {
       const diem = d.toi.diemHienCo;
       return (
         <div className="acc">
-          <CotTaiKhoan dang="F1.8.3" the={<><div className="row between"><span className="logo-word" style={{ fontSize: 20 }}>Sông Quê Club</span><Icon name="coins" /></div><div className="lv mt-4">{so(diem)} điểm</div><div className="sm" style={{ opacity: 0.85 }}>Hạng {d.toi.hang.ten} · {d.toi.hoTen}</div></>} />
+          <CotTaiKhoan dang="F1.8.3" the={<><div className="row between"><span className="logo-word" style={{ fontSize: 20 }}>Sông Quê Club</span><Icon name="coins" /></div><div className="lv mt-4">{so(diem)} điểm</div><div className="sm" style={{ opacity: 0.85 }}>Hạng {d.toi.hang.ten}, {d.toi.hoTen}</div></>} />
           <div>
-            <div className="acc-h"><div><div className="eyebrow">Ưu đãi của bạn</div><h1>Ví voucher</h1></div></div>
+            <div className="acc-h"><div><h1>Ví voucher</h1></div></div>
             <Tabs gt={tab} onDoi={setTab} ds={[["con", "Còn hạn", loc("con").length], ["dung", "Đã dùng", loc("dung").length], ["het", "Hết hạn", loc("het").length]]} />
             <div className="grid g2 mt-4">{loc(tab).map((v) => <TheVoucher key={v.id} v={v} />)}</div>
             {!loc(tab).length && <p className="muted mt-4">{tab === "con" ? "Chưa có voucher nào. Đổi điểm ở dưới để lấy voucher." : "Không có voucher nào."}</p>}
@@ -29,7 +29,7 @@ export default function ScreenF1_8_3() {
             <h2 className="mt-6">Đổi điểm lấy voucher</h2>
             <div className="grid g2 mt-4">{d.doiDiem.map((m) => { const thieu = m.soDiemDoi - diem; return (
               <div className="card" key={m.id}><div className="card-b row">
-                <div className="voucher" style={{ gridTemplateColumns: "90px 1fr", border: 0, flex: 1 }}><div className="val" style={{ fontSize: 16 }}>{mucGiam(m)}</div><div className="bd"><div className="b">{m.ten}</div><div className="cap muted">{so(m.soDiemDoi)} điểm{m.hoaDonToiThieu ? ` · hóa đơn từ ${tien(m.hoaDonToiThieu)}` : ""} · dùng trong {m.soNgayHieuLuc} ngày</div>{thieu > 0 && <div className="errmsg mt-2"><Icon name="alert-circle" />Còn thiếu {so(thieu)} điểm</div>}</div></div>
+                <div className="voucher" style={{ gridTemplateColumns: "90px 1fr", border: 0, flex: 1 }}><div className="val" style={{ fontSize: 16 }}>{mucGiam(m)}</div><div className="bd"><div className="b">{m.ten}</div><div className="cap muted">{so(m.soDiemDoi)} điểm{m.hoaDonToiThieu ? `, hóa đơn từ ${tien(m.hoaDonToiThieu)}` : ""}, dùng trong {m.soNgayHieuLuc} ngày</div>{thieu > 0 && <div className="errmsg mt-2"><Icon name="alert-circle" />Còn thiếu {so(thieu)} điểm</div>}</div></div>
                 <button type="button" className={"btn btn-sm " + (thieu > 0 ? "btn-secondary" : "btn-primary")} disabled={busy || thieu > 0} onClick={() => setDoi(m)}>Đổi</button>
               </div></div>); })}</div>
             {!d.doiDiem.length && <p className="muted mt-4">Quán chưa mở đổi điểm.</p>}

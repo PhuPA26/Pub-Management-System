@@ -12,13 +12,13 @@ export default function ScreenF1_1_6() {
   const nl = useApi(() => http.get("/kho/nguyen-lieu", { soDong: 200 }), []);
   const { lam, busy, tb } = useLam(q.reload);
   return (
-    <Trang tieuDe="Duyệt phụ kiện decor ngoài bảng giá" tb={tb} ctx={q.data ? `${q.data.length} dòng chờ duyệt · yêu cầu decor chỉ xác nhận được khi không còn dòng chờ` : ""}>
+    <Trang tieuDe="Duyệt phụ kiện decor ngoài bảng giá" tb={tb} ctx={q.data ? `${q.data.length} dòng chờ duyệt, yêu cầu decor chỉ xác nhận được khi không còn dòng chờ` : ""}>
       <Tai q={q}>{(ds) => {
         const x = ds.find((p) => p.id === chon) || ds[0];
         if (!x) return <div className="card"><div className="card-b muted">Không có phụ kiện nào chờ duyệt.</div></div>;
         return (
           <div className="split">
-            <DanhSach chon={x.id} onChon={setChon} ds={ds.map((p) => ({ k: p.id, t1: p.ten, t2: `${p.yeuCauDecor.soPhieu} · ${p.datBan.tenKhach} · ${ngayGio(p.datBan.gioHen)} · ${p.soLuong} cái`, tag: <Tag>Chờ duyệt</Tag> }))} />
+            <DanhSach chon={x.id} onChon={setChon} ds={ds.map((p) => ({ k: p.id, t1: p.ten, t2: `${p.yeuCauDecor.soPhieu}, ${p.datBan.tenKhach}, ${ngayGio(p.datBan.gioHen)}, ${p.soLuong} cái`, tag: <Tag>Chờ duyệt</Tag> }))} />
             <Duyet key={x.id} x={x} nl={(nl.data ? nl.data.duLieu : []).filter((n) => n.loai === "Vật tư")} lam={lam} busy={busy} />
           </div>
         );
@@ -36,7 +36,7 @@ function Duyet({ x, nl, lam, busy }) {
       <Nut loai="danger-o" onClick={() => setTuChoi(true)}>Từ chối</Nut><span className="grow" />
       <Nut loai="primary" icon="check" disabled={busy || f.gia == null} onClick={() => lam(() => http.post(u + "/duyet", { gia: f.gia, nguyenLieuId: f.nguyenLieuId, soLuongVatTu: f.nguyenLieuId ? f.soLuongVatTu : null }), `Đã duyệt ${x.ten} giá ${tien(f.gia)}`)}>Duyệt giá{f.gia != null ? " " + tien(f.gia) : ""}</Nut>
     </>}>
-      <Kv ds={[["Yêu cầu decor", x.yeuCauDecor.soPhieu], ["Đặt phòng", `${x.datBan.soPhieu} · ${x.datBan.tenKhach}`], ["Giờ khách đến", ngayGio(x.datBan.gioHen)], ["Số lượng", x.soLuong]]} />
+      <Kv ds={[["Yêu cầu decor", x.yeuCauDecor.soPhieu], ["Đặt phòng", `${x.datBan.soPhieu}, ${x.datBan.tenKhach}`], ["Giờ khách đến", ngayGio(x.datBan.gioHen)], ["Số lượng", x.soLuong]]} />
       <div className="form-grid mt-6">
         <Truong nhan="Đơn giá duyệt" bb c={4}><Tien gt={f.gia} onDoi={dat("gia")} /></Truong>
         <Truong nhan="Thành tiền" c={3}><div className="b" style={{ paddingTop: 10 }}>{tien((f.gia || 0) * x.soLuong)}</div></Truong>

@@ -21,8 +21,8 @@ export function TheVoucher({ v }) {
     <div className={"voucher" + (v.trangThai === "Còn hiệu lực" ? "" : " used")}>
       <div className="val"><span>{v.loaiGiam === "%" ? mucGiam(v) : so(v.mucGiam)}<small>{v.nguon.toLowerCase()}</small></span></div>
       <div className="bd"><div className="b">{moTaVoucher(v)}</div>
-        <div className="cap muted">{v.hoaDonToiThieu ? `Hóa đơn từ ${tien(v.hoaDonToiThieu)} · ` : ""}{v.phamVi !== "Tất cả" ? `chỉ ${v.phamVi.toLowerCase()} · ` : ""}hạn {ngay(v.hanDung)}</div>
-        <div className="cap mt-2">{v.ten} · {v.ma}{v.trangThai !== "Còn hiệu lực" ? ` · ${v.trangThai.toLowerCase()}` : ""}{v.tienGiamThucTe ? `, giảm ${tien(v.tienGiamThucTe)}` : ""}</div></div>
+        <div className="cap muted">{v.hoaDonToiThieu ? `Hóa đơn từ ${tien(v.hoaDonToiThieu)}, ` : ""}{v.phamVi !== "Tất cả" ? `chỉ ${v.phamVi.toLowerCase()}, ` : ""}hạn {ngay(v.hanDung)}</div>
+        <div className="cap mt-2">{v.ten}, {v.ma}{v.trangThai !== "Còn hiệu lực" ? `, ${v.trangThai.toLowerCase()}` : ""}{v.tienGiamThucTe ? `, giảm ${tien(v.tienGiamThucTe)}` : ""}</div></div>
     </div>
   );
 }

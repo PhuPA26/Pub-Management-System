@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BFD, GROUPS, P2R, PARENT, PERSONAS, ROLES, findLeaf, screenPath } from "../data/bfd";
 import { USE_MOCK } from "../api/client";
 import { authApi, thongBaoApi } from "../api/services";
@@ -8,6 +8,7 @@ import { Icon } from "./Icon";
 import { BackLink, Logo, NhanSoLieuMau, ScreenContext, initials, useBodyClass, useClickAway } from "./common";
 import { docPhien, store, useSessionVersion } from "./session";
 import { useDongHo } from "./dongHo";
+import { khongDau } from "./tien";
 
 /* Tài khoản của màn: luôn là tài khoản đang đăng nhập. ScreenPage đã chặn màn mà tài khoản
    không được dùng (NoAccess), nên ở đây không tự đổi sang tài khoản khác nữa.
@@ -36,6 +37,16 @@ function resolveAccount(code, meta) {
   }
   return { leaf, role, r, who, isStation, dutyTitle };
 }
+
+/* Bấm thông báo thì mở màn xử lý việc đó: lấy màn đầu tiên trong danh sách mà tài khoản được dùng */
+const MAN_CUA_TB = {
+  dat_ban: ["F1.1.2", "F1.1.5"], ban: ["F1.1.1", "F1.2.1"], yeu_cau_decor: ["F1.1.6", "F1.1.5", "F1.5.7"], viec_decor: ["F1.1.8", "F1.1.7"],
+  huy_mon: ["F1.2.3", "F1.2.1"], dong_order: ["F1.2.5", "F1.2.1"], mon: ["F1.3.5", "F1.3.4", "F1.2.1"], de_nghi_giam_gia: ["F1.5.4", "F1.5.1"],
+  phieu_hoan_tien: ["F1.5.6"], phieu_thu_coc: ["F1.5.8"], phieu_hoan_coc: ["F1.5.8"], phieu_chot_ca: ["F1.5.9"], dong_kiem_ke: ["F1.4.10"],
+  phieu_de_nghi_nhap: ["F1.4.3"], phieu_nhap: ["F1.4.4"], phieu_xuat: ["F1.4.6", "F1.4.9"], nguyen_lieu: ["F1.4.11"], lich_ca_tuan: ["F1.6.2", "F1.6.8"],
+  phan_ca: ["F1.6.8"], phieu_doi_ca: ["F1.6.5"], de_xuat_thoi_gian_chuan: ["F1.3.2"],
+};
+const manCuaThongBao = (n, leaves) => (n.bang === "don_goi_mon" ? (n.loai === "Chờ duyệt" ? ["F1.5.4"] : ["F1.5.1", "F1.2.1", "F1.1.1"]) : MAN_CUA_TB[n.bang] || []).find((c) => leaves.includes(c));
 
 /* F1.0.1: không thao tác 15 phút thì khóa màn hình; mở lại bằng PIN người trực (máy) hoặc mật khẩu (tài khoản cá nhân).
    Giao diện chỉ kiểm định dạng; PIN đúng hay sai do máy chủ kiểm. phut = null: máy không tự khóa (bếp, bar). */
@@ -89,7 +100,7 @@ function LockScreen({ crew, role, who, isStation, onMo }) {
                 <label htmlFor="khoa-nguoi">Người trực máy</label>
                 <select id="khoa-nguoi" className="input" value={nguoi} onChange={(e) => setNguoi(e.target.value)}>
                   {!crew.some((c) => c.ten === who.name) && <option value={who.name}>{who.name}</option>}
-                  {crew.map((c) => <option key={c.ten} value={c.ten}>{c.ten} · {c.viTri}</option>)}
+                  {crew.map((c) => <option key={c.ten} value={c.ten}>{c.ten}, {c.viTri}</option>)}
                 </select>
               </div>
               <div className="field">
@@ -116,6 +127,7 @@ function LockScreen({ crew, role, who, isStation, onMo }) {
 
 export default function AppFrame({ code, meta, scope, children }) {
   useSessionVersion();
+  const navigate = useNavigate();
   const { leaf, role, r, who, isStation, dutyTitle } = resolveAccount(code, meta);
   /* Màn đã nối API (meta.api) dùng đồng hồ hệ thống; màn còn số liệu mẫu giữ giờ kịch bản của mẫu */
   const dongHo = useDongHo(!!meta.api);
@@ -133,8 +145,14 @@ export default function AppFrame({ code, meta, scope, children }) {
   }, [taiThongBao]);
   const notes = tb.data ? tb.data.dong : [];
   const soChuaDoc = tb.data ? tb.data.chuaDoc : 0;
-  /* "Chủ nhật 15/11/2026 · Ngày kinh doanh 14/11/2026": phần sau xuống dòng nhỏ để thanh đầu đủ chỗ cho tên màn */
-  const [homNay, ngayKd] = day.split(" · ");
+  const moThongBao = async (n) => {
+    if (USE_MOCK) return;
+    if (!n.daDoc) await thongBaoApi.daDoc(n.id).then(taiThongBao, taiThongBao);
+    const man = manCuaThongBao(n, r.leaves);
+    if (man) navigate(screenPath(man));
+  };
+  /* "Chủ nhật 15/11/2026, Ngày kinh doanh 14/11/2026": phần sau xuống dòng nhỏ để thanh đầu đủ chỗ cho tên màn */
+  const [homNay, ngayKd] = day.split(", ");
 
   useBodyClass("is-app", (r.dark || leaf.d === "kds") && "theme-dark");
 
@@ -161,7 +179,7 @@ export default function AppFrame({ code, meta, scope, children }) {
     const order = (c) => BFD.findIndex((x) => x.c === c);
     return Object.keys(GROUPS).filter((k) => g[k]).map((k) => ({ key: k, ...GROUPS[k], items: g[k].slice().sort((a, b) => order(a) - order(b)).map(findLeaf) }));
   }, [r]);
-  const ql = q.trim().toLowerCase();
+  const ql = khongDau(q.trim());
 
   const togglePop = (name) => (e) => { e.stopPropagation(); setPop((p) => (p === name ? null : name)); };
   const logout = () => authApi.dangXuat();
@@ -189,7 +207,7 @@ export default function AppFrame({ code, meta, scope, children }) {
     const par = PARENT[code];
     backTo = screenPath(par && r.leaves.includes(par) && par !== code ? par : r.home);
   }
-  const ctx = (who.shift || "") + (meta.area ? " · Khu " + meta.area : "");
+  const ctx = (who.shift || "") + (meta.area ? ", Khu " + meta.area : "");
   const login = screenPath("F1.0.1");
 
   return (
@@ -203,7 +221,7 @@ export default function AppFrame({ code, meta, scope, children }) {
         <span className="grow" />
         {ctx && <span className="tb-ctx"><Icon name="clock-3" />{ctx}</span>}
         <NhanSoLieuMau meta={meta} />
-        <span className="tb-time">{homNay} · <b>{time}</b>{ngayKd && <small>{ngayKd}</small>}</span>
+        <span className="tb-time">{homNay}, <b>{time}</b>{ngayKd && <small>{ngayKd}</small>}</span>
         <div className="tb-pop-wrap">
           <button className="tb-btn" aria-label="Thông báo" onClick={togglePop("noti")}>
             <Icon name="bell" />
@@ -211,7 +229,7 @@ export default function AppFrame({ code, meta, scope, children }) {
           </button>
           <div className={"tb-pop" + (pop === "noti" ? " show" : "")} onClick={(e) => e.stopPropagation()}>
             <div className="pop-h">Thông báo</div>
-            {notes.map((n) => <div className="pop-i" key={n.id}><Icon name="dot" /><span>{n.noiDung}{n.gio && <small>{n.gio}</small>}</span></div>)}
+            {notes.map((n) => <a className={"pop-i" + (n.daDoc ? " muted" : "")} href="#" key={n.id} onClick={(e) => { e.preventDefault(); moThongBao(n); }}><Icon name={n.daDoc ? "check" : "dot"} /><span>{n.noiDung}{n.gio && <small>{n.gio}</small>}</span></a>)}
             {!notes.length && <div className="pop-i muted">{tb.error ? tb.error.message : "Không có thông báo"}</div>}
             {!USE_MOCK && soChuaDoc > 0 && (
               <a className="pop-i" href="#" onClick={(e) => { e.preventDefault(); thongBaoApi.daDocHet().then(taiThongBao, taiThongBao); }}><Icon name="check" />Đánh dấu đã đọc hết</a>
@@ -227,7 +245,7 @@ export default function AppFrame({ code, meta, scope, children }) {
           <div className={"tb-pop" + (pop === "user" ? " show" : "")} onClick={(e) => e.stopPropagation()}>
             {isStation ? (
               <>
-                <div className="pop-h">{r.label} · người trực máy</div>
+                <div className="pop-h">{r.label}, người trực máy</div>
                 {crew.map((c) => {
                   const { ten: n, viTri: t } = c;
                   return (
@@ -271,18 +289,18 @@ export default function AppFrame({ code, meta, scope, children }) {
         {isStation ? (
           <div className="dw-me">
             <span className="avatar lg"><Icon name={r.icon} /></span>
-            <div><b>{r.label}</b><small>Người trực: {who.name}{dutyTitle ? " · " + dutyTitle : ""}</small></div>
+            <div><b>{r.label}</b><small>Người trực: {who.name}{dutyTitle ? ", " + dutyTitle : ""}</small></div>
           </div>
         ) : (
           <div className="dw-me">
             <span className="avatar lg">{initials(who.name)}</span>
-            <div><b>{who.name}</b><small>{r.label}{who.shift ? " · " + who.shift : ""}</small></div>
+            <div><b>{who.name}</b><small>{r.label}{who.shift ? ", " + who.shift : ""}</small></div>
           </div>
         )}
         <div className="dw-search"><Icon name="search" /><input ref={qRef} placeholder="Tìm chức năng" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <nav className="dw-nav">
           {groups.map((g) => {
-            const items = g.items.filter((L) => L.n.toLowerCase().includes(ql));
+            const items = g.items.filter((L) => khongDau(L.n).includes(ql));
             if (!items.length) return null;
             return (
               <div className="dw-g" key={g.key}>
@@ -300,7 +318,7 @@ export default function AppFrame({ code, meta, scope, children }) {
       </aside>
       <div className="scrim" onClick={() => setMenuOpen(false)} />
 
-      <div className={"app-main" + (r.tablet || leaf.d === "tablet" ? " tab-app" : "") + " " + scope}>{children}</div>
+      <div className={"app-main" + (r.tablet || leaf.d === "tablet" ? " tab-app" : "") + " " + scope} style={khoa ? { display: "none" } : undefined}>{children}</div>
       {khoa && <LockScreen crew={crew} role={role} who={who} isStation={isStation} onMo={() => setKhoa(false)} />}
     </ScreenContext.Provider>
   );

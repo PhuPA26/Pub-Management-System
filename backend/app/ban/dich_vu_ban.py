@@ -5,10 +5,11 @@ bước không có order: Chờ dọn → Trống (dọn xong), Đang phục v�
 """
 from __future__ import annotations
 
-from app.ban.chung import (ban_cua_order, kiem_quyen_xep, lay_ban, order_mo_cua_ban, phuc_vu_khu, tham_so,
-                           thu_ngan_trong_ca)
+from app.ban.chung import (ban_cua_order, bao_khach_cho, kiem_khu_cua_ban, kiem_quyen_xep, lay_ban, order_mo_cua_ban,
+                           phuc_vu_khu, tham_so, thu_ngan_trong_ca)
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
+from app.chung.kieu import che_sdt
 from app.chung.loi import khong_hop_le, khong_tim_thay, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi
 from app.hoa_don.hoa_don_tam import huy_hoa_don_tam
@@ -36,6 +37,16 @@ def _dat_sap_den(conn, ban_id: int, bay_gio: str, phut: float) -> dict | None:
                (ban_id, bay_gio, int(phut), bay_gio, int(tham_so(conn, "PHUT_GIU_PHONG_VIP_CO_COC", 60))))
 
 
+def _dat_can_chuyen(conn, b: dict) -> tuple[dict | None, list[str]]:
+    """QT-BG-02: đưa khách vào bàn có đặt trước sắp tới thì cảnh báo, kèm phiếu đặt cần chuyển sang bàn khác."""
+    d = _dat_sap_den(conn, b["id"], dong_ho.bay_gio(conn), tham_so(conn, "PHUT_CANH_BAO_DAT_TRUOC", 60))
+    if d is None:
+        return None, []
+    return ({"id": d["id"], "soPhieu": d["so_phieu"], "tenKhach": d["ten_khach"], "gioHen": d["gio_hen"],
+             "soKhach": d["so_khach"]},
+            [f"Bàn {b['ma']} có khách đặt {d['ten_khach']} lúc {d['gio_hen'][11:16]}; chuyển đặt trước sang bàn khác"])
+
+
 def ban(conn, khu: str | None = None, so_khach: int | None = None, ban_id: int | None = None) -> list[dict]:
     bay_gio = dong_ho.bay_gio(conn)
     canh_bao = tham_so(conn, "PHUT_CANH_BAO_DAT_TRUOC", 60)
@@ -58,7 +69,7 @@ def ban(conn, khu: str | None = None, so_khach: int | None = None, ban_id: int |
                      "banGhep": [x["ma"] for x in cac_ban if x["vai_tro"] == "Bàn ghép"], "vaiBan": o["vai_ban"],
                      "phienBan": o["phien_ban"]}
         d = _dat_sap_den(conn, b["id"], bay_gio, canh_bao)
-        dat = {"id": d["id"], "soPhieu": d["so_phieu"], "tenKhach": d["ten_khach"], "sdtKhach": d["sdt_khach"],
+        dat = {"id": d["id"], "soPhieu": d["so_phieu"], "tenKhach": d["ten_khach"], "sdtKhach": che_sdt(d["sdt_khach"]),
                "soKhach": d["so_khach"], "gioHen": d["gio_hen"]} if d else None
         if so_khach and (b["trang_thai"] != "Trống" or b["so_cho"] < so_khach):
             continue
@@ -106,14 +117,13 @@ def xep_ban(conn, ng: NguoiGoi, ma: str, so_khach: int, nhan_dat_truoc: bool, da
                 _dat_sap_den(conn, b["id"], bay_gio, 24 * 60)
             if dat is None or dat["ban_id"] != b["id"] or dat["trang_thai"] != "Chờ đến":
                 raise vi_pham("QT-BG-01", f"Bàn {b['ma']} không có đặt bàn đang chờ đến")
+            if dong_ho.ngay_kd_cua(dat["gio_hen"]) != dong_ho.ngay_kd_cua(bay_gio):
+                g = dat["gio_hen"]
+                raise vi_pham("QT-BG-02", f"Đặt bàn {dat['so_phieu']} hẹn {g[11:16]} ngày {g[8:10]}/{g[5:7]}/{g[:4]}, không phải"
+                                          " hôm nay; đổi giờ hẹn của phiếu trước, hoặc xếp như khách vãng lai")
         if b["trang_thai"] not in ("Trống", "Đã đặt"):
             raise xung_dot(f"Bàn {b['ma']} đang {b['trang_thai']}", "QT-BG-01")
-        can_chuyen = None
-        if dat is None:
-            d = _dat_sap_den(conn, b["id"], bay_gio, tham_so(conn, "PHUT_CANH_BAO_DAT_TRUOC", 60))
-            if d:
-                can_chuyen = {"id": d["id"], "soPhieu": d["so_phieu"], "tenKhach": d["ten_khach"], "gioHen": d["gio_hen"],
-                              "soKhach": d["so_khach"]}
+        can_chuyen, bao_dat = _dat_can_chuyen(conn, b) if dat is None else (None, [])
         order_id = _mo_order(conn, ng, b["id"], so_khach, dat["id"] if dat else None)
         _lich_su(conn, ng, order_id, "Mở bàn", b["id"])
         khu = {b["khu_vuc_id"]}
@@ -135,25 +145,19 @@ def xep_ban(conn, ng: NguoiGoi, ma: str, so_khach: int, nhan_dat_truoc: bool, da
                     moi={"ban": ten_ban, "soKhach": so_khach, "datBan": dat["so_phieu"] if dat else None})
     kq = ban(conn, ban_id=b["id"])[0]
     kq["datCanChuyen"] = can_chuyen
-    kq["canhBao"] = ([f"Nhóm {so_khach} khách đông hơn {tong_cho} chỗ"] if so_khach > tong_cho else []) + \
-        ([f"Bàn có khách đặt {can_chuyen['tenKhach']} lúc {can_chuyen['gioHen'][11:16]}; chuyển đặt trước sang bàn khác"]
-         if can_chuyen else [])
+    kq["canhBao"] = ([f"Nhóm {so_khach} khách đông hơn {tong_cho} chỗ"] if so_khach > tong_cho else []) + bao_dat
     return kq
 
 
 # --------------------------------------------------------------------------- dọn bàn, yêu cầu thanh toán (F1.2.1)
 def don_xong(conn, ng: NguoiGoi, ma: str) -> dict:
     b = lay_ban(conn, ma)
+    kiem_khu_cua_ban(conn, ng, b)
     with giao_dich(conn):
         if b["trang_thai"] != "Chờ dọn":
             raise xung_dot(f"Bàn {b['ma']} đang {b['trang_thai']}", "QT-BG-07")
         conn.execute("UPDATE ban SET trang_thai = 'Trống' WHERE id = ?", (b["id"],))
-        cho = gia_tri(conn, "SELECT count(*) FROM dat_ban WHERE loai = 'Danh sách chờ' AND trang_thai = 'Chờ đến'"
-                            " AND so_khach <= ?", (b["so_cho"],))
-        if cho and b["loai_xep"] == "Thường":
-            thong_bao.gui(conn, thu_ngan_trong_ca(conn, "Phụ trách bàn", "Cả hai"), "Bàn trống",
-                          f"Bàn {b['ma']} ({b['so_cho']} chỗ) vừa trống, có {cho} nhóm khách đang chờ hợp số chỗ",
-                          "ban", b["id"])
+        bao_khach_cho(conn, b)
         nhat_ky.ghi(conn, ng, "ban", b["id"], "Đổi trạng thái", {"trang_thai": "Chờ dọn"}, {"trang_thai": "Trống"})
     return ban(conn, ban_id=b["id"])[0]
 
@@ -168,6 +172,13 @@ def yeu_cau_thanh_toan(conn, ng: NguoiGoi, ma: str) -> dict:
     with giao_dich(conn):
         if not gia_tri(conn, "SELECT 1 FROM v_dong_order WHERE don_goi_mon_id = ? AND so_luong_tinh > 0", (o["id"],)):
             raise vi_pham("QT-BG-07", "Order chưa có món tính tiền")
+        chua_ra = nhieu(conn, "SELECT d.trang_thai, d.so_luong_tinh, m.ten FROM v_dong_order d JOIN mon m ON m.id = d.mon_id"
+                              " WHERE d.don_goi_mon_id = ? AND d.so_luong_tinh > 0"
+                              " AND d.trang_thai IN ('Chờ xác nhận', 'Chờ làm', 'Đang làm', 'Đã xong') ORDER BY d.id", (o["id"],))
+        cho_qr = [x["ten"] for x in chua_ra if x["trang_thai"] == "Chờ xác nhận"]
+        if cho_qr:
+            raise vi_pham("QT-KQ-08", "Còn món khách gọi qua QR chưa xác nhận: " + ", ".join(cho_qr)
+                          + "; xác nhận hoặc từ chối trước khi yêu cầu thanh toán")
         cac_ban = ban_cua_order(conn, o["id"])
         if any(x["trang_thai"] == "Chờ thanh toán" for x in cac_ban):
             raise xung_dot("Bàn đã yêu cầu thanh toán")
@@ -176,7 +187,9 @@ def yeu_cau_thanh_toan(conn, ng: NguoiGoi, ma: str) -> dict:
         thong_bao.gui(conn, thu_ngan_trong_ca(conn, "Thanh toán", "Cả hai"), "Chờ thanh toán",
                       f"Bàn {b['ma']} yêu cầu thanh toán", "don_goi_mon", o["id"])
         nhat_ky.ghi(conn, ng, "don_goi_mon", o["id"], "Yêu cầu thanh toán")
-    return ban(conn, ban_id=b["id"])[0]
+    return {**ban(conn, ban_id=b["id"])[0], "canhBao": [
+        "Còn món chưa ra: " + ", ".join(f"{x['ten']} × {x['so_luong_tinh']} ({x['trang_thai'].lower()})" for x in chua_ra)]
+        if chua_ra else []}
 
 
 def ve_dang_phuc_vu(conn, order_id: int) -> None:
@@ -202,6 +215,7 @@ def chuyen_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
         o = _order_cua_ban_chinh(conn, nguon)
         if dich["trang_thai"] != "Trống":
             raise vi_pham("QT-BG-05", f"Bàn đích {dich['ma']} phải Trống")
+        can_chuyen, bao_dat = _dat_can_chuyen(conn, dich)
         bay_gio = dong_ho.bay_gio(conn)
         huy_hoa_don_tam(conn, [o["id"]], "Chuyển bàn")
         for g in nhieu(conn, "SELECT ban_id FROM order_ban_ghep WHERE don_goi_mon_id = ? AND thoi_diem_bo IS NULL", (o["id"],)):
@@ -212,7 +226,7 @@ def chuyen_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
         thong_bao.gui(conn, phuc_vu_khu(conn, {nguon["khu_vuc_id"], dich["khu_vuc_id"]}), "Chuyển bàn",
                       f"Bàn {nguon['ma']} chuyển sang {dich['ma']}", "don_goi_mon", o["id"])
         nhat_ky.ghi(conn, ng, "don_goi_mon", o["id"], "Chuyển bàn", {"ban": nguon["ma"]}, {"ban": dich["ma"]})
-    return ban(conn, ban_id=dich["id"])[0]
+    return {**ban(conn, ban_id=dich["id"])[0], "datCanChuyen": can_chuyen, "canhBao": bao_dat}
 
 
 def gop_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
@@ -269,10 +283,16 @@ def tach_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, so_khach: int, dong: lis
         kiem_quyen_xep(conn, ng, "VIP")
     if not dong:
         raise khong_hop_le("Chọn dòng order cần chuyển")
+    # Một dòng gửi hai lần thì cộng lại, để kiểm và tách theo tổng
+    gop: dict[int, int] = {}
+    for x in dong:
+        gop[x["dong_order_id"]] = gop.get(x["dong_order_id"], 0) + x["so_luong"]
+    dong = [{"dong_order_id": k, "so_luong": v} for k, v in gop.items()]
     with giao_dich(conn):
         o = _order_cua_ban_chinh(conn, nguon)
         if dich["trang_thai"] != "Trống":
             raise vi_pham("QT-BG-13", f"Bàn đích {dich['ma']} phải Trống")
+        can_chuyen, bao_dat = _dat_can_chuyen(conn, dich)
         if so_khach >= o["so_khach"]:
             raise vi_pham("QT-BG-13", "Số khách sang bàn mới phải ít hơn số khách của bàn cũ")
         huy_hoa_don_tam(conn, [o["id"]], "Tách bàn")
@@ -302,7 +322,8 @@ def tach_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, so_khach: int, dong: lis
         thong_bao.gui(conn, phuc_vu_khu(conn, {nguon["khu_vuc_id"], dich["khu_vuc_id"]}), "Tách bàn",
                       f"Tách {so_khach} khách từ bàn {nguon['ma']} sang {dich['ma']}", "don_goi_mon", moi)
         nhat_ky.ghi(conn, ng, "don_goi_mon", moi, "Tách bàn", moi={"tuBan": nguon["ma"], "dong": dong})
-    return {"banNguon": ban(conn, ban_id=nguon["id"])[0], "banDich": ban(conn, ban_id=dich["id"])[0]}
+    return {"banNguon": ban(conn, ban_id=nguon["id"])[0], "banDich": ban(conn, ban_id=dich["id"])[0],
+            "datCanChuyen": can_chuyen, "canhBao": bao_dat}
 
 
 def lay_order(conn, order_id: int) -> dict:

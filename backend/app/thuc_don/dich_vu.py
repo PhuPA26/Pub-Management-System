@@ -7,6 +7,7 @@ from pathlib import Path
 from app.chung import cau_hinh, dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, sua, them
 from app.chung.loi import khong_du_quyen, khong_hop_le, khong_tim_thay, vi_pham, xung_dot
+from app.chung.tep_anh import kiem_anh
 from app.chung.xac_thuc import NguoiGoi, co_mot_quyen
 from app.kho import ton_kho
 
@@ -19,8 +20,15 @@ def _lay(conn, bang: str, id_: int, ten: str) -> dict:
 
 
 # --------------------------------------------------------------------------- 8.1 nhóm món
+def _kiem_ten_nhom(conn, ten: str, tru_id: int | None = None) -> None:
+    if any(r["ten"].strip().casefold() == ten.strip().casefold() for r in nhieu(
+            conn, "SELECT ten FROM nhom_mon WHERE id IS NOT ?", (tru_id,))):
+        raise xung_dot(f"Đã có nhóm món tên {ten}", "F1.3.1")
+
+
 def them_nhom(conn, nguoi: NguoiGoi, d: dict) -> int:
     with giao_dich(conn):
+        _kiem_ten_nhom(conn, d["ten"])
         thu_tu = d.get("thu_tu") or (gia_tri(conn, "SELECT coalesce(max(thu_tu), 0) + 1 FROM nhom_mon"))
         id_ = them(conn, "nhom_mon", {"ma": d["ma"], "ten": d["ten"], "loai": d["loai"], "thu_tu": thu_tu,
                                       "hien_tren_app": int(d.get("hien_tren_app", True)),
@@ -32,6 +40,8 @@ def them_nhom(conn, nguoi: NguoiGoi, d: dict) -> int:
 def sua_nhom(conn, nguoi: NguoiGoi, nhom_id: int, d: dict) -> None:
     with giao_dich(conn):
         cu = _lay(conn, "nhom_mon", nhom_id, "nhóm món")
+        if d.get("ten") is not None and d["ten"] != cu["ten"]:
+            _kiem_ten_nhom(conn, d["ten"], nhom_id)
         if d.get("dang_dung") is False and gia_tri(
                 conn, "SELECT count(*) FROM mon WHERE nhom_mon_id = ? AND trang_thai <> 'Ngừng kinh doanh'", (nhom_id,)):
             raise vi_pham("F1.3.1", "Chuyển các món sang nhóm khác hoặc ngừng kinh doanh trước khi ngừng dùng nhóm")
@@ -59,6 +69,7 @@ def them_mon(conn, nguoi: NguoiGoi, d: dict) -> int:
         id_ = them(conn, "mon", {**d, "co_dinh_muc": int(d.get("co_dinh_muc", True)), "trang_thai": "Đang bán",
                                  "tao_boi": nguoi.nhan_vien_id, "tao_luc": dong_ho.bay_gio(conn)})
         nhat_ky.ghi(conn, nguoi, "mon", id_, "Thêm", moi=d)
+        ton_kho.sau_khi_doi_ton(conn, [], "Định mức mới", nguoi, mon_ids=[id_])    # chưa có định mức thì chưa bán được
     return id_
 
 
@@ -77,15 +88,12 @@ def sua_mon(conn, nguoi: NguoiGoi, mon_id: int, d: dict) -> None:
 
 
 def luu_anh(conn, nguoi: NguoiGoi, mon_id: int, ten_tep: str, noi_dung: bytes, kieu: str) -> str:
-    if kieu not in ("image/jpeg", "image/png"):
-        raise khong_hop_le("Ảnh phải là JPEG hoặc PNG")
-    if len(noi_dung) > 2 * 1024 * 1024:
-        raise khong_hop_le("Ảnh tối đa 2 MB")
+    duoi = kiem_anh(noi_dung, kieu, 2)
     with giao_dich(conn):
         m = _lay(conn, "mon", mon_id, "món")
         thu_muc = cau_hinh.lay().thu_muc_anh
         thu_muc.mkdir(parents=True, exist_ok=True)
-        ten = f"{m['ma']}-{secrets.token_hex(3)}{'.png' if kieu == 'image/png' else '.jpg'}"
+        ten = f"{m['ma']}-{secrets.token_hex(3)}{duoi}"
         (Path(thu_muc) / ten).write_bytes(noi_dung)
         duong_dan = f"/api/tep/anh/{ten}"
         conn.execute("UPDATE mon SET hinh_anh = ?, sua_boi = ?, sua_luc = ? WHERE id = ?",
@@ -274,6 +282,10 @@ def luu_ban_moi(conn, nguoi: NguoiGoi, mon_id: int, d: dict) -> None:
         if any(r["trang_thai"] == "Chờ duyệt" for r in cu):
             raise xung_dot("Bản mới đang chờ chủ quán duyệt; rút lại để sửa", "QT-TD-02")
         hieu_luc = d.get("hieu_luc_tu") or (cu[0]["hieu_luc_tu"] if cu else _dau_ngay_kd_sau(conn))
+        # Bản bị từ chối vẫn giữ mốc hiệu lực của nó (không sửa được), nên bản lập lại lùi một giây để không trùng khóa
+        while gia_tri(conn, "SELECT 1 FROM dinh_muc WHERE mon_id = ? AND trang_thai = 'Từ chối' AND hieu_luc_tu = ?",
+                      (mon_id, hieu_luc)):
+            hieu_luc = gia_tri(conn, "SELECT datetime(?, '+1 seconds')", (hieu_luc,))
         gan_nhat = gia_tri(conn, "SELECT max(hieu_luc_tu) FROM dinh_muc WHERE mon_id = ? AND trang_thai = 'Đã duyệt'",
                            (mon_id,))
         if gan_nhat and hieu_luc <= gan_nhat:
@@ -319,7 +331,7 @@ def xu_ly_ban_moi(conn, nguoi: NguoiGoi, mon_id: int, hanh_dong: str, ly_do: str
         _lay(conn, "mon", mon_id, "món")
         dong = _dong_ban_moi(conn, mon_id)
         if not dong:
-            raise khong_tim_thay("bản định mức mới của món")
+            raise xung_dot("Món không còn bản định mức nào chờ xử lý; bản này có thể vừa được người khác xử lý", "QT-TD-02")
         tt = dong[0]["trang_thai"]
         can = {"gui": "Nháp", "rut-lai": "Chờ duyệt", "duyet": "Chờ duyệt", "tu-choi": "Chờ duyệt", "xoa": "Nháp"}[hanh_dong]
         if tt != can:
@@ -389,6 +401,8 @@ def mo_ban_lai(conn, nguoi: NguoiGoi, mon_id: int) -> None:
             raise xung_dot(f"Món đang {m['trang_thai']}", "QT-TD-03")
         if m["ly_do_tam_ngung"] in ("Hết tồn", "Lô hết hạn"):
             raise vi_pham("QT-TD-03", "Món tự mở bán lại khi có tồn")
+        if m["ly_do_tam_ngung"] == "Quản lý ca tạm ngưng" and not co_mot_quyen(conn, nguoi, "QUAN_LY_CA"):
+            raise khong_du_quyen("Món do quản lý ca tạm ngưng, chỉ quản lý ca mở bán lại (QT-TD-03)")
         if ton_kho.so_phan_con_ban(conn, mon_id) == 0:
             raise vi_pham("QT-KH-06", "Món chưa có số phần còn bán")
         ton_kho.doi_trang_thai_mon(conn, mon_id, "Đang bán", None, "Mở bán lại", None, nguoi)

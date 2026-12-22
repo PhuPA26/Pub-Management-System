@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from contextlib import contextmanager
 from typing import Any, Iterator
 
@@ -21,13 +22,59 @@ def mo_ket_noi(duong_dan=None) -> sqlite3.Connection:
     return conn
 
 
+class KhoKetNoi:
+    """Giữ kết nối của request trước cho request sau (NFR-06). Mở một kết nối mất cỡ 10 ms vì SQLite đọc lại cả schema.
+
+    Chỉ giữ khi máy chủ đang chạy: main._vong_doi gọi mo() lúc bật, dong() lúc tắt. Ngoài khoảng đó mỗi request mở rồi
+    đóng như thường, nên chép đè file CSDL được khi máy chủ không chạy.
+    """
+
+    def __init__(self) -> None:
+        self._khoa, self._ranh, self._duong_dan = threading.Lock(), [], None
+
+    def mo(self, so_san: int) -> None:
+        self.dong()
+        self._duong_dan = cau_hinh.lay().duong_dan_csdl
+        self._ranh = [mo_ket_noi(self._duong_dan) for _ in range(so_san)]
+
+    def dong(self) -> None:
+        with self._khoa:
+            ranh, self._ranh, self._duong_dan = self._ranh, [], None
+        for c in ranh:
+            c.close()
+
+    def lay(self) -> sqlite3.Connection:
+        with self._khoa:
+            if self._ranh:
+                return self._ranh.pop()
+        return mo_ket_noi()
+
+    def tra(self, conn: sqlite3.Connection) -> None:
+        with self._khoa:
+            if self._duong_dan is not None and not conn.in_transaction:
+                self._ranh.append(conn)
+                return
+        conn.close()
+
+
+KHO_KET_NOI = KhoKetNoi()
+
+
 def ket_noi() -> Iterator[sqlite3.Connection]:
-    """Dependency FastAPI: mỗi request một kết nối."""
-    conn = mo_ket_noi()
+    """Dependency FastAPI: mỗi request một kết nối, không request nào dùng chung cùng lúc."""
+    conn = KHO_KET_NOI.lay()
     try:
         yield conn
-    finally:
+    except BaseException:       # request lỗi: con trỏ đọc dở còn treo trong traceback, không dùng lại kết nối này
         conn.close()
+        raise
+    KHO_KET_NOI.tra(conn)
+
+
+# Các luồng của máy chủ xếp hàng ở đây để được đánh thức ngay khi tới lượt. Chờ bằng busy_timeout thì SQLite ngủ từng nhịp
+# tới 100 ms dù khóa đã rảnh. Khóa của CSDL vẫn là lớp bảo vệ chính, kể cả khi có tiến trình khác cùng ghi.
+_XEP_HANG_GHI = threading.Lock()
+CHO_GHI_TOI_DA = 5          # giây, bằng busy_timeout trong db/ket-noi.sql
 
 
 @contextmanager
@@ -35,13 +82,18 @@ def giao_dich(conn: sqlite3.Connection):
     """Giao dịch ghi. BEGIN IMMEDIATE lấy khóa ghi ngay để các request ghi xếp hàng."""
     if conn.in_transaction:
         raise RuntimeError("Không lồng giao dịch: hàm dùng chung nhận conn đang ở trong giao dịch")
-    conn.execute("BEGIN IMMEDIATE")
+    toi_luot = _XEP_HANG_GHI.acquire(timeout=CHO_GHI_TOI_DA)      # quá hạn thì để khóa của CSDL quyết định như trước
     try:
-        yield conn
-        conn.execute("COMMIT")
-    except BaseException:
-        conn.execute("ROLLBACK")
-        raise
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            yield conn
+            conn.execute("COMMIT")
+        except BaseException:
+            conn.execute("ROLLBACK")
+            raise
+    finally:
+        if toi_luot:
+            _XEP_HANG_GHI.release()
 
 
 def mot(conn: sqlite3.Connection, sql: str, tham_so: Any = ()) -> dict | None:

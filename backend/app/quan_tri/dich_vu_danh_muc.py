@@ -1,8 +1,9 @@
 """F1.0.2–F1.0.6: tài khoản và phân quyền, khu vực và bàn, ca và định biên, phương thức thanh toán, tham số."""
 from __future__ import annotations
 
+import json
+import re
 import secrets
-
 from app.chung import dong_ho, mat_khau, nhat_ky
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, sua, them
 from app.chung.kieu import nguoi as kieu_nguoi
@@ -171,6 +172,8 @@ def sua_tai_khoan_may(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
         gt = {k: d[k] for k in ("phut_tu_khoa", "cach_doi_nguoi_truc") if k in d}
         if "phut_tu_khoa" in gt and tk["loai_may"] in ("Bếp", "Quầy bar") and gt["phut_tu_khoa"]:
             raise vi_pham("F1.0.1", "Màn hình bếp và bar không tự khóa")
+        if "phut_tu_khoa" in gt and gt["phut_tu_khoa"] is None and tk["loai_may"] in ("Thu ngân", "Phục vụ", "Kho"):
+            raise vi_pham("QT-NV-07", f"Máy {tk['loai_may'].lower()} dùng chung phải tự khóa; nhập số phút")
         sua(conn, "tai_khoan", gt, "id = ?", (id_,))
         if "vi_tri_nhan_may" in d:
             if tk["loai_may"] == "Chấm công":
@@ -232,6 +235,8 @@ def _ma_qr_moi(conn) -> str:
 
 def them_ban(conn, ng: NguoiGoi, d: dict) -> int:
     kv = _lay(conn, "khu_vuc", d["khu_vuc_id"], "khu vực")
+    if not kv["dang_dung"]:
+        raise vi_pham("F1.0.3", f"Khu {kv['ten']} đã ngừng dùng; mở lại khu rồi thêm bàn")
     with giao_dich(conn):
         ma = d.get("ma")
         if not ma:
@@ -245,9 +250,23 @@ def them_ban(conn, ng: NguoiGoi, d: dict) -> int:
     return id_
 
 
+def canh_bao_ma_ban(conn, id_: int) -> list[str]:
+    """Mã bàn không theo tiền tố của khu vẫn nhận, nhưng dễ nhầm khu (bàn P05 ở tầng 1 tưởng là phòng VIP)."""
+    b = mot(conn, "SELECT b.ma, k.ten, k.tien_to_ma_ban FROM ban b JOIN khu_vuc k ON k.id = b.khu_vuc_id WHERE b.id = ?", (id_,))
+    if b["ma"].startswith(b["tien_to_ma_ban"]):
+        return []
+    return [f"Mã {b['ma']} không theo tiền tố {b['tien_to_ma_ban']} của {b['ten']}, dễ nhầm khu"]
+
+
 def sua_ban(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
     b = _lay(conn, "ban", id_, "bàn")
     with giao_dich(conn):
+        if d.get("khu_vuc_id") not in (None, b["khu_vuc_id"]):
+            # Phụ thu phòng riêng và quyền xếp bàn đi theo khu: đổi khi đang có khách làm sai hóa đơn (QT-HD-03, QT-BG-01)
+            if b["trang_thai"] != "Trống":
+                raise vi_pham("QT-HD-03", f"Bàn đang {b['trang_thai']}, chưa đổi khu được")
+            if not _lay(conn, "khu_vuc", d["khu_vuc_id"], "khu vực")["dang_dung"]:
+                raise vi_pham("F1.0.3", "Khu chuyển đến đã ngừng dùng")
         if d.get("dang_dung") is False:
             if b["trang_thai"] != "Trống":
                 raise vi_pham("F1.0.3", f"Bàn đang {b['trang_thai']}, chưa ngừng dùng được")
@@ -317,6 +336,8 @@ def sua_ca(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
 
 
 def ghi_dinh_bien(conn, ng: NguoiGoi, dong: list[dict]) -> None:
+    if len({(x["ca_lam_viec_id"], x["vi_tri_id"], x["loai_ngay"]) for x in dong}) < len(dong):
+        raise khong_hop_le("Một vị trí của cùng ca, cùng loại ngày chỉ có một dòng định biên")
     with giao_dich(conn):
         for x in dong:
             conn.execute("INSERT INTO dinh_bien (ca_lam_viec_id, vi_tri_id, loai_ngay, so_toi_thieu) VALUES (?, ?, ?, ?)"
@@ -357,19 +378,66 @@ def tham_so(conn) -> list[dict]:
                                  " ORDER BY t.rowid")]
 
 
-def sua_tham_so(conn, ng: NguoiGoi, ma: str, gia_tri_moi: str) -> None:
-    """Trigger trg_tham_so_sua kiểm chủ quán và giờ sửa; trg_tham_so_nhat_ky ghi nhật ký (NFR-07, KT-30)."""
-    r = mot(conn, "SELECT * FROM tham_so WHERE ma = ?", (ma,))
-    if r is None:
-        raise khong_tim_thay(f"tham số {ma}")
-    if r["gia_tri"] == gia_tri_moi:
-        return
+_LAM_TRON = (1, 10, 100, 500, 1000, 5000, 10000)
+
+
+def _loi_tham_so(ma: str, kieu: str, v: str) -> str | None:
+    """Miền giá trị của tham số theo ý nghĩa của nó; None là hợp lệ."""
+    if kieu == "gio":
+        ok = re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]|24:00", v)
+        return None if ok else "Giờ dạng HH:MM, từ 00:00 đến 24:00"
+    if kieu != "so":
+        return None
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", v):
+        return "Phải là số từ 0 trở lên"
+    so = float(v)
+    if ma == "TY_LE_CANH_BAO_VANG":
+        return None if 0 < so < 100 else "Phải lớn hơn 0 và nhỏ hơn 100"
+    if ma.startswith("TY_LE_") or ma in ("NGUONG_GIAM_GIA_QLC", "NGUONG_KK_TY_LE"):
+        return None if so <= 100 else "Tỷ lệ phần trăm phải từ 0 đến 100"
+    if ma == "DON_VI_LAM_TRON":
+        return None if so in _LAM_TRON else "Chọn một trong các mức " + ", ".join(str(x) for x in _LAM_TRON)
+    if ma.startswith(("PHUT_", "NGUONG_")) and "." in v:
+        return "Phải là số nguyên"
+    return None
+
+
+def sua_tham_so(conn, ng: NguoiGoi, moi: dict[str, str]) -> None:
+    """Lưu một hay nhiều tham số, sai một là không lưu gì. Trigger trg_tham_so_sua kiểm chủ quán và giờ sửa;
+    trg_tham_so_nhat_ky ghi nhật ký (NFR-07, KT-30)."""
     with giao_dich(conn):
+        co = {r["ma"]: r for r in nhieu(conn, "SELECT * FROM tham_so")}
+        for ma in moi:
+            if ma not in co:
+                raise khong_tim_thay(f"tham số {ma}")
+        loi = [{"truong": ma, "message": x} for ma, v in moi.items() if (x := _loi_tham_so(ma, co[ma]["kieu"], v))]
+        if not loi and {"GIO_MO_CUA", "GIO_DONG_CUA"} & set(moi):
+            mo, dong = (moi.get(m, co[m]["gia_tri"]) for m in ("GIO_MO_CUA", "GIO_DONG_CUA"))
+            if dong <= mo:
+                loi = [{"truong": "GIO_DONG_CUA" if "GIO_DONG_CUA" in moi else "GIO_MO_CUA",
+                        "message": "Giờ đóng cửa phải sau giờ mở cửa"}]
+        if loi:
+            raise khong_hop_le(loi[0]["message"] if len(loi) == 1 else "Có tham số chưa hợp lệ, chưa lưu tham số nào", loi)
         bay_gio = dong_ho.bay_gio(conn)
-        if r["sua_luc"] and r["sua_luc"] >= bay_gio:
-            raise xung_dot("Tham số vừa được sửa, thử lại sau ít giây")
-        conn.execute("UPDATE tham_so SET gia_tri = ?, sua_boi = ?, sua_luc = ? WHERE ma = ?",
-                     (gia_tri_moi, ng.nhan_vien_id, bay_gio, ma))
+        for ma, v in moi.items():
+            r = co[ma]
+            if r["gia_tri"] == v:
+                continue
+            if r["sua_luc"] and r["sua_luc"] >= bay_gio:
+                raise xung_dot("Tham số vừa được sửa, thử lại sau ít giây")
+            conn.execute("UPDATE tham_so SET gia_tri = ?, sua_boi = ?, sua_luc = ? WHERE ma = ?",
+                         (v, ng.nhan_vien_id, bay_gio, ma))
+
+
+def nhat_ky_tham_so(conn) -> list[dict]:
+    """50 lần sửa gần nhất, do trg_tham_so_nhat_ky ghi (NFR-03)."""
+    kq = []
+    for r in nhieu(conn, "SELECT n.*, nv.ho_ten FROM nhat_ky_thao_tac n LEFT JOIN nhan_vien nv ON nv.id = n.nhan_vien_id"
+                         " WHERE n.bang = 'tham_so' ORDER BY n.id DESC LIMIT 50"):
+        cu, moi = json.loads(r["du_lieu_cu"] or "{}"), json.loads(r["du_lieu_moi"] or "{}")
+        kq.append({"thoiDiem": r["thoi_diem"], "nguoi": kieu_nguoi(r["nhan_vien_id"], r["ho_ten"]), "ma": moi.get("ma"),
+                   "giaTriCu": cu.get("gia_tri"), "giaTriMoi": moi.get("gia_tri")})
+    return kq
 
 
 def doc_tham_so(conn, ma: str, mac_dinh: float) -> float:

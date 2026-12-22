@@ -1,5 +1,7 @@
 /* Định dạng dùng chung của các màn đã nối API */
 export const so = (n) => Number(n || 0).toLocaleString("vi-VN");
+/* Bỏ dấu, chữ thường: so từ khóa tìm kiếm */
+export const khongDau = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 export const tien = (n) => so(n) + " đ";
 /* "518.000" → 518000 */
 export const docSo = (s) => Number(String(s).replace(/\D/g, "")) || 0;
@@ -34,7 +36,8 @@ export function inHoaDon(h) {
   dong(h.tieuDe, "", "giua dam");
   if (h.banIn) dong(h.banIn, "", "giua");
   dong(h.soHoaDon, "Bàn " + h.ban);
-  dong(h.thoiDiemThanhToan || h.thoiDiemLap, h.nguoiLap.hoTen, "ke");
+  const luc = h.thoiDiemThanhToan || h.thoiDiemLap;
+  dong(ngay(luc) + " " + gio(luc), h.nguoiLap.hoTen, "ke");
   h.dong.forEach((d) => { dong(d.ten); dong(`  ${d.soLuong} × ${so(d.donGia)}`, so(d.thanhTien)); });
   dong("Tiền món", so(h.tamTinh), "tren");
   if (h.tienGiamUuDai) dong("Ưu đãi " + (h.voucher ? h.voucher.ma : h.chuongTrinh ? h.chuongTrinh.ma : ""), "-" + so(h.tienGiamUuDai));

@@ -23,7 +23,7 @@ export default function ScreenF1_4_3() {
         const id = chon || (d.ds[0] && d.ds[0].id);
         return (
           <div className="split">
-            <DanhSach chon={id} onChon={setChon} trong="Chưa có đề nghị nào." ds={d.ds.map((x) => ({ k: x.id, t1: x.soPhieu, tag: <The_ tt={x.trangThai} />, t2: `${x.nguoiLap.hoTen} · cần ${ngay(x.ngayCanHang)}` }))} />
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có đề nghị nào." ds={d.ds.map((x) => ({ k: x.id, t1: x.soPhieu, tag: <The_ tt={x.trangThai} />, t2: `${x.nguoiLap.hoTen}, cần ${ngay(x.ngayCanHang)}` }))} />
             {id === "moi" ? <Soan p={{ ngayCanHang: congNgay(d.nay, 1), ghiChu: "", dong: nlSan.map((n) => ({ nguyenLieuId: n, soLuong: null, ghiChu: "" })) }} nl={d.nl} lam={lam} busy={busy} onXong={setChon} /> : id ? <Phieu key={id} id={id} d={d} lam={lam} busy={busy} /> : <div className="card"><div className="card-b muted">Chưa có đề nghị nào. Bấm Lập đề nghị để bắt đầu.</div></div>}
           </div>
         );
@@ -43,7 +43,7 @@ function Phieu({ id, d, lam, busy }) {
       const duoc = (x) => p.thaoTacDuocPhep.includes(x);
       if (sua) return <Soan p={p} nl={d.nl} lam={lam} busy={busy} onXong={() => setSua(false)} onHuy={() => setSua(false)} />;
       return (
-        <The tieuDe={p.soPhieu} phu={`${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiemLap)} · cần hàng ${ngay(p.ngayCanHang)}`} tag={<The_ tt={p.trangThai} />}
+        <The tieuDe={p.soPhieu} phu={`${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiemLap)}, cần hàng ${ngay(p.ngayCanHang)}`} tag={<The_ tt={p.trangThai} />}
           chan={p.thaoTacDuocPhep.length ? <>
             {duoc("rutLai") && <Nut loai="text" disabled={busy} onClick={() => lam(() => http.post(u + "/rut-lai"), "Đã rút lại đề nghị")}>Rút lại đề nghị</Nut>}
             {duoc("huy") && <Nut loai="danger-o" onClick={() => setHuy(true)}>Hủy đề nghị</Nut>}<span className="grow" />

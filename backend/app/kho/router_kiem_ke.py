@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from app.chung.ket_noi import ket_noi, nhieu
-from app.chung.kieu import MaLo, MoHinh, danh_sach
+from app.chung.kieu import MaLo, MoHinh, Ngay, danh_sach
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_dieu_chinh as dc, dich_vu_kiem_ke as kk
@@ -16,13 +16,14 @@ router = APIRouter(tags=["F1.4 Kho"])
 XEM_KK = yeu_cau_quyen("MAY_KHO", "MAY_BAR", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Kiểm kê")
 DEM = yeu_cau_quyen("MAY_KHO", "MAY_BAR", "QUAN_LY_CA", "DONG_QUAN:Kiểm kê")
 DUYET = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Duyệt và chốt báo cáo")
+RA_SOAT = yeu_cau_quyen("MAY_KHO", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Duyệt và chốt báo cáo")
 XEM_DC = yeu_cau_quyen("MAY_KHO", "QUAN_LY_CA", "CHU_QUAN")
 KHO = yeu_cau_quyen("MAY_KHO")
 
 
 class BienBanMoi(MoHinh):
     loai: Literal["Cuối ngày", "Toàn bộ", "Giữa ca"]
-    ngay_kd: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    ngay_kd: Ngay | None = None
 
 
 class DongDem(MoHinh):
@@ -48,7 +49,7 @@ def _bb(conn, bb_id: int, nguoi: NguoiGoi, loc: str = "tat-ca") -> dict:
 
 
 @router.get("/kho/kiem-ke")
-def ds_bien_ban(ngay_kd: str | None = Query(None, alias="ngayKd"), loai: str | None = None, trang: int = 1,
+def ds_bien_ban(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), loai: str | None = None, trang: int = 1,
                 so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(XEM_KK)):
     ids = [r["id"] for r in nhieu(conn, "SELECT id FROM bien_ban_kiem_ke WHERE (? IS NULL OR ngay_kd = ?)"
                                         " AND (? IS NULL OR loai = ?) ORDER BY thoi_diem_bat_dau DESC",
@@ -96,7 +97,7 @@ def tu_choi_dong(dong_id: int, body: LyDo, conn=Depends(ket_noi), nguoi: NguoiGo
 
 
 @router.post("/kho/kiem-ke/{bb_id}/ra-soat")
-def ra_soat(bb_id: int, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(DUYET)):
+def ra_soat(bb_id: int, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(RA_SOAT)):
     kk.ra_soat(conn, nguoi, bb_id)
     return _bb(conn, bb_id, nguoi)
 
@@ -132,7 +133,7 @@ def _dc(conn, pid: int, nguoi: NguoiGoi) -> dict:
 
 @router.get("/kho/phieu-dieu-chinh")
 def ds_dieu_chinh(loai: str | None = None, trang_thai: str | None = Query(None, alias="trangThai"),
-                  ngay_kd: str | None = Query(None, alias="ngayKd"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
+                  ngay_kd: Ngay | None = Query(None, alias="ngayKd"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
                   conn=Depends(ket_noi), _=Depends(XEM_DC)):
     ids = [r["id"] for r in nhieu(conn, "SELECT id FROM phieu_dieu_chinh WHERE (? IS NULL OR loai = ?)"
                                         " AND (? IS NULL OR trang_thai = ?) AND (? IS NULL OR ngay_kd = ?) ORDER BY thoi_diem DESC",

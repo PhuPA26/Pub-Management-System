@@ -952,7 +952,7 @@ Giá trị phiếu decor tính vào chi phí decor, không vào báo cáo thất
 | `nguyen_lieu_id` | `int` | FK, NN | |
 | `ma_lo` | `varchar(30)` | FK (`nguyen_lieu_id`, `ma_lo`) → `lo_hang` | Bắt buộc với hàng có hạn sử dụng; trống với hàng tươi và vật tư |
 | `so_luong_de_xuat` | `decimal(12,3)` | | Phiếu decor: số lượng theo danh mục vật tư của gói và phụ kiện |
-| `so_luong` | `decimal(12,3)` | NN, CK > 0 | Số thực xuất |
+| `so_luong` | `decimal(12,3)` | NN, CK > 0, hoặc ≥ 0 với vật tư decor theo danh mục (`nguon` có giá trị) | Số thực xuất |
 | `ly_do_chenh` | `nvarchar(200)` | | Bắt buộc khi xuất thêm ngoài danh mục decor (QT-KH-12) |
 | `gia_von` | `decimal(14,2)` | NN | Giá vốn bình quân lúc xuất |
 | `gia_tri` | `decimal(12,0)` | *(dẫn xuất)* | `so_luong × gia_von`. Đọc qua `v_dong_xuat` |
@@ -1805,7 +1805,8 @@ Trừ điểm do hoàn tiền mà điểm không đủ thì chỉ trừ đến 0
 | `muc_giam` | `decimal(12,2)` | NN | 50.000 |
 | `giam_toi_da` | `decimal(12,0)` | | |
 | `hoa_don_toi_thieu` | `decimal(12,0)` | NN | 300.000 |
-| `pham_vi` | `nvarchar(15)` | NN, CK `Tất cả`, `Món ăn`, `Đồ uống` | Theo `nhom_mon.loai`. Voucher không bao giờ giảm phí decor |
+| `pham_vi` | `nvarchar(15)` | NN, CK `Tất cả`, `Món ăn`, `Đồ uống`, `Nhóm món` | Theo `nhom_mon.loai`. Voucher không bao giờ giảm phí decor |
+| `nhom_mon_id` | `int` | FK → `nhom_mon`; có giá trị đúng khi `pham_vi = 'Nhóm món'` | Nhóm món được giảm |
 | `so_ngay_hieu_luc` | `smallint` | NN | Hạn dùng = ngày phát + số ngày |
 | `nguon` | `nvarchar(15)` | NN, CK `Đổi điểm`, `Sinh nhật`, `Lên hạng`, `Đợt phát` | |
 | `so_diem_doi` | `int` | CK > 0 khi nguồn `Đổi điểm` | 100 |
@@ -1820,7 +1821,7 @@ Trừ điểm do hoàn tiền mà điểm không đủ thì chỉ trừ đến 0
 | `ma_voucher` | `varchar(20)` | UQ, NN | |
 | `tai_khoan_khach_id` | `int` | FK, NN | Không chuyển nhượng |
 | `mau_voucher_id` | `int` | FK, NN | |
-| `loai_giam`, `muc_giam`, `giam_toi_da`, `hoa_don_toi_thieu`, `pham_vi` | | NN | Chép từ mẫu lúc phát. Chủ quán sửa mẫu sau đó không làm đổi voucher đã phát |
+| `loai_giam`, `muc_giam`, `giam_toi_da`, `hoa_don_toi_thieu`, `pham_vi`, `nhom_mon_id` | | NN, trừ `nhom_mon_id` | Chép từ mẫu lúc phát. Chủ quán sửa mẫu sau đó không làm đổi voucher đã phát |
 | `nguon` | `nvarchar(15)` | NN | |
 | `ngay_phat` | `date` | NN | |
 | `han_dung` | `date` | NN | |
@@ -2101,7 +2102,7 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Voucher của đợt phát đúng mẫu của đợt, đúng khách | Trigger trên `dong_dot_phat` | F1.8.9 |
 | Định mức và danh mục vật tư chỉ dùng đúng loại nguyên liệu | `dinh_muc` không nhận `Vật tư`; `vat_tu_goi` và `phu_kien_decor` chỉ nhận `Vật tư` | QT-KH-07, 12 |
 | Chỉ gọi món `Đang bán`, và tồn khả dụng đủ cho mọi nguyên liệu | Thủ tục gửi món (7.2) | QT-BG-03 |
-| Không xuất bán từ lô `Hết hạn` | Thủ tục chọn lô hết hạn trước, xuất trước bỏ qua lô `Hết hạn` | QT-KH-10 |
+| Không xuất bán từ lô `Hết hạn` | Thủ tục chọn lô hết hạn trước, xuất trước bỏ qua lô `Hết hạn` khi gửi món, xuất decor. Lúc thanh toán món đã giữ tồn từ trước thì lấy lô còn hạn trước, thiếu mới lấy lô `Hết hạn` mà lúc gọi món còn hạn | QT-KH-10 |
 | Với mỗi dòng order: tổng số lượng trên các hóa đơn chưa hủy ≤ số lượng tính tiền (`goi − tra_lai − huy`); khi order đóng thì phải bằng | Trigger trên `dong_hoa_don`, kiểm lại ở 7.7 | QT-HD-10 |
 | Tổng `khoan_thanh_toan` của hóa đơn = tổng phải trả; có `tien_giam_uu_dai` mà không có chương trình thì phải có voucher gắn vào | Trigger khi chuyển `Đã thanh toán` (7.7) | QT-HD-04, QT-KQ-06 |
 | Voucher chỉ gắn vào hóa đơn chưa áp chương trình, không giảm ngoài chương trình; hóa đơn đã gắn voucher không thêm chương trình, giảm ngoài chương trình, và tài khoản khách của hóa đơn phải là chủ voucher | Trigger trên `voucher` (`hoa_don_id`) và `hoa_don` (`chuong_trinh_giam_gia_id`, `tien_giam_ngoai_ct`, `tai_khoan_khach_id`) | QT-KQ-02, 06 |
@@ -2116,7 +2117,7 @@ Các ràng buộc dưới đây phải đọc dữ liệu ở bảng khác, nên
 | Không xóa cứng chứng từ và danh mục | Trigger `BEFORE DELETE` trên 87 bảng; 9 bảng chỉ xóa khi còn nháp, chưa chốt hoặc chưa dùng (phiếu đăng ký ca, lịch ca tuần, dòng đề nghị nhập, phân công decor, phụ kiện của yêu cầu chưa cọc, phạm vi chương trình chưa áp, doanh thu theo phương thức của báo cáo chưa chốt) | NFR-03 |
 | Ràng buộc kiểm ở `INSERT` cũng kiểm ở `UPDATE` các cột liên quan; bảng cha không đổi thuộc tính mà bảng con đã dựa vào (loại nguyên liệu, mã vai trò, mã vị trí, giờ ca đã có lịch, loại xếp của khu, nguồn của mẫu voucher, nội dung voucher đã phát) | Trigger `BEFORE UPDATE OF` | QT-KH-07, QT-NV-01, 02, QT-BG-01, QT-KQ-05 |
 | Dòng order chỉ đi tới theo `Chờ xác nhận → Chờ làm → Đang làm → Đã xong → Đã phục vụ`; `Đã hủy` chỉ trước chế biến, `Hủy sau chế biến` từ `Đang làm`; voucher theo vòng đời (mục 5); nhân viên `Đang làm` không có ngày nghỉ việc đã qua | Trigger chuyển trạng thái | QT-BG-04, 09; QT-KQ-05, 06; QT-NV-01 |
-| Tiền cọc decor = `TY_LE_COC_DECOR` % phí; phiếu thu cọc bằng tiền cọc; phiếu hoàn cọc bằng tiền đã thu, chỉ khi cọc `Đang giữ`; hóa đơn phòng ghi đúng phí decor và trừ đúng cọc của yêu cầu | Trigger trên `yeu_cau_decor`, `phieu_thu_coc`, `phieu_hoan_coc`, `hoa_don` | QT-HD-09, 11 |
+| Tiền cọc decor = `TY_LE_COC_DECOR` % phí; phiếu thu cọc bằng phần cọc còn thiếu (đổi gói sau khi cọc thì có phiếu thu bù); phiếu hoàn cọc bằng tiền đã thu, chỉ khi cọc `Đang giữ`; hóa đơn phòng ghi đúng phí decor và trừ đúng cọc của yêu cầu | Trigger trên `yeu_cau_decor`, `phieu_thu_coc`, `phieu_hoan_coc`, `hoa_don` | QT-HD-09, 11 |
 | Tổng hoàn của hóa đơn ≤ tổng cộng; dòng hoàn thuộc đúng hóa đơn, không vượt số lượng và số đã trả; duyệt phiếu có dòng thì số tiền bằng tổng dòng; điểm trừ ≤ điểm đã cộng | Trigger trên `phieu_hoan_tien`, `dong_hoan` | QT-HD-05, QT-KQ-03 |
 | Sổ điểm đúng chứng từ nguồn: tích theo hóa đơn đã thanh toán của chính khách, đúng `diem_cong`; trừ theo phiếu hoàn đã duyệt; đổi voucher đúng số điểm của mẫu | Trigger trên `giao_dich_diem` | QT-KQ-03, 05 |
 | Đề nghị giảm giá: giảm theo số tiền thì số tiền = mức giảm; tỷ lệ trên tạm tính khớp tạm tính hiện tại của order (sai số 0,05), để ngưỡng 20% chọn đúng cấp duyệt | Trigger trên `de_nghi_giam_gia` | QT-HD-02 |

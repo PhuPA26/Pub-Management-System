@@ -20,7 +20,7 @@ export default function ScreenF1_3_5() {
   const ds = (tk || loc === "tat" ? tat : loc === "ngung" ? ngung : loc === "sap" ? sap : [...ngung, ...sap]).filter((m) => (m.ma + " " + m.ten).toLowerCase().includes(tk));
   const sua = role === "quanly" || role === "beptruong";
   return (
-    <Trang tieuDe="Tình trạng bán của món" tb={tb} ctx={<CtxLine extra={q.data && `${q.data.demTheo["Đang bán"]} đang bán · ${q.data.demTheo["Tạm ngưng"]} tạm ngưng`} />}
+    <Trang tieuDe="Tình trạng bán của món" tb={tb} ctx={<CtxLine extra={q.data && `${q.data.demTheo["Đang bán"]} đang bán, ${q.data.demTheo["Tạm ngưng"]} tạm ngưng`} />}
       acts={<Nut icon="printer" disabled={busy} onClick={async () => { const d = await lam(() => http.get("/thuc-don/thuc-don-dang-ban")); if (d) inThucDon(d); }}>In thực đơn đang bán</Nut>}
       toolbar={<><Tim gt={tim} onDoi={setTim} goiY="Tìm món" /><Chips gt={loc} onDoi={setLoc} ds={[["chu-y", "Cần chú ý", ngung.length + sap.length], ["ngung", "Tạm ngưng", ngung.length], ["sap", "Sắp hết (≤ 5 phần)", sap.length], ["tat", "Tất cả", tat.length]]} /></>}>
       <Tai q={q}>{() => <Bang khoa="monId" ds={ds} trong="Không có món nào cần chú ý." lop={(m) => (m.tuDong && m.trangThai === "Tạm ngưng" ? "bad" : "")} cot={[

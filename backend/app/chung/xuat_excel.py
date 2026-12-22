@@ -9,18 +9,26 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 
 
-def tao(ten_tep: str, tieu_de: str, cot: list[tuple[str, str]], dong: list[dict]) -> Response:
+def tao(ten_tep: str, tieu_de: str, cot: list[tuple[str, str]], dong: list[dict],
+        phan_them: list[tuple[str, list[tuple[str, str]], list[dict]]] = ()) -> Response:
+    """phan_them: các bảng phụ (tiêu đề, cột, dòng) ghi tiếp bên dưới bảng chính, cùng trang tính."""
     wb = Workbook()
     ws = wb.active
     # Tên trang tính tối đa 31 ký tự, không chứa \ / ? * [ ] :
     ws.title = ("".join("-" if c in '\\/?*[]:' else c for c in tieu_de)[:31]).strip() or "Báo cáo"
-    ws.append([tieu_de])
-    ws["A1"].font = Font(bold=True, size=13)
-    ws.append([nhan for _, nhan in cot])
-    for c in ws[2]:
-        c.font = Font(bold=True)
-    for d in dong:
-        ws.append([d.get(khoa) for khoa, _ in cot])
+    for i, (td, ct, ds) in enumerate([(tieu_de, cot, dong), *phan_them]):
+        if i:
+            ws.append([None])
+        ws.append([td])
+        ws.cell(row=ws.max_row, column=1).font = Font(bold=True, size=13 if i == 0 else 11)
+        ws.append([nhan for _, nhan in ct])
+        for c in ws[ws.max_row]:
+            c.font = Font(bold=True)
+        for d in ds:
+            ws.append([d.get(khoa) for khoa, _ in ct])
+            for c in ws[ws.max_row]:
+                if c.data_type == "f":      # chữ người dùng nhập bắt đầu bằng "=" không được thành công thức
+                    c.data_type = "s"
     for i, (_, nhan) in enumerate(cot, start=1):
         ws.column_dimensions[ws.cell(row=2, column=i).column_letter].width = max(12, len(nhan) + 4)
     buf = BytesIO()

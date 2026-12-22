@@ -37,7 +37,7 @@ function Doi({ n, khu, lam, busy, onDong }) {
   const [lyDo, setLyDo] = useState("");
   const ds = tn ? ["Phụ trách bàn", "Thanh toán", "Cả hai"].filter((v) => v !== n.vaiHienTai).map((v) => [v, v]) : khu.filter((k) => !n.khuVucHienTai || k.id !== n.khuVucHienTai.id).map((k) => [k.id, k.ten]);
   return (
-    <The tieuDe={`${n.hoTen} · ${n.viTri.toLowerCase()}`} lop="card-b stack" chan={<><Nut loai="text" onClick={onDong}>Hủy</Nut><span className="grow" /><Nut loai="primary" disabled={busy || !moi || !lyDo.trim()} onClick={async () => { if (await lam(() => http.post("/nhan-vien/dieu-chuyen", { phanCaId: n.phanCaId, [tn ? "vaiMoi" : "khuVucMoiId"]: moi, lyDo: lyDo.trim() }), `Đã điều chuyển ${n.hoTen}`)) onDong(); }}>Lưu điều chuyển</Nut></>}>
+    <The tieuDe={`${n.hoTen}, ${n.viTri.toLowerCase()}`} lop="card-b stack" chan={<><Nut loai="text" onClick={onDong}>Hủy</Nut><span className="grow" /><Nut loai="primary" disabled={busy || !moi || !lyDo.trim()} onClick={async () => { if (await lam(() => http.post("/nhan-vien/dieu-chuyen", { phanCaId: n.phanCaId, [tn ? "vaiMoi" : "khuVucMoiId"]: moi, lyDo: lyDo.trim() }), (r) => [`Đã điều chuyển ${n.hoTen}`, ...r.canhBao].join(". "))) onDong(); }}>Lưu điều chuyển</Nut></>}>
       <Truong nhan={tn ? "Vai hiện tại" : "Khu vực hiện tại"}><b>{tn ? n.vaiHienTai : n.khuVucHienTai ? n.khuVucHienTai.ten : "Chưa có"}</b></Truong>
       <Truong nhan={tn ? "Vai mới" : "Khu vực mới"} bb><Seg gt={moi} onDoi={setMoi} ds={ds} /></Truong>
       <Truong nhan="Lý do" bb><Dai gt={lyDo} onDoi={setLyDo} /></Truong>

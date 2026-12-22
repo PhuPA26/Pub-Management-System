@@ -19,7 +19,7 @@ export default function ScreenF1_8_9() {
         const p = chon === "moi" ? null : d.ds.find((x) => x.id === chon) || d.ds[0];
         return (
           <div className="split">
-            <DanhSach chon={p && p.id} onChon={setChon} trong="Chưa có đợt phát nào." ds={d.ds.map((x) => ({ k: x.id, t1: x.soDot, tag: <Tag>{x.trangThai}</Tag>, t2: `${x.mauVoucher.ten} · ${x.trangThai === "Nháp" ? x.khachDuKien.length + " khách thỏa điều kiện" : x.soKhachNhan + " khách đã nhận"}` }))} />
+            <DanhSach chon={p && p.id} onChon={setChon} trong="Chưa có đợt phát nào." ds={d.ds.map((x) => ({ k: x.id, t1: x.soDot, tag: <Tag>{x.trangThai}</Tag>, t2: `${x.mauVoucher.ten}, ${x.trangThai === "Nháp" ? x.khachDuKien.length + " khách thỏa điều kiện" : x.soKhachNhan + " khách đã nhận"}` }))} />
             {p && p.trangThai !== "Nháp" ? <DaPhat p={p} /> : <Soan key={p ? "n" + p.id : "moi"} p={p} d={d} lam={lam} busy={busy} onXong={setChon} />}
           </div>
         );
@@ -30,7 +30,7 @@ export default function ScreenF1_8_9() {
 
 function DaPhat({ p }) {
   return (
-    <The tieuDe={p.soDot} phu={`${p.mauVoucher.ten} · phát ${ngayGio(p.thoiDiemPhat)} · hạn dùng ${ngay(p.hanDung)}`} tag={<Tag>{p.trangThai}</Tag>}>
+    <The tieuDe={p.soDot} phu={`${p.mauVoucher.ten}, phát ${ngayGio(p.thoiDiemPhat)}, hạn dùng ${ngay(p.hanDung)}`} tag={<Tag>{p.trangThai}</Tag>}>
       {p.loiNhan && <p className="sm mb-4">Lời nhắn: {p.loiNhan}</p>}
       <Bang gon ds={p.khachNhan} cot={[{ t: "Khách", b: 1, r: (k) => k.hoTen || "Đã xóa tài khoản" }, { t: "Mã voucher", r: (k) => k.maVoucher }]} />
     </The>
@@ -45,7 +45,7 @@ function Soan({ p, d, lam, busy, onXong }) {
   const [them, setThem] = useState([]);
   const [hop, setHop] = useState(false);
   const han = f.han || (homNay && congNgay(homNay, 30));
-  const gui = { mauVoucherId: f.mau, hanDung: han, loiNhan: f.loi.trim() || null, dkHangTuId: f.hang, dkChiTieuTu: f.chi || null, dkKhongGheTu: f.ghe ? f.ghe + " 00:00:00" : null };
+  const gui = { mauVoucherId: f.mau, hanDung: han, loiNhan: f.loi.trim() || null, dkHangTuId: f.hang, dkChiTieuTu: f.chi || null, dkKhongGheTu: f.ghe || null };
   const cu = p && { mauVoucherId: p.mauVoucher.id, hanDung: p.hanDung, loiNhan: p.loiNhan, dkHangTuId: p.dkHangTuId, dkChiTieuTu: p.dkChiTieuTu, dkKhongGheTu: p.dkKhongGheTu };
   const doi = !p || JSON.stringify(gui) !== JSON.stringify(cu);
   const loc = p ? p.khachDuKien : [];
@@ -58,7 +58,7 @@ function Soan({ p, d, lam, busy, onXong }) {
     <div className="stack-lg">
       <The tieuDe={p ? p.soDot : "Đợt phát mới"} tag={<Tag>Nháp</Tag>} chan={<><span className="grow" /><Nut loai={doi ? "primary" : "secondary"} icon="filter" disabled={busy || !f.mau || !han || !doi} onClick={luu}>{p ? "Lưu và lọc lại" : "Lưu nháp và lọc khách"}</Nut></>}>
         <div className="form-grid">
-          <Truong nhan="Mẫu voucher" bb c={5} goi={m && moTaVoucher(m)}><Chon aria-label="Mẫu voucher" gt={f.mau} onDoi={dat("mau")} ds={mau.map((x) => [x.id, `${x.ma} · ${x.ten}`])} /></Truong>
+          <Truong nhan="Mẫu voucher" bb c={5} goi={m && moTaVoucher(m)}><Chon aria-label="Mẫu voucher" gt={f.mau} onDoi={dat("mau")} ds={mau.map((x) => [x.id, `${x.ma}, ${x.ten}`])} /></Truong>
           <Truong nhan="Hạn dùng" bb c={3}><Chu type="date" aria-label="Hạn dùng" min={homNay} gt={han} onDoi={dat("han")} /></Truong>
           <Truong nhan="Lời nhắn cho khách" c={12}><Dai aria-label="Lời nhắn" gt={f.loi} onDoi={dat("loi")} placeholder="Ví dụ: Lâu rồi chưa gặp, quán tặng bạn 10% cho lần ghé tới" /></Truong>
         </div>
@@ -78,7 +78,7 @@ function Soan({ p, d, lam, busy, onXong }) {
           { t: "Khách", b: 1, r: (k) => <>{k.hoTen}{k.dich && <> <Tag mau="s-info nodot">Thêm đích danh</Tag></>}</> }, { t: "Số điện thoại", r: (k) => k.sdt }, { t: "Hạng", r: (k) => k.hang }, { t: "Chi tiêu 12 tháng", num: 1, r: (k) => so(k.chiTieu12Thang) }, { t: "Ghé gần nhất", r: (k) => ngay(k.lanGheGanNhat) || "Chưa ghé" },
         ]} />
       </The>}
-      {hop && <XacNhan tieuDe={"Phát voucher " + p.soDot} moTa={`Phát "${m ? m.ten : ""}" cho ${nhan.length} khách, hạn dùng ${ngay(han)}. Phát rồi không thu lại được.`} nut="Phát voucher" busy={busy} onDong={() => setHop(false)} onOk={() => lam(() => http.post(`/dot-phat/${p.id}/phat`, { khachIds: nhan.map((k) => k.id) }), (r) => `Đã phát voucher cho ${r.soKhachNhan} khách`)} />}
+      {hop && <XacNhan tieuDe={"Phát voucher " + p.soDot} moTa={`Phát "${m ? m.ten : ""}" cho ${nhan.length} khách, hạn dùng ${ngay(han)}. Phát rồi không thu lại được.`} nut="Phát voucher" busy={busy} onDong={() => setHop(false)} onOk={() => lam(() => http.post(`/dot-phat/${p.id}/phat`, { khachIds: nhan.map((k) => k.id) }), (r) => `Đã phát voucher cho ${r.soKhachNhan} khách${r.boQua.length ? `. Bỏ qua ${r.boQua.length} khách: ${r.boQua.join("; ")}` : ""}`)} />}
     </div>
   );
 }
@@ -91,7 +91,7 @@ function TimKhach({ onThem }) {
   return (
     <div>
       <form className="row" onSubmit={tim}><Chu className="input grow" aria-label="Tìm khách để thêm" placeholder="Thêm đích danh: nhập số điện thoại, tên hoặc mã thành viên" gt={tk} onDoi={setTk} /><button type="submit" className="btn btn-secondary" disabled={busy || tk.trim().length < 3}>Tìm khách</button></form>
-      {kq && <div className="list mt-2">{kq.map((k) => <div className="li" key={k.id}><div className="t1">{k.hoTen || k.sdt}{k.trangThai === "Hoạt động" ? <Nut nho loai="text" icon="plus" onClick={() => { onThem({ ...k, hang: k.hang.ten }); setKq(null); setTk(""); }}>Thêm vào đợt</Nut> : <Tag>{k.trangThai}</Tag>}</div><div className="t2">{k.sdt} · {k.hang.ten}</div></div>)}{!kq.length && <div className="li muted sm">Không tìm thấy khách. Khách cần đăng ký thành viên trước.</div>}</div>}
+      {kq && <div className="list mt-2">{kq.map((k) => <div className="li" key={k.id}><div className="t1">{k.hoTen || k.sdt}{k.trangThai === "Hoạt động" ? <Nut nho loai="text" icon="plus" onClick={() => { onThem({ ...k, hang: k.hang.ten }); setKq(null); setTk(""); }}>Thêm vào đợt</Nut> : <Tag>{k.trangThai}</Tag>}</div><div className="t2">{k.sdt}, {k.hang.ten}</div></div>)}{!kq.length && <div className="li muted sm">Không tìm thấy khách. Khách cần đăng ký thành viên trước.</div>}</div>}
     </div>
   );
 }

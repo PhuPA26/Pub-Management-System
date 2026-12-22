@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import MoHinh, danh_sach, dem_theo, khop
+from app.chung.kieu import ChuoiCo, MoHinh, SdtNhaCungCap, danh_sach, dem_theo, khop
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.kho import dich_vu_danh_muc as dv, truy_van
@@ -15,6 +15,7 @@ from app.kho import dich_vu_danh_muc as dv, truy_van
 router = APIRouter(tags=["F1.4 Kho"])
 DA_DANG_NHAP = yeu_cau_quyen("DA_DANG_NHAP")
 KHO = yeu_cau_quyen("MAY_KHO")
+XEM_NL = yeu_cau_quyen("NHAN_VIEN", "MAY_KHO", "MAY_BEP", "MAY_BAR")       # bếp, bar cần để lập đề nghị nhập (F1.4.3)
 XEM_NCC = yeu_cau_quyen("MAY_KHO", "QUAN_LY_CA", "CHU_QUAN")
 LoaiNL = Literal["Tươi trong ngày", "Có hạn sử dụng", "Vật tư"]
 
@@ -30,17 +31,17 @@ class NguyenLieuMoi(MoHinh):
     loai: LoaiNL
     dvt_kho: str = Field(min_length=1)
     ton_toi_thieu: float | None = Field(None, ge=0)
-    nguong_can_han_ngay: int | None = Field(None, gt=0)
+    nguong_can_han_ngay: int | None = Field(None, ge=0)
     kiem_ke_hang_ngay: bool = False
     quy_doi: list[QuyDoi] = []
 
 
 class NguyenLieuSua(MoHinh):
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     loai: LoaiNL | None = None
     dvt_kho: str | None = None
     ton_toi_thieu: float | None = Field(None, ge=0)
-    nguong_can_han_ngay: int | None = Field(None, gt=0)
+    nguong_can_han_ngay: int | None = Field(None, ge=0)
     kiem_ke_hang_ngay: bool | None = None
     dang_dung: bool | None = None
     quy_doi: list[QuyDoi] | None = None
@@ -56,14 +57,14 @@ def _nl(conn, nl_id: int) -> dict:
 @router.get("/kho/nguyen-lieu")
 def ds_nguyen_lieu(loai: str | None = None, dang_dung: bool | None = Query(True, alias="dangDung"),
                    tu_khoa: str | None = Query(None, alias="tuKhoa"), trang: int = 1, so_dong: int = Query(50, alias="soDong"),
-                   conn=Depends(ket_noi), _=Depends(DA_DANG_NHAP)):
+                   conn=Depends(ket_noi), _=Depends(XEM_NL)):
     tat_ca = [n for n in truy_van.nguyen_lieu(conn, dang_dung=dang_dung) if khop(tu_khoa, n["ma"], n["ten"])]
     return danh_sach([n for n in tat_ca if not loai or n["loai"] == loai], trang, so_dong,
                      demTheo=dem_theo(tat_ca, "loai"))
 
 
 @router.get("/kho/nguyen-lieu/{nl_id}")
-def xem_nguyen_lieu(nl_id: int, conn=Depends(ket_noi), _=Depends(DA_DANG_NHAP)):
+def xem_nguyen_lieu(nl_id: int, conn=Depends(ket_noi), _=Depends(XEM_NL)):
     return _nl(conn, nl_id)
 
 
@@ -75,14 +76,14 @@ def them_nguyen_lieu(body: NguyenLieuMoi, conn=Depends(ket_noi), nguoi: NguoiGoi
 
 @router.patch("/kho/nguyen-lieu/{nl_id}")
 def sua_nguyen_lieu(nl_id: int, body: NguyenLieuSua, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(KHO)):
-    dv.sua_nguyen_lieu(conn, nguoi, nl_id, body.model_dump(exclude_unset=True))
-    return _nl(conn, nl_id)
+    canh_bao = dv.sua_nguyen_lieu(conn, nguoi, nl_id, body.model_dump(exclude_unset=True))
+    return {**_nl(conn, nl_id), "canhBao": canh_bao}
 
 
 class NccMoi(MoHinh):
     ma: str = Field(min_length=1)
     ten: str = Field(min_length=1)
-    sdt: str | None = None
+    sdt: SdtNhaCungCap | None = None
     dia_chi: str | None = None
     nguoi_lien_he: str | None = None
     ghi_chu: str | None = None
@@ -90,8 +91,8 @@ class NccMoi(MoHinh):
 
 
 class NccSua(MoHinh):
-    ten: str | None = None
-    sdt: str | None = None
+    ten: ChuoiCo | None = None
+    sdt: SdtNhaCungCap | None = None
     dia_chi: str | None = None
     nguoi_lien_he: str | None = None
     ghi_chu: str | None = None

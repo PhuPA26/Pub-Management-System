@@ -105,7 +105,7 @@ export default function ScreenF1_0_1() {
       <section className="login-art">
         <Link className="site-logo" to="/"><Logo /></Link>
         <div>
-          <h2>Hệ thống quản lý <em>quán nhậu</em> Sông Quê</h2>
+          <h2>Hệ thống quản lý quán nhậu Sông Quê</h2>
           <p>
             Xếp bàn, gọi món, bếp, kho, thu ngân, ca làm và báo cáo trên cùng một hệ thống. Máy đặt tại quầy, bếp, bar,
             kho dùng tài khoản của máy; chủ quán, quản lý ca, bếp trưởng và nhân viên dùng tài khoản riêng.
@@ -190,7 +190,7 @@ export default function ScreenF1_0_1() {
                     <div className="in-ic">
                       <Icon name="user-check" />
                       <select id="sd" value={sd} onChange={(e) => setSd(e.target.value)}>
-                        {crew.map((c) => <option key={c.tenDangNhap} value={c.tenDangNhap}>{c.ten} · {c.viTri}</option>)}
+                        {crew.map((c) => <option key={c.tenDangNhap} value={c.tenDangNhap}>{c.ten}, {c.viTri}</option>)}
                       </select>
                     </div>
                     <span className="hint">Lấy theo lịch ca hôm nay; đổi được ngay trên máy khi giao ca (nhập PIN cá nhân).</span>
@@ -226,7 +226,7 @@ export default function ScreenF1_0_1() {
                     <Icon name={ROLES[k].icon} />
                     <span>
                       {ROLES[k].label}
-                      <small>{tenDangNhapCua(k)}{USE_MOCK && (kind === "personal" || ROLES[k].crew) ? " · " + ROLES[k].who.name : ""}</small>
+                      <small>{tenDangNhapCua(k)}{USE_MOCK && (kind === "personal" || ROLES[k].crew) ? ", " + ROLES[k].who.name : ""}</small>
                     </span>
                   </button>
                 ))}

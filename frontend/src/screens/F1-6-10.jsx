@@ -13,8 +13,8 @@ export default function ScreenF1_6_10() {
   const q = useApi(() => (tuan ? http.get("/nhan-vien/dang-ky-ca/cua-toi", { tuan }) : null), [tuan]);
   const { lam, busy, tb } = useLam(q.reload);
   return (
-    <Trang tieuDe="Đăng ký ca mong muốn" tb={tb} ctx={q.data ? `Tuần ${ngay(tuan).slice(0, 5)} – ${ngay(congNgay(tuan, 6))} · gửi trước ${ngayGio(q.data.hanGui)} để kịp xếp lịch` : ""} acts={q.data && <Tag>{q.data.trangThai}</Tag>}
-      toolbar={tuan && <><Nut nho icon="chevron-left" disabled={tuan <= thuHai(homNay)} onClick={() => setChon(congNgay(tuan, -7))}>Tuần trước</Nut><Nut nho icon="chevron-right" onClick={() => setChon(congNgay(tuan, 7))}>Tuần sau</Nut></>}>
+    <Trang tieuDe="Đăng ký ca mong muốn" tb={tb} ctx={q.data ? `Tuần ${ngay(tuan).slice(0, 5)} – ${ngay(congNgay(tuan, 6))}, gửi trước ${ngayGio(q.data.hanGui)} để kịp xếp lịch` : ""} acts={q.data && <Tag>{q.data.trangThai}</Tag>}
+      toolbar={tuan && <><Nut nho icon="chevron-left" disabled={tuan <= congNgay(thuHai(homNay), 7)} onClick={() => setChon(congNgay(tuan, -7))}>Tuần trước</Nut><Nut nho icon="chevron-right" onClick={() => setChon(congNgay(tuan, 7))}>Tuần sau</Nut></>}>
       <Tai q={q}>{(d) => <Phieu key={d.tuanBatDau + d.trangThai} d={d} lam={lam} busy={busy} />}</Tai>
     </Trang>
   );
@@ -37,7 +37,7 @@ function Phieu({ d, lam, busy }) {
         {gui0 && <div className="mb-4"><Nhac loai={d.dungHan === false ? "warning" : "success"} icon="check-circle-2">Đã gửi {ngayGio(d.thoiDiemGui)}{d.dungHan === false ? ", muộn hơn hạn" : ""}. Phiếu đã gửi không sửa được; cần đổi thì báo quản lý ca.</Nhac></div>}
         <Bang khoa={(n) => n} ds={ngays} cot={[
           { t: "Ngày", b: 1, r: (n) => `${thuNgan(n)} ${ngay(n).slice(0, 5)}` },
-          ...d.caCoTheDangKy.map((c) => ({ t: `Ca ${c.ma} · ${c.gioBatDau}–${c.gioKetThuc}`, r: (n) => <Tich disabled={gui0} gt={chon.has(n + "|" + c.caLamViecId)} onDoi={() => doi(n + "|" + c.caLamViecId)}><span className="sr-only">{`Ca ${c.ma} ${ngay(n)}`}</span></Tich> })),
+          ...d.caCoTheDangKy.map((c) => ({ t: `Ca ${c.ma}, ${c.gioBatDau}–${c.gioKetThuc}`, r: (n) => <Tich disabled={gui0} gt={chon.has(n + "|" + c.caLamViecId)} onDoi={() => doi(n + "|" + c.caLamViecId)}><span className="sr-only">{`Ca ${c.ma} ${ngay(n)}`}</span></Tich> })),
           { t: "Ghi chú", r: (n) => (gui0 ? gc[n] : [...chon].some((k) => k.startsWith(n)) ? <Chu nho aria-label={"Ghi chú " + ngay(n)} gt={gc[n]} onDoi={(v) => setGc({ ...gc, [n]: v })} /> : <span className="sm muted">Xin nghỉ</span>) },
         ]} />
         <div className="mt-4"><Truong nhan="Ghi chú chung"><Dai disabled={gui0} gt={chung} onDoi={setChung} placeholder="Ví dụ: muốn làm khu sân" /></Truong></div>

@@ -19,7 +19,7 @@ const TT_ORDER = ["trong", "dat", "phuc-vu", "cho-tt", "cho-don"];
 
 function metaLine(t, tables = []) {
   if (t.trangThai === "phuc-vu" && t.ghepVoi) return { cls: "meta muted", text: `Ghép với ${t.ghepVoi}` };
-  if (t.trangThai === "phuc-vu" && t.gioVao) return { cls: "meta muted", text: `Vào ${t.gioVao}${t.soKhach ? ` · ${t.soKhach} khách` : ""}` };
+  if (t.trangThai === "phuc-vu" && t.gioVao) return { cls: "meta muted", text: `Vào ${t.gioVao}${t.soKhach ? `, ${t.soKhach} khách` : ""}` };
   if (t.trangThai === "cho-tt" && t.gioVao) return { cls: "meta muted", text: `Vào ${t.gioVao}` };
   if (t.trangThai === "dat" && t.gioHen) return t.sapDen ? { cls: "meta info-t b", text: `Khách hẹn ${t.gioHen}` } : { cls: "meta muted", text: `Hẹn ${t.gioHen}` };
   if (t.trangThai === "trong" && t.gioHen) return { cls: "meta info-t b", text: `Có đặt ${t.gioHen}` };
@@ -39,9 +39,10 @@ export default function ScreenF1_1_1() {
   const [chon, setChon] = useState("B05");
   const [thongBao, setThongBao] = useState(null);
 
-  const kv = useApi(() => banApi.khuVuc(), []);
-  const ds = useApi(() => banApi.danhSach(khu), [khu]);
-  const choBan = useApi(() => banApi.soNhomCho(), []);
+  /* Tự tải lại để thấy bàn do máy khác xếp, phục vụ yêu cầu thanh toán, dọn xong (QT-BG-07) */
+  const kv = useApi(() => banApi.khuVuc(), [], 20);
+  const ds = useApi(() => banApi.danhSach(khu), [khu], 20);
+  const choBan = useApi(() => banApi.soNhomCho(), [], 20);
   const tables = ds.data || [];
   const sel = tables.find((t) => t.ma === chon) || null;
   const khuSel = (kv.data || []).find((k) => k.ma === khu);
@@ -113,7 +114,7 @@ export default function ScreenF1_1_1() {
         <div className="chips">
           {(kv.data || []).map((k) => (
             <button type="button" key={k.ma} aria-pressed={k.ma === khu} className={"chip" + (k.ma === khu ? " on" : "")} onClick={() => { setKhu(k.ma); setChon(null); }}>
-              {k.ten} <span className="n">· {k.soBanTrong} trống</span>
+              {k.ten} <span className="n">({k.soBanTrong} trống)</span>
             </button>
           ))}
         </div>
@@ -135,6 +136,9 @@ export default function ScreenF1_1_1() {
               {TT_ORDER.map((k) => (
                 <span key={k} className={"tag " + TT[k].tag}>{TT[k].ten} {dem[k]}</span>
               ))}
+              {khuSel && Object.keys(khuSel.trongTheoSoCho).length > 0 && (
+                <span className="muted sm">Còn trống: {Object.entries(khuSel.trongTheoSoCho).map(([cho, n]) => `${n} bàn ${cho} chỗ`).join(", ")}</span>
+              )}
             </div>
             {ds.error && <div className="banner b-danger"><Icon name="alert-triangle" /><div className="grow">Không tải được sơ đồ bàn: {ds.error.message}</div><button className="btn btn-secondary btn-sm" onClick={() => { ds.reload(); kv.reload(); }}>Thử lại</button></div>}
             <div className="tables" style={ds.loading && !ds.data ? { opacity: 0.5 } : undefined}>
@@ -177,7 +181,7 @@ export default function ScreenF1_1_1() {
               <div className="card-h">
                 <div>
                   <h2>{sel.ma}</h2>
-                  <div className="muted sm">{khuSel ? khuSel.ten : ""} · {sel.soCho} chỗ tiêu chuẩn</div>
+                  <div className="muted sm">{khuSel ? khuSel.ten : ""}, {sel.soCho} chỗ tiêu chuẩn</div>
                 </div>
                 <span className={"tag " + TT[sel.trangThai].tag}>{TT[sel.trangThai].ten}</span>
               </div>
@@ -201,10 +205,10 @@ export default function ScreenF1_1_1() {
                           if (e.target.value === "dat" && sel.datTruoc.soKhach) setSoKhach(sel.datTruoc.soKhach);
                         }}>
                           <option value="vang-lai">Khách vãng lai</option>
-                          <option value="dat">{sel.datTruoc.ten} · hẹn {sel.gioHen}{sel.datTruoc.soKhach ? ` · ${sel.datTruoc.soKhach} khách` : ""}</option>
+                          <option value="dat">{sel.datTruoc.ten}, hẹn {sel.gioHen}{sel.datTruoc.soKhach ? `, ${sel.datTruoc.soKhach} khách` : ""}</option>
                         </select>
                       ) : (
-                        <div className="sm muted">Khách vãng lai · bàn không có đặt trước</div>
+                        <div className="sm muted">Khách vãng lai, bàn không có đặt trước</div>
                       )}
                     </div>
                     {canhBaoDat && (
@@ -254,8 +258,8 @@ export default function ScreenF1_1_1() {
                     <div className="field">
                       <label>Khách đặt trước</label>
                       <div className="sm">
-                        <b>{sel.datTruoc ? sel.datTruoc.ten : "Khách đặt trước"}</b> {sel.gioHen ? ` · hẹn ${sel.gioHen}` : ""}
-                        {sel.datTruoc && sel.datTruoc.soKhach ? ` · ${sel.datTruoc.soKhach} khách` : ""}
+                        <b>{sel.datTruoc ? sel.datTruoc.ten : "Khách đặt trước"}</b> {sel.gioHen ? `, hẹn ${sel.gioHen}` : ""}
+                        {sel.datTruoc && sel.datTruoc.soKhach ? `, ${sel.datTruoc.soKhach} khách` : ""}
                       </div>
                       <label className="row sm mt-2" style={{ gap: "8px", cursor: "pointer" }}>
                         <input type="checkbox" checked={dungKhachDat} onChange={(e) => setDungKhachDat(e.target.checked)} />

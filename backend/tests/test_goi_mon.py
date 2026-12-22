@@ -3,9 +3,9 @@ import pytest
 
 from tests.conftest import QLC_B
 
-TN_BAN = "nv005"
-NAM = "nv007"                       # phục vụ tầng 1 ca B
-MAI = "nv010"                       # phục vụ khu khác
+TN_BAN = "may-thu-ngan@TB01#nv005"
+NAM = "may-phuc-vu@TB02#nv007"                       # phục vụ tầng 1 ca B
+MAI = "may-phuc-vu@TB03#nv010"                       # phục vụ khu khác
 MAY_BAR = "may-quay-bar@TB06#nv012"
 MAY_BEP = "may-bep@TB05#nv011"
 
@@ -33,7 +33,7 @@ def test_gui_mon_giu_ton_va_bi_chan(may):
     # gọi quá tồn: còn 87 − 24 = 63 chai
     r = may.post(NAM, f"/order/{o}/gui-mon", {"dong": [{"monId": 8, "soLuong": 70}]}).json()
     assert r["daGui"] == [] and r["biChan"][0]["soPhanConLai"] == 63
-    assert may.sql("SELECT count(*) AS n FROM nhat_ky_goi_bi_chan WHERE don_goi_mon_id = ?", (o,))[0]["n"] == 1
+    assert may.sql("SELECT count(*) AS n FROM nhat_ky_goi_bi_chan WHERE don_goi_mon_id = ?", (o,))[0]["n"] == 2   # mực đang tạm ngưng và bia quá tồn (QT-BC-05)
     # hủy trước chế biến gà rang muối
     ga = next(d for d in kq["order"]["dong"] if d["monId"] == 4)
     r = may.post(NAM, f"/order/dong/{ga['id']}/huy", {"soLuong": 1, "lyDo": "Khách đổi ý"})

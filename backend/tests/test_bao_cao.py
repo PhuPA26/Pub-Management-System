@@ -59,6 +59,7 @@ def test_bao_cao_ngay_va_chot(may):
     assert r["trangThai"] == "Đã chốt" and r["soLieu"]["doanhThuThuan"] == 48650000 and r["viecConMo"] == []
     assert may.post(QLC_B, "/bao-cao/bao-cao-ngay/2026-11-14/chot").status_code == 409
     may.dat_gio("2026-11-15 23:30:00")
+    may.vao_ca("2026-11-15")
     r = may.post(QLC_B, "/bao-cao/bao-cao-ngay/2026-11-15/chot")
     assert r.status_code == 409 and "Lê Thị Hoa" in r.json()["chiTiet"][0]["message"]
     may.sql("INSERT INTO phieu_chot_ca (so_phieu, phan_ca_id, ngay_kd, tien_dau_ca, so_hoa_don, thoi_diem_chot)"

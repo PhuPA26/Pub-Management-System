@@ -5,7 +5,7 @@ from app.chung import dong_ho, mat_khau, nhat_ky
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import nguoi as kieu_nguoi
 from app.chung.loi import chua_dang_nhap, khong_hop_le, vi_pham, xung_dot
-from app.chung.xac_thuc import NguoiGoi, dung_nguoi_goi, phan_ca_hien_tai, tao_token
+from app.chung.xac_thuc import NguoiGoi, dung_nguoi_goi, kiem_con_lam, phan_ca_hien_tai, tao_token
 
 _SAI = "Sai tên đăng nhập hoặc mật khẩu"
 
@@ -80,7 +80,9 @@ def nguoi_co_the_truc(conn, ng: NguoiGoi) -> list[dict]:
                           " FROM phan_ca p"
                           " JOIN vi_tri_nhan_may m ON m.vi_tri_id = p.vi_tri_id AND m.tai_khoan_id = ?"
                           " JOIN nhan_vien nv ON nv.id = p.nhan_vien_id JOIN vi_tri v ON v.id = p.vi_tri_id"
-                          " WHERE p.ngay = ? AND p.trang_thai = 'Hiệu lực' ORDER BY nv.ma", (ng.tai_khoan_id, ngay))
+                          " JOIN v_phan_ca_khung_gio k ON k.phan_ca_id = p.id AND k.ket_thuc > ?"      # ca đã hết: không nhận máy
+                          " WHERE (p.ngay = ? OR k.bat_dau <= ?) AND p.trang_thai = 'Hiệu lực' ORDER BY nv.ma",     # ca bắt đầu trước 06:00
+                    (ng.tai_khoan_id, bay_gio, ngay, bay_gio))
     co = {r["id"] for r in theo_ca}
     dong_quan = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Danh sách đóng quán' AS can_cu,"
                             + _TEN_DN +
@@ -100,6 +102,7 @@ def _xac_thuc_ca_nhan(conn, cach: str, ten: str, ma_pin: str | None, mk: str | N
                                else mat_khau.kiem(tk["mat_khau_bam"], mk))
     if not dung:
         raise chua_dang_nhap("Sai tên đăng nhập hoặc " + ("mã PIN" if cach == "PIN cá nhân" else "mật khẩu"))
+    kiem_con_lam(conn, tk["nhan_vien_id"])
     return tk
 
 
@@ -111,8 +114,8 @@ def nhan_may(conn, ng: NguoiGoi, ten: str, ma_pin: str | None, mk: str | None) -
     tk = _xac_thuc_ca_nhan(conn, cach, ten, ma_pin, mk)
     ds = {r["nhanVien"]["id"]: r["canCu"] for r in nguoi_co_the_truc(conn, ng)}
     if tk["nhan_vien_id"] not in ds:
-        raise vi_pham("QT-NV-07", "Người này không có lịch ca hôm nay ở vị trí được nhận máy, cũng không có tên"
-                                  " trong danh sách đóng quán")
+        raise vi_pham("QT-NV-07", "Người này không còn ca hôm nay ở vị trí được nhận máy (không có lịch hoặc ca đã hết),"
+                                  " cũng không có tên trong danh sách đóng quán")
     with giao_dich(conn):
         bay_gio = dong_ho.bay_gio(conn)
         cu = mot(conn, "SELECT id, nhan_vien_id, gio_nhan FROM luot_truc_may WHERE thiet_bi_id = ? AND gio_giao IS NULL",

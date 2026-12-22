@@ -27,13 +27,23 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env          # sửa GIO_GIA_LAP nếu muốn đổi giờ demo
-python tao_csdl.py              # tạo quan_nhau.db: schema + sql/bo-sung.sql + seed
+python tao_csdl.py              # tạo quan_nhau.db: schema + sql/bo-sung.sql + seed; đã có file thì thêm --ghi-de để xóa và tạo lại
 uvicorn app.main:app --port 8080 --reload
 ```
 
 - Trang thử API: <http://localhost:8080/docs>
 - Đồng hồ hệ thống: <http://localhost:8080/api/he-thong/dong-ho>
 - Cổng 8080 đang bận thì chạy cổng khác (`--port 8099`) và sửa `VITE_API_PROXY` của giao diện cho khớp.
+
+### CSDL tạo từ bản trước
+
+Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8. Tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
+
+```powershell
+python tao_csdl.py --nang-cap
+```
+
+Lệnh tự chép bản cũ ra `quan_nhau.truoc-nang-cap-<giờ>.db` trước khi đổi; chạy lại lần nữa không đổi gì.
 
 ## Kiểm thử
 
@@ -76,4 +86,4 @@ Trong ca thử, fixture `may` dùng token viết tắt (`nv002`, `may-kho@TB07#n
 
 ## Thay đổi schema
 
-`sql/bo-sung.sql` chứa thay đổi S1–S6 của tài liệu thiết kế (mục 7), chạy sau `db/schema.sql`. Phần S1 đổi 8 chỗ lấy giờ thật trong view, trigger sang `v_bay_gio` do `app/chung/bo_sung_csdl.py` làm. Khi nhóm duyệt, chuyển các thay đổi này vào `db/schema.sql` trên nhánh `database`.
+`sql/bo-sung.sql` chứa thay đổi S1–S7 của tài liệu thiết kế (mục 7), chạy sau `db/schema.sql`. Phần S1 đổi 8 chỗ lấy giờ thật trong view, trigger sang `v_bay_gio` do `app/chung/bo_sung_csdl.py` làm, cùng với S8 (cột mới và CHECK nới thêm). Khi nhóm duyệt, chuyển các thay đổi này vào `db/schema.sql` trên nhánh `database`.

@@ -3,7 +3,7 @@
      const q = useApi(() => http.get("/kho/nha-cung-cap"), []);
      const { lam, busy, tb } = useLam(q.reload);
      <Trang tieuDe="…" tb={tb} acts={…}><Tai q={q}>{(d) => <Bang cot={…} ds={d.duLieu} />}</Tai></Trang>  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { CtxLine } from "./common";
 import { docSo, so } from "./tien";
@@ -18,7 +18,10 @@ export function useLam(taiLai) {
     const t = setTimeout(() => setTb(null), tb.ok ? 5000 : 12000);
     return () => clearTimeout(t);
   }, [tb]);
+  const dang = useRef(false); /* bấm đúp: lần bấm thứ hai đến trước khi nút kịp khóa */
   const lam = async (fn, xong) => {
+    if (dang.current) return undefined;
+    dang.current = true;
     setBusy(true);
     setTb(null);
     try {
@@ -30,6 +33,7 @@ export function useLam(taiLai) {
       setTb({ ok: false, text: thongDiepLoi(e) });
       return undefined;
     } finally {
+      dang.current = false;
       setBusy(false);
     }
   };
@@ -37,7 +41,7 @@ export function useLam(taiLai) {
 }
 export const thongDiepLoi = (e) => {
   const ct = e.data && e.data.chiTiet && e.data.chiTiet.map((x) => x.message).filter((m) => m && m !== e.message);
-  return e.message + (ct && ct.length ? " " + [...new Set(ct)].slice(0, 3).join(" · ") : "");
+  return e.message + (ct && ct.length ? " " + [...new Set(ct)].slice(0, 3).join(", ") : "");
 };
 
 export function Trang({ tieuDe, ctx, crumb, acts, toolbar, tb, children, trong = "content stack-lg" }) {
@@ -115,10 +119,10 @@ export function DanhSach({ tieuDe, ds, chon, onChon, trong = "Chưa có dữ li�
     <div className="list">
       {tieuDe && <div className="list-h">{tieuDe}</div>}
       {ds.map((x) => (
-        <div key={x.k} className={"li" + (x.k === chon ? " on" : "")} style={{ cursor: "pointer" }} onClick={() => onChon(x.k)}>
-          <div className="t1">{x.t1}{x.tag}</div>
-          {x.t2 && <div className="t2">{x.t2}</div>}
-        </div>
+        <button type="button" key={x.k} className={"li" + (x.k === chon ? " on" : "")} aria-current={x.k === chon || undefined} onClick={() => onChon(x.k)}>
+          <span className="t1">{x.t1}{x.tag}</span>
+          {x.t2 && <span className="t2">{x.t2}</span>}
+        </button>
       ))}
       {!ds.length && <div className="li muted sm">{trong}</div>}
     </div>
@@ -165,11 +169,12 @@ export function Tim({ gt, onDoi, goiY = "Tìm" }) {
 }
 
 /* ----- Ô nhập ----- */
-export function Truong({ nhan, bb, c, goi, children }) {
+export function Truong({ nhan, bb, c, goi, loi, children }) {
   return (
     <div className={"field" + (c ? " c" + c : "")}>
       {nhan && <label>{nhan}{bb && <> <span className="req">*</span></>}</label>}
       {children}
+      {loi && <span className="errmsg" role="alert"><Icon name="alert-circle" />{loi}</span>}
       {goi && <span className="hint">{goi}</span>}
     </div>
   );
@@ -180,9 +185,16 @@ export function Chu({ gt, onDoi, nho, ...r }) {
 export function Dai({ gt, onDoi, ...r }) {
   return <textarea className="textarea" rows={2} value={gt ?? ""} onChange={(e) => onDoi(e.target.value)} {...r} />;
 }
-/* Tiền: hiện dấu chấm nghìn; giá trị là số nguyên hoặc null */
+/* Tiền: hiện dấu chấm nghìn; giá trị là số nguyên hoặc null. Giữ dấu trừ người dùng gõ để máy chủ báo lỗi,
+   không lặng lẽ đổi -5 thành 5 */
 export function Tien({ gt, onDoi, nho, rong, ...r }) {
-  return <input className={"input num" + (nho ? " sm" : "")} inputMode="numeric" style={rong ? { width: rong } : undefined} value={gt == null || gt === "" ? "" : so(gt)} onChange={(e) => onDoi(/\d/.test(e.target.value) ? docSo(e.target.value) : null)} {...r} />;
+  const [tru, setTru] = useState(false);
+  const doi = (v) => {
+    const am = /^\s*[-−]/.test(v), co = /\d/.test(v);
+    setTru(am && !co);
+    onDoi(co ? (am ? -docSo(v) : docSo(v)) : null);
+  };
+  return <input className={"input num" + (nho ? " sm" : "")} inputMode="numeric" style={rong ? { width: rong } : undefined} value={gt == null || gt === "" ? (tru ? "-" : "") : so(gt)} onChange={(e) => doi(e.target.value)} {...r} />;
 }
 /* Số lượng có phần lẻ: nhận cả dấu phẩy và dấu chấm; giá trị là số hoặc null */
 export function SoLuong({ gt, onDoi, nho, rong = 90, ...r }) {

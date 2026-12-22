@@ -27,10 +27,6 @@ export default function TrangChu() {
     <>
       <section className="hero">
         <div className="site-in">
-          <span className="hero-kicker">
-            <Icon name="sparkles" />
-            Quán nhậu bia tươi · Từ 2016
-          </span>
           <h1>
             Bia tươi mát lạnh <em>mồi ngon đậm vị quê</em>
           </h1>
@@ -99,14 +95,9 @@ export default function TrangChu() {
                   "url('https://images.unsplash.com/photo-1608270586620-248524c67de9?w=800&q=70&auto=format&fit=crop')",
               }}
             />
-            <div className="about-badge">
-              <b>10 năm</b>
-              giữ vị bia tươi
-            </div>
           </div>
           <div>
-            <div className="eyebrow">Về Sông Quê</div>
-            <h2 className="sec-title">Chất lượng làm nên thương hiệu</h2>
+            <h2 className="sec-title">Bia về trong ngày, mồi nấu từ chợ sáng</h2>
             <p className="sec-lead">
               Bia tươi nhập trong ngày, giữ lạnh đúng độ, rót cốc nào ra cốc đó. Mồi nhậu nấu từ nguyên liệu chợ sáng:
               thịt, mực, hải sản tươi chỉ bán trong ngày, hết là báo hết chứ không để qua đêm.
@@ -115,20 +106,6 @@ export default function TrangChu() {
               Không gian mộc mạc, rộng rãi, có sân vườn thoáng cho nhóm bạn và phòng riêng tầng 2 cho tiệc sinh nhật,
               liên hoan công ty.
             </p>
-            <div className="stats">
-              <div>
-                <b>30</b>
-                <span>bàn và phòng</span>
-              </div>
-              <div>
-                <b>110</b>
-                <span>món ăn và đồ uống</span>
-              </div>
-              <div>
-                <b>12'</b>
-                <span>món ra trung bình</span>
-              </div>
-            </div>
             <div className="row mt-6" style={{ gap: "12px" }}>
               <Link className="btn btn-primary btn-lg" to="/man-hinh/F1-8-4">
                 Đặt bàn
@@ -143,7 +120,6 @@ export default function TrangChu() {
       <section className="sec" id="mon-dac-trung">
         <div className="site-in">
           <div className="center-h">
-            <div className="eyebrow">Món nhậu làm nên tên tuổi</div>
             <h2 className="sec-title">{banChay.length ? "Bán chạy nhất gần đây" : "Món ngon của quán"}</h2>
             <p className="sec-lead">{banChay.length ? "Những món khách gọi nhiều nhất, tính từ số phần bán ra." : "Vài món trong thực đơn hôm nay."}</p>
           </div>
@@ -163,14 +139,12 @@ export default function TrangChu() {
           <div className="center-h mt-6">
             <Link className="btn btn-secondary btn-lg" to="/thuc-don">
               Xem toàn bộ thực đơn
-              <Icon name="arrow-right" />
             </Link>
           </div>
         </div>
       </section>
       <section className="sec sec-cream" id="khong-gian">
         <div className="site-in">
-          <div className="eyebrow">Không gian</div>
           <h2 className="sec-title">Ba khu, đủ kiểu cuộc vui</h2>
           <div className="spaces">
             <div
@@ -218,10 +192,9 @@ export default function TrangChu() {
       <section className="sec sec-dark" id="thanh-vien">
         <div className="site-in club">
           <div>
-            <div className="eyebrow">Sông Quê Club</div>
-            <h2 className="sec-title">Ghé càng nhiều, ưu đãi càng lớn</h2>
+            <h2 className="sec-title">Sông Quê Club</h2>
             <p className="sec-lead">
-              Muốn tích điểm thì đăng ký thành viên bằng số điện thoại và mật khẩu, rồi đưa mã QR cho thu ngân mỗi lần
+              Ghé càng nhiều, ưu đãi càng lớn. Muốn tích điểm thì đăng ký thành viên bằng số điện thoại và mật khẩu, rồi đưa mã QR cho thu ngân mỗi lần
               thanh toán để tích điểm và dùng voucher.
             </p>
             <div className="perks">
@@ -331,7 +304,6 @@ export default function TrangChu() {
               </div>
               <button className="btn btn-lg" type="submit">
                 Tiếp tục
-                <Icon name="arrow-right" />
               </button>
             </form>
           </div>

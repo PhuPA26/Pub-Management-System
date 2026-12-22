@@ -28,8 +28,8 @@ export default function ScreenF1_1_8() {
                 <div key={x.id} className={"card" + (x.id === v.id ? " sel" : "")} style={{ cursor: "pointer" }} onClick={() => setChon(x.id)}>
                   <div className="card-b">
                     <div className="row between"><span style={{ fontSize: 32, fontWeight: 800, color: "var(--brand-700)" }}>{x.ban}</span><Tag>{x.thoiDiemBaoXong ? "Chờ xác nhận" : x.thoiDiemBatDau ? "Đang làm" : "Chưa bắt đầu"}</Tag></div>
-                    <p className="b mt-2">Gói {x.yeuCauDecor.goi} · {x.soKhach} khách</p>
-                    {x.id === v.id ? <div className="mt-3"><Kv ds={[["Khách đến", ngayGio(x.gioHen)], ["Phải xong", `${gio(x.gioPhaiXong)}${con > 0 && con < 600 ? ` · còn ${con} phút` : con <= 0 ? " · đã quá hạn" : ""}`], ["Bắt đầu chuẩn bị", gio(x.gioBatDauChuanBi)], ["Màu chủ đạo", x.yeuCauDecor.mauChuDao], ["Chữ", x.yeuCauDecor.chuTheHien], ["Làm cùng", x.phanCong.filter((p) => p.hoTen !== who).map((p) => p.hoTen).join(", ")]]} /></div> : <p className="sm muted">Phải xong {ngayGio(x.gioPhaiXong)}</p>}
+                    <p className="b mt-2">Gói {x.yeuCauDecor.goi}, {x.soKhach} khách</p>
+                    {x.id === v.id ? <div className="mt-3"><Kv ds={[["Khách đến", ngayGio(x.gioHen)], ["Phải xong", `${gio(x.gioPhaiXong)}${con > 0 && con < 600 ? `, còn ${con} phút` : con <= 0 ? ", đã quá hạn" : ""}`], ["Bắt đầu chuẩn bị", gio(x.gioBatDauChuanBi)], ["Màu chủ đạo", x.yeuCauDecor.mauChuDao], ["Chữ", x.yeuCauDecor.chuTheHien], ["Làm cùng", x.phanCong.filter((p) => p.hoTen !== who).map((p) => p.hoTen).join(", ")]]} /></div> : <p className="sm muted">Phải xong {ngayGio(x.gioPhaiXong)}</p>}
                   </div>
                 </div>
               ))}

@@ -4,14 +4,14 @@
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, Query
 from pydantic import Field
 
 from app.chung import dong_ho, mat_khau
 from app.chung.ket_noi import ket_noi, mot
-from app.chung.kieu import MoHinh, danh_sach
+from app.chung.kieu import ChuoiCo, MatKhau, MoHinh, Ngay, NgayGio, NgaySinh, che_sdt, danh_sach, kiem_khoang_ngay
 from app.chung.loi import chua_dang_nhap, khong_hop_le
 from app.chung.xac_thuc import NguoiGoi, doc_token, yeu_cau_quyen
 from app.khach_hang import dich_vu as dv
@@ -20,8 +20,6 @@ router = APIRouter(tags=["F1.8 Khách hàng thân thiết"])
 CHU_QUAN = yeu_cau_quyen("CHU_QUAN")
 XEM_KHACH = yeu_cau_quyen("CHU_QUAN", "QUAN_LY_CA")
 THU_NGAN = yeu_cau_quyen("THU_NGAN", "QUAN_LY_CA", "DONG_QUAN:Thanh toán bàn cuối")
-THOI_DIEM = r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"
-NGAY = r"^\d{4}-\d{2}-\d{2}$"
 
 
 def khach_goi(authorization: str | None = Header(default=None), conn=Depends(ket_noi)) -> int:
@@ -51,7 +49,7 @@ class DangKy(MoHinh):
     ma_otp: str = Field(min_length=6, max_length=6)
     mat_khau: str
     ho_ten: str = Field(min_length=1)
-    ngay_sinh: str | None = Field(None, pattern=NGAY)
+    ngay_sinh: NgaySinh | None = None
     dong_y_dieu_khoan: bool
 
 
@@ -89,9 +87,13 @@ def quen_mat_khau(body: QuenMatKhau, conn=Depends(ket_noi)):
     return {"token": token, "taiKhoan": dv.ho_so(conn, kid, False)}
 
 
+class XoaTaiKhoan(MoHinh):
+    mat_khau: MatKhau
+
+
 @router.delete("/app-khach/toi", status_code=204)
-def xoa_tai_khoan(conn=Depends(ket_noi), kid: int = Depends(khach_goi)):
-    dv.xoa_tai_khoan(conn, kid)
+def xoa_tai_khoan(body: XoaTaiKhoan | None = None, conn=Depends(ket_noi), kid: int = Depends(khach_goi)):
+    dv.xoa_tai_khoan(conn, kid, body.mat_khau if body else None)
 
 
 # --------------------------------------------------------------------------- F1.8.2, F1.8.3
@@ -120,7 +122,7 @@ def doi_diem(mau_id: int, conn=Depends(ket_noi), kid: int = Depends(khach_goi)):
 
 # --------------------------------------------------------------------------- F1.8.4 đặt bàn online
 class DatBanOnline(MoHinh):
-    gio_hen: str = Field(pattern=THOI_DIEM)
+    gio_hen: NgayGio
     so_khach: int = Field(gt=0, le=60)
     khu_vuc_mong_muon_id: int | None = None
     loai_ban: Literal["Thường", "VIP"] | None = None
@@ -183,10 +185,11 @@ def thuc_don_cong_khai(conn=Depends(ket_noi)):
 class DongQr(MoHinh):
     mon_id: int
     so_luong: int = Field(gt=0, le=50)
-    ghi_chu: str | None = None
+    ghi_chu: str | None = Field(None, max_length=200)
 
 
 class GoiQr(MoHinh):
+    so_order: str | None = Field(None, description="Order lúc khách mở trang; khác order hiện tại thì trang đã cũ")
     dong: list[DongQr] = Field(min_length=1)
 
 
@@ -197,7 +200,7 @@ def trang_ban(ma_qr: str, conn=Depends(ket_noi)):
 
 @router.post("/app-khach/ban/{ma_qr}/goi-mon")
 def goi_mon(ma_qr: str, body: GoiQr, conn=Depends(ket_noi), kid: int | None = Depends(khach_tuy_chon)):
-    kq = dv.goi_mon_qr(conn, ma_qr, kid, [d.model_dump() for d in body.dong])
+    kq = dv.goi_mon_qr(conn, ma_qr, kid, [d.model_dump() for d in body.dong], body.so_order)
     return {**kq, "ban": dv.trang_ban_qr(conn, ma_qr)}
 
 
@@ -230,19 +233,19 @@ class LyDo(MoHinh):
 
 @router.post("/khach-hang/tao-nhanh", status_code=201)
 def tao_nhanh(body: TaoNhanh, conn=Depends(ket_noi), ng: NguoiGoi = Depends(THU_NGAN)):
-    return dv.ho_so(conn, dv.tao_nhanh(conn, ng, body.sdt), False)
+    return _che_sdt(ng, dv.ho_so(conn, dv.tao_nhanh(conn, ng, body.sdt), False))
 
 
 @router.get("/khach-hang/tra-cuu")
 def tra_cuu_nhanh(ma_thanh_vien: str | None = Query(None, alias="maThanhVien"), sdt: str | None = None,
-                  conn=Depends(ket_noi), _=Depends(THU_NGAN)):
+                  conn=Depends(ket_noi), ng: NguoiGoi = Depends(THU_NGAN)):
     """F1.5.1: thu ngân quét QR hoặc nhập số điện thoại để xem hạng, điểm, voucher dùng được."""
     from app.hoa_don.tinh_tien import tim_khach, voucher_dung_duoc
     kid, cach = tim_khach(conn, ma_thanh_vien, sdt) or (None, None)
     if kid is None:
         raise khong_hop_le("Nhập mã thành viên hoặc số điện thoại")
     hs = dv.ho_so(conn, kid, False)
-    return {**hs, "cachGan": cach, "voucherDungDuoc": [{"id": v["id"], "ma": v["ma_voucher"], "mucGiam": v["muc_giam"],
+    return {**_che_sdt(ng, hs), "cachGan": cach, "voucherDungDuoc": [{"id": v["id"], "ma": v["ma_voucher"], "mucGiam": v["muc_giam"],
                                                         "loaiGiam": v["loai_giam"], "hanDung": v["han_dung"]}
                                                        for v in voucher_dung_duoc(conn, kid, dong_ho.ngay_kd(conn))]
             if cach == "QR" else []}
@@ -252,19 +255,21 @@ def _che_sdt(ng: NguoiGoi, k: dict) -> dict:
     """NFR-10: trừ chủ quán, nhân viên chỉ thấy số điện thoại đã che một phần."""
     if "CHU_QUAN" in ng.vai_tro or not k.get("sdt"):
         return k
-    return {**k, "sdt": k["sdt"][:4] + "***" + k["sdt"][-3:]}
+    return {**k, "sdt": che_sdt(k["sdt"])}
 
 
 @router.get("/khach-hang")
 def ds_khach(tu_khoa: str | None = Query(None, alias="tuKhoa"), hang_id: int | None = Query(None, alias="hangId"),
-             lau_chua_quay_lai: int | None = Query(None, alias="lauChuaQuayLaiNgay"), trang: int = 1,
+             lau_chua_quay_lai: int | None = Query(None, alias="lauChuaQuayLaiNgay", ge=0),
+             trang_thai: Literal["Chưa kích hoạt", "Hoạt động", "Đã khóa"] | None = Query(None, alias="trangThai"), trang: int = 1,
              so_dong: int = Query(50, alias="soDong"), conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_KHACH)):
-    return danh_sach([_che_sdt(ng, k) for k in dv.tim_khach(conn, tu_khoa, hang_id, lau_chua_quay_lai)], trang, so_dong)
+    return danh_sach([_che_sdt(ng, k) for k in dv.tim_khach(conn, tu_khoa, hang_id, lau_chua_quay_lai, trang_thai)], trang, so_dong)
 
 
 @router.get("/khach-hang/bao-cao")
-def bao_cao(tu_ngay: str = Query(alias="tuNgay", pattern=NGAY), den_ngay: str = Query(alias="denNgay", pattern=NGAY),
+def bao_cao(tu_ngay: Annotated[Ngay, Query(alias="tuNgay")], den_ngay: Annotated[Ngay, Query(alias="denNgay")],
             khong_ghe_ngay: int = Query(60, alias="khongGheNgay"), conn=Depends(ket_noi), _=Depends(CHU_QUAN)):
+    kiem_khoang_ngay(tu_ngay, den_ngay)
     return dv.bao_cao(conn, tu_ngay, den_ngay, khong_ghe_ngay)
 
 
@@ -298,18 +303,18 @@ class ChinhSach(MoHinh):
     han_diem_thang: int | None = Field(None, gt=0)
     so_thang_xet_hang: int | None = Field(None, gt=0)
     ngay_xet_hang: int | None = Field(None, ge=1, le=28)
-    hieu_luc_tu: str | None = Field(None, pattern=NGAY)
+    hieu_luc_tu: Ngay | None = None
     nguong: list[Nguong] | None = None
 
 
 class MauVoucher(MoHinh):
     ma: str | None = None
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     loai_giam: Literal["%", "Số tiền"] | None = None
     muc_giam: float | None = Field(None, gt=0)
     giam_toi_da: int | None = Field(None, gt=0)
     hoa_don_toi_thieu: int | None = Field(None, ge=0)
-    pham_vi: Literal["Tất cả", "Món ăn", "Đồ uống"] | None = None
+    pham_vi: ChuoiCo | None = Field(None, description="Tất cả, Món ăn, Đồ uống, hoặc tên một nhóm món")
     so_ngay_hieu_luc: int | None = Field(None, gt=0)
     nguon: Literal["Đổi điểm", "Sinh nhật", "Lên hạng", "Đợt phát"] | None = None
     so_diem_doi: int | None = Field(None, gt=0)
@@ -320,8 +325,8 @@ class DotPhat(MoHinh):
     mau_voucher_id: int | None = None
     dk_hang_tu_id: int | None = None
     dk_chi_tieu_tu: int | None = Field(None, ge=0)
-    dk_khong_ghe_tu: str | None = Field(None, pattern=THOI_DIEM)
-    han_dung: str | None = Field(None, pattern=NGAY)
+    dk_khong_ghe_tu: Ngay | None = None
+    han_dung: Ngay | None = None
     loi_nhan: str | None = None
 
 
@@ -405,5 +410,5 @@ class PhatDot(MoHinh):
 
 @router.post("/dot-phat/{id_}/phat")
 def phat(id_: int, body: PhatDot | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHU_QUAN)):
-    dv.phat_dot(conn, ng, id_, body.khach_ids if body else None)
-    return dv.dot_phat(conn, id_)[0]
+    bo_qua = dv.phat_dot(conn, ng, id_, body.khach_ids if body else None)
+    return {**dv.dot_phat(conn, id_)[0], "boQua": bo_qua}

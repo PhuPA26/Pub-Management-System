@@ -1,7 +1,7 @@
 """Việc tự động của kho (thiết kế backend 6.8)."""
 from __future__ import annotations
 
-from app.chung import dong_ho, nhat_ky, thong_bao
+from app.chung import nhat_ky, thong_bao
 from app.chung.ket_noi import nhieu
 from app.chung.viec_tu_dong import viec_dinh_ky
 from app.kho import ton_kho
@@ -10,18 +10,19 @@ from app.kho import ton_kho
 @viec_dinh_ky("kho.danh_dau_lo", "Đánh dấu lô cận hạn, khóa lô hết hạn", luc="06:00")
 def danh_dau_lo(conn, ky: str, nguoi=None) -> dict:
     """QT-KH-09, 10: chạy cho ngày kinh doanh `ky`."""
-    het, can, binh_thuong = [], [], []
+    het, can, binh_thuong, mo_lai = [], [], [], []
     for l in nhieu(conn, "SELECT l.*, nl.nguong_can_han_ngay, nl.ten FROM lo_hang l JOIN nguyen_lieu nl"
                          " ON nl.id = l.nguyen_lieu_id WHERE l.ton_lo > 0 OR l.trang_thai <> 'Hết hạn'"):
-        con = (dong_ho.doc(l["han_su_dung"] + " 00:00:00") - dong_ho.doc(ky + " 00:00:00")).days
-        moi = "Hết hạn" if con <= 0 else ("Cận hạn" if l["nguong_can_han_ngay"] and con <= l["nguong_can_han_ngay"]
-                                          else "Bình thường")
-        if moi == l["trang_thai"] or l["trang_thai"] == "Hết hạn":
+        # Xét lại cả lô đang Hết hạn: lô còn hạn bị khóa nhầm thì tự mở lại
+        moi = ton_kho.trang_thai_lo(l["han_su_dung"], l["nguong_can_han_ngay"], ky)
+        if moi == l["trang_thai"]:
             continue
+        if l["trang_thai"] == "Hết hạn":
+            mo_lai.append(l["nguyen_lieu_id"])
         conn.execute("UPDATE lo_hang SET trang_thai = ? WHERE nguyen_lieu_id = ? AND ma_lo = ?",
                      (moi, l["nguyen_lieu_id"], l["ma_lo"]))
         {"Hết hạn": het, "Cận hạn": can, "Bình thường": binh_thuong}[moi].append((l["nguyen_lieu_id"], l["ma_lo"], l["ten"]))
-    kq = ton_kho.sau_khi_doi_ton(conn, [x[0] for x in het], "Lô hết hạn") if het else {"monTamNgung": []}
+    kq = ton_kho.sau_khi_doi_ton(conn, [x[0] for x in het] + mo_lai, "Lô hết hạn") if het or mo_lai else {"monTamNgung": []}
     nhan = thong_bao.nguoi_theo_vi_tri(conn, "THU_KHO", "QUAN_LY_CA")
     if het:
         thong_bao.gui(conn, nhan, "Lô hết hạn", "Lô hết hạn, đã khóa: " + ", ".join(f"{t} ({lo})" for _, lo, t in het))

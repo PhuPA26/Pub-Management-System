@@ -7,6 +7,7 @@ from app.chung import dong_ho, nhat_ky
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import lam_tron, nguoi
 from app.chung.loi import khong_hop_le, vi_pham, xung_dot
+from app.hoa_don.hoa_don_tam import BAN_HOA_DON
 from app.nhan_vien import dong_quan
 
 
@@ -82,7 +83,7 @@ def _tong_ky(conn, k: dict) -> dict:
 
 def _hoa_don(conn, k: dict, khu_vuc_id: int | None) -> list[dict]:
     return nhieu(conn, "SELECT h.*, c.ma AS ca, b.khu_vuc_id FROM v_hoa_don h LEFT JOIN phan_ca p ON p.id = h.phan_ca_id"
-                       " LEFT JOIN ca_lam_viec c ON c.id = p.ca_lam_viec_id LEFT JOIN ban b ON b.id = h.ban_id"
+                       f" LEFT JOIN ca_lam_viec c ON c.id = p.ca_lam_viec_id LEFT JOIN ban b ON b.id = {BAN_HOA_DON}"
                        " WHERE h.trang_thai = 'Đã thanh toán' AND h.ngay_kd BETWEEN ? AND ? AND (? IS NULL OR b.khu_vuc_id = ?)",
                  (k["tuNgay"], k["denNgay"], khu_vuc_id, khu_vuc_id))
 
@@ -117,7 +118,7 @@ def doanh_thu(conn, k: dict, ss: dict | None, khu_vuc_id: int | None) -> dict:
                 "phu_thu": sum(h["phu_thu_phong_rieng"] + h["phu_thu_ngay_le"] for h in hd),
                 "phi_decor": sum(h["phi_decor"] for h in hd), "hoan_tien": 0, "coc_bi_giu": 0}
         tong["hoan_tien"] = gia_tri(conn, "SELECT coalesce(sum(p.so_tien_hoan), 0) FROM phieu_hoan_tien p"
-                                          " JOIN v_hoa_don h ON h.id = p.hoa_don_id JOIN ban b ON b.id = h.ban_id"
+                                          f" JOIN v_hoa_don h ON h.id = p.hoa_don_id JOIN ban b ON b.id = {BAN_HOA_DON}"
                                           " WHERE p.trang_thai = 'Đã duyệt' AND p.ngay_kd BETWEEN ? AND ? AND b.khu_vuc_id = ?",
                                     (k["tuNgay"], k["denNgay"], khu_vuc_id))
         tong["doanh_thu_thuan"] = (tong["tam_tinh"] - tong["giam_gia"] + tong["phu_thu"] + tong["phi_decor"]
@@ -136,8 +137,9 @@ def doanh_thu(conn, k: dict, ss: dict | None, khu_vuc_id: int | None) -> dict:
         e["doanhThuThuan"] += _thuan(h)
     for r in nhieu(conn, "SELECT c.ma AS ca, sum(p.so_tien_hoan) AS tien FROM phieu_hoan_tien p LEFT JOIN phan_ca pc"
                          " ON pc.id = p.phan_ca_id LEFT JOIN ca_lam_viec c ON c.id = pc.ca_lam_viec_id"
-                         " WHERE p.trang_thai = 'Đã duyệt' AND p.ngay_kd BETWEEN ? AND ? GROUP BY c.ma",
-                   (k["tuNgay"], k["denNgay"])):
+                         f" JOIN v_hoa_don h ON h.id = p.hoa_don_id LEFT JOIN ban b ON b.id = {BAN_HOA_DON}"
+                         " WHERE p.trang_thai = 'Đã duyệt' AND p.ngay_kd BETWEEN ? AND ? AND (? IS NULL OR b.khu_vuc_id = ?)"
+                         " GROUP BY c.ma", (k["tuNgay"], k["denNgay"], khu_vuc_id, khu_vuc_id)):
         if r["ca"] in theo_ca:
             theo_ca[r["ca"]]["hoanTien"] -= r["tien"]
             theo_ca[r["ca"]]["doanhThuThuan"] -= r["tien"]
@@ -152,12 +154,14 @@ def doanh_thu(conn, k: dict, ss: dict | None, khu_vuc_id: int | None) -> dict:
                 pt[r["phuong_thuc_tt_id"]]["soTien"] += r["so_tien"]
             continue
         for r in nhieu(conn, "SELECT k.phuong_thuc_tt_id, sum(k.so_tien) AS tien FROM khoan_thanh_toan k"
-                             " JOIN v_hoa_don h ON h.id = k.hoa_don_id LEFT JOIN ban b ON b.id = h.ban_id"
+                             f" JOIN v_hoa_don h ON h.id = k.hoa_don_id LEFT JOIN ban b ON b.id = {BAN_HOA_DON}"
                              " WHERE h.trang_thai = 'Đã thanh toán' AND h.ngay_kd = ? AND (? IS NULL OR b.khu_vuc_id = ?)"
                              " GROUP BY k.phuong_thuc_tt_id", (ngay, khu_vuc_id, khu_vuc_id)):
             pt[r["phuong_thuc_tt_id"]]["soTien"] += r["tien"]
-        for r in nhieu(conn, "SELECT phuong_thuc_tt_id, sum(so_tien_hoan) AS tien FROM phieu_hoan_tien"
-                             " WHERE trang_thai = 'Đã duyệt' AND ngay_kd = ? GROUP BY phuong_thuc_tt_id", (ngay,)):
+        for r in nhieu(conn, "SELECT p.phuong_thuc_tt_id, sum(p.so_tien_hoan) AS tien FROM phieu_hoan_tien p"
+                             f" JOIN v_hoa_don h ON h.id = p.hoa_don_id LEFT JOIN ban b ON b.id = {BAN_HOA_DON}"
+                             " WHERE p.trang_thai = 'Đã duyệt' AND p.ngay_kd = ? AND (? IS NULL OR b.khu_vuc_id = ?)"
+                             " GROUP BY p.phuong_thuc_tt_id", (ngay, khu_vuc_id, khu_vuc_id)):
             pt[r["phuong_thuc_tt_id"]]["soTien"] -= r["tien"]
             pt[r["phuong_thuc_tt_id"]]["daTruHoan"] += r["tien"]
     khung = {f"{a}–{b}": {"khung": f"{a}–{b}", "ky": 0, "kySoSanh": 0} for a, b in KHUNG_GIO}
@@ -224,6 +228,13 @@ def mon_ban_chay(conn, k: dict, sap_xep: str, loai_nhom: str | None, nhom_mon_id
 
 
 # --------------------------------------------------------------------------- 11.4 tồn kho tổng hợp
+def tom_tat_ton(kq: list[dict]) -> dict:
+    """Số tổng của danh sách nguyên liệu đang hiện (tính lại khi người xem lọc)."""
+    cho = [r for r in kq if r["chenhLechChoDuyet"]]
+    return {"giaTriTonCuoi": sum(r["giaTri"] for r in kq), "soNguyenLieu": len(kq),
+            "duoiToiThieu": sum("Dưới tối thiểu" in r["canhBao"] for r in kq),
+            "chenhLechChoDuyet": {"giaTri": sum(r["chenhLechChoDuyet"]["giaTri"] for r in cho),
+                                  "moTa": ", ".join(f"{r['ten']} {r['chenhLechChoDuyet']['soLuong']:g} {r['dvtKho']}" for r in cho)}}
 def ton_kho_tong_hop(conn, k: dict) -> dict:
     tu, den = k["tuNgay"], k["denNgay"]
     kq = []
@@ -254,16 +265,12 @@ def ton_kho_tong_hop(conn, k: dict) -> dict:
                    "khac": khac, "tonCuoi": ton_cuoi, "giaTri": gia_tri_cuoi,
                    "chenhLechChoDuyet": {"soLuong": lam_tron(cho["sl"]), "giaTri": cho["gt"]} if cho["sl"] is not None else None,
                    "canhBao": canh, "ghiChu": f"Hủy cuối ngày {huy:g} {nl['dvt_kho']} ({huy_tuoi})" if huy_tuoi else None})
-    tong = sum(r["giaTri"] for r in kq)
-    cho = [r for r in kq if r["chenhLechChoDuyet"]]
     can = nhieu(conn, "SELECT nguyen_lieu, ma_lo, han_su_dung, ton_lo, trang_thai FROM v_lo_hang_con_han"
                       " WHERE trang_thai IN ('Cận hạn', 'Hết hạn') ORDER BY han_su_dung")
     return {"ky": k, "tomTat": {
-        "giaTriTonCuoi": tong, "soNguyenLieu": len(kq), "duoiToiThieu": sum("Dưới tối thiểu" in r["canhBao"] for r in kq),
+        **tom_tat_ton(kq),
         "loCanHan": {"soLo": sum(1 for c in can if c["trang_thai"] == "Cận hạn"),
-                     "moTa": ", ".join(f"{lam_tron(c['ton_lo']):g} {c['nguyen_lieu']}" for c in can if c["trang_thai"] == "Cận hạn")},
-        "chenhLechChoDuyet": {"giaTri": sum(r["chenhLechChoDuyet"]["giaTri"] for r in cho),
-                              "moTa": ", ".join(f"{r['ten']} {r['chenhLechChoDuyet']['soLuong']:g} {r['dvtKho']}" for r in cho)}},
+                     "moTa": ", ".join(f"{lam_tron(c['ton_lo']):g} {c['nguyen_lieu']}" for c in can if c["trang_thai"] == "Cận hạn")}},
         "duLieu": kq,
         "lo": [{"ten": c["nguyen_lieu"], "maLo": c["ma_lo"], "hanSuDung": c["han_su_dung"], "tonLo": lam_tron(c["ton_lo"]),
                 "trangThai": c["trang_thai"]} for c in can]}
@@ -289,7 +296,9 @@ def _chung_tu_that_thoat(conn, k: dict) -> dict[str, list[dict]]:
                                    " AND h.trang_thai = 'Đã duyệt' AND date(h.thoi_diem_de_nghi, '-6 hours') BETWEEN ? AND ?",
                              (tu, den)))
     them_ds("giam-gia-ngoai-ct", nhieu(conn, "SELECT d.id, d.thoi_diem_duyet AS thoi_diem, 'Đề nghị giảm giá' AS loai_ct,"
-                                             " g.so_order AS so, d.nhom_ly_do || ': ' || coalesce(d.ly_do_chi_tiet, '') AS chi_tiet,"
+                                             " coalesce((SELECT group_concat(h.so_hoa_don, ', ') FROM hoa_don h"
+                                             " WHERE h.don_goi_mon_id = g.id AND h.trang_thai = 'Đã thanh toán'"
+                                             " AND h.tien_giam_ngoai_ct > 0), g.so_order) AS so, d.nhom_ly_do || ': ' || coalesce(d.ly_do_chi_tiet, '') AS chi_tiet,"
                                              " d.nguoi_de_nghi_id AS th_id, a.ho_ten AS th_ten, d.nguoi_duyet_id AS dy_id,"
                                              " c.ho_ten AS dy_ten, d.so_tien_giam AS gia_tri FROM de_nghi_giam_gia d"
                                              " JOIN don_goi_mon g ON g.id = d.don_goi_mon_id"
@@ -307,7 +316,9 @@ def _chung_tu_that_thoat(conn, k: dict) -> dict[str, list[dict]]:
                                          " FROM v_dong_kiem_ke d JOIN bien_ban_kiem_ke b ON b.id = d.bien_ban_kiem_ke_id"
                                          " JOIN nguyen_lieu nl ON nl.id = d.nguyen_lieu_id LEFT JOIN nhan_vien a ON a.id = d.nguoi_dem_id"
                                          " LEFT JOIN nhan_vien c ON c.id = d.nguoi_duyet_id WHERE d.trang_thai = 'Đã duyệt'"
-                                         " AND round(d.chenh_lech, 3) <> 0 AND b.ngay_kd BETWEEN ? AND ?", (tu, den)))
+                                         # QT-BC-04: duyệt sau khi ngày đã chốt thì tính vào ngày duyệt
+                                         " AND round(d.chenh_lech, 3) <> 0 AND date(d.thoi_diem_duyet, '-6 hours') BETWEEN ? AND ?",
+                                   (tu, den)))
     for ma, loai in (("huy-het-han", "Hủy hết hạn"), ("huy-hong", "Hủy hàng hỏng"), ("huy-hang-tuoi", "Hủy hàng tươi cuối ngày")):
         them_ds(ma, nhieu(conn, "SELECT p.id, p.thoi_diem_xac_nhan AS thoi_diem, p.loai AS loai_ct, p.so_phieu AS so,"
                                 " coalesce(p.ly_do, '') AS chi_tiet, p.nguoi_lap_id AS th_id, a.ho_ten AS th_ten,"
@@ -379,8 +390,12 @@ def ra_mon(conn, k: dict, noi_che_bien: str | None, chi_mon_bi_chan: bool) -> di
                                                " WHERE d.mon_id = ? AND d.trang_thai = 'Đã duyệt' AND d.hieu_luc_den IS NULL"
                                                " AND EXISTS (SELECT 1 FROM nhat_ky_het_ton h WHERE h.nguyen_lieu_id = d.nguyen_lieu_id"
                                                " AND h.thoi_diem_het <= ?)", (r["mon_id"], r["tu"]))]
-        chan.append({"monId": r["mon_id"], "ten": r["ten"], "soLan": r["so"], "tuLuc": r["tu"][11:16],
-                     "nguyenLieuThieu": thieu, "nguon": {"Phục vụ": r["pv"], "QR": r["qr"]}})
+        # bị chặn từ lúc nguyên liệu hết, lần gọi bị chặn đầu tiên có thể muộn hơn
+        het = gia_tri(conn, "SELECT max(h.thoi_diem_het) FROM nhat_ky_het_ton h JOIN dinh_muc d ON d.nguyen_lieu_id = h.nguyen_lieu_id"
+                            " WHERE d.mon_id = ? AND d.trang_thai = 'Đã duyệt' AND d.hieu_luc_den IS NULL AND h.thoi_diem_het <= ?"
+                            " AND h.thoi_diem_het >= ?", (r["mon_id"], r["tu"], f"{dong_ho.ngay_kd_cua(r['tu'])} 06:00:00"))
+        chan.append({"monId": r["mon_id"], "ten": r["ten"], "soLan": r["so"], "tuLuc": (het or r["tu"])[11:16],
+                     "lanDauBiChan": r["tu"][11:16], "nguyenLieuThieu": thieu, "nguon": {"Phục vụ": r["pv"], "QR": r["qr"]}})
     if chi_mon_bi_chan:
         return {"ky": k, "theoTram": None, "caQuan": None, "treTheoKhungGio": None, "theoMon": None, "monBiChan": chan}
     dong = nhieu(conn, "SELECT * FROM v_thoi_gian_ra_mon WHERE ngay_kd BETWEEN ? AND ? AND (? IS NULL OR noi_che_bien = ?)",
@@ -391,7 +406,8 @@ def ra_mon(conn, k: dict, noi_che_bien: str | None, chi_mon_bi_chan: bool) -> di
 
     def tong(ds):
         tre = [d for d in ds if d["tre_han"]]
-        return {"soMon": len(ds), "trungBinhGiay": round(sum(d["so_phut"] for d in ds) * 60 / len(ds)) if ds else None,
+        phut = round(sum(dong_ho.so_giay(d["han_ra_mon"], d["thoi_diem_xong"]) for d in tre) / 60 / len(tre), 1) if tre else None
+        return {"phutTreTrungBinh": phut, "soMon": len(ds), "trungBinhGiay": round(sum(d["so_phut"] for d in ds) * 60 / len(ds)) if ds else None,
                 "treHan": len(tre), "tyLeTre": round(len(tre) * 100 / len(ds), 1) if ds else None}
 
     tram = []
@@ -408,8 +424,8 @@ def ra_mon(conn, k: dict, noi_che_bien: str | None, chi_mon_bi_chan: bool) -> di
     khung = []
     for ten, ds in theo_tram.items():
         for k_ten, _, _ in KHUNG_RA_MON:
-            so = sum(1 for d in ds if d["tre_han"] and _khung_ra_mon(d["bat_dau_tinh"]) == k_ten)
-            khung.append({"noiCheBien": ten, "khung": k_ten, "soDong": so})
+            trong = [d for d in ds if _khung_ra_mon(d["bat_dau_tinh"]) == k_ten]
+            khung.append({"noiCheBien": ten, "khung": k_ten, "soDong": len(trong), "soTre": sum(1 for d in trong if d["tre_han"])})
     theo_mon: dict = {}
     for d in dong:
         theo_mon.setdefault((d["ma"], d["ten"], d["noi_che_bien"]), []).append(d)
@@ -431,7 +447,8 @@ def _so_lieu(conn, ngay: str) -> dict:
         "gia_tri_huy_kho": g("SELECT sum(tong_gia_tri) FROM phieu_xuat WHERE trang_thai = 'Đã xác nhận' AND ngay_kd = ?"
                              " AND loai IN ('Hủy hàng hỏng', 'Hủy hết hạn', 'Hủy hàng tươi cuối ngày')"),
         "gia_tri_chenh_kiem_ke": g("SELECT sum(d.gia_tri_chenh_lech) FROM dong_kiem_ke d JOIN bien_ban_kiem_ke b"
-                                   " ON b.id = d.bien_ban_kiem_ke_id WHERE d.trang_thai = 'Đã duyệt' AND b.ngay_kd = ?"),
+                                   " ON b.id = d.bien_ban_kiem_ke_id WHERE d.trang_thai = 'Đã duyệt'"
+                                   " AND date(d.thoi_diem_duyet, '-6 hours') = ?"),
         "chenh_lech_chot_ca": g("SELECT sum(chenh_lech) FROM v_phieu_chot_ca WHERE ngay_kd = ?"),
     }
 
@@ -531,6 +548,8 @@ def _dam_bao_ban_ghi(conn, ngay: str) -> dict:
 
 
 def luu_ghi_chu(conn, ng, ngay: str, ghi_chu: str | None) -> None:
+    if ngay > dong_ho.ngay_kd(conn):
+        raise vi_pham("QT-BC-04", "Chưa tới ngày kinh doanh này")
     with giao_dich(conn):
         r = _dam_bao_ban_ghi(conn, ngay)
         if r["trang_thai"] == "Đã chốt":
@@ -547,6 +566,10 @@ def chot(conn, ng, ngay: str, ghi_chu: str | None) -> dict:
             raise xung_dot("Báo cáo ngày đã chốt", "QT-BC-04")
         if ngay > dong_ho.ngay_kd(conn):
             raise vi_pham("QT-BC-04", "Chưa tới ngày kinh doanh này")
+        if not any(gia_tri(conn, f"SELECT 1 FROM {b} WHERE {c} = ? LIMIT 1", (ngay,)) for b, c in (
+                ("phan_ca", "ngay"), ("don_goi_mon", "ngay_kd"), ("hoa_don", "ngay_kd"), ("phieu_hoan_tien", "ngay_kd"),
+                ("phieu_thu_coc", "ngay_kd"), ("giao_dich_kho", "ngay_kd"))):
+            raise vi_pham("QT-BC-04", "Ngày này quán không hoạt động, không có gì để chốt")
         chua = [v for v in viec_con_mo(conn, ngay) if v["chanChot"] and not v["xong"]]
         if chua:
             raise vi_pham("QT-BC-04", "Còn việc phải xong trước khi chốt",

@@ -10,6 +10,21 @@ from app.chung import dong_ho, thong_bao
 from app.chung.ket_noi import gia_tri, mot, nhieu
 from app.chung.loi import vi_pham
 
+# Đơn vị chỉ đếm nguyên: không có 7,992 chai hay 171,5 chai trong kho. Túi, kg, cuộn... vẫn nhận số lẻ.
+DVT_DEM = {"chai", "lon", "cái", "chiếc", "quả", "cây", "bộ"}
+
+
+def phai_nguyen(dvt: str, so: float | None) -> bool:
+    """Đúng khi `so` là số lẻ của một đơn vị chỉ đếm nguyên."""
+    return so is not None and dvt.strip().lower() in DVT_DEM and abs(so - round(so)) > 0.0005
+
+
+def trang_thai_lo(han_su_dung: str, nguong_ngay: int | None, ngay: str) -> str:
+    """QT-KH-09, 10: trạng thái của lô vào ngày `ngay`."""
+    con = (dong_ho.doc(han_su_dung + " 00:00:00") - dong_ho.doc(ngay + " 00:00:00")).days
+    return "Hết hạn" if con <= 0 else "Cận hạn" if nguong_ngay and con <= nguong_ngay else "Bình thường"
+
+
 NGUYEN_NHAN = ("Nhập hàng", "Xuất kho", "Trả tồn giữ", "Giữ tồn", "Lô hết hạn", "Điều chỉnh", "Định mức mới")
 SAI_SO = 0.0005
 
@@ -113,13 +128,16 @@ def gia_von_hien_tai(conn, nguyen_lieu_id: int) -> float:
     return gia_tri(conn, "SELECT gia_von_binh_quan FROM nguyen_lieu WHERE id = ?", (nguyen_lieu_id,)) or 0.0
 
 
-def phan_lo_fefo(conn, nguyen_lieu_id: int, so_luong: float, cho_phep_het_han: bool = False,
+def phan_lo_fefo(conn, nguyen_lieu_id: int, so_luong: float, ngay_goi: str | None = None,
                  da_dung: dict | None = None) -> list[tuple[str, float]]:
-    """Chia lượng xuất theo lô hết hạn trước (QT-KH-08). da_dung: {ma_lo: lượng đã chiếm trên cùng phiếu}."""
-    trang_thai = "('Bình thường', 'Cận hạn', 'Hết hạn')" if cho_phep_het_han else "('Bình thường', 'Cận hạn')"
+    """Chia lượng xuất theo lô hết hạn trước (QT-KH-08). da_dung: {ma_lo: lượng đã chiếm trên cùng phiếu}.
+
+    ngay_goi: ngày kinh doanh lúc gọi món đang giữ tồn. Lô còn hạn vào ngày đó vẫn xuất được dù nay đã hết hạn (QT-KH-10),
+    nhưng lấy sau các lô còn hạn, như trg_hoa_don_sau_thanh_toan."""
     con_lai, kq = round(so_luong, 3), []
-    for lo in nhieu(conn, f"SELECT ma_lo, ton_lo FROM lo_hang WHERE nguyen_lieu_id = ? AND ton_lo > 0"
-                          f" AND trang_thai IN {trang_thai} ORDER BY han_su_dung, ma_lo", (nguyen_lieu_id,)):
+    for lo in nhieu(conn, "SELECT ma_lo, ton_lo FROM lo_hang WHERE nguyen_lieu_id = ? AND ton_lo > 0"
+                          " AND (trang_thai <> 'Hết hạn' OR han_su_dung > ?) ORDER BY trang_thai = 'Hết hạn', han_su_dung, ma_lo",
+                     (nguyen_lieu_id, ngay_goi or "9999-12-31")):
         co = round(lo["ton_lo"] - (da_dung or {}).get(lo["ma_lo"], 0), 3)
         if co <= 0 or con_lai <= 0:
             continue

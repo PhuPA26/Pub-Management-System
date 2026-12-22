@@ -7,6 +7,11 @@ from __future__ import annotations
 from app.chung import dong_ho
 from app.chung.ket_noi import nhieu
 
+# Bàn của hóa đơn `h` (v_hoa_don). v_hoa_don.ban_id là bàn hiện tại của order; hóa đơn trả rồi mới chuyển bàn thì giữ bàn
+# lúc trả: bàn đi của lần chuyển đầu tiên kể từ giờ thanh toán (DEF-037).
+BAN_HOA_DON = ("coalesce((SELECT l.ban_tu_id FROM lich_su_ban_order l WHERE l.don_goi_mon_id = h.don_goi_mon_id"
+               " AND l.loai = 'Chuyển bàn' AND l.thoi_diem >= h.thoi_diem_thanh_toan ORDER BY l.id LIMIT 1), h.ban_id)")
+
 
 def huy_hoa_don_tam(conn, order_ids, ly_do: str) -> list[str]:
     """Hủy mọi hóa đơn Tạm của các order; voucher đang gắn trở về Còn hiệu lực. Trả số hóa đơn đã hủy."""

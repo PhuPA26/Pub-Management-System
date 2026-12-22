@@ -24,7 +24,25 @@ BAN_MAU: Path | None = None
 @pytest.fixture(scope="session")
 def ban_mau(tmp_path_factory) -> Path:
     from tao_csdl import tao
-    return tao(tmp_path_factory.mktemp("mau") / "mau.db")
+    duong_dan = tao(tmp_path_factory.mktemp("mau") / "mau.db")
+    _vao_ca(duong_dan)
+    return duong_dan
+
+
+def _vao_ca(duong_dan: Path, ngay: str = "2026-11-14", bo_qua: tuple = ()) -> None:
+    """Tiền điều kiện của QT-NV-04: người có ca trong ngày đã chấm công vào đúng giờ (seed chỉ chấm cho vài người).
+
+    Thủ kho được xếp thêm ca B ngày 14/11 vì nhiều ca thử kho chạy lúc 20:00, ngoài ca kho 07:00–15:00.
+    """
+    from app.chung.ket_noi import mo_ket_noi
+    conn = mo_ket_noi(duong_dan)
+    if ngay == "2026-11-14":
+        conn.execute("INSERT INTO phan_ca (nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id) VALUES (13, ?, 2, 8)", (ngay,))
+    dau = ",".join("?" for _ in bo_qua) or "-1"
+    conn.execute("INSERT INTO cham_cong (phan_ca_id, gio_vao_he_thong, gio_vao)"
+                 " SELECT phan_ca_id, bat_dau, bat_dau FROM v_phan_ca_khung_gio WHERE ngay = ?"
+                 f" AND nhan_vien_id NOT IN ({dau}) AND phan_ca_id NOT IN (SELECT phan_ca_id FROM cham_cong)", (ngay, *bo_qua))
+    conn.close()
 
 
 class May:
@@ -39,6 +57,10 @@ class May:
         conn = mo_ket_noi(self.duong_dan)
         dong_ho.dat_moc(conn, gio)
         conn.close()
+
+    def vao_ca(self, ngay: str, bo_qua: tuple = ()) -> None:
+        """Chấm công vào cho mọi người có ca ngày này."""
+        _vao_ca(self.duong_dan, ngay, bo_qua)
 
     def sql(self, cau: str, tham_so=()):
         from app.chung.ket_noi import mo_ket_noi

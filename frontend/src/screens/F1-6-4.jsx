@@ -19,7 +19,7 @@ export default function ScreenF1_6_4() {
   }, [kd]);
   const { lam, busy, tb } = useLam(q.reload);
   return (
-    <Trang tieuDe="Danh sách đóng quán" tb={tb} ctx={q.data && q.data.ds.nguoiLap ? `Ngày kinh doanh ${ngay(kd)} · ${q.data.ds.nguoiLap.hoTen} lập` : "Người có tên được làm đúng việc được giao sau giờ kết thúc ca"}
+    <Trang tieuDe="Danh sách đóng quán" tb={tb} ctx={q.data && q.data.ds.nguoiLap ? `Ngày kinh doanh ${ngay(kd)}, ${q.data.ds.nguoiLap.hoTen} lập` : "Người có tên được làm đúng việc được giao sau giờ kết thúc ca"}
       acts={q.data && <Tag>{q.data.ds.trangThai}</Tag>} toolbar={<Chu type="date" aria-label="Ngày kinh doanh" style={{ width: 170 }} gt={kd} onDoi={setNgay} />}>
       <Tai q={q}>{(d) => <Bang1 key={kd + JSON.stringify(d.ds.dong)} d={d} kd={kd} lam={lam} busy={busy} />}</Tai>
     </Trang>
@@ -36,7 +36,7 @@ function Bang1({ d, kd, lam, busy }) {
     return { id: Number(id), ten: co ? co.nhanVien.hoTen : n.hoTen, viTri: co ? co.viTri : n.viTri, viec: co ? co.viec : [], duoc: n ? VIEC[n.viTri] : f[id], trangThai: co && co.trangThai };
   });
   const bat = (id, v) => setF({ ...f, [id]: f[id].includes(v) ? f[id].filter((x) => x !== v) : [...f[id], v] });
-  const luu = () => lam(() => http.put("/nhan-vien/dong-quan", { ngayKd: kd, dong: Object.entries(f).filter(([, v]) => v.length).map(([id, viec]) => ({ nhanVienId: Number(id), viec })) }), "Đã lưu danh sách đóng quán");
+  const luu = () => lam(() => http.put("/nhan-vien/dong-quan", { ngayKd: kd, dong: Object.entries(f).filter(([, v]) => v.length).map(([id, viec]) => ({ nhanVienId: Number(id), viec })) }), (r) => ["Đã lưu danh sách đóng quán", ...r.canhBao].join(". "));
   return (
     <>
       <Nhac icon="lock-keyhole">{khoa ? <>Danh sách đã khóa lúc {ngayGio(d.ds.thoiDiemKhoa)}.</> : <>Quyền tạm tự khóa khi chốt báo cáo ngày hoặc lúc <b>{d.ds.gioKhoaDuKien}</b>, mốc nào đến trước.</>}</Nhac>

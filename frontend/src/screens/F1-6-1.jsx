@@ -26,7 +26,7 @@ export default function ScreenF1_6_1() {
         const n = chon === "moi" ? null : d.duLieu.find((x) => x.id === chon) || d.duLieu[0];
         return (
           <div className="split">
-            <DanhSach chon={chon === "moi" ? null : n && n.id} onChon={setChon} trong="Không có nhân viên nào." ds={d.duLieu.map((x) => ({ k: x.id, t1: x.hoTen, t2: `${x.ma} · ${x.viTri.ten}` }))} />
+            <DanhSach chon={chon === "moi" ? null : n && n.id} onChon={setChon} trong="Không có nhân viên nào." ds={d.duLieu.map((x) => ({ k: x.id, t1: x.hoTen, t2: `${x.ma}, ${x.viTri.ten}` }))} />
             {chon === "moi" || n ? <HoSo key={chon === "moi" ? "moi" : n.id + n.trangThai} n={n} viTri={viTri} lam={lam} busy={busy} onXong={setChon} /> : <div className="card"><div className="card-b muted">Không có nhân viên nào.</div></div>}
           </div>
         );
@@ -54,13 +54,13 @@ function HoSo({ n, viTri, lam, busy, onXong }) {
   };
   const xemCccd = async () => { const r = await lam(() => http.get(`/nhan-vien/ho-so/${n.id}/cccd`)); if (r) { setHien(r.soCccd); dat("soCccd")(r.soCccd); } };
   return (
-    <The tieuDe={<span className="row">{n && <span className="avatar">{initials(n.hoTen)}</span>}{n ? n.hoTen : "Nhân viên mới"}</span>} phu={n && `${n.ma} · ${n.taiKhoan ? "tài khoản " + n.taiKhoan.tenDangNhap : "chưa có tài khoản"}`} tag={n && <Tag>{n.trangThai}</Tag>}
+    <The tieuDe={<span className="row">{n && <span className="avatar">{initials(n.hoTen)}</span>}{n ? n.hoTen : "Nhân viên mới"}</span>} phu={n && `${n.ma}, ${n.taiKhoan ? "tài khoản " + n.taiKhoan.tenDangNhap : "chưa có tài khoản"}`} tag={n && <Tag>{n.trangThai}</Tag>}
       chan={<>{n && <Link className="btn btn-text" to={screenPath("F1.0.2")}>Tài khoản và phân quyền</Link>}<span className="grow" /><Nut loai="text" onClick={() => { het(dau); setHien(false); if (!n) onXong(null); }}>Hủy thay đổi</Nut><Nut loai="primary" disabled={busy || !f.hoTen.trim() || !f.viTriId || !vao} onClick={luu}>Lưu hồ sơ</Nut></>}>
       <div className="fs"><div className="fs-t">Công việc</div><div className="form-grid">
         {!n && <Truong nhan="Mã nhân viên" c={4} goi="Để trống thì hệ thống tự cấp"><Chu gt={f.ma} onDoi={dat("ma")} /></Truong>}
         <Truong nhan="Vị trí" bb c={4}><Chon gt={f.viTriId} onDoi={dat("viTriId")} ds={viTri.map((v) => [v.id, v.ten])} /></Truong>
         <Truong nhan="Ngày vào làm" bb c={4}><Chu type="date" disabled={!!n} gt={vao} onDoi={dat("ngayVaoLam")} /></Truong>
-        {n && <Truong nhan="Ngày nghỉ việc" c={4} goi="Khóa tài khoản từ ngày này"><Chu type="date" gt={f.ngayNghiViec} onDoi={dat("ngayNghiViec")} /></Truong>}
+        {n && <Truong nhan="Ngày nghỉ việc" c={4} goi="Khóa tài khoản từ ngày này; không được còn ca từ ngày này trở đi"><Chu type="date" gt={f.ngayNghiViec} onDoi={dat("ngayNghiViec")} /></Truong>}
         <Truong nhan="Hình thức" c={4}><Seg gt={f.hinhThuc} onDoi={dat("hinhThuc")} ds={[["Chính thức", "Chính thức"], ["Bán thời gian", "Bán thời gian"]]} /></Truong>
       </div></div>
       <div className="fs mt-6"><div className="fs-t">Liên hệ</div><div className="form-grid">

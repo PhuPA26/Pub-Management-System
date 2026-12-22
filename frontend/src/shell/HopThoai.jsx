@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "./Icon";
 
 /* Hộp thoại nhập số lượng và lý do (hủy món, đề nghị hủy, trả lại). toiDa > 1 thì cho chọn số lượng.
@@ -8,10 +8,13 @@ export default function HopThoai({ tieuDe, moTa, toiDa = 1, canLyDo = true, nut,
   const [lyDo, setLyDo] = useState("");
   const [loi, setLoi] = useState("");
   const [busy, setBusy] = useState(false);
+  const dang = useRef(false);
   const gui = async (e) => {
     e.preventDefault();
+    if (dang.current) return;
+    dang.current = true;
     setBusy(true);
-    try { await onOk(sl, lyDo.trim()); onDong(); } catch (ex) { setLoi(ex.message); setBusy(false); }
+    try { await onOk(sl, lyDo.trim()); onDong(); } catch (ex) { setLoi(ex.message); setBusy(false); dang.current = false; }
   };
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="ht-h">
@@ -63,17 +66,21 @@ export function ThongBao({ tb, onThuLai }) {
 export function useThaoTac() {
   const [busy, setBusy] = useState(false);
   const [tb, setTb] = useState(null);
+  const dang = useRef(false); /* bấm đúp: lần bấm thứ hai đến trước khi nút kịp khóa */
   const chay = async (fn, thanhCong) => {
+    if (dang.current) return undefined;
+    dang.current = true;
     setBusy(true);
     setTb(null);
     try {
       const r = await fn();
-      if (thanhCong) setTb({ ok: true, text: thanhCong });
+      if (thanhCong) setTb({ ok: true, text: typeof thanhCong === "function" ? thanhCong(r) : thanhCong });
       return r;
     } catch (e) {
       setTb({ ok: false, text: e.message });
       return undefined;
     } finally {
+      dang.current = false;
       setBusy(false);
     }
   };

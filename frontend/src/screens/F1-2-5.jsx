@@ -31,11 +31,11 @@ export default function ScreenF1_2_5() {
             <div className="stack-lg">
               <The tieuDe="Dòng QR chờ xác nhận lâu">
                 {!d.qrChoLau.length && <p className="sm muted">Không có.</p>}
-                <div className="checklist">{d.qrChoLau.map((x) => <div className="ci" key={x.id}><div className="grow"><b>{x.ban} · {x.mon} × {x.soLuong}</b><div className="cap muted">Khách gửi {gio(x.thoiDiemGoi)} · chờ {x.choPhut} phút</div></div><Tag>Chờ xác nhận</Tag></div>)}</div>
+                <div className="checklist">{d.qrChoLau.map((x) => <div className="ci" key={x.id}><div className="grow"><b>{x.ban}, {x.mon} × {x.soLuong}</b><div className="cap muted">Khách gửi {gio(x.thoiDiemGoi)}, chờ {x.choPhut} phút</div></div><Tag>Chờ xác nhận</Tag></div>)}</div>
               </The>
               <The tieuDe="Món đang bị chặn">
                 {!d.monBiChan.length && <p className="sm muted">Không có.</p>}
-                <div className="checklist">{d.monBiChan.map((x) => <div className="ci" key={x.monId}><div className="grow"><b>{x.ten}</b><div className="cap muted">{x.lyDo} · {x.soLanBiChan} lần gọi bị chặn hôm nay</div></div><Tag>Tạm ngưng</Tag></div>)}</div>
+                <div className="checklist">{d.monBiChan.map((x) => <div className="ci" key={x.monId}><div className="grow"><b>{x.ten}</b><div className="cap muted">{x.lyDo}, {x.soLanBiChan} lần gọi bị chặn hôm nay{x.lanGanNhat ? `, gần nhất ${gio(x.lanGanNhat)}` : ""}</div></div><Tag>Tạm ngưng</Tag></div>)}</div>
                 <p className="hint mt-2">Báo phục vụ để nói với khách ngay khi gọi. <Link to={screenPath("F1.3.5")}>Xem tình trạng bán của món</Link>.</p>
               </The>
             </div>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
 import { Bang, Chu, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, useLam } from "../shell";
-import { ngayGio } from "../shell/tien";
+import { ngayGio, so } from "../shell/tien";
 
 export const meta = { screen: "F1.0.6", api: true };
 
@@ -24,19 +24,31 @@ const NHOM = [
     ["TY_LE_COC_DECOR", "Tiền cọc decor", "% phí decor"], ["GIO_HUY_HOAN_COC", "Hủy trước giờ hẹn từ", "giờ", "Sớm hơn thì hoàn đủ cọc; muộn hơn quán giữ cọc"], ["PHUT_DECOR_XONG_TRUOC", "Decor xong trước giờ khách đến", "phút"]]],
 ];
 
+const TEN = Object.fromEntries(NHOM.flatMap(([, x]) => x.map(([m, ten]) => [m, ten])));
+const hienGt = (v) => (v != null && /^\d+(\.\d+)?$/.test(v) ? so(v) : v);
+
 export default function ScreenF1_0_6() {
   const q = useApi(() => http.get("/quan-tri/tham-so"), []);
   const v = useApi(() => http.get("/he-thong/viec-tu-dong"), []);
+  const nk = useApi(() => http.get("/quan-tri/tham-so/nhat-ky"), []);
   const [sua, setSua] = useState({});
-  const { lam, busy, tb } = useLam(() => { q.reload(); v.reload(); });
+  const [loi, setLoi] = useState({});
+  const { lam, busy, tb } = useLam(() => { q.reload(); v.reload(); nk.reload(); });
   const n = Object.keys(sua).length;
+  /* Gửi một lần: một ô sai thì máy chủ không lưu ô nào và trả lỗi theo từng ô */
   const luu = () => lam(async () => {
-    for (const [ma, giaTri] of Object.entries(sua)) await http.put(`/quan-tri/tham-so/${ma}`, { giaTri: String(giaTri) });
+    setLoi({});
+    try {
+      await http.put("/quan-tri/tham-so", { dong: Object.entries(sua).map(([ma, giaTri]) => ({ ma, giaTri: String(giaTri) })) });
+    } catch (e) {
+      setLoi(Object.fromEntries(((e.data && e.data.chiTiet) || []).map((x) => [x.truong, x.message])));
+      throw e;
+    }
     setSua({});
   }, `Đã lưu ${n} tham số`);
   return (
     <Trang tieuDe="Tham số hệ thống" tb={tb} ctx="Mỗi lần sửa được ghi người sửa và giờ sửa"
-      acts={<>{n > 0 && <Nut loai="text" onClick={() => setSua({})}>Hủy thay đổi</Nut>}<Nut loai="primary" disabled={busy || !n || Object.values(sua).some((x) => x == null || x === "")} onClick={luu}>Lưu tham số{n ? ` (${n})` : ""}</Nut></>}>
+      acts={<>{n > 0 && <Nut loai="text" onClick={() => { setSua({}); setLoi({}); }}>Hủy thay đổi</Nut>}<Nut loai="primary" disabled={busy || !n || Object.values(sua).some((x) => x == null || x === "")} onClick={luu}>Lưu tham số{n ? ` (${n})` : ""}</Nut></>}>
       <Tai q={q}>{(ds) => {
         const ts = Object.fromEntries(ds.map((t) => [t.ma, t]));
         const daBiet = NHOM.flatMap(([, x]) => x.map(([m]) => m));
@@ -50,7 +62,7 @@ export default function ScreenF1_0_6() {
                     const t = ts[m], gt = sua[m] !== undefined ? sua[m] : t.kieu === "gio" ? t.giaTri : Number(t.giaTri);
                     const dat = (x) => setSua((s) => { const k = { ...s, [m]: x }; if (String(x) === t.giaTri) delete k[m]; return k; });
                     return (
-                      <Truong key={m} nhan={nhan} bb c={6} goi={[goi, t.suaLuc && `sửa ${ngayGio(t.suaLuc)}${t.nguoiSua ? " bởi " + (t.nguoiSua.hoTen || t.nguoiSua) : ""}`].filter(Boolean).join(" · ")}>
+                      <Truong key={m} nhan={nhan} bb c={6} loi={loi[m]} goi={[goi, t.suaLuc && `sửa ${ngayGio(t.suaLuc)}${t.nguoiSua ? " bởi " + (t.nguoiSua.hoTen || t.nguoiSua) : ""}`].filter(Boolean).join(", ")}>
                         <span className="row">
                           {t.kieu === "gio" ? <Chu gt={gt} onDoi={dat} style={{ width: 90 }} placeholder="HH:MM" /> : dv && dv.startsWith("đ") ? <Tien gt={gt} onDoi={dat} rong={120} /> : <SoLuong gt={gt} onDoi={dat} />}
                           {dv && <span className="sm muted">{dv}</span>}
@@ -64,10 +76,19 @@ export default function ScreenF1_0_6() {
           </div>
         );
       }}</Tai>
+      <The tieuDe="Nhật ký sửa tham số" phu="50 lần sửa gần nhất">
+        <Tai q={nk}>{(d) => <Bang gon ds={d.duLieu} khoa={(x, i) => i} trong="Chưa có lần sửa nào." cot={[
+          { t: "Lúc", r: (x) => ngayGio(x.thoiDiem) },
+          { t: "Tham số", b: 1, r: (x) => TEN[x.ma] || x.ma },
+          { t: "Giá trị cũ", num: 1, r: (x) => hienGt(x.giaTriCu) },
+          { t: "Giá trị mới", num: 1, r: (x) => hienGt(x.giaTriMoi) },
+          { t: "Người sửa", r: (x) => x.nguoi && x.nguoi.hoTen },
+        ]} />}</Tai>
+      </The>
       <The tieuDe="Việc hệ thống tự chạy" phu="Máy chủ tự chạy khi đến giờ; chạy tay khi cần làm lại">
         <Tai q={v}>{(ds) => <Bang gon ds={ds} khoa="ma" cot={[
           { t: "Việc", b: 1, r: (x) => x.ten },
-          { t: "Giờ chạy", r: (x) => `${x.luc} · ${x.ky === "ngay" ? "hằng ngày" : x.ky === "thang" ? "hằng tháng" : x.ky}` },
+          { t: "Giờ chạy", r: (x) => `${x.luc}, ${x.ky === "ngay" ? "hằng ngày" : x.ky === "thang" ? "hằng tháng" : x.ky}` },
           { t: "Lần gần nhất", r: (x) => (x.lanGanNhat ? ngayGio(x.lanGanNhat.batDau) : "Chưa chạy") },
           { t: "Kết quả", r: (x) => x.lanGanNhat && <><Tag mau={x.lanGanNhat.trangThai === "Xong" ? "s-success" : undefined}>{x.lanGanNhat.trangThai}</Tag>{x.lanGanNhat.loi && <span className="sub">{x.lanGanNhat.loi}</span>}</> },
           { t: "", r: (x) => <Nut nho loai="text" disabled={busy} onClick={() => lam(() => http.post(`/he-thong/viec-tu-dong/${x.ma}/chay`, {}), "Đã chạy: " + x.ten)}>Chạy ngay</Nut> },

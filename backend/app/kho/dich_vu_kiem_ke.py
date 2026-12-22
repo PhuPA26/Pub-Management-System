@@ -1,6 +1,8 @@
 """F1.4.10 Biên bản kiểm kê – đọc và ghi (thiết kế backend 9.11; thiết kế CSDL 7.10)."""
 from __future__ import annotations
 
+from datetime import date, timedelta
+
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import lam_tron, nguoi
@@ -103,6 +105,12 @@ def danh_sach_can_dem(conn, loai: str) -> list[dict]:
 def lap(conn, ng: NguoiGoi, loai: str, ngay_kd: str | None) -> int:
     with giao_dich(conn):
         ngay = ngay_kd or dong_ho.ngay_kd(conn)
+        if ngay > dong_ho.ngay_kd(conn):
+            raise khong_hop_le("Ngày kiểm kê chưa đến")
+        if loai == "Cuối ngày":
+            cu = gia_tri(conn, "SELECT so_bien_ban FROM bien_ban_kiem_ke WHERE ngay_kd = ? AND loai = ?", (ngay, loai))
+            if cu:
+                raise xung_dot(f"Ngày này đã có biên bản cuối ngày {cu}; đếm tiếp trên biên bản đó", "QT-KH-04")
         id_ = them(conn, "bien_ban_kiem_ke", {
             "so_bien_ban": so_chung_tu.cap_so(conn, "KK", ngay, "bien_ban_kiem_ke", "so_bien_ban"), "ngay_kd": ngay,
             "loai": loai, "thoi_diem_bat_dau": dong_ho.bay_gio(conn), "nguoi_lap_id": ng.nhan_vien_id})
@@ -131,14 +139,37 @@ def _chup(conn, nl_id: int, ma_lo: str | None, bay_gio: str) -> tuple[float, flo
     return ton, ra_mon
 
 
+def _khoa_so_dem(conn, bb: dict, bay_gio: str) -> str | None:
+    """Vì sao biên bản không nhận số đếm mới; dòng bị trả về Đếm lại thì vẫn đếm lại được."""
+    if bb["nguoi_ra_soat_id"]:
+        return "Biên bản đã rà soát xong"
+    if bb["loai"] == "Giữa ca":
+        return None
+    if dong_ho.da_chot_bao_cao(conn, bb["ngay_kd"]):
+        return "Báo cáo của ngày này đã chốt"
+    if bb["loai"] == "Cuối ngày" and bay_gio >= f"{date.fromisoformat(bb['ngay_kd']) + timedelta(days=1)} 02:00:00":
+        return "Danh sách đóng quán đã khóa lúc 02:00"
+    return None
+
+
+def _ban_dang_giu(conn, nl_id: int) -> str:
+    return ", ".join(f"{r['ma'] or 'order ' + str(r['oid'])} ({r['sl']:g})" for r in nhieu(
+        conn, "SELECT o.id AS oid, b.ma, round(sum(g.luong_con_giu), 3) AS sl FROM v_giu_ton g JOIN dong_order d"
+              " ON d.id = g.dong_order_id JOIN don_goi_mon o ON o.id = d.don_goi_mon_id LEFT JOIN ban b ON b.id = o.ban_id"
+              " WHERE g.nguyen_lieu_id = ? AND g.luong_con_giu > 0 GROUP BY o.id ORDER BY b.ma", (nl_id,)))
+
+
 def nhap_so_dem(conn, ng: NguoiGoi, bb_id: int, dong: list[dict]) -> None:
     with giao_dich(conn):
         bb = mot(conn, "SELECT * FROM bien_ban_kiem_ke WHERE id = ?", (bb_id,))
         if bb is None:
             raise khong_tim_thay("biên bản kiểm kê")
-        if bb["nguoi_ra_soat_id"]:
-            raise xung_dot("Biên bản đã rà soát xong")
         bay_gio = dong_ho.bay_gio(conn)
+        khoa = _khoa_so_dem(conn, bb, bay_gio)
+        if khoa and not all(gia_tri(
+                conn, "SELECT trang_thai FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ? AND nguyen_lieu_id = ? AND ma_lo IS ?",
+                (bb_id, d["nguyen_lieu_id"], d.get("ma_lo"))) == "Đếm lại" for d in dong):
+            raise xung_dot(f"{khoa}, không nhận số đếm mới", "QT-NV-04")
         ng_kk = nguong(conn)
         loi, can_duyet = [], []
         for i, d in enumerate(dong):
@@ -148,6 +179,14 @@ def nhap_so_dem(conn, ng: NguoiGoi, bb_id: int, dong: list[dict]) -> None:
                 continue
             if d.get("ma_lo") and nl["loai"] != "Có hạn sử dụng":
                 loi.append({"truong": f"dong[{i}].maLo", "message": f"{nl['ten']} không quản lý theo lô"})
+                continue
+            if ton_kho.phai_nguyen(nl["dvt_kho"], d["so_thuc_te"]):
+                raise khong_hop_le("Số đếm không hợp lệ", [{"truong": f"dong[{i}].soThucTe",
+                                                            "message": f"{nl['ten']}: nhập số {nl['dvt_kho']} nguyên"}])
+            if gia_tri(conn, "SELECT 1 FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ? AND nguyen_lieu_id = ?"
+                             " AND (ma_lo IS NULL) <> ?", (bb_id, nl["id"], int(not d.get("ma_lo")))):
+                loi.append({"truong": f"dong[{i}].maLo", "message": f"{nl['ten']} đã đếm {'cả mặt hàng' if d.get('ma_lo') else 'theo lô'}"
+                                                                     " trên biên bản này, không đếm thêm cách khác"})
                 continue
             ton, ra_mon = _chup(conn, nl["id"], d.get("ma_lo"), bay_gio)
             chenh = round(d["so_thuc_te"] - (ton - ra_mon), 3)
@@ -234,15 +273,23 @@ def duyet(conn, ng: NguoiGoi, dong_id: int) -> None:
         if ng.nhan_vien_id == d["nguoi_dem_id"]:
             raise vi_pham("QT-KH-04", "Không duyệt dòng do chính mình đếm")
         if can_chu_quan(conn, d) and not co_mot_quyen(conn, ng, "CHU_QUAN"):
-            raise vi_pham("QT-KH-04", "Dòng này phải do chủ quán duyệt")
+            raise khong_du_quyen("Chênh lệch vượt ngưỡng: dòng này phải do chủ quán duyệt")
         chenh = round(d["chenh_lech"], 3)
         bay_gio = dong_ho.bay_gio(conn)
         if abs(chenh) <= SAI_SO:
             conn.execute("UPDATE dong_kiem_ke SET trang_thai = 'Đã duyệt', nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
                          (ng.nhan_vien_id, bay_gio, dong_id))
             return
+        trung = gia_tri(conn, "SELECT p.so_phieu FROM dong_kiem_ke k JOIN phieu_dieu_chinh p ON p.dong_kiem_ke_id = k.id"
+                              " WHERE k.nguyen_lieu_id = ? AND k.id <> ? AND p.trang_thai = 'Đã ghi sổ' AND p.thoi_diem BETWEEN ? AND ?"
+                              " AND (k.ma_lo IS NULL OR ? IS NULL OR k.ma_lo = ?)",
+                        (d["nguyen_lieu_id"], dong_id, d["thoi_diem_dem"], bay_gio, d["ma_lo"], d["ma_lo"]))
+        if trung:
+            raise vi_pham("QT-KH-04", f"{d['ten']} đã được điều chỉnh theo {trung} sau lần đếm này; trả về đếm lại để không trừ tồn hai lần")
         if d["ton_hien"] + chenh < d["luong_dang_giu"] - SAI_SO:
-            raise vi_pham("QT-KH-04", "Tồn sau điều chỉnh nhỏ hơn lượng đang giữ; xử lý các dòng order đang giữ trước")
+            thieu = round(d["luong_dang_giu"] - d["ton_hien"] - chenh, 3)
+            raise vi_pham("QT-KH-04", f"Tồn sau điều chỉnh thiếu {thieu:g} so với lượng đang giữ; xử lý các dòng order đang giữ"
+                                      f" trước: {_ban_dang_giu(conn, d['nguyen_lieu_id'])}")
         if d["ma_lo"]:
             ton_lo = gia_tri(conn, "SELECT ton_lo FROM lo_hang WHERE nguyen_lieu_id = ? AND ma_lo = ?",
                              (d["nguyen_lieu_id"], d["ma_lo"]))
@@ -304,10 +351,13 @@ def ra_soat(conn, ng: NguoiGoi, bb_id: int) -> None:
             raise khong_tim_thay("biên bản kiểm kê")
         if bb["nguoi_ra_soat_id"]:
             raise xung_dot("Biên bản đã rà soát")
-        con = gia_tri(conn, "SELECT count(*) FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ? AND trang_thai IN"
-                            " ('Chờ duyệt', 'Đếm lại')", (bb_id,))
+        if not gia_tri(conn, "SELECT count(*) FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ?", (bb_id,)):
+            raise vi_pham("QT-KH-04", "Biên bản chưa có số đếm nào để rà soát")
+        # Dòng Chờ duyệt không chặn: thủ kho rà sáng hôm sau, chủ quán duyệt dòng vượt ngưỡng sau đó (QT-KH-04)
+        con = gia_tri(conn, "SELECT count(*) FROM dong_kiem_ke WHERE bien_ban_kiem_ke_id = ? AND trang_thai = 'Đếm lại'",
+                      (bb_id,))
         if con:
-            raise vi_pham("QT-KH-04", f"Còn {con} dòng chờ duyệt hoặc đếm lại")
+            raise vi_pham("QT-KH-04", f"Còn {con} dòng phải đếm lại")
         conn.execute("UPDATE bien_ban_kiem_ke SET nguoi_ra_soat_id = ?, thoi_diem_ra_soat = ? WHERE id = ?",
                      (ng.nhan_vien_id, dong_ho.bay_gio(conn), bb_id))
         from app.nhan_vien import dong_quan

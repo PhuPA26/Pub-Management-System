@@ -9,14 +9,14 @@ from pydantic import Field
 
 from app.chung import cau_hinh, dong_ho
 from app.chung.ket_noi import ket_noi
-from app.chung.kieu import MoHinh, danh_sach, khop
+from app.chung.kieu import NgayGio, ChuoiCo, LuongDuong, MoHinh, danh_sach, khop
 from app.chung.loi import khong_tim_thay
 from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
 from app.thuc_don import dich_vu, truy_van
 
 router = APIRouter(tags=["F1.3 Thực đơn"])
 
-DA_DANG_NHAP = yeu_cau_quyen("DA_DANG_NHAP")
+DA_DANG_NHAP = yeu_cau_quyen("NHAN_VIEN")       # F1.3 mở trên tài khoản cá nhân, máy của quán không dùng (QT-NV-07)
 CQ = yeu_cau_quyen("CHU_QUAN")
 CQ_QLC = yeu_cau_quyen("CHU_QUAN", "QUAN_LY_CA")
 BT = yeu_cau_quyen("BEP_TRUONG")
@@ -36,7 +36,7 @@ class NhomMoi(MoHinh):
 
 
 class NhomSua(MoHinh):
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     loai: Literal["Món ăn", "Đồ uống", "Khác"] | None = None
     hien_tren_app: bool | None = None
     dang_dung: bool | None = None
@@ -90,9 +90,9 @@ class MonMoi(MoHinh):
 
 
 class MonSua(MoHinh):
-    ten: str | None = None
+    ten: ChuoiCo | None = None
     nhom_mon_id: int | None = None
-    don_vi_ban: str | None = None
+    don_vi_ban: ChuoiCo | None = None
     noi_che_bien: NoiCheBien | None = None
     mo_ta: str | None = None
     co_dinh_muc: bool | None = None
@@ -198,11 +198,11 @@ def tu_choi_de_xuat(de_xuat_id: int, body: LyDoTuyChon | None = None, conn=Depen
 # ============================================================ 8.3 Phiếu ban hành giá
 class DongGia(MoHinh):
     mon_id: int
-    gia: int = Field(ge=0)
+    gia: int = Field(gt=0)
 
 
 class PhieuGia(MoHinh):
-    hieu_luc_tu: str = Field(pattern=r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
+    hieu_luc_tu: NgayGio
     ly_do: str | None = None
     ghi_chu: str | None = None
     dong: list[DongGia]
@@ -254,11 +254,11 @@ def ban_hanh(phieu_id: int, body: LyDo, conn=Depends(ket_noi), nguoi: NguoiGoi =
 # ============================================================ 8.4 Định mức
 class DongDinhMuc(MoHinh):
     nguyen_lieu_id: int
-    luong_dung: float = Field(gt=0)
+    luong_dung: LuongDuong
 
 
 class BanMoi(MoHinh):
-    hieu_luc_tu: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
+    hieu_luc_tu: NgayGio | None = None
     dong: list[DongDinhMuc]
     duyet_ngay: bool = False
 
@@ -321,8 +321,8 @@ def tu_choi_ban_moi(mon_id: int, body: LyDo, conn=Depends(ket_noi), nguoi: Nguoi
 @router.get("/thuc-don/tinh-trang-ban")
 def tinh_trang_ban(noi_che_bien: str | None = Query(None, alias="noiCheBien"),
                    trang_thai: str | None = Query(None, alias="trangThai"), tu_khoa: str | None = Query(None, alias="tuKhoa"),
-                   conn=Depends(ket_noi), _=Depends(XEM_TINH_TRANG)):
-    tat_ca = [m for m in truy_van.tinh_trang_ban(conn) if khop(tu_khoa, m["ma"], m["ten"])
+                   conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(XEM_TINH_TRANG)):
+    tat_ca = [m for m in truy_van.tinh_trang_ban(conn, ng=nguoi) if khop(tu_khoa, m["ma"], m["ten"])
               and (not noi_che_bien or m["noiCheBien"] == noi_che_bien)]
     dem = {"Đang bán": sum(m["trangThai"] == "Đang bán" for m in tat_ca),
            "Tạm ngưng": sum(m["trangThai"] == "Tạm ngưng" for m in tat_ca)}

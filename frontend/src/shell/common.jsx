@@ -8,10 +8,14 @@ import { Icon } from "./Icon";
 export const ScreenContext = createContext({ day: "", time: "", shift: "", role: "", who: "" });
 export const useScreen = () => useContext(ScreenContext);
 
-/* Dòng ngữ cảnh dưới tiêu đề: "Thứ Bảy 14/11/2026 · Ca B · 18:40 · <nội dung riêng>" */
+/* Dòng ngữ cảnh dưới tiêu đề: ngày, ca, giờ, nội dung riêng; mỗi mục một ô, cách nhau bằng khoảng trắng */
 export function CtxLine({ extra }) {
   const { day, time, shift } = useScreen();
-  return <>{day + " · " + (shift || "") + " · " + time + (extra ? " · " + extra : "")}</>;
+  return (
+    <span className="ctx-line">
+      {[day, shift, time, extra].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}
+    </span>
+  );
 }
 
 /* Quay lại: về trang trước nếu vừa đi từ một trang trong ứng dụng, nếu không thì về đường dẫn `to` */

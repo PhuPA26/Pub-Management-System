@@ -27,7 +27,7 @@ export default function ScreenF1_1_4() {
     <Trang tieuDe={ma ? "Tách bàn " + ma : "Tách bàn"} tb={tb} ctx="Một phần khách chuyển sang bàn khác và tính riêng">
       <Tai q={q}>{({ ban, n, o }) => {
         const mo = ban.filter((b) => b.order && b.order.vaiBan !== "Bàn ghép" && b.trangThai === "Đang phục vụ");
-        if (!n) return <The tieuDe="Chọn bàn cần tách"><Chon gt={null} onDoi={(v) => v && setQs({ ban: v })} trong={mo.length ? "Bàn đang phục vụ" : "Không có bàn nào đang phục vụ"} ds={mo.map((b) => [b.ma, `${b.ma} · ${b.order.soKhach} khách`])} /></The>;
+        if (!n) return <The tieuDe="Chọn bàn cần tách"><Chon gt={null} onDoi={(v) => v && setQs({ ban: v })} trong={mo.length ? "Bàn đang phục vụ" : "Không có bàn nào đang phục vụ"} ds={mo.map((b) => [b.ma, `${b.ma}, ${b.order.soKhach} khách`])} /></The>;
         const dong = o.dong.filter((d) => d.soLuongTinh > 0 && d.trangThai !== "Chờ xác nhận");
         const chuyen = dong.filter((d) => sl[d.id] > 0);
         const tienChuyen = chuyen.reduce((s, d) => s + sl[d.id] * d.gia, 0);
@@ -38,7 +38,7 @@ export default function ScreenF1_1_4() {
         };
         return (
           <div className="split-r">
-            <The tieuDe="Chọn dòng hoặc một phần số lượng để chuyển" phu={`Order ${o.soOrder} · ${o.soKhach} khách · vào ${gio(o.thoiDiemMo)}`}>
+            <The tieuDe="Chọn dòng hoặc một phần số lượng để chuyển" phu={`Order ${o.soOrder}, ${o.soKhach} khách, vào ${gio(o.thoiDiemMo)}`}>
               <Bang ds={dong} trong="Order chưa có món." lop={(d) => (sl[d.id] > 0 ? "sel" : "")} cot={[
                 { t: "Món", b: 1, r: (d) => d.ten }, { t: "Trạng thái", r: (d) => <Tag>{d.trangThai}</Tag> }, { t: "SL ở " + ma, num: 1, r: (d) => d.soLuongTinh },
                 { t: "Chuyển sang " + (dich || "bàn mới"), num: 1, r: (d) => <span className="stepper sm"><button type="button" aria-label={"Bớt " + d.ten} onClick={() => doi(d, -1)}>−</button><b>{sl[d.id] || 0}</b><button type="button" aria-label={"Thêm " + d.ten} onClick={() => doi(d, 1)}>+</button></span> },
@@ -48,10 +48,10 @@ export default function ScreenF1_1_4() {
             </The>
             <The tieuDe="Bàn đích" chan={<><Link className="btn btn-text" to={screenPath("F1.1.1")}>Hủy</Link><span className="grow" /><Nut loai="primary" icon="split" disabled={busy || !dich || !chuyen.length || hetDong || !(khach > 0 && khach < o.soKhach)} onClick={tach}>Tách{dich ? " sang " + dich : ""}</Nut></>}>
               <div className="stack">
-                <Truong nhan="Bàn Trống" bb><Chon gt={dich} onDoi={setDich} ds={trongDs.map((b) => [b.ma, `${b.ma} · ${b.soCho} chỗ · ${b.khuVuc.ten}`])} /></Truong>
+                <Truong nhan="Bàn Trống" bb><Chon gt={dich} onDoi={setDich} ds={trongDs.map((b) => [b.ma, `${b.ma}, ${b.soCho} chỗ, ${b.khuVuc.ten}${b.datTruoc ? `, có đặt ${gio(b.datTruoc.gioHen)}` : ""}`])} /></Truong>
                 <Truong nhan="Số khách ở bàn đích" bb goi={`Ít hơn ${o.soKhach} khách của ${ma}`}><SoLuong gt={khach} onDoi={setKhach} /></Truong>
                 <div className="divider" />
-                <Kv ds={[["Chuyển", `${chuyen.length} dòng · ${chuyen.reduce((s, d) => s + sl[d.id], 0)} phần`], ["Tạm tính bàn mới", tien(tienChuyen)], ["Còn ở " + ma, tien(o.tamTinh - tienChuyen)]]} />
+                <Kv ds={[["Chuyển", `${chuyen.length} dòng, ${chuyen.reduce((s, d) => s + sl[d.id], 0)} phần`], ["Tạm tính bàn mới", tien(tienChuyen)], ["Còn ở " + ma, tien(o.tamTinh - tienChuyen)]]} />
               </div>
             </The>
           </div>

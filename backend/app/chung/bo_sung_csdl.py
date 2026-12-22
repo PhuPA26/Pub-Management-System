@@ -1,5 +1,11 @@
-"""Áp sql/bo-sung.sql và đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1)."""
+"""Áp sql/bo-sung.sql, đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1) và khối S8 (thiết kế backend 7.7).
+
+S8 viết bằng Python vì phải dùng chung cho CSDL tạo mới và CSDL đang có dữ liệu: nang_cap() chạy lại nhiều lần vẫn cho
+cùng một kết quả, chỉ nới ràng buộc, thêm cột cho phép trống và đổi trigger, không đổi dòng dữ liệu nào.
+"""
 from __future__ import annotations
+
+import re
 
 from . import cau_hinh
 
@@ -27,4 +33,149 @@ def ap_dung(conn) -> int:
     if doi != SO_CHO_CAN_DOI:
         raise RuntimeError(f"S1: mong đổi {SO_CHO_CAN_DOI} chỗ lấy giờ thật trong view, trigger nhưng đổi {doi}."
                            " Schema đã thay đổi, xem lại bo_sung_csdl.THAY_THE.")
+    nang_cap(conn)
     return doi
+
+
+# --------------------------------------------------------------------------- S8
+COT_MOI = [
+    ("phieu_hoan_tien", "ma_giao_dich", "TEXT"),                  # hoàn bằng chuyển khoản, thẻ (QT-HD-05)
+    ("phieu_hoan_tien", "ly_do_tu_choi", "TEXT"),
+    ("phieu_hoan_coc", "ly_do_tu_choi", "TEXT"),                  # phiếu bị từ chối thì lập lại được (QT-HD-11)
+    ("mau_voucher", "nhom_mon_id",                                # phạm vi một nhóm món, ví dụ Lẩu (QT-KQ-05)
+     "INTEGER REFERENCES nhom_mon(id) CHECK ((pham_vi = 'Nhóm món') = (nhom_mon_id IS NOT NULL))"),
+    ("voucher", "nhom_mon_id",
+     "INTEGER REFERENCES nhom_mon(id) CHECK ((pham_vi = 'Nhóm món') = (nhom_mon_id IS NOT NULL))"),
+]
+_PV_CU, _PV_MOI = "('Tất cả', 'Món ăn', 'Đồ uống')", "('Tất cả', 'Món ăn', 'Đồ uống', 'Nhóm món')"
+# (bảng, đoạn cũ, đoạn mới): mọi dòng hợp lệ theo đoạn cũ đều hợp lệ theo đoạn mới
+CHECK_NOI = [
+    ("dong_xuat", "CHECK (so_luong > 0)", "CHECK (so_luong > 0 OR (so_luong = 0 AND nguon IS NOT NULL))"),
+    ("phu_thu", "CHECK (gia_tri > 0)", "CHECK (gia_tri >= 0)"),
+    ("mau_voucher", _PV_CU, _PV_MOI),
+    ("voucher", _PV_CU, _PV_MOI),
+]
+_COC_GIU = ("(SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc"
+            " WHERE yeu_cau_decor_id = NEW.yeu_cau_decor_id AND trang_thai = 'Đang giữ')")
+# Tiền hoàn một dòng: không quá số đã trả của phần hoàn, tính theo đơn vị làm tròn của quán (QT-HD-04, 05)
+_HOAN_CU = re.compile(r"WHERE NEW\.so_tien \* \(SELECT so_luong FROM dong_hoa_don WHERE id = NEW\.dong_hoa_don_id\)\s+"
+                      r"> NEW\.so_luong \* (\(SELECT dh\.so_luong .*?WHERE dh\.id = NEW\.dong_hoa_don_id\));", re.S)
+_HOAN_MOI = """WHERE NEW.so_tien > (
+        SELECT max(x.tra, round(x.tra / x.dv) * x.dv) FROM (
+            SELECT 1.0 * NEW.so_luong * {da_tra}
+                   / (SELECT so_luong FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id) AS tra,
+                   max(coalesce((SELECT CAST(gia_tri AS REAL) FROM tham_so WHERE ma = 'DON_VI_LAM_TRON'), 1000), 1) AS dv) x);"""
+TRIGGER_DOI = [
+    # QT-KH-10: lô hết hạn chỉ xuất cho món gọi khi lô còn hạn (so theo ngày kinh doanh lúc gọi), sau khi dùng hết lô còn hạn.
+    # Món gọi sau nhận lô còn hạn trước, vì chỉ món gọi trước mới dùng được lô đã hết hạn.
+    ("trg_hoa_don_sau_thanh_toan", [
+        ("round(dh.so_luong * g.luong_moi_don_vi, 3) AS q\n",
+         "round(dh.so_luong * g.luong_moi_don_vi, 3) AS q,\n"
+         "               (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o WHERE o.id = dh.dong_order_id) AS kd\n"),
+        ("(PARTITION BY nl ORDER BY dhd_id)", "(PARTITION BY nl ORDER BY kd DESC, dhd_id)"),
+        ("SELECT l.nguyen_lieu_id AS nl, l.ma_lo, l.han_su_dung,",
+         "SELECT l.nguyen_lieu_id AS nl, l.ma_lo, l.han_su_dung, (l.trang_thai = 'Hết hạn') AS het,"),
+        ("WHERE l.trang_thai <> 'Hết hạn' AND l.nguyen_lieu_id IN (SELECT nl FROM can)",
+         "WHERE l.nguyen_lieu_id IN (SELECT nl FROM can)\n"
+         "           AND (l.trang_thai <> 'Hết hạn' OR l.han_su_dung > (SELECT min(kd) FROM can WHERE nl = l.nguyen_lieu_id))"),
+        ("(PARTITION BY nl ORDER BY han_su_dung, ma_lo)",
+         "(PARTITION BY nl ORDER BY het, CASE WHEN het THEN -julianday(han_su_dung) ELSE julianday(han_su_dung) END, ma_lo)")]),
+    ("trg_gdk_lo", [
+        ("xuất hao hụt, xuất decor (chỉ được hủy)", "xuất hao hụt, xuất decor, trừ món gọi khi lô còn hạn"),
+        ("AND ma_lo = NEW.ma_lo) = 'Hết hạn';", """AND ma_lo = NEW.ma_lo) = 'Hết hạn'
+       AND NOT coalesce((SELECT han_su_dung FROM lo_hang WHERE nguyen_lieu_id = NEW.nguyen_lieu_id AND ma_lo = NEW.ma_lo)
+           > (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o
+               WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
+                                     (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);""")]),
+    # QT-BG-11: đổi gói sau khi đã cọc thì thu bù cho đủ 50% phí mới
+    ("trg_thu_coc_them", [
+        ("phải bằng tiền cọc của yêu cầu decor", "phải bằng tiền cọc còn thiếu của yêu cầu decor"),
+        ("WHERE NEW.so_tien <> (SELECT tien_coc FROM yeu_cau_decor WHERE id = NEW.yeu_cau_decor_id);",
+         f"WHERE NEW.so_tien <> (SELECT tien_coc FROM yeu_cau_decor WHERE id = NEW.yeu_cau_decor_id) - {_COC_GIU};"),
+        ("""
+    SELECT RAISE(ABORT, 'QT-HD-09: yêu cầu decor đã có phiếu cọc đang giữ')
+     WHERE EXISTS (SELECT 1 FROM phieu_thu_coc WHERE yeu_cau_decor_id = NEW.yeu_cau_decor_id AND trang_thai = 'Đang giữ');""", "")]),
+    ("trg_yeu_cau_decor_coc_sua", [
+        ("WHERE NEW.tien_coc <> OLD.tien_coc AND OLD.trang_thai <> 'Chờ cọc';",
+         "WHERE NEW.tien_coc <> OLD.tien_coc AND OLD.trang_thai <> 'Chờ cọc'\n"
+         "       AND NOT (OLD.trang_thai = 'Đã xác nhận' AND NEW.goi_decor_id <> OLD.goi_decor_id);"),
+        ("WHERE NEW.trang_thai = 'Chờ cọc'\n", "WHERE (NEW.trang_thai = 'Chờ cọc' OR NEW.goi_decor_id <> OLD.goi_decor_id)\n"),
+        ("trang_thai = 'Đang giữ') <> NEW.tien_coc;", "trang_thai = 'Đang giữ') < NEW.tien_coc;")]),
+    ("trg_xoa_hang_muc_decor", [
+        ("BEFORE DELETE ON hang_muc_decor     BEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa hạng mục việc decor'); END",
+         "BEFORE DELETE ON hang_muc_decor\nWHEN OLD.da_xong = 1 OR (SELECT thoi_diem_bat_dau FROM viec_decor WHERE id = OLD.viec_decor_id)"
+         " IS NOT NULL\nBEGIN SELECT RAISE(ABORT, 'NFR-03: không xóa hạng mục của việc decor đã bắt đầu'); END")]),
+    ("trg_hoan_coc_khoa", [
+        ("WHERE OLD.trang_thai IN ('Từ chối', 'Đã chi');",
+         "WHERE OLD.trang_thai = 'Đã chi' OR (OLD.trang_thai = 'Từ chối' AND NEW.trang_thai <> 'Chờ duyệt');")]),
+    ("trg_voucher_noi_dung", [("hoa_don_toi_thieu, pham_vi, nguon,", "hoa_don_toi_thieu, pham_vi, nhom_mon_id, nguon,")]),
+]
+
+
+def _dinh_nghia(conn, ten: str) -> str:
+    r = conn.execute("SELECT sql FROM sqlite_master WHERE name = ?", (ten,)).fetchone()
+    if r is None:
+        raise RuntimeError(f"S8: CSDL không có {ten}. Schema đã thay đổi, xem lại bo_sung_csdl.")
+    return r[0]
+
+
+def _doi_doan(ten: str, sql: str, doan: list[tuple[str, str]]) -> str:
+    for cu, moi in doan:
+        if moi and moi in sql or not moi and cu not in sql:
+            continue                                     # đã đổi từ lần trước
+        if cu not in sql:
+            raise RuntimeError(f"S8: không thấy đoạn cần đổi trong {ten}: {cu[:60]}")
+        sql = sql.replace(cu, moi)
+    return sql
+
+
+def con_thieu(conn) -> list[str]:
+    """Các cột S8 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
+    return [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
+
+
+def nang_cap(conn) -> list[str]:
+    """Đưa CSDL lên S7, S8. Trả danh sách thay đổi đã làm (rỗng: CSDL đã mới nhất). Lỗi giữa chừng thì trả về như cũ."""
+    da_doi = []
+    conn.execute("PRAGMA writable_schema = ON")
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        for bang, cu, moi in CHECK_NOI:                  # nới CHECK: dữ liệu trên đĩa không đổi nên chỉ sửa định nghĩa
+            sql = _dinh_nghia(conn, bang)
+            sua = _doi_doan(bang, sql, [(cu, moi)])
+            if sua != sql:
+                conn.execute("UPDATE sqlite_master SET sql = ? WHERE type = 'table' AND name = ?", (sua, bang))
+                da_doi.append(f"nới ràng buộc {bang}")
+        if da_doi:
+            conn.execute(f"PRAGMA schema_version = {conn.execute('PRAGMA schema_version').fetchone()[0] + 1}")
+        for bang, cot, kieu in COT_MOI:
+            if cot not in {r[1] for r in conn.execute(f"PRAGMA table_info({bang})")}:
+                conn.execute(f"ALTER TABLE {bang} ADD COLUMN {cot} {kieu}")
+                da_doi.append(f"thêm cột {bang}.{cot}")
+        s7 = (cau_hinh.THU_MUC_BACKEND / "sql" / "bo-sung.sql").read_text(encoding="utf-8")
+        for ten in ("trg_order_khong_mo_lai", "trg_yeu_cau_decor_da_huy"):      # CSDL tạo trước khi có S7
+            if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (ten,)).fetchone():
+                conn.execute(re.search(rf"CREATE TRIGGER {ten} .*?\nEND;", s7, re.S)[0])
+                da_doi.append(f"thêm trigger {ten}")
+        doi = {ten: _doi_doan(ten, _dinh_nghia(conn, ten), doan) for ten, doan in TRIGGER_DOI}
+        for ten in ("trg_dong_hoan_them", "trg_dong_hoan_sua"):
+            sql = _dinh_nghia(conn, ten)
+            doi[ten] = sql if "DON_VI_LAM_TRON" in sql else _HOAN_CU.sub(lambda m: _HOAN_MOI.format(da_tra=m[1]), sql)
+            if "DON_VI_LAM_TRON" not in doi[ten]:
+                raise RuntimeError(f"S8: không thấy đoạn cần đổi trong {ten}")
+        for ten, sql in doi.items():
+            if sql != _dinh_nghia(conn, ten):
+                conn.execute(f"DROP TRIGGER {ten}")
+                conn.execute(sql)
+                da_doi.append(f"đổi trigger {ten}")
+        loi = [r[0] for r in conn.execute("PRAGMA integrity_check") if r[0] != "ok"] \
+            + [str(tuple(r)) for r in conn.execute("PRAGMA foreign_key_check")]
+        if loi:
+            raise RuntimeError("S8: kiểm tra CSDL sau khi đổi không đạt: " + "; ".join(loi[:5]))
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.execute("PRAGMA writable_schema = RESET")
+    return da_doi

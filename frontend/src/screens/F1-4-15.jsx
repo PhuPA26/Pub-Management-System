@@ -17,7 +17,7 @@ export default function ScreenF1_4_15() {
         const id = chon || (d.duLieu[0] && d.duLieu[0].id);
         return (
           <div className="split">
-            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.duLieu.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.loai}${p.chungTuGoc ? " " + p.chungTuGoc.so : p.bienBanKiemKe ? " " + p.bienBanKiemKe.soBienBan : ""} · ${p.lyDo}` }))} />
+            <DanhSach chon={id} onChon={setChon} trong="Chưa có phiếu nào." ds={d.duLieu.map((p) => ({ k: p.id, t1: p.soPhieu, tag: <Tag>{p.trangThai}</Tag>, t2: `${p.loai}${p.chungTuGoc ? " " + p.chungTuGoc.so : p.bienBanKiemKe ? " " + p.bienBanKiemKe.soBienBan : ""}, ${p.lyDo}` }))} />
             {id === "moi" ? <Soan lam={lam} busy={busy} onXong={setChon} /> : id ? <Phieu key={id} id={id} d={d} lam={lam} busy={busy} onXong={setChon} /> : <div className="card"><div className="card-b muted">Chưa có phiếu điều chỉnh.</div></div>}
           </div>
         );
@@ -31,7 +31,7 @@ function Phieu({ id, d, lam, busy, onXong }) {
   const [xoa, setXoa] = useState(false);
   return (
     <Tai q={q}>{(p) => (
-      <The tieuDe={p.soPhieu} phu={`${p.loai}${p.chungTuGoc ? " " + p.chungTuGoc.so : ""} · ${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiem)}`} tag={<Tag>{p.trangThai}</Tag>}
+      <The tieuDe={p.soPhieu} phu={`${p.loai}${p.chungTuGoc ? " " + p.chungTuGoc.so : ""}, ${p.nguoiLap.hoTen} lập ${ngayGio(p.thoiDiem)}`} tag={<Tag>{p.trangThai}</Tag>}
         chan={p.thaoTacDuocPhep.length ? <><Nut loai="text" onClick={() => setXoa(true)}>Xóa nháp</Nut><span className="grow" /><Nut loai="primary" icon="save" disabled={busy} onClick={() => lam(() => http.post(`/kho/phieu-dieu-chinh/${id}/ghi-so`), "Đã ghi sổ " + p.soPhieu)}>Ghi sổ</Nut></> : null}>
         <p className="sm"><b>Lý do:</b> {p.lyDo}</p>
         <div className="mt-3"><Bang ds={p.dong} cot={[
@@ -65,7 +65,7 @@ function Soan({ lam, busy, onXong }) {
         <The tieuDe="Phiếu điều chỉnh mới" tag={<Tag>Nháp</Tag>} chan={<><span className="grow" /><Nut disabled={busy || !doi.length || !f.lyDo.trim()} onClick={() => gui(false)}>Lưu nháp</Nut><Nut loai="primary" icon="save" disabled={busy || !doi.length || !f.lyDo.trim()} onClick={() => gui(true)}>Lưu và ghi sổ</Nut></>}>
           <div className="form-grid">
             <Truong nhan="Chứng từ gốc" bb c={4}><Seg gt={f.goc} onDoi={(v) => het({ ...f, goc: v, id: null, kieu: "sl", gt: {} })} ds={[["phieu-nhap", "Phiếu nhập"], ["phieu-xuat", "Phiếu xuất"]]} /></Truong>
-            <Truong nhan="Phiếu bị ghi sai" bb c={5}><Chon gt={f.id} onDoi={(v) => het({ ...f, id: v, gt: {} })} ds={d.duLieu.map((x) => [x.id, `${x.so} · ${x.doiTac || x.loai}`])} /></Truong>
+            <Truong nhan="Phiếu bị ghi sai" bb c={5}><Chon gt={f.id} onDoi={(v) => het({ ...f, id: v, gt: {} })} ds={d.duLieu.map((x) => [x.id, `${x.so}, ${x.doiTac || x.loai}`])} /></Truong>
             {nhap && <Truong nhan="Sửa" c={3}><Seg gt={f.kieu} onDoi={(v) => het({ ...f, kieu: v, gt: {} })} ds={[["sl", "Số lượng"], ["gia", "Đơn giá"]]} /></Truong>}
             <Truong nhan="Lý do" bb c={12}><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong>
           </div>

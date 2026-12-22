@@ -58,6 +58,7 @@ export default function ScreenF1_1_3() {
                     <li>{kieu === "chuyen" ? `Order của ${n.ma} chuyển sang ${d.ma}` : `Các dòng của ${n.ma} nhập vào order của ${d.ma}`}; phiếu bếp và bar đổi thành <b>{d.ma}</b>.</li>
                     <li>{n.ma} chuyển Chờ dọn, {d.ma} có {tong} khách. Hóa đơn tạm đã in (nếu có) bị hủy, thu ngân lập lại.</li>
                   </ul>
+                  {d.datTruoc && <Nhac loai="warning" icon="alarm-clock"><b>{d.ma} có khách đặt {d.datTruoc.tenKhach} lúc {gio(d.datTruoc.gioHen)}.</b> Chọn bàn khác, hoặc chuyển khách đặt sang bàn khác.</Nhac>}
                   {tong > d.soCho && <Nhac loai="warning" icon="alert-triangle"><b>{d.ma} có {d.soCho} chỗ, sau khi {viec.toLowerCase()} là {tong} khách.</b> Kê thêm ghế hoặc chọn bàn đủ chỗ.</Nhac>}
                 </div>
                 <div className="card-f">
@@ -78,7 +79,8 @@ export default function ScreenF1_1_3() {
 function OBan({ b, chon, onChon }) {
   return (
     <button type="button" className={`tcard ${b.order ? "t-serving" : "t-free"}${chon ? " sel" : ""}`} style={{ cursor: "pointer", font: "inherit", textAlign: "left" }} onClick={onChon}>
-      <div className="code">{b.ma}</div><div className="seat">{b.soCho} chỗ{b.order ? ` · ${b.order.soKhach} khách` : ""}</div>
+      <div className="code">{b.ma}</div><div className="seat">{b.soCho} chỗ{b.order ? `, ${b.order.soKhach} khách` : ""}</div>
+      {!b.order && b.datTruoc && <div className="meta info-t b">Có đặt {gio(b.datTruoc.gioHen)}</div>}
       <Tag mau={b.trangThai === "Trống" ? "s-success" : b.trangThai === "Đang phục vụ" ? "s-brand" : undefined}>{b.trangThai}</Tag>
     </button>
   );
@@ -88,7 +90,7 @@ function Order({ n }) {
   const o = useApi(() => http.get(`/order/${n.order.id}`), [n.order.id]);
   return (
     <div className="mt-4"><Tai q={o}>{(x) => <>
-      <p className="sm muted">Order {x.soOrder} · vào {gio(x.thoiDiemMo)} · tạm tính {tien(x.tamTinh)}</p>
+      <p className="sm muted">Order {x.soOrder}, vào {gio(x.thoiDiemMo)}, tạm tính {tien(x.tamTinh)}</p>
       <div className="mt-2"><Bang gon ds={x.dong.filter((d) => d.soLuongTinh > 0)} trong="Chưa gọi món." cot={[{ t: "Món", r: (d) => d.ten }, { t: "SL", num: 1, r: (d) => d.soLuongTinh }, { t: "", r: (d) => <Tag>{d.trangThai}</Tag> }]} /></div>
       <Link className="btn btn-text btn-sm mt-2" to={screenPath("F1.1.4") + "?ban=" + n.ma}><Icon name="split" />Tách bàn này</Link>
     </>}</Tai></div>

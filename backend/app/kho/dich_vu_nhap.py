@@ -52,6 +52,8 @@ def sua_de_nghi(conn, nguoi: NguoiGoi, dn_id: int, d: dict) -> None:
             raise khong_du_quyen("Chỉ người lập sửa được đề nghị")
         if r["trang_thai"] != "Mới":
             raise xung_dot(f"Đề nghị đang {r['trang_thai']}")
+        if d["ngay_can_hang"] < dong_ho.ngay_kd(conn):
+            raise khong_hop_le("Ngày cần hàng đã qua, chọn lại ngày")
         conn.execute("UPDATE phieu_de_nghi_nhap SET ngay_can_hang = ?, ghi_chu = ? WHERE id = ?",
                      (d["ngay_can_hang"], d.get("ghi_chu"), dn_id))
         _ghi_dong_de_nghi(conn, dn_id, d["dong"])
@@ -106,7 +108,7 @@ def _kiem_tra_dau_phieu(conn, d: dict) -> None:
 def _ghi_dong_nhap(conn, phieu_id: int, dong: list[dict]) -> None:
     loi = []
     for i, d in enumerate(dong):
-        nl = mot(conn, "SELECT id, ten, loai FROM nguyen_lieu WHERE id = ? AND dang_dung = 1", (d["nguyen_lieu_id"],))
+        nl = mot(conn, "SELECT id, ten, loai, dvt_kho FROM nguyen_lieu WHERE id = ? AND dang_dung = 1", (d["nguyen_lieu_id"],))
         if nl is None:
             loi.append({"truong": f"dong[{i}].nguyenLieuId", "message": "Nguyên liệu không có hoặc đã ngừng dùng"})
             continue
@@ -117,6 +119,11 @@ def _ghi_dong_nhap(conn, phieu_id: int, dong: list[dict]) -> None:
             loi.append({"truong": f"dong[{i}].soLuongTraLai", "message": "Số lượng trả lại phải nhỏ hơn số lượng giao (QT-KH-02)"})
         if nl["loai"] != "Có hạn sử dụng" and (d.get("ma_lo") or d.get("han_su_dung")):
             loi.append({"truong": f"dong[{i}].maLo", "message": f"{nl['ten']} không quản lý theo lô"})
+        if hs is not None and ton_kho.phai_nguyen(nl["dvt_kho"], (d["so_luong_giao"] - d.get("so_luong_tra_lai", 0)) * hs):
+            loi.append({"truong": f"dong[{i}].soLuongGiao", "message": f"{nl['ten']}: số lượng quy ra kho phải là số"
+                                                                       f" {nl['dvt_kho']} nguyên"})
+        if d.get("ngay_san_xuat") and d.get("han_su_dung") and d["ngay_san_xuat"] >= d["han_su_dung"]:
+            loi.append({"truong": f"dong[{i}].ngaySanXuat", "message": f"{nl['ten']}: ngày sản xuất phải trước hạn sử dụng"})
         d["_he_so"], d["_loai"] = hs, nl["loai"]
     if loi:
         raise khong_hop_le("Dòng nhập không hợp lệ", loi)
@@ -214,6 +221,11 @@ def nhap_kho(conn, nguoi: NguoiGoi, phieu_id: int) -> dict:
             ton_kho.ghi_so_cai(conn, nguyen_lieu_id=d["nguyen_lieu_id"], loai="Nhập", so_luong=d["so_luong_kho"],
                                gia_von=d["don_gia"] / d["he_so_quy_doi"], ma_lo=d["ma_lo"], dong_nhap_id=d["id"],
                                nguoi=nguoi)
+            if d["ma_lo"]:      # lô về đã sát hạn thì cảnh báo ngay, không đợi lượt quét 06:00 hôm sau (QT-KH-09)
+                nguong = gia_tri(conn, "SELECT nguong_can_han_ngay FROM nguyen_lieu WHERE id = ?", (d["nguyen_lieu_id"],))
+                conn.execute("UPDATE lo_hang SET trang_thai = ? WHERE nguyen_lieu_id = ? AND ma_lo = ?",
+                             (ton_kho.trang_thai_lo(d["han_su_dung"], nguong, dong_ho.ngay_kd_cua(bay_gio)),
+                              d["nguyen_lieu_id"], d["ma_lo"]))
             if gia_tri(conn, "SELECT 1 FROM ncc_nguyen_lieu WHERE nha_cung_cap_id = ? AND nguyen_lieu_id = ?",
                        (p["nha_cung_cap_id"], d["nguyen_lieu_id"])):
                 conn.execute("UPDATE ncc_nguyen_lieu SET gia_gan_nhat = ? WHERE nha_cung_cap_id = ? AND nguyen_lieu_id = ?",
@@ -244,8 +256,11 @@ def xac_nhan_nhan(conn, nguoi: NguoiGoi, phieu_id: int, ket_qua: str, ghi_chu: s
             raise vi_pham("F1.4.4", "Chỉ xác nhận nhận hàng trong ngày nhập")
         if ket_qua == "Thiếu hoặc hỏng" and not ghi_chu:
             raise khong_hop_le("Ghi rõ thiếu hoặc hỏng gì")
-        chua = [r["id"] for r in nhieu(conn, "SELECT id FROM dong_nhap WHERE phieu_nhap_id = ? AND nguoi_nhan_id IS NULL",
-                                       (phieu_id,))]
+        con = nhieu(conn, "SELECT id, nguyen_lieu_id FROM dong_nhap WHERE phieu_nhap_id = ? AND nguoi_nhan_id IS NULL",
+                    (phieu_id,))
+        chua = [r["id"] for r in con if truy_van.thuoc_tram(conn, r["nguyen_lieu_id"], nguoi)]
+        if con and not chua or set(dong_ids or []) & ({r["id"] for r in con} - set(chua)):
+            raise vi_pham("QT-NV-07", "Dòng hàng này do trạm khác nhận")
         chon = dong_ids or chua
         if not chon or not set(chon) <= set(chua):
             raise xung_dot("Không còn dòng nào chờ xác nhận, hoặc dòng đã xác nhận")
