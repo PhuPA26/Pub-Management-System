@@ -1,0 +1,59 @@
+\chapter{Kết luận}
+
+\section{Kết quả đạt được}
+
+Nhóm đã đi trọn quy trình từ khảo sát đến cài đặt và kiểm thử cho bài toán quản lý quán nhậu Sông Quê:
+
+\begin{itemize}
+\item \textbf{Khảo sát và phân tích}: mô tả hiện trạng 5 nghiệp vụ và quy trình thiết kế lại, 62 quy tắc nghiệp vụ có mã (Phụ lục~\ref{pl:quy-tac}), các yêu cầu chức năng và phi chức năng; BFD 9 nhánh với 78 form; DFD ba mức; 18 use case có đặc tả và sơ đồ hoạt động.
+\item \textbf{Thiết kế}: kiến trúc ba lớp trong mỗi module, quy ước API và mã lỗi thống nhất; CSDL 105 bảng, 39 view, 340 trigger giữ ràng buộc và vòng đời trạng thái; các giao dịch phức hợp chạy trọn vẹn hoặc hoàn tác toàn bộ.
+\item \textbf{Cài đặt}: backend FastAPI khoảng 14.580 dòng Python với 324 thao tác API; giao diện React 78 màn cho nhân viên, máy dùng chung và khách hàng.
+\item \textbf{Kiểm thử}: 2.514 ca kiểm thử backend đều đạt; 677/678 ca E2E trên trình duyệt đạt ở lượt chạy cả bộ cuối cùng, ca còn lại do ca thử viết sai và đã sửa. Hai đợt kiểm thử tìm ra 26 lỗi API và 16 lỗi giao diện mới, tất cả đã được sửa (Phụ lục~\ref{pl:kiem-thu}).
+\end{itemize}
+
+Bảng~\ref{tab:doi-chieu} đối chiếu kết quả với những vấn đề đã nêu ở chương 2.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|>{\raggedright\arraybackslash}p{0.21\linewidth}|}
+\toprule
+\textbf{Vấn đề của cách làm giấy} & \textbf{Hệ thống xử lý thế nào} & \textbf{Màn liên quan}\\\midrule\endfirsthead
+\toprule
+\textbf{Vấn đề của cách làm giấy} & \textbf{Hệ thống xử lý thế nào} & \textbf{Màn liên quan}\\\midrule\endhead
+Phiếu gọi món thất lạc, ghi nhầm bàn & Món gửi thẳng từ máy tính bảng xuống màn bếp, bar; hóa đơn lấy từ order nên không cộng tay & F1.2.2, F1.2.4, F1.5.1\\\hline
+Gọi món rồi mới biết hết nguyên liệu & Kiểm tồn khả dụng và giữ tồn ngay khi gửi món; món hết tự ngưng bán & F1.2.2, F1.2.4\\\hline
+Hai người xếp cùng một bàn & Mỗi loại bàn chỉ một người có quyền xếp; CSDL chặn bàn có hai order mở & F1.1.1, F1.6.3\\\hline
+Khách chờ lâu mà không ai hay & Mỗi món có hạn ra; sắp trễ đổi vàng, quá hạn đổi đỏ và báo quản lý ca & F1.2.4, F1.7.5\\\hline
+Không biết thất thoát ở khâu nào & Mọi lần nhập, xuất, hủy, điều chỉnh có chứng từ, lý do và người duyệt; thẻ kho tính lại được từ đầu & F1.4.10, F1.4.12, F1.7.4\\\hline
+Hàng quá hạn lẫn trong kho & Theo dõi theo lô, xuất lô hết hạn trước, cảnh báo cận hạn và khóa lô hết hạn & F1.4.4, F1.4.13\\\hline
+Ưu đãi khách quen theo cảm tính & Hạng tính từ chi tiêu 12 tháng, ưu đãi trao qua voucher, mỗi hóa đơn một ưu đãi & F1.8.6, F1.8.7\\*
+\bottomrule\nopagebreak
+\caption{Đối chiếu vấn đề hiện trạng và kết quả}\label{tab:doi-chieu}
+\end{longtable}
+
+\section{Bài học rút ra}
+
+\begin{itemize}
+\item \textbf{Quy tắc phải viết đủ rõ để thử được.} Mỗi quy tắc đi kèm một trường hợp cần thử; khi viết ca thử, chỗ nào chưa rõ thì lộ ra ngay và được ghi thành điểm chờ quyết định.
+\item \textbf{Một kịch bản số liệu dùng chung giúp phát hiện sai lệch.} Ngày 14/11/2026 xuất hiện trong biểu mẫu, dữ liệu mẫu, báo cáo và ca kiểm thử.
+\item \textbf{Ràng buộc quan trọng nên có ở cả ứng dụng và CSDL.} Ứng dụng báo lỗi dễ hiểu, CSDL giữ lớp chặn cuối. Trong 16 tình huống nhiều máy gửi cùng lúc, không có trường hợp nào thu tiền hai lần, mở bàn hai lần hay tồn kho âm.
+\item \textbf{Kiểm thử API và giao diện bắt lỗi khác nhau.} Nút không gắn hành động hay chữ trùng màu nền chỉ thấy trên trình duyệt; dò từng trường nhập thì chỉ làm hết được ở tầng API.
+\item \textbf{Không tin dữ liệu do máy khách gửi.} Lỗi hoàn kho cho món đã phục vụ và lỗi dùng voucher không cần quét QR đều do backend tin giá trị giao diện gửi lên.
+\end{itemize}
+
+\section{Hạn chế}
+
+\begin{itemize}
+\item Phần hiện trạng là kịch bản giả định dựa trên cách vận hành phổ biến của quán nhậu, chưa được xác minh bằng phỏng vấn tại một quán thật. Các mức đánh dấu ``giả định'' cần quán thật xác nhận.
+\item Hệ thống chạy với đồng hồ giả lập ở ngày 14/11/2026 để demo; chưa có máy chủ thật và HTTPS.
+\item Chưa giới hạn số lần nhập sai mật khẩu và PIN; khóa màn sau 15 phút chỉ nằm ở trình duyệt, máy chủ chưa tự hết hạn phiên.
+\item Chưa nối cổng SMS thật. Để demo phải bật tùy chọn hiện mã OTP; tùy chọn này mặc định tắt.
+\item Kiểm thử giao diện chỉ chạy trên Chrome; chưa thử Safari, Firefox, thiết bị thật, máy in 80 mm, quét QR bằng camera và tải lớn kéo dài.
+\item Còn bốn điểm yêu cầu chưa rõ đang chờ quyết định (Phụ lục~\ref{pl:kiem-thu}).
+\end{itemize}
+
+\section{Hướng phát triển}
+
+\begin{itemize}
+\item \textbf{Xác minh nghiệp vụ} với một quán thật theo danh sách câu hỏi đã soạn, rồi điều chỉnh tham số: ngưỡng duyệt, định biên ca, chính sách điểm.
+\item \textbf{Đưa vào vận hành}: máy chủ của quán có HTTPS, sao lưu CSDL hằng ngày; nối cổng SMS cho mã OTP; thêm giới hạn đăng nhập sai và hết hạn phiên ở máy chủ; thử trên máy in 80 mm, máy tính bảng và điện thoại thật.
+\item \textbf{Mở rộng chức năng}: hóa đơn điện tử theo quy định, tính lương từ bảng công, bán mang về và giao hàng, nhiều chi nhánh.
+\end{itemize}

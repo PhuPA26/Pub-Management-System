@@ -1,0 +1,513 @@
+\renewcommand{\caohinh}{0.4\textheight}
+\chapter{Thiết kế hệ thống}
+
+Chương này trình bày phần thiết kế mà nhóm đã cài đặt: kiến trúc, cách lớp phân tích ở chương 4 trở thành mã nguồn, các phân hệ và giao diện kết nối giữa chúng, lớp thiết kế, phân quyền, cơ sở dữ liệu và xử lý đồng thời. Số liệu trong chương (số route, số dòng mã, số bảng, trigger) được đếm trực tiếp trên mã nguồn và tệp cơ sở dữ liệu (CSDL), ở bản đã sửa xong sau kiểm thử.
+
+\section{Kiến trúc tổng thể}
+
+Hệ thống chạy theo mô hình khách -- chủ trên mạng nội bộ của quán. Giao diện React (Vite) chạy trên trình duyệt của mọi máy, gọi một máy chủ FastAPI duy nhất qua HTTP và JSON, kèm token trong header \maurl{Authorization: Bearer}. Máy chủ đọc ghi một tệp SQLite \maurl{quan_nhau.db} bật chế độ WAL. Một luồng nền trong máy chủ chạy các việc tự động theo đồng hồ giả lập.
+
+\hinh{57}{Kiến trúc tổng thể của hệ thống}
+
+Mỗi module backend chia ba lớp, mỗi lớp có việc riêng và việc không được làm (Bảng~\ref{tab:ba-lop}). Cách chia này giúp các thành viên viết song song mà không giẫm lên nhau, và mọi câu SQL nằm ở một chỗ. Module lớn tách phần dịch vụ thành nhiều tệp theo chứng từ, ví dụ \maurl{kho} có \maurl{dich_vu_nhap.py}, \maurl{dich_vu_phieu_xuat.py}, \maurl{dich_vu_kiem_ke.py}, \maurl{dich_vu_dieu_chinh.py}; \maurl{ban} có \maurl{dich_vu_ban.py}, \maurl{dich_vu_dat_ban.py}, \maurl{dich_vu_decor.py}.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}p{0.165\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|}
+\toprule
+\textbf{Lớp} & \textbf{Tệp} & \textbf{Làm gì} & \textbf{Không làm gì}\\\midrule\endfirsthead
+\toprule
+\textbf{Lớp} & \textbf{Tệp} & \textbf{Làm gì} & \textbf{Không làm gì}\\\midrule\endhead
+Router & \maurl{router.py} & Khai báo đường dẫn, kiểu dữ liệu vào ra (Pydantic), quyền gọi & Không viết SQL, không mở giao dịch\\\hline
+Xử lý nghiệp vụ & \maurl{dich_vu.py} & Mở giao dịch, kiểm tra quy tắc mà trigger không kiểm, gọi truy vấn đúng thứ tự, ghi nhật ký & Không đọc request, không trả HTTP\\\hline
+Truy vấn & \maurl{truy_van.py} & Câu SQL đọc, ghi; đổi dòng SQLite sang \maurl{dict} & Không quyết định nghiệp vụ\\*
+\bottomrule\nopagebreak
+\caption{Ba lớp trong mỗi module backend}\label{tab:ba-lop}
+\end{longtable}
+
+Việc được chia rõ giữa backend và CSDL. CSDL (trigger) chặn chuyển trạng thái sai, chặn sửa chứng từ đã khóa, tính lại các cột cache (tồn sổ sách, tồn lô, giá vốn bình quân) và kiểm người duyệt đúng vai. Backend kiểm quyền theo người gọi, kiểm tra trước để báo lỗi dễ hiểu, ghi sổ cái kho, phân lô FEFO, sinh số chứng từ, ghi nhật ký, gửi thông báo và chạy việc tự động.
+
+Bảng~\ref{tab:quyet-dinh} ghi các quyết định thiết kế ảnh hưởng nhiều nhất và lý do chọn.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|}
+\toprule \textbf{Quyết định} & \textbf{Lý do} & \textbf{Đánh đổi} \\ \midrule\endfirsthead
+\toprule \textbf{Quyết định} & \textbf{Lý do} & \textbf{Đánh đổi} \\ \midrule\endhead
+SQLite thay cho hệ quản trị chạy riêng & Một quán, một máy chủ, vài chục máy trạm; không phải cài và quản trị thêm dịch vụ; sao lưu là chép một tệp & Mỗi thời điểm chỉ một giao dịch ghi, không mở rộng sang nhiều chi nhánh được \\\hline
+Viết SQL trực tiếp, không dùng ORM & Ràng buộc đã nằm ở trigger và view; câu SQL đọc được đúng như thiết kế & Phải tự viết phần đổi dòng dữ liệu sang đối tượng \\\hline
+Đặt hệ quả của thanh toán trong trigger & Hóa đơn, kho, điểm, bàn không thể lệch nhau dù gọi từ đâu & Khó gỡ lỗi hơn mã Python, phải có bộ kiểm tra riêng cho CSDL \\\hline
+Đồng hồ giả lập dùng chung (\maurl{v_bay_gio}) & Chạy lại được đúng ngày mẫu 14/11/2026 và thử được mọi mốc giờ & Mọi nơi cần giờ phải đi qua một hàm, không gọi giờ của máy \\\hline
+Mỗi module thuộc một nghiệp vụ & Ít sửa trùng tệp, rõ người chịu trách nhiệm & Cần giao diện chung cho chỗ các module chạm nhau \\*
+\bottomrule\nopagebreak
+\caption{Các quyết định thiết kế chính}\label{tab:quyet-dinh}
+\end{longtable}
+
+\tieude{Triển khai}
+
+Hình~\ref{fig:trien-khai} là cách hệ thống đặt tại quán: một máy chủ chứa backend, tệp CSDL và bản dựng tĩnh của giao diện; các máy thu ngân, máy tính bảng phục vụ, màn hình bếp và bar, máy kho, máy chấm công, máy cá nhân của chủ quán và quản lý ca, cùng điện thoại của khách đều truy cập qua HTTP. Trên máy dùng để chạy thử, lệnh \maurl{chay} ở thư mục gốc bật cả backend và giao diện.
+
+\hinh{58}{Sơ đồ triển khai tại quán\label{fig:trien-khai}}
+
+\section{Từ lớp phân tích sang lớp thiết kế}
+
+Lớp phân tích ở chương 4 được chuyển sang thiết kế theo các quy tắc sau:
+
+\begin{itemize}
+\item \textbf{Lớp thực thể} trở thành bảng trong CSDL (ví dụ \maurl{Order} thành \maurl{don_goi_mon} vì \maurl{order} trùng từ khóa SQL, \maurl{DongOrder} thành \maurl{dong_order}, \maurl{GiaoDichKho} thành \maurl{giao_dich_kho}), cùng các hàm đọc ghi trong \maurl{truy_van.py} và kiểu Pydantic trong \maurl{kieu.py}. Ràng buộc và vòng đời trạng thái của thực thể nằm trong \maurl{CHECK} và trigger.
+\item \textbf{Lớp điều khiển} trở thành hàm trong \maurl{dich_vu.py} của module. Lớp điều khiển dùng cho nhiều use case được tách thành module dùng chung có giao diện rõ: \maurl{DieuKhienTonKho} thành \maurl{kho/ton_kho.py}, \maurl{DieuKhienTinhTien} thành \maurl{hoa_don/tinh_tien.py}.
+\item \textbf{Lớp biên} tách làm hai: màn hình React trong \maurl{frontend/src/screens} (mỗi form một tệp \maurl{F1-x-y.jsx}) và đường dẫn API trong \maurl{router.py}. Hệ thống bên ngoài như cổng SMS gửi mã OTP nằm ngoài phạm vi; khi demo, mã OTP được trả thẳng trong phản hồi.
+\end{itemize}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.65\linewidth}|}
+\toprule
+\textbf{Lớp phân tích} & \textbf{Thành phần thiết kế}\\\midrule\endfirsthead
+\toprule
+\textbf{Lớp phân tích} & \textbf{Thành phần thiết kế}\\\midrule\endhead
+\maurl{SoDoBanUI} & Màn \maurl{F1-1-1.jsx}; \maurl{GET /ban}, \maurl{POST /ban/{ma}/xep}\\\hline
+\maurl{OrderCuaBanUI} & Màn \maurl{F1-2-2.jsx}; \maurl{GET /ban/{ma}/order}, \maurl{POST /order/{id}/gui-mon}\\\hline
+\maurl{ManHinhCheBienUI} & Màn \maurl{F1-2-4.jsx} (chế độ tối); phiếu chế biến, bắt đầu, xong\\\hline
+\maurl{HoaDonBanUI}, \maurl{ThanhToanUI} & Màn \maurl{F1-5-1.jsx}, \maurl{F1-5-3.jsx}; \maurl{POST /order/{order_id}/hoa-don}, \maurl{POST /hoa-don/{id}/thanh-toan}\\\hline
+\maurl{PhieuNhapUI} & Màn \maurl{F1-4-4.jsx}; \maurl{POST /kho/phieu-nhap/{id}/nhap-kho}\\\hline
+\maurl{BienBanKiemKeUI} & Màn \maurl{F1-4-10.jsx}; \maurl{POST /kho/kiem-ke/dong/{id}/duyet}\\\hline
+\maurl{DieuKhienXepBan} & \maurl{ban.dich_vu_ban}: khóa bàn, mở order, ghi lịch sử bàn\\\hline
+\maurl{DieuKhienGoiMon} & \maurl{goi_mon.dich_vu.gui_mon}, \maurl{xac_nhan_qr}, \maurl{huy_truoc_che_bien}, \maurl{duyet_huy}\\\hline
+\maurl{DieuKhienTonKho} & \maurl{kho.ton_kho}: \maurl{ton_kha_dung}, \maurl{so_phan_con_ban}, \maurl{sau_khi_doi_ton}, \maurl{ghi_so_cai}, \maurl{phan_lo_fefo}\\\hline
+\maurl{DieuKhienTinhTien} & \maurl{hoa_don.tinh_tien}: \maurl{lap_hoa_don}, \maurl{voucher_dung_duoc}, phân bổ giảm giá, làm tròn\\\hline
+\maurl{DieuKhienHoaDon} & \maurl{hoa_don.dich_vu.thanh_toan} và trigger \maurl{trg_hoa_don_sau_thanh_toan}\\\hline
+\maurl{DieuKhienChotCa} & \maurl{hoa_don.dich_vu.tong_hop_ca}, \maurl{chot_ca}, \maurl{xu_ly_chot_ca}\\\hline
+\maurl{DieuKhienKiemKe} & \maurl{kho.dich_vu_kiem_ke}: chụp tồn, tính chênh lệch, lập phiếu điều chỉnh\\*
+\bottomrule\nopagebreak
+\caption{Ánh xạ một số lớp phân tích sang thiết kế}\label{tab:anh-xa}
+\end{longtable}
+
+\section{Phân hệ và giao diện kết nối}
+
+\subsection{Các phân hệ backend}
+
+Backend có 10 module nghiệp vụ và một thư mục dùng chung \maurl{chung/}, chia theo nhánh của sơ đồ phân rã chức năng (Bảng~\ref{tab:module}).
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|r|r|}
+\toprule \textbf{Module} & \textbf{Phạm vi} & \textbf{Nghiệp vụ} & \textbf{Số route} & \textbf{Số dòng}\\\midrule\endfirsthead
+\toprule \textbf{Module} & \textbf{Phạm vi} & \textbf{Nghiệp vụ} & \textbf{Số route} & \textbf{Số dòng}\\\midrule\endhead
+\maurl{ban} & F1.1 Bàn, đặt phòng VIP & NV01 & 42 & 1.841\\\hline
+\maurl{goi_mon} & F1.2 Gọi món, chế biến & NV01 & 20 & 709\\\hline
+\maurl{thuc_don} & F1.3 Thực đơn & NV02 & 34 & 1.041\\\hline
+\maurl{kho} & F1.4 Kho & NV02 & 49 & 2.938\\\hline
+\maurl{hoa_don} & F1.5 Hóa đơn, thanh toán & NV03 & 37 & 1.651\\\hline
+\maurl{nhan_vien} & F1.6 Nhân viên & NV04 & 36 & 1.692\\\hline
+\maurl{bao_cao} & F1.7 Báo cáo & NV04 & 9 & 805\\\hline
+\maurl{khach_hang} & F1.8 Khách hàng thân thiết & NV05 & 39 & 1.245\\\hline
+\maurl{quan_tri} & F1.0 Quản trị hệ thống & Dùng chung & 39 & 1.117\\\hline
+\maurl{he_thong} & Đồng hồ, việc tự động & Dùng chung & 7 & 84\\\hline
+\maurl{chung} & Kết nối, xác thực, nhật ký, tệp ảnh & Dùng chung & -- & 1.457\\\midrule
+\multicolumn{3}{|l|}{\textbf{Tổng}} & \textbf{312} & \textbf{14.580}\\*
+\bottomrule\nopagebreak
+\caption{Các module backend}\label{tab:module}
+\end{longtable}
+
+Số route ở Bảng~\ref{tab:module} đếm theo khai báo trong mã nguồn. Một khai báo có thể phục vụ nhiều đường dẫn, nên tài liệu OpenAPI do FastAPI sinh ra liệt kê 324 thao tác trên 275 đường dẫn: 122 GET, 155 POST, 21 PUT, 20 PATCH và 6 DELETE. POST chiếm gần một nửa vì mỗi lần đổi trạng thái chứng từ là một thao tác riêng.
+
+\subsection{Giao diện kết nối giữa các module}
+
+Quy tắc làm việc của nhóm là \emph{không ghi vào bảng của module khác}: cần thay đổi dữ liệu do module khác quản lý thì gọi hàm mà module đó cung cấp, còn đọc thì được. Vì vậy mỗi chỗ hai module chạm nhau được đóng gói thành một giao diện (Hình~\ref{fig:giao-dien-ket-noi}, Bảng~\ref{tab:giao-dien}).
+
+Trên hình, các module được gom thành hai nhóm khi cài đặt: nhóm ghi ``Người 1'' gồm quản trị, bàn, gọi món, hóa đơn, khách hàng; nhóm ghi ``Người 2'' gồm thực đơn, kho, nhân viên, báo cáo. Mũi tên đi qua ranh giới hai nhóm chính là các giao diện phải thống nhất trước.
+\hinhcat{60}{Phân hệ và giao diện kết nối giữa hai nhóm module\label{fig:giao-dien-ket-noi}}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule
+\textbf{Hàm} & \textbf{Ai gọi} & \textbf{Gọi khi nào}\\\midrule\endfirsthead
+\toprule
+\textbf{Hàm} & \textbf{Ai gọi} & \textbf{Gọi khi nào}\\\midrule\endhead
+\multicolumn{3}{|l|}{\textit{Nhóm kho, nhân viên và phần dùng chung cung cấp}}\\\hline
+\maurl{ton_kho.sau_khi_doi_ton(conn, ids, nguyen_nhan)} & \maurl{goi_mon}, \maurl{hoa_don}, \maurl{thuc_don} & Sau mọi thay đổi tồn khả dụng: gửi món (giữ tồn), hủy dòng, từ chối dòng QR, thanh toán (xuất bán). Hàm tự tạm ngưng hoặc mở bán lại món, ghi giờ hết tồn, báo dưới mức tối thiểu\\\hline
+\maurl{ton_kho.so_phan_con_ban(conn, mon_id)} & \maurl{goi_mon} & Kiểm tra trước khi giữ tồn lúc gửi món\\\hline
+\maurl{ton_kho.ghi_so_cai(...)}, \maurl{phan_lo_fefo(...)} & \maurl{hoa_don}, \maurl{kho} & Ghi một dòng sổ cái kho; chọn lô hết hạn trước\\\hline
+\maurl{phieu_xuat.lap_phieu_xuat_decor(conn, viec_decor_id, nguoi)} & \maurl{ban.dich_vu_decor} & Phục vụ bắt đầu việc decor (QT-KH-12)\\\hline
+\maurl{dong_quan.co_viec(conn, nv_id, viec, bay_gio)} & \maurl{chung.xac_thuc} & Kiểm quyền tạm sau giờ ca theo danh sách đóng quán, chỉ cho đúng việc được giao (QT-NV-04)\\\hline
+\maurl{dong_quan.danh_dau_xong(conn, nv_id, viec)} & \maurl{hoa_don} & Thu ngân chốt ca xong, thanh toán bàn cuối\\\hline
+\maurl{dong_ho.bay_gio}, \maurl{ket_noi.giao_dich}, \maurl{nhat_ky.ghi}, \maurl{thong_bao.gui}, \maurl{so_chung_tu.cap_so} & Mọi module & Giờ hiện tại theo đồng hồ giả lập, giao dịch, nhật ký, thông báo, số chứng từ\\\hline
+\multicolumn{3}{|l|}{\textit{Nhóm hóa đơn và xác thực cung cấp}}\\\hline
+\maurl{xac_thuc.nguoi_goi()}, \maurl{yeu_cau_quyen(*ma)} & Mọi router & Lấy người gọi từ token (401 nếu chưa đăng nhập), kiểm quyền (403)\\\hline
+\maurl{xac_thuc.xac_minh_pin(conn, ten, pin)} & \maurl{nhan_vien} & Chấm công bằng PIN\\\hline
+\maurl{xac_thuc.khoa_tai_khoan_cua_nhan_vien(...)} & \maurl{nhan_vien} & Nhân viên nghỉ việc\\\hline
+\maurl{hoa_don_tam.huy_hoa_don_tam(conn, order_id, ly_do)} & \maurl{ban}, \maurl{goi_mon} & Order thay đổi (gọi thêm, hủy món, chuyển gộp tách bàn) khi đã có hóa đơn tạm\\*
+\bottomrule\nopagebreak
+\caption{Đặc tả giao diện kết nối}\label{tab:giao-dien}
+\end{longtable}
+
+Mọi hàm dùng chung nhận \maurl{conn} đang ở trong giao dịch của người gọi và không tự mở giao dịch, nên toàn bộ một thao tác (ví dụ thanh toán kèm xuất kho, cộng điểm, đóng order) vẫn là một giao dịch duy nhất.
+
+\subsection{Phụ thuộc giữa các gói}
+
+Hình~\ref{fig:goi} được dựng bằng cách đếm câu \maurl{import} trong mã nguồn. Mọi module phụ thuộc \maurl{chung}; \maurl{kho.ton_kho} và \maurl{nhan_vien.dong_quan} là hai giao diện được dùng nhiều nhất.
+
+\hinh{59}{Phụ thuộc thực tế giữa các gói backend\label{fig:goi}}
+
+Sơ đồ cho thấy hai vòng phụ thuộc: \maurl{ban} và \maurl{hoa_don} gọi lẫn nhau (bàn hủy hóa đơn tạm, hóa đơn đọc thông tin bàn), và \maurl{chung.xac_thuc} gọi \maurl{nhan_vien.dong_quan} trong khi \maurl{nhan_vien} cũng dùng \maurl{chung}. Vòng thứ hai được tránh lỗi nạp bằng cách nạp trễ (import trong thân hàm). Đây là điểm nên cải tiến: có thể chuyển \maurl{huy_hoa_don_tam} và \maurl{dong_quan.co_viec} về \maurl{chung/} để các gói chỉ phụ thuộc một chiều.
+
+\subsection{Quy ước API}
+
+\begin{itemize}
+\item Đường dẫn tiếng Việt không dấu, chữ thường, nối bằng gạch ngang; danh từ số ít; bản ghi xác định bằng \maurl{id}. \maurl{GET} đọc, \maurl{POST} tạo mới, \maurl{PUT} thay nội dung bản nháp, \maurl{PATCH} sửa danh mục, \maurl{DELETE} chỉ xóa bản nháp.
+\item Đổi trạng thái chứng từ luôn là một thao tác riêng \texttt{POST /.../\{id\}/<động từ>} với quyền riêng: \maurl{gui}, \maurl{rut-lai}, \maurl{tra-lai}, \maurl{duyet}, \maurl{tu-choi}, \maurl{huy}. Chi tiết chứng từ trả kèm \maurl{thaoTacDuocPhep} để màn hình biết nút nào được hiện, không tự suy quyền.
+\item JSON dùng tên trường camelCase; giá trị trạng thái giữ nguyên văn tiếng Việt có dấu như trong CSDL; tiền là số nguyên đồng; ngày giờ dạng \maurl{YYYY-MM-DD HH:MM:SS}. Danh sách trả \maurl{duLieu}, \maurl{tongSo}, \maurl{trang}, \maurl{soDong}.
+\item Số chứng từ có dạng tiền tố, ngày kinh doanh, số thứ tự, ví dụ \maurl{PN-20261114-03}; được cấp trong giao dịch \maurl{BEGIN IMMEDIATE} nên không trùng.
+\end{itemize}
+
+Mọi lỗi trả cùng một dạng gồm \maurl{message}, \maurl{ma}, \maurl{quyTac}, \maurl{chiTiet}. Khi trigger báo lỗi bằng \texttt{RAISE(ABORT, 'QT-xx: nội dung')}, backend tách mã quy tắc và trả 409, nên người dùng thấy đúng câu thông báo nghiệp vụ. Lỗi kỹ thuật của CSDL được đổi thành câu tiếng Việt, chi tiết chỉ ghi ở nhật ký máy chủ.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.08\linewidth}|>{\raggedright\arraybackslash}p{0.3\linewidth}|>{\raggedright\arraybackslash}p{0.54\linewidth}|}
+\toprule
+\textbf{HTTP} & \textbf{Mã} & \textbf{Khi nào}\\\midrule\endfirsthead
+\toprule
+\textbf{HTTP} & \textbf{Mã} & \textbf{Khi nào}\\\midrule\endhead
+401 & \maurl{CHUA_DANG_NHAP} & Không có token, token hết hạn hoặc nhân viên đã nghỉ việc\\\hline
+401 & \maurl{SAI_DANG_NHAP} & Sai tên đăng nhập hoặc PIN khi chấm công; màn hình không đăng xuất máy\\\hline
+403 & \maurl{KHONG_DU_QUYEN} & Không có quyền, ngoài ca, chưa chấm công vào (QT-NV-04), hoặc không làm trên máy của quán (QT-NV-01); câu báo nêu lý do\\\hline
+404 & \maurl{KHONG_TIM_THAY} & Không có bản ghi\\\hline
+409 & \maurl{XUNG_DOT_TRANG_THAI} & Thao tác không hợp với trạng thái hiện tại\\\hline
+409 & \maurl{VI_PHAM_QUY_TAC} & Vi phạm quy tắc nghiệp vụ (backend phát hiện hoặc trigger báo)\\\hline
+409 & \maurl{TRUNG_LAP} & Trùng mã, trùng số phiếu\\\hline
+422 & \maurl{KHONG_HOP_LE} & Sai kiểu, thiếu trường, ngày không có trong lịch, khoảng ngày ngược, vi phạm \maurl{CHECK} hoặc khóa ngoại\\\hline
+503 & \maurl{CSDL_BAN} & Chờ khóa ghi quá 5 giây\\*
+\bottomrule\nopagebreak
+\caption{Mã lỗi của API}\label{tab:ma-loi}
+\end{longtable}
+
+\section{Lớp thiết kế}
+
+Hai sơ đồ lớp thiết kế dưới đây vẽ hai phân hệ có nhiều phối hợp nhất. Mỗi ``lớp'' là một module Python (router, dịch vụ, việc tự động) hoặc một kiểu Pydantic; module khác chỉ xuất hiện dưới dạng giao diện.
+
+\hinh{61}{Lớp thiết kế phân hệ gọi món và chế biến}
+\hinh{62}{Lớp thiết kế phân hệ hóa đơn và thanh toán}
+
+\tieude{Người gọi}
+
+Mọi hàm dịch vụ nhận đối tượng \maurl{NguoiGoi} do \maurl{chung/xac_thuc.py} dựng từ token. Đối tượng này cho biết loại tài khoản (cá nhân hay máy), loại máy, nhân viên đang thao tác (chủ tài khoản hoặc người đang trực máy), các vai trò, cờ bếp trưởng, vị trí, ca đang hiệu lực và việc đã chấm công vào ca đó hay chưa. Quyền nghiệp vụ chỉ có khi đang trong ca và đã chấm công vào; nghiệp vụ của thu ngân, phục vụ, bếp, bar chỉ làm trên máy của quán. Mọi cột \maurl{nguoi_lap_id}, \maurl{nguoi_duyet_id} đều ghi \maurl{nhan_vien_id} của đối tượng này, nên chứng từ lập trên máy dùng chung vẫn biết ai làm.
+
+\tieude{Các cơ chế dùng chung}
+
+\begin{itemize}
+\item \textbf{Kết nối và giao dịch} (\maurl{chung/ket_noi.py}): mỗi request dùng riêng một kết nối; bật \maurl{foreign_keys}, \maurl{busy_timeout = 5000}; mọi thao tác ghi chạy trong \maurl{BEGIN IMMEDIATE} và đọc số liệu cần kiểm tra ở bên trong giao dịch, nên hai thu ngân không xếp trùng một bàn. Các yêu cầu ghi xếp hàng bằng khóa trong tiến trình trước khi lấy khóa của CSDL, nên được đánh thức ngay khi tới lượt thay vì phải thử lại từng nhịp.
+\item \textbf{Đồng hồ} (\maurl{chung/dong_ho.py}): một nguồn giờ duy nhất là view \maurl{v_bay_gio}; ngày kinh doanh chạy từ 06:00 hôm nay đến 05:59 hôm sau. Backend không dùng \maurl{datetime.now()}.
+\item \textbf{Kiểu dữ liệu vào} (\maurl{chung/kieu.py}): kiểu ngày, tháng, số điện thoại, CCCD, số lượng, mật khẩu dùng chung cho mọi router; tự bỏ khoảng trắng hai đầu và từ chối chuỗi rỗng. Số điện thoại khách được che ở máy chủ, trừ khi chủ quán xem.
+\item \textbf{Tệp tải lên} (\maurl{chung/tep_anh.py}): đối chiếu các byte đầu của tệp với kiểu ảnh, chỉ ghi đĩa ở bước cuối của giao dịch.
+\item \textbf{Nhật ký thao tác}: mọi thêm, sửa, đổi trạng thái ghi \maurl{nhat_ky_thao_tac} cùng giao dịch, kèm dữ liệu cũ và mới; bảng này chỉ thêm, không sửa, không xóa.
+\item \textbf{Thông báo}: ghi bảng \maurl{thong_bao} cho đúng người theo vị trí và ca (ví dụ ``Chờ nhận hàng'' cho bếp và bar trong ca).
+\item \textbf{Việc tự động}: mỗi module đăng ký việc bằng decorator \maurl{@viec_dinh_ky}; luồng nền chạy theo đồng hồ giả lập, mỗi kỳ một lần (ghi \maurl{lan_chay_viec}); chủ quán có nút chạy ngay, không chạy được cho kỳ ở tương lai. Ví dụ đánh dấu lô cận hạn lúc 06:00, khóa danh sách đóng quán lúc 02:00, đối chiếu cache kho lúc 03:00, báo món sắp trễ.
+\end{itemize}
+
+\section{Thiết kế phân quyền và bảo mật}
+
+\subsection{Ba lớp kiểm tra quyền}
+Một thao tác nghiệp vụ chỉ được thực hiện khi qua đủ ba câu hỏi: đây là ai, người này có vai trò gì, và \emph{ngay lúc này} có được làm việc đó không. Câu hỏi thứ ba là điểm khác với cách phân quyền thông thường, vì quyền ở quán gắn với ca làm việc (QT-NV-04, QT-NV-06).
+\begin{enumerate}
+\item \textbf{Xác thực.} Token ký bằng HMAC-SHA256, có hạn 12 giờ. Đổi mật khẩu, khóa tài khoản hoặc cho nghỉ việc làm token cũ mất hiệu lực.
+\item \textbf{Vai trò.} Mỗi route khai báo mã quyền cần có. Tài khoản máy lấy vai trò của người đang trực, giới hạn thêm bởi chức năng của máy đó.
+\item \textbf{Ca làm việc.} Người thao tác phải thỏa một trong ba điều kiện: là chủ quán; hoặc đang trong giờ của ca được phân \emph{và} đã chấm công vào; hoặc có tên trong danh sách đóng quán với đúng việc đang làm, danh sách chưa khóa và chưa quá 02:00.
+\end{enumerate}
+Sau ba lớp này, dịch vụ còn kiểm tra điều kiện riêng của từng việc: xếp bàn thường cần vai Phụ trách bàn, xếp phòng VIP cần quản lý ca, gọi món cần đúng khu vực được phân. Một số thao tác không kiểm tra ca vì nhân viên cần làm ngoài giờ: đăng nhập, chấm công, đăng ký ca, xin đổi ca, xem lịch của mình.
+
+\subsection{Tài khoản và thiết bị}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.157\linewidth}|>{\raggedright\arraybackslash}p{0.236\linewidth}|>{\raggedright\arraybackslash}p{0.432\linewidth}|}
+\toprule \textbf{Loại} & \textbf{Tài khoản} & \textbf{Ai dùng} & \textbf{Form}\\\midrule\endfirsthead
+\toprule \textbf{Loại} & \textbf{Tài khoản} & \textbf{Ai dùng} & \textbf{Form}\\\midrule\endhead
+Cá nhân & Chủ quán & Chủ quán & F1.0.2--F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1--F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20\%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.9, F1.7.1--F1.7.6, F1.8.6--F1.8.10\\\hline
+Cá nhân & Quản lý ca & Hai quản lý ca & F1.1.1 (phòng VIP), F1.1.3, F1.1.5, F1.1.7, F1.2.3, F1.2.5, F1.3.1, F1.3.2, F1.3.5, F1.4.6--F1.4.11, F1.4.13, F1.5.4, F1.5.5, F1.5.6, F1.5.8, F1.5.9 (xác nhận), F1.6.2--F1.6.5, F1.6.7--F1.6.10, F1.7.1, F1.7.2, F1.7.5, F1.7.6, F1.8.6\\\hline
+Cá nhân & Bếp trưởng & Bếp trưởng & F1.3.2 (đề xuất thời gian chuẩn), F1.3.4 (lập định mức), F1.3.5, F1.4.3, F1.4.8, F1.7.5; cùng các form của nhân viên ở dòng dưới\\\hline
+Cá nhân & Nhân viên & Mỗi nhân viên một tài khoản & F1.6.5 (đề nghị), F1.6.8, F1.6.10; chấm công F1.6.6 bằng tài khoản này\\\hline
+Máy & Máy thu ngân & Thu ngân trực quầy & F1.1.1--F1.1.4, F1.5.1--F1.5.3, F1.5.5--F1.5.9\\\hline
+Máy & Máy phục vụ & Phục vụ trực khu vực (máy tính bảng) & F1.1.8, F1.2.1, F1.2.2\\\hline
+Máy & Máy bếp & Bếp (cả bếp trưởng khi đứng bếp) & F1.2.4 (trạm bếp), F1.4.3, F1.4.4 (xác nhận nhận hàng)\\\hline
+Máy & Máy quầy bar & Pha chế & F1.2.4 (trạm bar), F1.4.3, F1.4.4 (xác nhận nhận hàng), F1.4.10 (nhập số đếm), F1.4.13\\\hline
+Máy & Máy kho & Thủ kho & F1.4.1--F1.4.7, F1.4.10--F1.4.15, F1.7.3, F1.7.5 (phần món bị chặn)\\\hline
+Máy & Máy chấm công & Mọi nhân viên, chấm bằng tài khoản cá nhân & F1.6.6\\\hline
+Khách & Không cần tài khoản & Khách đặt bàn, khách ngồi tại bàn & F1.8.4, F1.8.5\\\hline
+Khách & Thành viên & Khách muốn tích điểm & F1.8.1--F1.8.3; đặt bàn F1.8.4 được điền sẵn thông tin\\*
+\bottomrule\nopagebreak
+\caption{Loại tài khoản và nhóm form được mở}
+\end{longtable}
+
+\subsection{Bảo vệ dữ liệu}
+\begin{itemize}
+\item \textbf{Mật khẩu và PIN} lưu dạng băm PBKDF2-SHA256 với 120.000 vòng lặp và muối riêng cho từng tài khoản.
+\item \textbf{Mã OTP} gồm 6 chữ số, có hiệu lực 5 phút, nhập sai tối đa 5 lần, mỗi số điện thoại xin tối đa 3 mã trong 10 phút. Khi demo có thể bật biến \maurl{HIEN_MA_OTP} để máy chủ trả mã trong phản hồi; mặc định biến này tắt.
+\item \textbf{Mã QR.} Mỗi bàn có một mã QR cố định, in ra dán tại bàn, có thể đổi mã khi bị lộ. Mã chỉ mở được thực đơn khi bàn đang có order; phiên gọi món gắn với order đó nên khách của lượt trước không gửi món vào lượt sau được. Mã QR thành viên có chữ ký, thu ngân không thể dùng voucher của khách khi chỉ biết số điện thoại.
+\item \textbf{Dữ liệu cá nhân.} Số điện thoại khách được che ở máy chủ trước khi trả về, trừ khi người xem là chủ quán. Số CCCD chỉ chủ quán xem. Khách xóa tài khoản thì thông tin cá nhân bị gỡ khỏi hóa đơn cũ, còn số tiền vẫn giữ để báo cáo đúng.
+\item \textbf{Tệp tải lên} được kiểm tra theo nội dung thật, tên tệp do máy chủ đặt lại để không ghi ra ngoài thư mục ảnh.
+\item \textbf{Nhật ký thao tác} ghi mọi thay đổi kèm dữ liệu trước và sau, không ai sửa hoặc xóa được, kể cả chủ quán.
+\end{itemize}
+
+\section{Thiết kế cơ sở dữ liệu}
+
+\subsection{Quy ước}
+
+\begin{itemize}
+\item Hệ quản trị SQLite, bảng khai báo \maurl{STRICT}. Khóa chính là khóa thay thế \maurl{id}; mã nghiệp vụ (số phiếu, mã món) đặt ở cột riêng có ràng buộc duy nhất.
+\item Tên bảng, cột tiếng Việt không dấu, viết thường, nối bằng gạch dưới. Khóa ngoại tên \texttt{<bảng>\_id}; khi một bảng tham chiếu cùng bảng nhiều lần thì thêm vai trò (\maurl{nguoi_lap_id}, \maurl{nguoi_duyet_id}). Mọi cột ``người làm'' trỏ về \maurl{nhan_vien}, không trỏ về tài khoản.
+\item Tiền là số nguyên đồng; số lượng kho, định mức có 3 chữ số lẻ; trạng thái là chuỗi tiếng Việt kèm \maurl{CHECK}, viết đúng tên trạng thái trong tài liệu khảo sát.
+\item Chứng từ có cột \maurl{ngay_kd} ghi một lần khi lập: hóa đơn thanh toán lúc 00:30 ngày 15/11 vẫn thuộc ngày 14/11.
+\item Không xóa cứng order, hóa đơn, phiếu kho, chấm công: muốn bỏ thì đổi trạng thái hoặc lập chứng từ điều chỉnh. Ngoại lệ duy nhất là dữ liệu cá nhân của khách khi khách xóa tài khoản.
+\end{itemize}
+
+\subsection{Danh sách bảng}
+
+CSDL đang chạy gồm 105 bảng, 39 view, 340 trigger và 130 chỉ mục khai báo, tổng cộng 1.004 cột và 281 khóa ngoại. Trong đó 103 bảng nghiệp vụ chia thành chín nhóm, hai bảng còn lại phục vụ đồng hồ giả lập và việc tự động (Bảng~\ref{tab:nhom-bang}). Cột, kiểu và ràng buộc của các bảng chính ở Phụ lục~\ref{pl:tu-dien}; sơ đồ quan hệ ở mục~\ref{sec:erd}.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.62\linewidth}|r|}
+\toprule
+\textbf{Nhóm} & \textbf{Bảng} & \textbf{Số}\\\midrule\endfirsthead
+\toprule
+\textbf{Nhóm} & \textbf{Bảng} & \textbf{Số}\\\midrule\endhead
+Danh mục và hệ thống & \maurl{tham_so}, \maurl{khu_vuc}, \maurl{ban}, \maurl{ban_lien_ke}, \maurl{ca_lam_viec}, \maurl{vi_tri}, \maurl{dinh_bien}, \maurl{phuong_thuc_tt}, \maurl{nhat_ky_thao_tac}, \maurl{thong_bao} & 10\\\hline
+Nhân viên & \maurl{nhan_vien}, \maurl{tai_khoan}, \maurl{vai_tro}, \maurl{phan_quyen}, \maurl{thiet_bi}, \maurl{vi_tri_nhan_may}, \maurl{luot_truc_may}, \maurl{phieu_dang_ky_ca}, \maurl{dong_dang_ky_ca}, \maurl{lich_ca_tuan}, \maurl{phan_ca}, \maurl{dieu_chuyen_trong_ca}, \maurl{phieu_doi_ca}, \maurl{danh_sach_dong_quan}, \maurl{dong_dong_quan}, \maurl{cham_cong} & 16\\\hline
+Thực đơn & \maurl{nhom_mon}, \maurl{mon}, \maurl{phieu_ban_hanh_gia}, \maurl{gia_ban}, \maurl{dinh_muc}, \maurl{nhat_ky_trang_thai_mon}, \maurl{de_xuat_thoi_gian_chuan} & 7\\\hline
+Kho & \maurl{nguyen_lieu}, \maurl{quy_doi_dvt}, \maurl{nha_cung_cap}, \maurl{ncc_nguyen_lieu}, \maurl{lo_hang}, \maurl{phieu_de_nghi_nhap}, \maurl{dong_de_nghi_nhap}, \maurl{phieu_nhap}, \maurl{dong_nhap}, \maurl{phieu_xuat}, \maurl{dong_xuat}, \maurl{bien_ban_kiem_ke}, \maurl{dong_kiem_ke}, \maurl{phieu_dieu_chinh}, \maurl{dong_dieu_chinh}, \maurl{giu_ton}, \maurl{giao_dich_kho}, \maurl{nhat_ky_het_ton} & 18\\\hline
+Bàn, đặt bàn, decor & \maurl{dat_ban}, \maurl{goi_decor}, \maurl{vat_tu_goi}, \maurl{hang_muc_goi_decor}, \maurl{phu_kien_decor}, \maurl{yeu_cau_decor}, \maurl{yc_decor_phu_kien}, \maurl{lich_su_doi_decor}, \maurl{viec_decor}, \maurl{phan_cong_decor}, \maurl{hang_muc_decor}, \maurl{anh_xac_nhan_decor} & 12\\\hline
+Gọi món & \maurl{don_goi_mon}, \maurl{order_ban_ghep}, \maurl{lich_su_ban_order}, \maurl{dong_order}, \maurl{dong_order_tach}, \maurl{huy_mon}, \maurl{tra_lai_do_uong}, \maurl{nhat_ky_goi_bi_chan} & 8\\\hline
+Hóa đơn, thanh toán & \maurl{chuong_trinh_giam_gia}, \maurl{ctgg_nhom_mon}, \maurl{ctgg_mon}, \maurl{phu_thu}, \maurl{phu_thu_khu_vuc}, \maurl{ngay_le}, \maurl{hoa_don}, \maurl{dong_hoa_don}, \maurl{khoan_thanh_toan}, \maurl{de_nghi_giam_gia}, \maurl{phieu_hoan_tien}, \maurl{dong_hoan}, \maurl{phieu_thu_coc}, \maurl{phieu_hoan_coc}, \maurl{phieu_chot_ca}, \maurl{dong_chot_ca} & 16\\\hline
+Khách hàng thân thiết & \maurl{tai_khoan_khach}, \maurl{chinh_sach_diem}, \maurl{hang_thanh_vien}, \maurl{nguong_hang}, \maurl{lich_su_hang}, \maurl{giao_dich_diem}, \maurl{mau_voucher}, \maurl{voucher}, \maurl{dot_phat_voucher}, \maurl{dong_dot_phat}, \maurl{ma_xac_nhan_sms} & 11\\\hline
+Báo cáo & \maurl{bao_cao_ngay}, \maurl{bao_cao_ngay_pttt}, \maurl{ghi_chu_bao_cao}, \maurl{ds_ban_chay}, \maurl{dong_ds_ban_chay} & 5\\\hline
+Bảng hệ thống của backend & \maurl{dong_ho_he_thong}, \maurl{lan_chay_viec} & 2\\\midrule
+\multicolumn{2}{|l|}{\textbf{Tổng}} & \textbf{105}\\*
+\bottomrule\nopagebreak
+\caption{Các nhóm bảng}\label{tab:nhom-bang}
+\end{longtable}
+
+\subsection{Ràng buộc toàn vẹn}
+
+\begin{itemize}
+\item \textbf{Chỉ mục duy nhất có điều kiện}: mỗi bàn tối đa một order \emph{Đang mở} (\maurl{ux_order_mo_moi_ban}); mỗi ca mỗi ngày tối đa một người giữ vai phụ trách bàn; mỗi phần tách của một order chỉ có một hóa đơn còn hiệu lực, chặn thanh toán trùng.
+\item \textbf{\maurl{CHECK} trong một bảng}: miền giá trị trạng thái, số lượng dương, tồn sổ sách không nhỏ hơn lượng đang giữ (QT-KH-03).
+\item \textbf{Trigger liên bảng}: chặn chuyển trạng thái sai thứ tự, chặn sửa chứng từ đã ghi sổ, kiểm người duyệt đúng vai và khác người lập, tính lại cột cache khi ghi sổ cái kho, và các hệ quả sau thanh toán.
+\end{itemize}
+
+Bảng~\ref{tab:rb-lien-bang} liệt kê các ràng buộc liên bảng tiêu biểu. Đây là loại ràng buộc mà \maurl{CHECK} không diễn đạt được vì phải đọc bảng khác.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.451\linewidth}|>{\raggedright\arraybackslash}p{0.331\linewidth}|>{\raggedright\arraybackslash}p{0.160\linewidth}|}
+\toprule \textbf{Ràng buộc} & \textbf{Cách kiểm tra} & \textbf{Quy tắc}\\\midrule\endfirsthead
+\toprule \textbf{Ràng buộc} & \textbf{Cách kiểm tra} & \textbf{Quy tắc}\\\midrule\endhead
+Hàng \textit{Có hạn sử dụng} phải có lô khi nhập; lô cùng nguyên liệu với dòng nhập tạo ra nó & Trigger trên \maurl{lo_hang} và \maurl{giao_dich_kho} (giao dịch hàng có hạn phải ghi lô) & QT-KH-07\\\hline
+Dòng tách cùng món, giá lúc gọi, giờ gọi với dòng gốc & Trigger trên \maurl{dong_order_tach} & QT-BG-05\\\hline
+Định mức và danh mục vật tư chỉ dùng đúng loại nguyên liệu & \maurl{dinh_muc} không nhận \textit{Vật tư}; \maurl{vat_tu_goi} và \maurl{phu_kien_decor} chỉ nhận \textit{Vật tư} & QT-KH-07, 12\\\hline
+Với mỗi dòng order: tổng số lượng trên các hóa đơn chưa hủy $\le$ số lượng tính tiền (\textit{goi -- tra\_lai -- huy}); khi order đóng thì phải bằng & Trigger trên \maurl{dong_hoa_don}, kiểm lại khi thanh toán & QT-HD-10\\\hline
+Tổng \maurl{khoan_thanh_toan} của hóa đơn = tổng phải trả; có \maurl{tien_giam_uu_dai} mà không có chương trình thì phải có voucher gắn vào & Trigger khi chuyển \textit{Đã thanh toán} & QT-HD-04, QT-KQ-06\\\hline
+Voucher chỉ gắn vào hóa đơn chưa áp chương trình, không giảm ngoài chương trình; hóa đơn đã gắn voucher không thêm chương trình, giảm ngoài chương trình, và tài khoản khách của hóa đơn phải là chủ voucher & Trigger trên \maurl{voucher} (\maurl{hoa_don_id}) và \maurl{hoa_don} (\maurl{chuong_trinh_giam_gia_id}, \maurl{tien_giam_ngoai_ct}, \maurl{tai_khoan_khach_id}) & QT-KQ-02, 06\\\hline
+Tiền mặt chốt ca lệch số hệ thống thì phiếu chốt có lý do & Trigger trên \maurl{dong_chot_ca}, \maurl{phieu_chot_ca} & QT-HD-07\\\hline
+Phiếu hoàn cọc chỉ lập khi khách hủy trước giờ hẹn ít nhất \maurl{GIO_HUY_HOAN_COC} & Trigger trên \maurl{phieu_hoan_coc} & QT-BG-11\\\hline
+Dòng nhập, dòng xuất, dòng điều chỉnh đã ghi sổ cái không sửa số lượng, giá, nguyên liệu & Trigger kiểm có \maurl{giao_dich_kho} tham chiếu dòng & QT-KH-01, F1.4.15\\\hline
+Bảng sổ cái, nhật ký, lịch sử chỉ được thêm & Trigger chặn \maurl{UPDATE}, \maurl{DELETE} trên \maurl{giao_dich_kho}, \maurl{giao_dich_diem}, \maurl{nhat_ky_thao_tac}, \maurl{lich_su_hang}, \maurl{nhat_ky_trang_thai_mon}, \maurl{lich_su_ban_order}, \maurl{lich_su_doi_decor}, \maurl{tra_lai_do_uong}, \maurl{nhat_ky_goi_bi_chan}, danh sách bán chạy. \maurl{nhat_ky_het_ton} chỉ được ghi giờ có lại một lần & NFR-03\\\hline
+Dòng order chỉ đi tới theo \textit{Chờ xác nhận $\to$ Chờ làm $\to$ Đang làm $\to$ Đã xong $\to$ Đã phục vụ}; \textit{Đã hủy} chỉ trước chế biến, \textit{Hủy sau chế biến} từ \textit{Đang làm}; voucher theo vòng đời (mục 5); nhân viên \textit{Đang làm} không có ngày nghỉ việc đã qua & Trigger chuyển trạng thái & QT-BG-04, 09; QT-KQ-05, 06; QT-NV-01\\\hline
+Tổng hoàn của hóa đơn $\le$ tổng cộng; dòng hoàn thuộc đúng hóa đơn, không vượt số lượng và số đã trả; duyệt phiếu có dòng thì số tiền bằng tổng dòng; điểm trừ $\le$ điểm đã cộng & Trigger trên \maurl{phieu_hoan_tien}, \maurl{dong_hoan} & QT-HD-05, QT-KQ-03\\\hline
+Hai đặt bàn \textit{Chờ đến} của cùng bàn không có khung chặn giao nhau & Trigger trên \maurl{dat_ban} & QT-BG-02\\\hline
+Người trực có lịch ca trong ngày ở vị trí máy nhận, hoặc có tên trong danh sách đóng quán; mỗi thiết bị một lượt đang trực & Trigger và chỉ mục duy nhất trên \maurl{luot_truc_may} & QT-NV-07\\\hline
+Một nhân viên không có hai ca trùng giờ & Trigger trên \maurl{phan_ca} so khoảng giờ của \maurl{ca_lam_viec} & QT-NV-02\\\hline
+Lịch tuần lập ở \textit{Nháp}, chủ quán duyệt; lịch đã duyệt thì vai và khu vực chỉ đổi qua \maurl{dieu_chuyen_trong_ca}, do quản lý ca ghi, đúng giá trị cũ & Trigger \maurl{trg_lich_ca_tuan_them}, \maurl{trg_lich_ca_tuan_vai}, \maurl{trg_dieu_chuyen_them}, \maurl{trg_phan_ca_doi_vai} & QT-NV-06\\*
+\bottomrule\nopagebreak
+\caption{Một số ràng buộc liên bảng}\label{tab:rb-lien-bang}
+\end{longtable}
+
+\subsection{Tham số và số chứng từ}
+Các ngưỡng và mốc giờ không viết cứng trong mã mà đặt ở bảng \maurl{tham_so} (Bảng~\ref{tab:tham-so}). Chỉ chủ quán sửa được, mỗi lần sửa có nhật ký.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.393\linewidth}|>{\raggedright\arraybackslash}p{0.295\linewidth}|>{\raggedright\arraybackslash}p{0.108\linewidth}|>{\raggedright\arraybackslash}p{0.128\linewidth}|}
+\toprule \textbf{Tham số} & \textbf{Mã} & \textbf{Giá trị} & \textbf{Quy tắc}\\\midrule\endfirsthead
+\toprule \textbf{Tham số} & \textbf{Mã} & \textbf{Giá trị} & \textbf{Quy tắc}\\\midrule\endhead
+Giờ mở cửa & \maurl{GIO_MO_CUA} & 10:00 & \\\hline
+Giờ đóng cửa & \maurl{GIO_DONG_CUA} & 24:00 & \\\hline
+Giờ đóng bếp & \maurl{GIO_DONG_BEP} & 23:30 & \\\hline
+Mốc ngày kinh doanh & \maurl{MOC_NGAY_KD} & 06:00 & \\\hline
+Giữ đặt bàn (phút) & \maurl{PHUT_GIU_DAT_BAN} & 15 & QT-BG-02\\\hline
+Giữ phòng VIP có cọc (phút) & \maurl{PHUT_GIU_PHONG_VIP_CO_COC} & 60 & QT-BG-02\\\hline
+Khung chặn đặt trùng (giờ) & \maurl{GIO_KHUNG_DAT_TRUNG} & 2 & QT-BG-02\\\hline
+Cảnh báo bàn sắp có đặt (phút) & \maurl{PHUT_CANH_BAO_DAT_TRUOC} & 60 & QT-BG-02\\\hline
+Ngưỡng giảm giá quản lý ca được duyệt (\%) & \maurl{NGUONG_GIAM_GIA_QLC} & 20 & QT-HD-02\\\hline
+Ngưỡng chênh lệch kiểm kê (\%) & \maurl{NGUONG_KK_TY_LE} & 2 & QT-KH-04\\\hline
+Ngưỡng chênh lệch kiểm kê (đồng) & \maurl{NGUONG_KK_GIA_TRI} & 200000 & QT-KH-04\\\hline
+Ngưỡng chênh lệch chốt ca báo chủ quán (đồng) & \maurl{NGUONG_CHOT_CA} & 50000 & QT-HD-07\\\hline
+Giờ khóa danh sách đóng quán & \maurl{GIO_KHOA_DONG_QUAN} & 02:00 & QT-NV-04\\\hline
+Đi muộn sau (phút) & \maurl{PHUT_DI_MUON} & 10 & QT-NV-03\\\hline
+Đổi màu vàng ở (\% thời gian chuẩn) & \maurl{TY_LE_CANH_BAO_VANG} & 80 & QT-BG-09\\\hline
+Dòng QR chờ xác nhận báo quản lý ca (phút) & \maurl{PHUT_CHO_XAC_NHAN_QR} & 5 & QT-KQ-08\\\hline
+Đặt bàn online cách giờ hẹn tối thiểu (phút) & \maurl{PHUT_DAT_ONLINE_TOI_THIEU} & 60 & QT-KQ-07\\\hline
+Tỷ lệ cọc decor (\%) & \maurl{TY_LE_COC_DECOR} & 50 & QT-BG-11\\\hline
+Mốc hủy được hoàn cọc (giờ trước giờ đến) & \maurl{GIO_HUY_HOAN_COC} & 24 & QT-BG-11\\\hline
+Decor xong trước giờ đến (phút) & \maurl{PHUT_DECOR_XONG_TRUOC} & 30 & QT-BG-12\\\hline
+Làm tròn tổng phải trả (đồng) & \maurl{DON_VI_LAM_TRON} & 1000 & QT-HD-08\\*
+\bottomrule\nopagebreak
+\caption{Tham số hệ thống và giá trị mặc định}\label{tab:tham-so}
+\end{longtable}
+
+Mỗi loại chứng từ có một tiền tố riêng. Số chứng từ gồm tiền tố, ngày kinh doanh và số thứ tự trong ngày, nên nhìn số phiếu là biết loại và ngày.
+Ví dụ OD- là order, HD- hóa đơn, PN- phiếu nhập, HC- phiếu hủy hàng tươi cuối ngày, HH- phiếu hủy lô hết hạn, ĐC- phiếu điều chỉnh kho, HT- phiếu hoàn tiền, TC- phiếu thu cọc, DP- đặt phòng VIP, XD- phiếu xuất vật tư decor, CC- phiếu chốt ca.
+
+\subsection{Cột lưu sẵn (cache)}
+Tồn kho, tạm tính, số điểm đều có thể tính lại từ dữ liệu gốc, nhưng tính lại mỗi lần gọi món thì chậm và không đặt được ràng buộc \maurl{CHECK}. CSDL vì vậy lưu sẵn một số cột tổng, kèm hai biện pháp giữ cho chúng luôn đúng: trigger tính lại từ nguồn trong cùng giao dịch (không cộng dồn), và trigger chặn mọi giá trị khác tổng nguồn. Lúc 03:00 hằng đêm, một việc tự động đối chiếu lại lần nữa.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.408\linewidth}|>{\raggedright\arraybackslash}p{0.551\linewidth}|}
+\toprule \textbf{Cột cache} & \textbf{Luôn bằng}\\\midrule\endfirsthead
+\toprule \textbf{Cột cache} & \textbf{Luôn bằng}\\\midrule\endhead
+\maurl{nguyen_lieu.ton_so_sach} & \maurl{SUM(giao_dich_kho.so_luong)} của nguyên liệu\\\hline
+\maurl{nguyen_lieu.luong_dang_giu} & \textit{SUM(luong\_giu -- luong\_da\_tra -- luong\_da\_xuat)} của \maurl{giu_ton} theo nguyên liệu\\\hline
+\maurl{nguyen_lieu.gia_von_binh_quan}, \maurl{gdk_da_ap_id} & Chỉ đổi khi \maurl{gdk_da_ap_id} chuyển sang giao dịch kho mới nhất của nguyên liệu\\\hline
+\maurl{lo_hang.ton_lo} & \maurl{SUM(giao_dich_kho.so_luong)} của lô\\\hline
+\maurl{tai_khoan_khach.diem_hien_co} & \maurl{SUM(giao_dich_diem.so_diem)} của tài khoản\\\hline
+\maurl{hoa_don.tam_tinh} & \textit{SUM(dong\_hoa\_don.so\_luong $\times$ dong\_order.gia\_luc\_goi)}\\\hline
+\maurl{phieu_nhap.tong_tien}, \maurl{phieu_xuat.tong_gia_tri} & Tổng dòng\\\hline
+\maurl{dong_order.so_luong_huy} & \maurl{SUM(huy_mon.so_luong)} của dòng, trạng thái \textit{Đã hủy} hoặc \textit{Đã duyệt}\\\hline
+\maurl{dong_order.so_luong_tra_lai} & \maurl{SUM(tra_lai_do_uong.so_luong)} của dòng\\\hline
+\maurl{giu_ton.luong_giu} & \textit{dong\_order.so\_luong\_goi $\times$ luong\_moi\_don\_vi}; \maurl{luong_moi_don_vi} là định mức đã duyệt có hiệu lực lúc giữ\\\hline
+\maurl{dot_phat_voucher.so_khach_nhan} & Số dòng \maurl{dong_dot_phat} của đợt\\*
+\bottomrule\nopagebreak
+\caption{Các cột lưu sẵn và nguồn của chúng}
+\end{longtable}
+
+\subsection{Thay đổi cơ sở dữ liệu sau kiểm thử}
+
+Một số lỗi tìm được khi kiểm thử không sửa được chỉ bằng mã backend mà phải bổ sung ở tầng CSDL (Bảng~\ref{tab:csdl-sau-kt}). Các thay đổi chỉ thêm cột cho phép trống, nới ràng buộc và sửa trigger; không bảng, cột hay dòng dữ liệu nào bị xóa.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|>{\raggedright\arraybackslash}p{0.16\linewidth}|}
+\toprule
+\textbf{Đối tượng} & \textbf{Thay đổi} & \textbf{Quy tắc}\\\midrule\endfirsthead
+\toprule
+\textbf{Đối tượng} & \textbf{Thay đổi} & \textbf{Quy tắc}\\\midrule\endhead
+\maurl{phieu_hoan_tien} & Thêm \maurl{ma_giao_dich}, \maurl{ly_do_tu_choi}; tiền hoàn từng dòng được làm tròn theo đơn vị của quán & QT-HD-05\\\hline
+\maurl{phieu_hoan_coc} & Thêm \maurl{ly_do_tu_choi}; phiếu Từ chối được gửi lại Chờ duyệt & QT-HD-11\\\hline
+\maurl{mau_voucher}, \maurl{voucher} & Thêm \maurl{nhom_mon_id} và phạm vi ``Nhóm món'' & QT-KQ-05\\\hline
+\maurl{dong_xuat} & Cho số thực xuất bằng 0 với vật tư decor theo danh mục & QT-KH-12\\\hline
+\maurl{phu_thu} & Cho mức phụ thu bằng 0 & QT-HD-03\\\hline
+\maurl{trg_hoa_don_sau_thanh_toan}, \maurl{trg_gdk_lo} & Xuất được lô vừa hết hạn nếu lúc gọi món lô còn hạn, sau khi dùng hết lô còn hạn & QT-KH-10\\\hline
+\maurl{trg_thu_coc_them}, \maurl{trg_yeu_cau_decor_coc_sua}, \maurl{trg_xoa_hang_muc_decor} & Đổi gói decor sau khi đã cọc, thu bù phần cọc còn thiếu & QT-BG-11\\\hline
+\maurl{trg_order_khong_mo_lai} & Order đã đóng không mở lại & QT-BG-03\\\hline
+\maurl{trg_yeu_cau_decor_da_huy} & Yêu cầu decor đã hủy không dùng lại & QT-BG-11\\*
+\bottomrule\nopagebreak
+\caption{Thay đổi cơ sở dữ liệu sau kiểm thử}\label{tab:csdl-sau-kt}
+\end{longtable}
+
+CSDL tạo từ bản trước được nâng cấp bằng \maurl{python tao_csdl.py --nang-cap}: lệnh tự sao lưu, chạy trong một giao dịch, kiểm \maurl{integrity_check} và \maurl{foreign_key_check}, chạy lại lần nữa không đổi gì. Máy chủ không khởi động nếu CSDL chưa nâng cấp.
+
+\subsection{Giao dịch phức hợp}\label{sec:giao-dich}
+
+Tài liệu thiết kế CSDL mô tả 19 giao dịch phức hợp (Bảng~\ref{tab:giao-dich}). Mỗi giao dịch là một use case hoặc một bước của use case phải chạy trọn vẹn: thành công hết hoặc hoàn tác hết (NFR-04).
+\begin{longtable}{|r|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textbf{STT} & \textbf{Giao dịch} & \textbf{Use case, form} & \textbf{Dữ liệu thay đổi cùng lúc} \\ \midrule\endfirsthead
+\toprule \textbf{STT} & \textbf{Giao dịch} & \textbf{Use case, form} & \textbf{Dữ liệu thay đổi cùng lúc} \\ \midrule\endhead
+1 & Xếp bàn & UC-02, F1.1.1 & Order mới, lịch sử bàn, trạng thái bàn chính và bàn ghép, đặt bàn, thông báo \\\hline
+2 & Gửi món & UC-13, F1.2.2 & Dòng order, giữ tồn, nhật ký gọi bị chặn, trạng thái món \\\hline
+3 & Hủy món & UC-04, F1.2.2, F1.2.3 & Phiếu hủy, dòng order, giữ tồn; sau chế biến thêm sổ cái kho \\\hline
+4 & Trả lại đồ uống chưa mở & F1.2.2 & Phiếu trả lại, số lượng tính tiền, giữ tồn \\\hline
+5 & Chuyển, gộp, tách bàn & UC-03, F1.1.3, F1.1.4 & Order, dòng order, giữ tồn, hai bàn, hóa đơn tạm \\\hline
+6 & Lập hóa đơn tạm & UC-08, F1.5.1, F1.5.2 & Hóa đơn, dòng hóa đơn, voucher, phân bổ giảm giá \\\hline
+7 & Thanh toán & UC-08, UC-15, F1.5.3 & Khoản thanh toán, hóa đơn, sổ cái kho, điểm, voucher, cọc, order, bàn \\\hline
+8 & Hoàn tiền & UC-09, F1.5.6 & Phiếu hoàn, sổ cái kho, sổ điểm \\\hline
+9 & Nhập kho & UC-06, F1.4.4 & Phiếu nhập, lô hàng, sổ cái, giá vốn, trạng thái món \\\hline
+10 & Kiểm kê và duyệt chênh lệch & UC-07, F1.4.10 & Dòng kiểm kê, phiếu điều chỉnh, sổ cái \\\hline
+11 & Hủy hàng tươi cuối ngày, hủy lô hết hạn & F1.4.7, F1.4.8 & Phiếu xuất, sổ cái, dòng kiểm kê phần lệch \\\hline
+12 & Đặt phòng VIP kèm decor, thu cọc, hủy & UC-14, F1.1.5--F1.1.8, F1.5.7, F1.5.8 & Đặt bàn, yêu cầu decor, phụ kiện, phiếu cọc, việc decor, phiếu xuất vật tư \\\hline
+13 & Gọi món qua QR & UC-17, F1.8.5 & Như giao dịch 2, dòng chờ phục vụ xác nhận \\\hline
+14 & Chốt ca thu ngân & UC-10, F1.5.9 & Phiếu chốt ca, dòng theo phương thức, thông báo \\\hline
+15 & Chốt báo cáo ngày & UC-12, F1.7.6 & Báo cáo ngày, danh sách đóng quán, danh sách bán chạy \\\hline
+16 & Lập lịch ca và chấm công & UC-11, F1.6.2, F1.6.6 & Lịch tuần, dòng phân ca, chấm công \\\hline
+17 & Sửa chứng từ kho ghi sai & F1.4.15 & Phiếu điều chỉnh, sổ cái, giá vốn \\\hline
+18 & Nhận máy, giao máy & UC-01, F1.0.1 & Lượt trực cũ và lượt trực mới của thiết bị \\\hline
+19 & Đề xuất, duyệt thời gian chuẩn & UC-05, F1.3.2 & Đề xuất, thời gian chuẩn của món \\*
+\bottomrule\nopagebreak
+\caption{Các giao dịch phức hợp}\label{tab:giao-dich}
+\end{longtable}
+
+Phần dưới đây trình bày kỹ sáu giao dịch nối nhiều nghiệp vụ nhất.
+
+\tieude{Gửi món}
+\begin{enumerate}
+\item Kiểm tra quyền, khu vực phụ trách; order phải Đang mở.
+\item Lấy giá hiện hành và định mức đã duyệt của từng món. Cộng nhu cầu theo nguyên liệu trên mọi dòng của lần gửi, vì hai món có thể cùng dùng một nguyên liệu.
+\item Xét từng dòng theo thứ tự trên màn hình. Đủ tồn thì thêm \maurl{dong_order} ở Chờ làm với giá lúc gọi, giờ gọi, hạn ra món, và thêm \maurl{giu_ton} cho từng nguyên liệu. Thiếu tồn thì không tạo dòng, ghi \maurl{nhat_ky_goi_bi_chan} và trả về số phần còn lại. Món không có định mức như khăn lạnh thì chỉ thêm dòng.
+\item Nguyên liệu vừa hết tồn khả dụng được ghi giờ hết; món còn 0 phần chuyển Tạm ngưng.
+\item Nếu bàn đang Chờ thanh toán thì hủy hóa đơn tạm và trả voucher về ví khách.
+\end{enumerate}
+Ví dụ lúc 18:44 ngày 14/11, bia Hà Nội có tồn sổ sách 334 chai và các bàn đang giữ 66 chai, tồn khả dụng là 268 chai. Bàn B05 gọi 24 chai nên được nhận, tồn khả dụng còn 244 chai trong khi tồn sổ sách chưa đổi.
+
+\tieude{Thanh toán}
+Đây là giao dịch quan trọng nhất. Backend chỉ làm hai việc: ghi các khoản thanh toán, rồi đổi hóa đơn từ Tạm sang Đã thanh toán bằng một câu lệnh có điều kiện. Phần còn lại do trigger thực hiện theo thứ tự:
+\begin{enumerate}
+\item Kiểm tra trước khi đổi: tổng các khoản bằng tổng phải trả, phí decor và tiền trừ cọc đúng với yêu cầu decor, số điểm cộng đúng chính sách.
+\item Xuất bán theo định mức: chuyển lượng đang giữ thành đã xuất, ghi sổ cái \emph{Xuất bán} theo giá vốn bình quân. Hàng có hạn được chia theo lô, lô hết hạn trước đi trước.
+\item Cộng điểm cho khách theo số tiền thực trả, không tính phí decor.
+\item Voucher Đang dùng chuyển Đã dùng; phiếu cọc Đang giữ chuyển Đã trừ vào hóa đơn.
+\item Khi mọi dòng order đã được tính tiền, order đóng, bàn chính và bàn ghép về Chờ dọn.
+\end{enumerate}
+Vì tất cả nằm trong một câu lệnh cập nhật, không có trạng thái dở dang kiểu đã thu tiền mà kho chưa trừ. Điều kiện \maurl{trang_thai = 'Tạm'} trong câu lệnh cũng chặn hai thu ngân cùng thanh toán một hóa đơn: người đến sau cập nhật được 0 dòng và nhận lỗi 409.
+
+\tieude{Chuyển, gộp và tách bàn}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.13\linewidth}|>{\raggedright\arraybackslash}p{0.81\linewidth}|}
+\toprule \textbf{Thao tác} & \textbf{Thay đổi dữ liệu} \\ \midrule\endfirsthead
+\toprule \textbf{Thao tác} & \textbf{Thay đổi dữ liệu} \\ \midrule\endhead
+Chuyển bàn & Bàn đích phải Trống. Order đổi sang bàn đích, dòng order giữ nguyên giờ gọi và hạn ra món. Bàn nguồn sang Chờ dọn, bàn đích sang Đang phục vụ. Màn hình bếp đọc số bàn qua order nên tự hiện số mới \\\hline
+Gộp bàn & Mọi dòng của order nguồn chuyển sang order đích, giữ giá, trạng thái và lượng giữ tồn. Order nguồn đóng với lý do Gộp bàn, đề nghị giảm giá đang chờ của nó bị hủy \\\hline
+Tách bàn & Mở order mới ở bàn đích. Dòng chuyển nguyên thì đổi order; dòng chuyển một phần thì giảm số lượng dòng cũ, thêm dòng mới cùng giá và giờ gọi, chuyển phần giữ tồn tương ứng. Order nguồn phải còn ít nhất một dòng \\*
+\bottomrule\nopagebreak
+\caption{Thay đổi dữ liệu khi chuyển, gộp, tách bàn}
+\end{longtable}
+Ví dụ B05 có dòng 24 chai bia gọi lúc 18:44, hai khách sang B06 mang theo 6 chai. Dòng cũ còn 18 chai và giữ 18 chai; order của B06 có dòng 6 chai, giờ gọi vẫn là 18:44, giữ 6 chai. Tổng lượng giữ không đổi.
+
+\tieude{Nhập kho và giá vốn bình quân}
+Khi ghi sổ một dòng nhập, giá vốn mới được tính theo công thức
+\[ g_1 = \frac{T \cdot g_0 + N \cdot p}{T + N}, \]
+trong đó $g_0$, $g_1$ là giá vốn trước và sau khi nhập, $T$ là tồn sổ sách trước khi nhập, $N$ là số lượng nhập và $p$ là đơn giá, đều quy về đơn vị tính kho. Với phiếu nhập bia ngày 14/11: $(240 \times 12.083,33 + 120 \times 12.500) / 360 = 12.222,22$ đồng một chai, tức 293.333 đồng một két. Nếu tồn trước khi nhập bằng 0 thì giá vốn mới chính là đơn giá nhập.
+
+\tieude{Kiểm kê và duyệt chênh lệch}
+Khi lưu số đếm, hệ thống chụp tồn sổ sách tại đúng giờ đếm và lượng hàng đã lấy ra khỏi kho cho các món chưa tính tiền. Phần sau rất dễ bị quên: nếu bếp đã lấy 0,2 kg thịt để nấu cho bàn chưa thanh toán, kho thực tế ít hơn sổ 0,2 kg mà không hề thất thoát. Khi duyệt, người duyệt phải khác người đếm và đúng cấp theo ngưỡng; điều chỉnh không được làm tồn nhỏ hơn lượng đang giữ. Hệ thống ghi chênh lệch thành phiếu điều chỉnh, nên biết được ai đếm, ai duyệt và số cũ là bao nhiêu.
+
+\tieude{Đặt phòng VIP kèm decor}
+Giao dịch này kéo dài nhiều ngày nên được chia thành các bước, mỗi bước là một transaction riêng, nối với nhau bằng trạng thái của yêu cầu decor: đặt phòng (Chờ cọc), thu đủ cọc (Đã xác nhận, sinh việc decor và các hạng mục), bắt đầu trang trí (Đang làm, sinh phiếu xuất vật tư), quản lý ca kiểm tra (Hoàn tất). Nếu khách hủy từ 24 giờ trở lên trước giờ hẹn, thu ngân lập phiếu hoàn cọc; muộn hơn thì cọc chuyển thành doanh thu của ngày hủy.
+
+\subsection{Xử lý đồng thời}
+Giờ cao điểm có nhiều máy cùng ghi vào CSDL. Bảng~\ref{tab:dong-thoi} liệt kê các tình huống tranh chấp và cách xử lý (NFR-05).
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|}
+\toprule \textbf{Tình huống} & \textbf{Cách xử lý} & \textbf{Lớp chặn cuối trong CSDL} \\ \midrule\endfirsthead
+\toprule \textbf{Tình huống} & \textbf{Cách xử lý} & \textbf{Lớp chặn cuối trong CSDL} \\ \midrule\endhead
+Hai người xếp cùng một bàn & Mỗi loại bàn chỉ một người được xếp trong ca; đọc lại trạng thái bàn trong giao dịch & Chỉ mục \maurl{ux_order_mo_moi_ban} \\\hline
+Hai bàn gọi phần tồn cuối & Đọc tồn khả dụng sau \maurl{BEGIN IMMEDIATE}; giao dịch sau thấy tồn đã bị giữ & \maurl{CHECK} tồn sổ sách không nhỏ hơn lượng đang giữ \\\hline
+Hai máy thanh toán một hóa đơn & Cập nhật có điều kiện theo trạng thái Tạm và số phiên bản & Trigger khóa hóa đơn đã thanh toán \\\hline
+Hai người duyệt cùng một phiếu & Cập nhật có điều kiện theo trạng thái Chờ duyệt & Trigger chuyển trạng thái \\\hline
+Hai giao dịch cùng lấy số chứng từ & Cấp số trong giao dịch ghi & Ràng buộc duy nhất trên số phiếu \\\hline
+Kiểm kê trong lúc bán hàng & Chụp tồn tại giờ đếm, khi duyệt chỉ cộng chênh lệch & Trigger so ảnh chụp với sổ cái \\\hline
+Xem báo cáo trong lúc bán hàng & Chế độ WAL cho đọc một ảnh chụp nhất quán & Không cần, đọc không chặn ghi \\*
+\bottomrule\nopagebreak
+\caption{Các tình huống đồng thời}\label{tab:dong-thoi}
+\end{longtable}
+SQLite chỉ cho một giao dịch ghi tại một thời điểm, nên không có khóa chéo giữa các giao dịch. Điều kiện để cách này đủ nhanh là giao dịch phải ngắn: mọi việc chờ người dùng (xem cảnh báo, chọn lý do) xảy ra trước hoặc sau giao dịch, không nằm bên trong. Yêu cầu ghi chờ quá 5 giây thì trả lỗi 503.
+
+\subsection{Xử lý theo giờ}
+Luồng nền của máy chủ chạy các việc sau theo đồng hồ của hệ thống. Mỗi kỳ chỉ chạy một lần; nếu máy chủ tắt đúng giờ thì chạy bù khi bật lại.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.268\linewidth}|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.377\linewidth}|>{\raggedright\arraybackslash}p{0.129\linewidth}|}
+\toprule \textbf{Xử lý} & \textbf{Chạy lúc} & \textbf{Thay đổi dữ liệu} & \textbf{Quy tắc}\\\midrule\endfirsthead
+\toprule \textbf{Xử lý} & \textbf{Chạy lúc} & \textbf{Thay đổi dữ liệu} & \textbf{Quy tắc}\\\midrule\endhead
+Nhả đặt bàn thường quá giờ hẹn + 15 phút & Mỗi phút & \maurl{dat_ban} \textit{Chờ đến} $\to$ \textit{Không đến}; bàn đang \textit{Đã đặt} cho đặt bàn đó $\to$ \textit{Trống} & QT-BG-02\\\hline
+Báo phòng VIP có cọc quá giờ hẹn + 60 phút & Mỗi phút & Chỉ thêm \maurl{thong_bao} cho quản lý ca. Quản lý ca liên hệ khách rồi tự xác nhận \textit{Không đến} & QT-BG-02\\\hline
+Chuyển bàn sang \textit{Đã đặt} khi tới mốc giữ & Mỗi phút & \maurl{ban} \textit{Trống} $\to$ \textit{Đã đặt}. Phòng VIP có decor: từ giờ bắt đầu chuẩn bị. Bàn thường: mốc là giờ hẹn -- 15 phút & QT-BG-02\\\hline
+Hủy đặt phòng quá hạn cọc & Mỗi phút & \maurl{yeu_cau_decor} \textit{Chờ cọc} có \maurl{han_coc} $<$ hiện tại $\to$ \textit{Đã hủy}; \maurl{dat_ban} $\to$ \textit{Đã hủy} với \textit{ben\_huy = 'Hệ thống'} & QT-BG-11\\\hline
+Tạo việc decor cho ngày tiệc & Khi yêu cầu decor chuyển \textit{Đã xác nhận} & Thêm \maurl{viec_decor} và các \maurl{hang_muc_decor} từ \maurl{hang_muc_goi_decor} và phụ kiện đã chọn & QT-BG-12\\\hline
+Báo decor chưa xong & Mỗi phút & Tới \maurl{gio_phai_xong} mà yêu cầu chưa \textit{Hoàn tất}: \maurl{thong_bao} đỏ cho quản lý ca & QT-BG-12\\\hline
+Báo món trễ hạn & Mỗi phút & Dòng \textit{Chờ làm} hoặc \textit{Đang làm} đã quá \maurl{han_ra_mon}: \maurl{thong_bao} cho quản lý ca, mỗi dòng một lần & QT-BG-09\\\hline
+Báo thu ngân phụ trách bàn khi có bàn trống cho danh sách chờ & Khi bàn chuyển \textit{Trống} & Nếu còn \maurl{dat_ban} loại \textit{Danh sách chờ} ở \textit{Chờ đến} hợp số chỗ: \maurl{thong_bao} cho thu ngân phụ trách bàn của ca & QT-BG-02\\\hline
+Báo thủ kho hàng dưới mức tối thiểu & Sau mỗi giao dịch kho & Hàng có hạn sử dụng hoặc vật tư có \maurl{ton_so_sach} $<$ \maurl{ton_toi_thieu}: \maurl{thong_bao} cho thủ kho, mỗi nguyên liệu một lần mỗi ngày & QT-KH-05\\\hline
+Báo dòng QR chờ lâu & Mỗi phút & Dòng \textit{Chờ xác nhận} quá 5 phút: \maurl{thong_bao} cho quản lý ca & QT-KQ-08\\\hline
+Đánh dấu lô cận hạn, khóa lô hết hạn & Đầu ngày kinh doanh & \maurl{han_su_dung} $\le$ hôm nay $\to$ \textit{Hết hạn}. Số ngày còn lại $\le$ ngưỡng cảnh báo $\to$ \textit{Cận hạn}. Món dùng nguyên liệu không còn tồn khả dụng $\to$ \textit{Tạm ngưng}, lý do \textit{Lô hết hạn} & QT-KH-09, 10\\\hline
+Khóa quyền danh sách đóng quán & 02:00 & Nếu \maurl{thoi_diem_khoa} còn trống thì ghi 02:00 & QT-NV-04\\\hline
+Hết hạn điểm & Hằng ngày & Dòng \textit{Tích} có \maurl{han_diem} $<$ hôm nay và \maurl{diem_con_lai} $>$ 0: thêm dòng \textit{Hết hạn} với số âm, đưa \maurl{diem_con_lai} về 0 & QT-KQ-03\\\hline
+Hết hạn voucher & Hằng ngày & \textit{Còn hiệu lực} có \maurl{han_dung} $<$ hôm nay $\to$ \textit{Hết hạn} & QT-KQ-05\\\hline
+Xét hạng, phát voucher lên hạng và sinh nhật & Ngày 1 hằng tháng & Tính chi tiêu 12 tháng, thêm \maurl{lich_su_hang}, đổi \maurl{hang_thanh_vien_id}. Ngưỡng lấy từ \maurl{v_nguong_hang_hien_hanh}. Lên hạng thì phát voucher theo \maurl{nguong_hang.mau_voucher_len_hang_id}. Tài khoản \textit{Hoạt động} có tháng sinh là tháng này thì nhận voucher sinh nhật & QT-KQ-04, 05\\\hline
+Đối chiếu cache & Hằng đêm & So các cột cache với tổng sổ cái. Lệch thì ghi \maurl{nhat_ky_thao_tac} và báo chủ quán & NFR-03\\*
+\bottomrule\nopagebreak
+\caption{Các xử lý theo giờ}\label{tab:theo-gio}
+\end{longtable}
+
+\subsection{Chuẩn hóa}
+
+Mỗi bảng được rà theo ba dạng phụ thuộc hay gặp: cột tính từ cột khác trong cùng dòng, khóa ngoại kéo theo thuộc tính của dòng được tham chiếu, và cột suy ra từ một cột không phải khóa. Nhóm đã sửa các vi phạm tìm được, ví dụ:
+
+\begin{itemize}
+\item \maurl{dong_hoa_don} bỏ cột đơn giá vì đơn giá bằng giá lúc gọi ở \maurl{dong_order}; view \maurl{v_dong_hoa_don} lấy lại.
+\item \maurl{hoa_don} bỏ \maurl{ban_id} (lấy từ order) và \maurl{voucher_id} (liên kết một chiều ở \maurl{voucher.hoa_don_id}).
+\item \maurl{lo_hang} dùng khóa tự nhiên (\maurl{nguyen_lieu_id}, \maurl{ma_lo}); các bảng tham chiếu lô dùng khóa ngoại kép thay cho \maurl{lo_hang_id}.
+\item \maurl{dong_order} tách phần ``tách từ dòng nào'' sang bảng \maurl{dong_order_tach}.
+\item \maurl{phieu_chot_ca}, \maurl{dong_chot_ca} bỏ các cột số hệ thống tính được; view tính lại.
+\end{itemize}
+
+Các cột được giữ lại không vi phạm BCNF vì phụ thuộc vào khóa của chính bảng: cột cache (\maurl{nguyen_lieu.ton_so_sach}, \maurl{hoa_don.tam_tinh}), giá trị chụp lúc ghi (\maurl{dong_order.gia_luc_goi}), ngày kinh doanh, giá trị tính theo tham số lúc ghi. Sau khi sửa, mọi bảng nghiệp vụ đạt BCNF; bộ kiểm tra BCNF chạy 39/39 ca đạt, và số liệu kịch bản không đổi (hóa đơn B05 vẫn 1.050.000 -- 32.000 = 1.018.000 đồng, doanh thu thuần 14/11 là 48.650.000 đồng).
+

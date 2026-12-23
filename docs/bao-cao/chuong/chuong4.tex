@@ -1,0 +1,405 @@
+\chapter{Phân tích hướng đối tượng}
+
+Chương 3 mô tả hệ thống theo chức năng và dữ liệu. Chương này nhìn lại cùng nghiệp vụ theo cách hướng đối tượng: ai dùng hệ thống, họ làm được gì (use case), từng use case chạy ra sao (sơ đồ hoạt động, đặc tả), những đối tượng nào phối hợp với nhau (lớp phân tích, sơ đồ tuần tự) và các đối tượng chính đổi trạng thái thế nào. Toàn bộ sơ đồ use case và hoạt động lấy từ thư mục \maurl{docs/design/uml} của kho mã nguồn; sơ đồ lớp phân tích, tuần tự và trạng thái được nhóm vẽ thêm dựa trên mã nguồn backend và lược đồ CSDL.
+
+\section{Tác nhân}
+
+Hệ thống có 11 tác nhân (Bảng~\ref{tab:tac-nhan}). \emph{Nhân viên} là tác nhân cha: mọi tác nhân nhân viên khác kế thừa use case đăng nhập và chấm công. \emph{Bếp trưởng} kế thừa \emph{Bếp và bar}, \emph{Thành viên} kế thừa \emph{Khách hàng}. Hai loại thu ngân được tách riêng vì quyền được cấp theo \emph{vai trong ca}, không theo chức danh: cùng một người có thể giữ vai phụ trách bàn ở ca này và vai thanh toán ở ca khác.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.47\linewidth}|>{\raggedright\arraybackslash}p{0.25\linewidth}|}
+\toprule
+\textbf{Tác nhân} & \textbf{Vai trò} & \textbf{Đăng nhập bằng}\\\midrule\endfirsthead
+\toprule
+\textbf{Tác nhân} & \textbf{Vai trò} & \textbf{Đăng nhập bằng}\\\midrule\endhead
+Nhân viên & Mọi người làm ở quán, tác nhân cha của các tác nhân nhân viên & Tài khoản cá nhân; chấm công trên máy chấm công\\\hline
+Chủ quán & Danh mục, giá, duyệt vượt ngưỡng, báo cáo, khách hàng & Tài khoản cá nhân\\\hline
+Quản lý ca & Điều hành ca A hoặc ca B: phòng VIP, duyệt hủy món, giảm giá, hoàn tiền, kiểm kê, lịch ca, chốt báo cáo & Tài khoản cá nhân\\\hline
+Thu ngân phụ trách bàn & Thu ngân giữ vai xếp bàn trong ca & Máy thu ngân, nhận máy bằng PIN\\\hline
+Thu ngân thanh toán & Thu ngân giữ vai lập hóa đơn, thu tiền, thu cọc, chốt ca & Máy thu ngân, nhận máy bằng PIN\\\hline
+Phục vụ & Gọi món cho bàn trong khu vực được phân, xác nhận món QR, làm việc decor & Máy phục vụ (máy tính bảng)\\\hline
+Bếp và bar & Bếp, phụ bếp, pha chế: chế biến, đề nghị nhập, nhận hàng, đếm kiểm kê ở quầy bar & Máy bếp, máy quầy bar\\\hline
+Bếp trưởng & Kế thừa Bếp và bar; lập định mức, đề xuất thời gian chuẩn, hủy hàng tươi cuối ngày & Tài khoản cá nhân và máy bếp\\\hline
+Thủ kho & Nhập, xuất, kiểm kê, theo dõi lô và tồn & Máy kho\\\hline
+Khách hàng & Đặt bàn online, gọi món qua QR tại bàn, không cần tài khoản & Không cần; tra cứu và hủy đặt bàn bằng số điện thoại kèm mã OTP\\\hline
+Thành viên & Kế thừa Khách hàng; khách có tài khoản tích điểm & Số điện thoại và mật khẩu trên web của quán\\*
+\bottomrule\nopagebreak
+\caption{Các tác nhân của hệ thống}\label{tab:tac-nhan}
+\end{longtable}
+
+Trong các sơ đồ hoạt động có thêm làn \emph{Hệ thống}: đó là phần hệ thống tự làm (kiểm tra, ghi dữ liệu, trigger, gửi thông báo), không phải một tác nhân.
+
+\section{Sơ đồ use case}
+
+\subsection{Sơ đồ use case tổng quát}
+
+Hình~\ref{fig:uc-tong-quat} gồm 18 use case cốt lõi. Khung ghi TV1 gom các use case về bàn, gọi món, thực đơn và kho; khung TV2 gom hóa đơn, nhân viên, báo cáo và khách hàng. Đây là tên hai phân hệ, không phải tên thành viên. UC-01 dùng chung cho mọi nhân viên; UC-02 đến UC-04, UC-13, UC-14 thuộc nghiệp vụ bàn và gọi món; UC-05 đến UC-07 thuộc thực đơn và kho; UC-08 đến UC-10 thuộc hóa đơn và thanh toán; UC-11, UC-12 thuộc nhân viên và báo cáo; UC-15 đến UC-18 thuộc khách hàng thân thiết. Tích điểm và dùng voucher (UC-15) \emph{mở rộng} lập hóa đơn và thanh toán (UC-08), vì chỉ xảy ra khi hóa đơn gắn tài khoản khách.
+
+{\renewcommand{\caohinh}{0.78\textheight}\hinh{16}{Sơ đồ use case tổng quát\label{fig:uc-tong-quat}}}
+
+Bảng~\ref{tab:ds-uc} liệt kê từng use case cùng hai đặc điểm quan trọng khi thiết kế. Cột \emph{Giao dịch phức hợp} cho biết use case phải ghi nhiều bảng trong một lần; cột \emph{Liên quan nghiệp vụ khác} cho biết use case đọc hoặc ghi dữ liệu do nghiệp vụ khác quản lý.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.071\linewidth}|>{\raggedright\arraybackslash}p{0.171\linewidth}|>{\raggedright\arraybackslash}p{0.171\linewidth}|>{\raggedright\arraybackslash}p{0.275\linewidth}|>{\raggedright\arraybackslash}p{0.218\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} & \textbf{Giao dịch phức hợp} & \textbf{Liên quan nghiệp vụ khác}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} & \textbf{Giao dịch phức hợp} & \textbf{Liên quan nghiệp vụ khác}\\\midrule\endhead
+UC-01 & Đăng nhập và phân quyền & Mọi nhân viên & --- & ---\\\hline
+UC-02 & Đăng ký và xếp bàn & Thu ngân phụ trách bàn, Quản lý ca (phòng VIP) & kiểm tra bàn trống, đổi trạng thái bàn, mở order, báo phục vụ & Kiểm tra ca làm việc của thu ngân (NV04)\\\hline
+UC-13 & Gọi món trên app & Phục vụ, Bếp và bar & kiểm tra và giữ tồn nhiều dòng, sinh phiếu bếp và bar có hạn ra món & Kiểm tra ca của phục vụ (NV04). Thời gian ra món cho báo cáo (NV04)\\\hline
+UC-14 & Đặt phòng VIP kèm yêu cầu decor & Quản lý ca, Phục vụ & đặt phòng, yêu cầu decor nhiều hạng mục, việc decor và xuất vật tư & Phiếu thu cọc, phí decor và trừ cọc trên hóa đơn (NV03)\\\hline
+UC-03 & Chuyển, gộp, tách bàn & Thu ngân phụ trách bàn, Quản lý ca (phòng VIP) & chuyển dòng order và đổi trạng thái hai bàn trong một lần & Hủy hóa đơn tạm đã in (NV03)\\\hline
+UC-04 & Hủy món và duyệt hủy & Phục vụ, Quản lý ca & cập nhật dòng order và ghi hao hụt & Món đã hủy không vào hóa đơn (NV03)\\\hline
+UC-05 & Quản lý thực đơn, giá và định mức & Quản lý, Bếp trưởng, Thủ kho & món kèm danh sách định mức nguyên liệu & ---\\\hline
+UC-06 & Nhập kho & Thủ kho & phiếu nhiều dòng, cập nhật tồn và giá vốn & ---\\\hline
+UC-07 & Kiểm kê và xử lý chênh lệch & Thủ kho, Chủ quán & biên bản nhiều dòng, phiếu điều chỉnh tồn & Báo cáo tồn kho (NV04)\\\hline
+UC-08 & Lập hóa đơn và thanh toán & Thu ngân & hóa đơn nhiều dòng, nhiều phương thức, trừ kho, giải phóng bàn & Đọc order, trừ kho theo định mức, đổi trạng thái bàn (NV01, NV02)\\\hline
+UC-09 & Hoàn tiền và điều chỉnh hóa đơn & Thu ngân, Quản lý ca & phiếu hoàn, nhập lại kho nếu có & Hoàn nhập kho (NV02)\\\hline
+UC-10 & Chốt ca thu ngân & Thu ngân, Quản lý ca & đối chiếu tiền mặt và thanh toán điện tử & ---\\\hline
+UC-11 & Phân ca và chấm công & Quản lý ca, mọi nhân viên & lịch tuần nhiều dòng & Quyền thao tác order theo ca (NV01)\\\hline
+UC-12 & Lập báo cáo doanh thu, món bán chạy, tồn kho & Quản lý, Chủ quán & tổng hợp và chốt báo cáo ngày & Lấy dữ liệu order, thực đơn, kho\\\hline
+UC-15 & Tích điểm và dùng voucher & Khách hàng, Thu ngân thanh toán & gắn tài khoản, so ưu đãi, cộng điểm và đổi trạng thái voucher trong giao dịch thanh toán & ---\\\hline
+UC-16 & Đặt bàn online & Khách hàng, Thu ngân phụ trách bàn, Quản lý ca & --- & Xác nhận và chọn bàn theo QT-BG-01, QT-BG-02 (NV01)\\\hline
+UC-17 & Gọi món qua QR tại bàn & Khách hàng, Phục vụ & kiểm tra và giữ tồn nhiều dòng, chờ phục vụ xác nhận & Giữ tồn (NV02), xác nhận dòng và màn hình bếp (NV01)\\\hline
+UC-18 & Phát voucher cho khách quen & Chủ quán & đợt phát nhiều khách theo điều kiện lọc, bớt hoặc thêm đích danh & ---\\*
+\bottomrule\nopagebreak
+\caption{Danh sách use case cốt lõi}\label{tab:ds-uc}
+\end{longtable}
+
+\subsection{Sơ đồ use case chi tiết}
+
+Các sơ đồ chi tiết dùng hai loại quan hệ:
+\begin{itemize}
+\item \maurl{<<include>>}: phần luôn xảy ra. Ví dụ gọi món luôn kiểm tra, giữ tồn rồi đẩy phiếu lên màn hình bếp; đặt phòng VIP luôn có thu cọc và việc decor.
+\item \maurl{<<extend>>}: phần chỉ xảy ra khi có điều kiện. Ví dụ duyệt hủy món chỉ khi món đã chế biến; duyệt phụ kiện chỉ khi khách chọn phụ kiện ngoài bảng giá; duyệt chênh lệch chỉ khi số đếm lệch sổ sách.
+\end{itemize}
+
+Chuyển bàn, gộp bàn, tách bàn là ba dạng cụ thể (tổng quát hóa) của UC-03.
+
+{\renewcommand{\caohinh}{0.5\textheight}\hinhcat{17}{Use case chi tiết: bàn, gọi món, đặt phòng VIP}}
+{\renewcommand{\caohinh}{0.41\textheight}\hinhcat{18}{Use case chi tiết: thực đơn và kho}}
+{\renewcommand{\caohinh}{0.41\textheight}\hinhcat{19}{Use case chi tiết: hóa đơn và thanh toán}}
+{\renewcommand{\caohinh}{0.41\textheight}\hinhcat{20}{Use case chi tiết: nhân viên và báo cáo}}
+{\renewcommand{\caohinh}{0.41\textheight}\hinhcat{21}{Use case chi tiết: khách hàng thân thiết}}
+
+Hai luồng đi qua cả hai phần việc thấy rõ trên sơ đồ: đặt bàn online (UC-16) gồm bước thu ngân phụ trách bàn hoặc quản lý ca xác nhận và chọn bàn; gọi món qua QR (UC-17) gồm giữ tồn ở kho và phục vụ xác nhận dòng món trước khi lên bếp.
+
+\renewcommand{\caohinh}{0.5\textheight}\section{Đặc tả use case và sơ đồ hoạt động}
+
+Mỗi use case có một đặc tả và một sơ đồ hoạt động; UC-14 có thêm sơ đồ riêng cho nhánh hủy vì luồng hoàn cọc dài. Mỗi đặc tả tóm tắt luồng chính và các luồng thay thế quan trọng, căn cứ theo sơ đồ hoạt động trong repo và các giao dịch ở mục 7 tài liệu thiết kế CSDL. Mã quy tắc (QT-xx) là quy tắc nghiệp vụ trong tài liệu khảo sát; khi bị vi phạm, backend trả lỗi kèm đúng mã này.
+
+\Needspace{9\baselineskip}
+\subsection{UC-01 -- Đăng nhập và phân quyền}
+\hinhtai{22}{Sơ đồ hoạt động UC-01 Đăng nhập và phân quyền}
+\begin{dacta}{Đặc tả use case UC-01 Đăng nhập và phân quyền}
+Tác nhân & Mọi nhân viên \\\hline
+Mô tả & Nhân viên đăng nhập tài khoản cá nhân, hoặc mở máy dùng chung rồi nhận máy bằng PIN để hệ thống biết ai đang thao tác. \\\hline
+Tiền điều kiện & Tài khoản đang hoạt động; với máy dùng chung, thiết bị đã được chủ quán gắn với tài khoản máy. \\\hline
+Luồng chính & 1. Người dùng chọn tài khoản cá nhân hoặc máy của quán.\newline 2. Với tài khoản cá nhân: nhập tên đăng nhập, mật khẩu; hệ thống kiểm mật khẩu băm và cấp token.\newline 3. Với máy: nhập mật khẩu máy và mã thiết bị; hệ thống trả danh sách người được trực: có ca hôm nay chưa kết thúc, hoặc có tên trong danh sách đóng quán với việc làm được trên máy đó.\newline 4. Nhân viên chọn tên mình, nhập PIN; hệ thống mở lượt trực máy mới.\newline 5. Hệ thống hiện menu theo vai trò và vai trong ca của người thao tác. \\\hline
+Luồng thay thế & -- Sai mật khẩu, sai PIN hoặc tài khoản bị khóa: từ chối, ghi nhật ký.\newline -- Người đã hết ca: không được nhận máy; đang trực mà hết ca thì máy đòi chọn người trực mới.\newline -- Đang trong ca nhưng chưa chấm công vào: không thao tác nghiệp vụ được, thông báo nêu lý do.\newline -- Nhân viên đã đến ngày nghỉ việc: tài khoản bị khóa ngay ở mọi lối đăng nhập.\newline -- Máy không thao tác quá số phút tự khóa: khóa màn hình và ẩn nội dung phía sau, mở lại bằng PIN của chính người trực. \\\hline
+Hậu điều kiện & Có token hợp lệ; mọi chứng từ lập trên máy ghi người trực. \\\hline
+Quy tắc & QT-NV-01, QT-NV-04, QT-NV-07, NFR-01, NFR-02 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-02 -- Đăng ký và xếp bàn}
+\hinhtai{23}{Sơ đồ hoạt động UC-02 Đăng ký và xếp bàn}
+\begin{dacta}{Đặc tả use case UC-02 Đăng ký và xếp bàn}
+Tác nhân & Thu ngân phụ trách bàn; quản lý ca (phòng VIP) \\\hline
+Mô tả & Xếp khách vào bàn trống trên sơ đồ bàn và mở order cho bàn. \\\hline
+Tiền điều kiện & Người xếp có vai phụ trách bàn trong ca (bàn thường) hoặc là quản lý ca (phòng VIP). \\\hline
+Luồng chính & 1. Thu ngân mở sơ đồ bàn (tự tải lại mỗi 20 giây), xem số bàn trống theo cỡ bàn, lọc theo khu và số khách.\newline 2. Chọn bàn Trống (hoặc bàn Đã đặt của đúng khách đặt trước), nhập số khách; nhóm đông thì chọn thêm bàn liền kề để ghép.\newline 3. Hệ thống khóa dòng bàn, kiểm tra trạng thái, mở order Đang mở và ghi lịch sử bàn.\newline 4. Bàn chuyển Đang phục vụ; phục vụ phụ trách khu nhận thông báo bàn mới. \\\hline
+Luồng thay thế & -- Bàn có đặt trước trong 60 phút tới: cảnh báo, thu ngân xác nhận mới xếp.\newline -- Bàn không còn Trống do người khác vừa xếp: báo xung đột trạng thái.\newline -- Phiếu đặt hẹn ngày khác: không nhận khách theo phiếu đó.\newline -- Hết bàn phù hợp: đưa khách vào danh sách chờ; khi nhả bàn quá hạn mà có khách chờ hợp số chỗ thì báo thu ngân. \\\hline
+Hậu điều kiện & Có order Đang mở gắn với bàn; đặt bàn (nếu có) chuyển Đã nhận bàn. \\\hline
+Quy tắc & QT-BG-01, QT-BG-02, NFR-05 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-03 -- Chuyển, gộp, tách bàn}
+\hinhtai{24}{Sơ đồ hoạt động UC-03 Chuyển, gộp, tách bàn}
+\begin{dacta}{Đặc tả use case UC-03 Chuyển, gộp, tách bàn}
+Tác nhân & Thu ngân phụ trách bàn; quản lý ca \\\hline
+Mô tả & Chuyển order sang bàn khác, gộp order của hai bàn, hoặc tách một phần món sang bàn mới. \\\hline
+Tiền điều kiện & Bàn nguồn có order Đang mở; người làm có quyền xếp loại bàn đích. \\\hline
+Luồng chính & 1. Thu ngân chọn bàn nguồn và thao tác (chuyển, gộp hoặc tách).\newline 2. Chọn bàn đích; với tách bàn, chọn dòng và số lượng mang sang.\newline 3. Hệ thống khóa các bàn theo thứ tự, hủy hóa đơn tạm của các order liên quan.\newline 4. Chuyển: đổi bàn của order, giữ nguyên giờ gọi. Gộp: dòng order nguồn sang order đích, order nguồn đóng với lý do Gộp bàn. Tách: mở order mới, dòng tách một phần được ghi nguồn gốc.\newline 5. Bàn nguồn chuyển Chờ dọn; màn hình bếp tự hiện số bàn mới. \\\hline
+Luồng thay thế & -- Bàn đích không Trống khi chuyển hoặc tách: từ chối.\newline -- Bàn đích sắp có đặt trước: cảnh báo kèm phiếu đặt cần chuyển.\newline -- Chuyển giữa bàn thường và phòng VIP: cần quản lý ca. \\\hline
+Hậu điều kiện & Mỗi dòng order thuộc đúng một order đang mở; lịch sử bàn của order được lưu; hóa đơn đã thanh toán trước khi chuyển vẫn ghi tên bàn cũ. \\\hline
+Quy tắc & QT-BG-05, QT-BG-13 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-04 -- Hủy món và duyệt hủy}
+\hinhtai{25}{Sơ đồ hoạt động UC-04 Hủy món và duyệt hủy}
+\begin{dacta}{Đặc tả use case UC-04 Hủy món và duyệt hủy}
+Tác nhân & Phục vụ; quản lý ca \\\hline
+Mô tả & Hủy món khách không lấy nữa; món đã chế biến phải được quản lý ca duyệt và ghi hao hụt. \\\hline
+Tiền điều kiện & Dòng order thuộc order Đang mở. \\\hline
+Luồng chính & 1. Phục vụ chọn dòng order, nhập số lượng và lý do hủy.\newline 2. Nếu dòng còn Chờ làm: hệ thống ghi hủy món, giảm số lượng tính tiền, trả tồn giữ.\newline 3. Nếu dòng Đang làm hoặc Đã xong: tạo đề nghị hủy Chờ duyệt, báo quản lý ca.\newline 4. Quản lý ca duyệt: dòng chuyển Hủy sau chế biến, kho ghi xuất hao hụt theo định mức, lưu giá trị hao hụt. \\\hline
+Luồng thay thế & -- Món đã phục vụ: không nhận đề nghị hủy.\newline -- Món đã nằm trong hóa đơn tách đã trả tiền: hướng sang phiếu hoàn tiền.\newline -- Quản lý ca từ chối: món vẫn tính tiền.\newline -- Bàn đang có hóa đơn tạm: hóa đơn tạm bị hủy vì order đã thay đổi. \\\hline
+Hậu điều kiện & Món đã hủy không vào hóa đơn; hao hụt vào báo cáo thất thoát. \\\hline
+Quy tắc & QT-BG-04, QT-HD-01 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-05 -- Quản lý thực đơn, giá và định mức}
+\hinhtai{26}{Sơ đồ hoạt động UC-05 Quản lý thực đơn, giá và định mức}
+\begin{dacta}{Đặc tả use case UC-05 Quản lý thực đơn, giá và định mức}
+Tác nhân & Chủ quán, bếp trưởng \\\hline
+Mô tả & Thêm, sửa món; lập định mức nguyên liệu; ban hành giá bán theo hiệu lực. \\\hline
+Tiền điều kiện & Chủ quán hoặc bếp trưởng đăng nhập tài khoản cá nhân. \\\hline
+Luồng chính & 1. Chủ quán thêm hoặc sửa món: nhóm, nơi chế biến, thời gian chuẩn.\newline 2. Bếp trưởng lập hoặc sửa định mức nguyên liệu cho món, gửi duyệt.\newline 3. Chủ quán duyệt; định mức có hiệu lực từ ngày duyệt, bản cũ hết hiệu lực.\newline 4. Chủ quán lập phiếu ban hành giá với giờ hiệu lực và ban hành. \\\hline
+Luồng thay thế & -- Giá bán phải lớn hơn 0 và là bội số 1.000 đồng; lượng định mức tối đa 3 số lẻ.\newline -- Món chưa có giá hoặc định mức được duyệt: tự Tạm ngưng, đến giờ hiệu lực thì tự mở bán.\newline -- Chủ quán từ chối định mức: trả về bếp trưởng sửa và gửi lại.\newline -- Bếp trưởng đề xuất thời gian chuẩn mới: chủ quán duyệt hoặc từ chối. \\\hline
+Hậu điều kiện & Dòng order gọi sau giờ hiệu lực dùng giá mới; giá cũ giữ trong lịch sử. \\\hline
+Quy tắc & QT-TD-01, QT-TD-02, QT-TD-03 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-06 -- Nhập kho}
+\hinhtai{27}{Sơ đồ hoạt động UC-06 Nhập kho}
+\begin{dacta}{Đặc tả use case UC-06 Nhập kho}
+Tác nhân & Thủ kho \\\hline
+Mô tả & Lập phiếu nhập hàng theo nhà cung cấp, hàng có hạn sử dụng nhập theo lô. \\\hline
+Tiền điều kiện & Thủ kho đang trực máy kho trong ca kho. \\\hline
+Luồng chính & 1. Thủ kho lập phiếu nhập: nhà cung cấp, các dòng hàng, số lượng, đơn giá, đơn vị nhập.\newline 2. Với hàng có hạn: nhập mã lô và hạn sử dụng.\newline 3. Bấm Nhập kho: hệ thống tạo lô, ghi sổ cái loại Nhập, cập nhật tồn sổ sách và giá vốn bình quân.\newline 4. Phiếu chuyển Đã nhập kho; bếp, bar nhận thông báo và xác nhận đã nhận hàng. \\\hline
+Luồng thay thế & -- Hàng có hạn thiếu lô: chặn ghi sổ, hoàn tác cả phiếu.\newline -- Ngày sản xuất không trước hạn dùng, hoặc quy đổi ra số chai, lon lẻ: từ chối.\newline -- Lô nhập đã sát hạn: đánh dấu Cận hạn ngay khi nhập.\newline -- Phiếu đã nhập kho bị ghi sai: không sửa, lập phiếu điều chỉnh; mỗi dòng gốc chỉ sửa một lần trên một phiếu. \\\hline
+Hậu điều kiện & Tồn tăng; món tạm ngưng vì hết tồn được mở bán lại. \\\hline
+Quy tắc & QT-KH-01, QT-KH-07 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-07 -- Kiểm kê và xử lý chênh lệch}
+\hinhtai{28}{Sơ đồ hoạt động UC-07 Kiểm kê và xử lý chênh lệch}
+\begin{dacta}{Đặc tả use case UC-07 Kiểm kê và xử lý chênh lệch}
+Tác nhân & Thủ kho, pha chế; quản lý ca, chủ quán \\\hline
+Mô tả & Đếm thực tế, ghi chênh lệch và duyệt để điều chỉnh tồn. \\\hline
+Tiền điều kiện & Có biên bản kiểm kê; người đếm có ca hoặc có tên trong danh sách đóng quán. \\\hline
+Luồng chính & 1. Người đếm lập biên bản, chọn nguyên liệu cần đếm.\newline 2. Hệ thống chụp tồn sổ sách tại giờ đếm; người đếm nhập số thực tế.\newline 3. Hệ thống tính chênh lệch, giá trị lệch, đánh dấu vượt ngưỡng; dòng lệch chuyển Chờ duyệt.\newline 4. Người duyệt (khác người đếm) duyệt từng dòng: hệ thống lập phiếu điều chỉnh và ghi sổ cái. \\\hline
+Luồng thay thế & -- Dòng vượt ngưỡng: chỉ chủ quán được duyệt.\newline -- Mỗi ngày kinh doanh chỉ có một biên bản Cuối ngày; trong một biên bản, một mặt hàng chỉ đếm theo một cách (cả mặt hàng hoặc theo lô).\newline -- Sau 02:00 hoặc sau khi chốt báo cáo ngày: không nhận số đếm mới, trừ dòng phải đếm lại.\newline -- Tồn sau điều chỉnh nhỏ hơn lượng đang giữ: chặn, nêu lượng thiếu và các bàn đang giữ để xử lý trước.\newline -- Ngày đã chốt báo cáo: thêm ghi chú báo cáo. \\\hline
+Hậu điều kiện & Tồn sổ sách khớp số đếm; chênh lệch có người duyệt. \\\hline
+Quy tắc & QT-KH-04 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-08 -- Lập hóa đơn và thanh toán}
+\hinhtai{29}{Sơ đồ hoạt động UC-08 Lập hóa đơn và thanh toán}
+\begin{dacta}{Đặc tả use case UC-08 Lập hóa đơn và thanh toán}
+Tác nhân & Thu ngân thanh toán; quản lý ca \\\hline
+Mô tả & Lập hóa đơn tạm từ order, áp ưu đãi, nhận thanh toán nhiều phương thức. \\\hline
+Tiền điều kiện & Bàn Chờ thanh toán; thu ngân có vai thanh toán trong ca. \\\hline
+Luồng chính & 1. Thu ngân mở hóa đơn bàn; nếu khách trả riêng thì tách dòng sang hóa đơn 2, 3 (phải chia hết món) và gắn tài khoản khách riêng cho từng hóa đơn.\newline 2. Hệ thống lập hóa đơn tạm: chọn ưu đãi lợi hơn, tính giảm giá trên cả order rồi phân bổ cho từng hóa đơn, tính phụ thu, thêm phí decor và trừ cọc.\newline 3. Thu ngân in hóa đơn tạm, nhận tiền theo một hoặc nhiều phương thức; chuyển khoản và thẻ phải nhập mã giao dịch.\newline 4. Hệ thống kiểm tổng các khoản bằng tổng phải trả, chuyển hóa đơn Đã thanh toán.\newline 5. Trigger xuất kho theo định mức, cộng điểm, đổi trạng thái voucher, trừ cọc, đóng order; bàn về Chờ dọn. \\\hline
+Luồng thay thế & -- Cần giảm giá ngoài chương trình: lập đề nghị, quản lý ca duyệt (đến 20\%), trên mức đó chủ quán duyệt; không nhận lý do ``khách quen''.\newline -- Tổng tiền lệch: báo thiếu hoặc thừa, chưa thanh toán.\newline -- Tổng phải trả bằng 0: đóng hóa đơn không cần khoản thanh toán.\newline -- Mã giao dịch trùng với hóa đơn khác: cảnh báo.\newline -- Ca đã chốt hoặc báo cáo ngày đã chốt: không thu tiền.\newline -- Khách gọi thêm món: hóa đơn tạm bị hủy, lập lại. \\\hline
+Hậu điều kiện & Hóa đơn không sửa được nữa; kho, điểm, bàn được cập nhật trong cùng giao dịch. \\\hline
+Quy tắc & QT-HD-01, QT-HD-04, QT-HD-06, QT-KH-10, NFR-04 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-09 -- Hoàn tiền và điều chỉnh hóa đơn}
+\hinhtai{30}{Sơ đồ hoạt động UC-09 Hoàn tiền và điều chỉnh hóa đơn}
+\begin{dacta}{Đặc tả use case UC-09 Hoàn tiền và điều chỉnh hóa đơn}
+Tác nhân & Thu ngân; quản lý ca, chủ quán \\\hline
+Mô tả & Hoàn một phần tiền cho hóa đơn đã thanh toán bằng phiếu hoàn riêng. \\\hline
+Tiền điều kiện & Hóa đơn Đã thanh toán. \\\hline
+Luồng chính & 1. Thu ngân tra cứu hóa đơn, lập phiếu hoàn tiền: dòng hoàn, số tiền (gợi ý theo phần khách đã trả, làm tròn 1.000 đồng), lý do, món đã phục vụ hay chưa; hoàn bằng chuyển khoản hoặc thẻ thì nhập mã giao dịch.\newline 2. Người duyệt khác người đề nghị duyệt phiếu.\newline 3. Hệ thống ghi hoàn nhập kho cho món chưa phục vụ, trừ điểm của khách nếu hóa đơn gắn tài khoản. \\\hline
+Luồng thay thế & -- Quá ngày kinh doanh của hóa đơn: chủ quán mới được duyệt.\newline -- Chưa có mã giao dịch khi hoàn bằng chuyển khoản, thẻ: chưa duyệt được.\newline -- Từ chối: lưu lý do trên phiếu.\newline -- Hoàn tiền mặt vào ca đã chốt: chặn. \\\hline
+Hậu điều kiện & Hóa đơn gốc giữ nguyên; báo cáo doanh thu trừ phần hoàn vào ngày hoàn, báo cáo đã chốt có thêm ghi chú tham chiếu. \\\hline
+Quy tắc & QT-HD-05, QT-KQ-06 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-10 -- Chốt ca thu ngân}
+\hinhtai{31}{Sơ đồ hoạt động UC-10 Chốt ca thu ngân}
+\begin{dacta}{Đặc tả use case UC-10 Chốt ca thu ngân}
+Tác nhân & Thu ngân; quản lý ca \\\hline
+Mô tả & Đối chiếu tiền mặt và các phương thức điện tử cuối ca, bàn giao cho quản lý ca. \\\hline
+Tiền điều kiện & Thu ngân có ca đang hiệu lực hoặc có tên trong danh sách đóng quán với việc chốt ca. \\\hline
+Luồng chính & 1. Hệ thống tổng hợp theo phương thức: thu hóa đơn, hoàn tiền, thu cọc, hoàn cọc của ca.\newline 2. Thu ngân nhập số thực tế của từng phương thức có phát sinh, kể cả chuyển khoản và thẻ.\newline 3. Hệ thống tính chênh lệch; lệch khác 0 phải ghi lý do.\newline 4. Quản lý ca nhận bàn giao, phiếu chuyển Đã nhận. \\\hline
+Luồng thay thế & -- Còn hóa đơn tạm chưa xử lý: chặn, liệt kê số hóa đơn và bàn.\newline -- Lệch trên 50.000 đồng: báo chủ quán.\newline -- Bàn giao sau nửa đêm: quản lý ca có tên trong danh sách đóng quán vẫn nhận được phiếu.\newline -- Quản lý ca trả lại phiếu: thu ngân sửa và gửi lại. \\\hline
+Hậu điều kiện & Ca đã chốt không ghi thêm khoản thu, chi nào. \\\hline
+Quy tắc & QT-HD-07 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-11 -- Phân ca và chấm công}
+\hinhtai{32}{Sơ đồ hoạt động UC-11 Phân ca và chấm công}
+\begin{dacta}{Đặc tả use case UC-11 Phân ca và chấm công}
+Tác nhân & Quản lý ca, chủ quán, mọi nhân viên \\\hline
+Mô tả & Lập lịch ca tuần theo đăng ký của nhân viên, chấm công vào ra. \\\hline
+Tiền điều kiện & Có danh mục ca và định biên tối thiểu. \\\hline
+Luồng chính & 1. Nhân viên gửi phiếu đăng ký ca mong muốn trước thứ Năm.\newline 2. Quản lý ca lập lịch tuần, gán vị trí, vai thu ngân và khu vực; hệ thống cảnh báo ca thiếu người.\newline 3. Chủ quán duyệt lịch trước 20:00 thứ Sáu; nhân viên có ca nhận thông báo.\newline 4. Nhân viên chấm công vào, ra bằng tên đăng nhập và PIN; hệ thống tính đi muộn, về sớm, làm thêm. \\\hline
+Luồng thay thế & -- Ca A, B chưa đúng một người phụ trách bàn, một người thanh toán: không gửi được lịch.\newline -- Thu ngân chưa được chọn vai: hệ thống gán vai còn trống của ca và hiện trên lịch.\newline -- Các ca nối nhau quá 12 giờ: cảnh báo, vẫn cho xếp.\newline -- Quên chấm: quản lý ca bổ sung giờ, bắt buộc lý do, không nhận giờ ở tương lai.\newline -- Đổi ca: người nhận đồng ý, quản lý ca duyệt; quản lý ca không tự duyệt phiếu có tên mình. \\\hline
+Hậu điều kiện & Lịch ca quyết định ai được thao tác gì trong ca (QT-NV-04, 06). \\\hline
+Quy tắc & QT-NV-02, QT-NV-03, QT-NV-05 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-12 -- Lập báo cáo doanh thu, món bán chạy, tồn kho}
+\hinhtai{33}{Sơ đồ hoạt động UC-12 Lập báo cáo}
+\begin{dacta}{Đặc tả use case UC-12 Lập báo cáo doanh thu, món bán chạy, tồn kho}
+Tác nhân & Quản lý ca, chủ quán \\\hline
+Mô tả & Xem các báo cáo và chốt số liệu của ngày kinh doanh. \\\hline
+Tiền điều kiện & Mọi phiếu chốt ca của ngày đã được nhận; không còn order Đang mở. \\\hline
+Luồng chính & 1. Quản lý ca xem doanh thu, món bán chạy, tồn kho, thất thoát, thời gian ra món.\newline 2. Bấm chốt báo cáo ngày; hệ thống tính số liệu từ hóa đơn, kho, chốt ca.\newline 3. Ghi báo cáo ngày Đã chốt, khóa danh sách đóng quán.\newline 4. Sau khi chốt, danh sách món bán chạy cho khách và phục vụ được tính lại trên 30 ngày đã chốt gần nhất. \\\hline
+Luồng thay thế & -- Còn việc chưa xong: báo danh sách việc còn thiếu, chưa chốt.\newline -- Ngày quán không hoạt động hoặc ngày chưa đến: không chốt được. \\\hline
+Hậu điều kiện & Phát sinh sau khi chốt ghi vào ngày phát sinh. \\\hline
+Quy tắc & QT-BC-04, QT-BC-06 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-13 -- Gọi món trên app}
+\hinhtai{34}{Sơ đồ hoạt động UC-13 Gọi món trên app}
+\begin{dacta}{Đặc tả use case UC-13 Gọi món trên app}
+Tác nhân & Phục vụ; bếp và bar \\\hline
+Mô tả & Gửi món của bàn lên màn hình bếp và bar, kiểm tra và giữ tồn. \\\hline
+Tiền điều kiện & Bàn thuộc khu vực phục vụ phụ trách trong ca; order Đang mở. \\\hline
+Luồng chính & 1. Phục vụ mở order của bàn, chọn món, số lượng, ghi chú.\newline 2. Hệ thống cộng nhu cầu nguyên liệu theo định mức của mọi dòng, đọc tồn khả dụng.\newline 3. Dòng đủ tồn: tạo dòng Chờ làm với hạn ra món, ghi giữ tồn. Dòng thiếu tồn hoặc món đang Tạm ngưng: ghi nhật ký gọi bị chặn.\newline 4. Phiếu chế biến hiện ở bếp hoặc bar; món bếp phải qua Đang làm rồi mới Đã xong, đồ uống ở bar báo xong một chạm; phục vụ xác nhận Đã phục vụ. \\\hline
+Luồng thay thế & -- Bàn ngoài khu vực: từ chối (QT-BG-08).\newline -- Món hết số phần còn bán: tự chuyển Tạm ngưng.\newline -- Món dùng hết 80\% thời gian chuẩn: chuyển vàng; quá hạn: chuyển đỏ và báo quản lý ca.\newline -- Yêu cầu thanh toán khi còn món chưa ra: cảnh báo; còn món QR chưa xác nhận: chặn. \\\hline
+Hậu điều kiện & Tồn khả dụng giảm theo phần giữ; thời gian ra món được lưu cho báo cáo. \\\hline
+Quy tắc & QT-BG-03, QT-BG-09, QT-KH-06 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-14 -- Đặt phòng VIP kèm yêu cầu decor}
+\hinhtai{35}{Sơ đồ hoạt động UC-14 Đặt phòng VIP kèm yêu cầu decor}
+\begin{dacta}{Đặc tả use case UC-14 Đặt phòng VIP kèm yêu cầu decor}
+Tác nhân & Quản lý ca; thu ngân thanh toán; phục vụ \\\hline
+Mô tả & Nhận đặt phòng VIP với gói decor, thu cọc, giao và thực hiện việc decor. \\\hline
+Tiền điều kiện & Phòng trống trong khung giờ; gói decor đang dùng; đặt trước đủ thời gian tối thiểu. \\\hline
+Luồng chính & 1. Quản lý ca lập đặt phòng và yêu cầu decor: gói, chữ, màu, phụ kiện; hệ thống tính phí, tiền cọc 50\% và hạn cọc.\newline 2. Thu ngân lập phiếu thu cọc; yêu cầu chuyển Đã xác nhận, hệ thống tạo việc decor và hạng mục.\newline 3. Đến giờ chuẩn bị, phục vụ có ca hôm đó bắt đầu việc decor; hệ thống lập phiếu xuất vật tư của gói và phụ kiện, quản lý ca xác nhận số thực xuất (vật tư không dùng ghi 0).\newline 4. Phục vụ đánh dấu hạng mục, tải ảnh; quản lý ca xác nhận Hoàn tất chậm nhất 30 phút trước giờ khách đến.\newline 5. Khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn. \\\hline
+Luồng thay thế & -- Không đủ thời gian đặt trước: chặn, nêu số giờ cần và gói còn kịp.\newline -- Phụ kiện ngoài bảng giá: chủ quán duyệt, duyệt xong mới thu cọc.\newline -- Đổi gói sau khi cọc: tính lại phí và cọc 50\% theo gói mới; thiếu thì thu bù, dư thì trừ vào hóa đơn.\newline -- Quá hạn cọc: hệ thống hủy đặt phòng.\newline -- Khách hủy từ 24 giờ trước: lập phiếu hoàn cọc đúng phương thức đã cọc, hạn 3 ngày từ lúc hủy; quản lý ca từ chối thì phiếu trả về thu ngân kèm lý do để sửa và gửi lại, cọc vẫn Đang giữ.\newline -- Hủy muộn hoặc không đến: cọc chuyển doanh thu. \\\hline
+Hậu điều kiện & Phòng trang trí đúng yêu cầu; cọc được trừ hoặc xử lý theo quy tắc. \\\hline
+Quy tắc & QT-BG-10, QT-BG-11, QT-BG-12, QT-HD-09, QT-HD-11 \\*
+\end{dacta}
+\hinhtai{36}{Sơ đồ hoạt động UC-14, nhánh hủy đặt phòng và hoàn cọc}
+
+\Needspace{9\baselineskip}
+\subsection{UC-15 -- Tích điểm và dùng voucher}
+\hinhtai{37}{Sơ đồ hoạt động UC-15 Tích điểm và dùng voucher}
+\begin{dacta}{Đặc tả use case UC-15 Tích điểm và dùng voucher}
+Tác nhân & Thành viên; thu ngân thanh toán \\\hline
+Mô tả & Gắn tài khoản khách vào hóa đơn để tích điểm và áp voucher. \\\hline
+Tiền điều kiện & Có chính sách điểm đang hiệu lực. \\\hline
+Luồng chính & 1. Thành viên có thể đổi điểm lấy voucher trong ví.\newline 2. Thu ngân quét QR thành viên (có chữ ký của máy chủ) hoặc nhập số điện thoại khi lập hóa đơn.\newline 3. Hệ thống hiện tên, hạng, điểm, voucher dùng được; nếu khách chọn voucher thì so với chương trình và áp mức lợi hơn.\newline 4. Khi hóa đơn thanh toán, hệ thống cộng điểm, voucher chuyển Đã dùng. \\\hline
+Luồng thay thế & -- Số điện thoại chưa có tài khoản: tạo nhanh tài khoản Chưa kích hoạt.\newline -- Voucher kém lợi hơn chương trình hoặc chưa đủ điều kiện (hóa đơn tối thiểu, nhóm món, hạn dùng): giữ voucher trong ví và nêu lý do. \\\hline
+Hậu điều kiện & Điểm và hạng mới hiện trên ứng dụng khách. \\\hline
+Quy tắc & QT-KQ-01, QT-KQ-03, QT-KQ-05, QT-KQ-06 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-16 -- Đặt bàn online}
+\anhtai{uc-16.pdf}{Sơ đồ hoạt động UC-16 Đặt bàn online}
+\begin{dacta}{Đặc tả use case UC-16 Đặt bàn online}
+Tác nhân & Khách hàng; thu ngân phụ trách bàn; quản lý ca \\\hline
+Mô tả & Khách gửi yêu cầu đặt bàn trên web, nhân viên chọn bàn và xác nhận. \\\hline
+Tiền điều kiện & Giờ hẹn cách hiện tại đủ thời gian tối thiểu. \\\hline
+Luồng chính & 1. Khách chọn ngày giờ, số khách, khu vực, nhập họ tên, số điện thoại.\newline 2. Hệ thống lưu đặt bàn Chờ xác nhận, kênh Web, báo người có quyền xếp loại bàn đó.\newline 3. Thu ngân (bàn thường) hoặc quản lý ca (phòng VIP) chọn bàn, xác nhận; đặt bàn chuyển Chờ đến.\newline 4. Người xác nhận gọi điện báo khách; khách cũng tự tra cứu được trạng thái: nhập số điện thoại, nhận mã OTP gửi về số đó rồi nhập mã. Thành viên đã đăng nhập xem ngay trong tài khoản. \\\hline
+Luồng thay thế & -- Giờ hẹn ngoài giờ mở cửa hoặc quá xa: không nhận yêu cầu.\newline -- Nhân viên từ chối: đặt bàn Bị từ chối, ghi lý do.\newline -- Khách hủy sau khi đã xác nhận mã OTP: trang báo trước được hoàn hay mất cọc, rồi đặt bàn chuyển Đã hủy.\newline -- Mã OTP có hiệu lực 5 phút; nhập sai 5 lần phải xin mã mới, mỗi số chỉ xin được 3 mã trong 10 phút.\newline -- Phải nhập đúng mã OTP gửi về số đó mới xem được danh sách, nên người chỉ biết số điện thoại không dò được ai đã đặt bàn. \\\hline
+Hậu điều kiện & Đặt bàn online đi tiếp như đặt qua điện thoại. \\\hline
+Quy tắc & QT-KQ-07, QT-BG-01, QT-BG-02 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-17 -- Gọi món qua QR tại bàn}
+\hinhtai{39}{Sơ đồ hoạt động UC-17 Gọi món qua QR tại bàn}
+\begin{dacta}{Đặc tả use case UC-17 Gọi món qua QR tại bàn}
+Tác nhân & Khách hàng; phục vụ \\\hline
+Mô tả & Khách quét QR của bàn để gọi món, phục vụ xác nhận trước khi lên bếp. \\\hline
+Tiền điều kiện & Bàn Đang phục vụ và có order Đang mở. \\\hline
+Luồng chính & 1. Khách quét QR, xem thực đơn đang bán, chọn món.\newline 2. Hệ thống kiểm tra và giữ tồn như UC-13; dòng mới ở Chờ xác nhận, báo phục vụ khu vực.\newline 3. Phục vụ xác nhận: dòng chuyển Chờ làm, có hạn ra món và lên bếp.\newline 4. Khách xem tạm tính, bấm gọi thanh toán. \\\hline
+Luồng thay thế & -- Phục vụ từ chối hoặc khách tự hủy dòng chưa xác nhận: dòng Đã hủy, trả tồn giữ.\newline -- Phục vụ từ chối: khách thấy món bị từ chối kèm lý do.\newline -- Bàn đang Chờ thanh toán: không nhận thêm món, nhắc gọi phục vụ.\newline -- Trang mở từ lượt khách trước (khác số order): không gửi món được, phải quét lại. \\\hline
+Hậu điều kiện & Món khách gọi vẫn qua kiểm tra tồn và qua tay phục vụ. \\\hline
+Quy tắc & QT-KQ-08, QT-BG-03, QT-KH-06 \\*
+\end{dacta}
+
+\Needspace{9\baselineskip}
+\subsection{UC-18 -- Phát voucher cho khách quen}
+\hinhtai{40}{Sơ đồ hoạt động UC-18 Phát voucher cho khách quen}
+\begin{dacta}{Đặc tả use case UC-18 Phát voucher cho khách quen}
+Tác nhân & Chủ quán \\\hline
+Mô tả & Lập đợt phát voucher cho nhóm khách thỏa điều kiện. \\\hline
+Tiền điều kiện & Có mẫu voucher đang dùng. \\\hline
+Luồng chính & 1. Chủ quán chọn mẫu voucher, lập đợt phát với điều kiện lọc (hạng, lần ghé gần nhất, chi tiêu).\newline 2. Hệ thống lọc khách đang hoạt động thỏa điều kiện; chủ quán bớt hoặc thêm khách đích danh. Voucher áp cho mọi món, món ăn, đồ uống hoặc một nhóm món.\newline 3. Phát đợt: hệ thống tạo voucher cho từng khách và gửi thông báo vào ví.\newline 4. Chủ quán theo dõi hiệu quả trên báo cáo khách hàng thân thiết. \\\hline
+Luồng thay thế & -- Khách được chọn đang bị khóa: bỏ qua khách đó và báo tên, các khách khác vẫn nhận.\newline -- Không còn khách nào hợp lệ, hoặc hạn dùng đã qua: từ chối phát. \\\hline
+Hậu điều kiện & Mỗi khách trong đợt có một voucher Còn hiệu lực. \\\hline
+Quy tắc & QT-KQ-05 \\*
+\end{dacta}
+
+
+\renewcommand{\caohinh}{0.4\textheight}\section{Lớp phân tích}
+
+Lớp phân tích được tách theo ba loại: lớp \emph{biên} (boundary) là màn hình hoặc hệ thống bên ngoài mà tác nhân chạm vào; lớp \emph{điều khiển} (control) điều phối một use case; lớp \emph{thực thể} (entity) là dữ liệu cần lưu lâu dài. Nhóm vẽ lớp phân tích cho ba cụm use case có nhiều đối tượng phối hợp nhất: bàn và gọi món, hóa đơn và thanh toán, thực đơn và kho. Tên lớp viết không dấu để dùng lại khi thiết kế (chương 5).
+
+Ba loại lớp chỉ được nói chuyện với nhau theo một chiều: tác nhân chạm vào lớp biên, lớp biên gọi lớp điều khiển, lớp điều khiển đọc và ghi lớp thực thể. Lớp biên không đụng thẳng vào thực thể. Nhờ quy ước này, quy tắc nghiệp vụ chỉ nằm ở lớp điều khiển và thực thể, còn màn hình có thể thay đổi mà không ảnh hưởng quy tắc.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.4\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|}
+\toprule \textbf{Lớp điều khiển} & \textbf{Trách nhiệm} & \textbf{Thực thể chính} \\ \midrule\endfirsthead
+\toprule \textbf{Lớp điều khiển} & \textbf{Trách nhiệm} & \textbf{Thực thể chính} \\ \midrule\endhead
+\maurl{DieuKhienXepBan} & Kiểm tra quyền xếp loại bàn, mở order, ghép, chuyển, gộp, tách bàn & Bàn, Đặt bàn, Order \\\hline
+\maurl{DieuKhienGoiMon} & Nhận các dòng món, xác nhận dòng QR, hủy và duyệt hủy & Order, Dòng order, Hủy món \\\hline
+\maurl{DieuKhienTonKho} & Tính tồn khả dụng, giữ và trả tồn, ghi sổ cái, chọn lô hết hạn trước, đổi tình trạng bán của món & Nguyên liệu, Lô hàng, Giao dịch kho \\\hline
+\maurl{DieuKhienTinhTien} & Chọn ưu đãi có lợi hơn, tính phụ thu, phí decor, trừ cọc, phân bổ khi tách, làm tròn & Hóa đơn, Chương trình giảm giá, Voucher \\\hline
+\maurl{DieuKhienHoaDon} & Lập hóa đơn tạm, thanh toán, hoàn tiền & Hóa đơn, Khoản thanh toán, Phiếu hoàn tiền \\\hline
+\maurl{DieuKhienChotCa} & Tổng hợp tiền theo phương thức, so số đếm, bàn giao & Phiếu chốt ca \\\hline
+\maurl{DieuKhienKiemKe} & Chụp tồn sổ sách, tính chênh lệch, duyệt và điều chỉnh & Biên bản kiểm kê, Phiếu điều chỉnh \\*
+\bottomrule\nopagebreak
+\caption{Trách nhiệm của các lớp điều khiển chính}
+\end{longtable}
+
+\hinh{41}{Lớp phân tích: bàn, gọi món và chế biến (UC-02, UC-03, UC-04, UC-13)}
+Trong cụm gọi món, \maurl{DieuKhienGoiMon} không tự trừ kho mà nhờ \maurl{DieuKhienTonKho}. Cụm hóa đơn cũng dùng lại chính lớp này khi thanh toán, nên chỉ có một nơi trong hệ thống được phép làm thay đổi tồn.
+
+\hinh{42}{Lớp phân tích: hóa đơn, thanh toán và khách hàng thân thiết (UC-08, UC-09, UC-10, UC-15)}
+\hinh{43}{Lớp phân tích: thực đơn và kho (UC-05, UC-06, UC-07)}
+
+
+
+\section{Sơ đồ tuần tự}
+
+Bảy sơ đồ tuần tự dưới đây đi theo đúng đường gọi trong mã nguồn: màn hình React gọi API, router FastAPI chuyển cho hàm dịch vụ, dịch vụ đọc ghi SQLite trong một giao dịch, còn trigger trong CSDL làm phần việc phát sinh. Đường dẫn API ghi trên sơ đồ là đường dẫn thật trong backend.
+
+
+\subsection{Đăng nhập, nhận máy và xếp bàn}
+Đăng nhập trên máy dùng chung gồm hai bước tách rời. Bước thứ nhất xác nhận \emph{cái máy}: mật khẩu máy và mã thiết bị phải khớp với thiết bị chủ quán đã gắn. Bước thứ hai xác nhận \emph{con người}: nhân viên chọn tên mình và nhập PIN, hệ thống đóng lượt trực cũ rồi mở lượt trực mới. Khi giao ca, chỉ bước thứ hai lặp lại, máy không phải đăng xuất.
+\hinh{44}{Sơ đồ tuần tự đăng nhập và nhận máy bằng PIN}
+Khi xếp bàn, máy chủ đọc lại trạng thái bàn ở bên trong giao dịch chứ không tin vào trạng thái đang hiện trên màn hình. Bàn sắp có đặt trước thì máy chủ trả về cảnh báo và chưa mở order; thu ngân xác nhận rồi gửi lại yêu cầu với cờ đồng ý.
+\hinh{45}{Sơ đồ tuần tự xếp bàn}
+\subsection{Gửi món lên bếp}
+Một lần gửi có thể có nhiều dòng cùng dùng một nguyên liệu, nên máy chủ xét từng dòng theo thứ tự trên màn hình và trừ dần vào tồn khả dụng. Dòng đủ tồn được nhận, dòng thiếu tồn bị chặn kèm số phần còn lại; phục vụ thấy ngay kết quả của từng dòng. Khi phần tồn cuối vừa được giữ, món tự chuyển Tạm ngưng để máy khác không gọi tiếp.
+\hinh{46}{Sơ đồ tuần tự gửi món lên bếp}
+\subsection{Lập hóa đơn và thanh toán}
+Điểm đáng chú ý ở bước thanh toán: sau khi backend cập nhật hóa đơn sang Đã thanh toán, trigger \maurl{trg_hoa_don_sau_thanh_toan} tự xuất kho theo định mức (FEFO), cộng điểm, đổi voucher sang Đã dùng, trừ cọc decor và đóng order; trigger \maurl{trg_order_dong_ban} chuyển bàn sang Chờ dọn. Nếu lô hàng vừa hết hạn trong lúc order đang giữ tồn, trigger dùng hết lô còn hạn trước rồi mới lấy lô vừa hết hạn mà lúc gọi món còn hạn, nên khách vẫn thanh toán được (QT-KH-10). Mọi việc nằm trong cùng một giao dịch, nên nếu một bước lỗi thì cả lần thanh toán được hoàn tác.
+\hinhngang{47}{Sơ đồ tuần tự lập hóa đơn và thanh toán}
+\subsection{Nhập kho và kiểm kê}
+Phiếu nhập lưu ở trạng thái Nháp trước, thủ kho còn sửa được. Chỉ khi bấm Nhập kho, máy chủ mới tạo lô, ghi sổ cái và tính lại giá vốn bình quân. Từ lúc đó phiếu bị khóa, muốn sửa phải lập phiếu điều chỉnh.
+\hinh{48}{Sơ đồ tuần tự nhập kho}
+Kiểm kê không khóa kho, quán vẫn bán hàng trong lúc đếm. Vì vậy hệ thống chụp tồn sổ sách đúng tại giờ đếm và khi duyệt chỉ cộng phần \emph{chênh lệch}, không ghi đè bằng số đếm. Các hóa đơn thanh toán giữa lúc đếm và lúc duyệt nhờ đó vẫn được tính đúng.
+\hinh{49}{Sơ đồ tuần tự kiểm kê và duyệt chênh lệch}
+\subsection{Khách gọi món qua QR}
+Dòng khách gọi qua QR giữ tồn ngay khi gửi nhưng chưa lên bếp. Giờ bắt đầu tính hạn ra món là giờ phục vụ xác nhận, không phải giờ khách gửi, để bếp không bị tính trễ vì phục vụ xác nhận chậm. Phần chậm này được theo dõi riêng: dòng chờ quá 5 phút thì quản lý ca nhận thông báo.
+\hinh{50}{Sơ đồ tuần tự khách gọi món qua QR và phục vụ xác nhận}
+
+
+\section{Sơ đồ trạng thái}
+
+Sáu đối tượng có vòng đời rõ nhất được vẽ sơ đồ trạng thái. Tên trạng thái trùng với giá trị trong ràng buộc \maurl{CHECK} của bảng tương ứng; mọi lần chuyển trạng thái đều do trigger kiểm tra, chuyển sai thứ tự bị từ chối với lỗi 409. Trạng thái kết thúc không quay lại được: order Đã đóng không mở lại, yêu cầu decor Đã hủy không dùng lại.
+
+\hinhdoi{51}{Sơ đồ trạng thái bàn}{52}{Sơ đồ trạng thái dòng order}
+\hinhdoi{53}{Sơ đồ trạng thái hóa đơn}{54}{Sơ đồ trạng thái yêu cầu và việc decor}
+\hinhdoi{55}{Sơ đồ trạng thái voucher}{56}{Sơ đồ trạng thái lô hàng}
+
+Hai sơ đồ cần đọc kèm nhau là sơ đồ bàn và sơ đồ order: bàn chỉ ở Đang phục vụ hoặc Chờ thanh toán khi có order đang mở, và chỉ về Chờ dọn khi order đã đóng. Ràng buộc này được trigger kiểm tra ở cả hai phía, nên không có trường hợp bàn trống mà vẫn còn order chưa thu tiền.
+
+Ngoài các bước trên hình, yêu cầu decor Đã xác nhận quay về Chờ cọc khi khách đổi sang gói đắt hơn và còn thiếu cọc; thu bù đủ thì trở lại Đã xác nhận.
+
+Bảng~\ref{tab:trang-thai} ghi vòng đời của những đối tượng có trạng thái nhưng không vẽ sơ đồ riêng.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.118\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.482\linewidth}|>{\raggedright\arraybackslash}p{0.128\linewidth}|}
+\toprule \textbf{Đối tượng} & \textbf{Trạng thái} & \textbf{Chuyển trạng thái chính} & \textbf{Quy tắc}\\\midrule\endfirsthead
+\toprule \textbf{Đối tượng} & \textbf{Trạng thái} & \textbf{Chuyển trạng thái chính} & \textbf{Quy tắc}\\\midrule\endhead
+Đặt bàn, đặt phòng VIP & \textit{Chờ xác nhận}, \textit{Bị từ chối}, \textit{Chờ đến}, \textit{Đã nhận bàn}, \textit{Đã hủy}, \textit{Không đến} & Đặt online: \textit{Chờ xác nhận} $\to$ \textit{Chờ đến} khi người có quyền xếp chọn bàn, $\to$ \textit{Bị từ chối} khi từ chối có lý do (QT-KQ-07). \textit{Chờ đến} $\to$ \textit{Đã nhận bàn} khi khách tới và được xếp; $\to$ \textit{Đã hủy} khi khách hủy hoặc quá hạn cọc decor; $\to$ \textit{Không đến} khi quá giờ hẹn + 15 phút (phòng VIP có cọc: quản lý ca xác nhận sau giờ hẹn + 60 phút). & QT-BG-02, 11, QT-KQ-07\\\hline
+Order & \textit{Đang mở}, \textit{Đã đóng} & \textit{Đang mở} $\to$ \textit{Đã đóng} khi hóa đơn thanh toán đủ, trong cùng giao dịch thanh toán. Order bị gộp vào order khác cũng đóng. & QT-BG-01, 05, QT-HD-06\\\hline
+Món & \textit{Đang bán}, \textit{Tạm ngưng}, \textit{Ngừng kinh doanh} & \textit{Đang bán} $\leftrightarrow$ \textit{Tạm ngưng}: tự động khi số phần còn bán về 0 hoặc bếp \textit{Báo hết}, mở lại khi có nhập hoặc tồn giữ được trả; quản lý ca tạm ngưng trong ca có lý do; bếp hoặc quản lý ca mở bán lại món đã báo hết hoặc tạm ngưng tay. Chủ quán cho ngừng kinh doanh: món ẩn khỏi thực đơn, không xóa. & QT-BG-03, QT-TD-03\\\hline
+Phiếu cọc decor & \textit{Đang giữ}, \textit{Đã trừ vào hóa đơn}, \textit{Đã hoàn}, \textit{Đã chuyển doanh thu} & \textit{Đang giữ} $\to$ \textit{Đã trừ vào hóa đơn} khi tiệc thanh toán; $\to$ \textit{Đã hoàn} khi hủy đủ sớm và phiếu hoàn cọc được duyệt; $\to$ \textit{Đã chuyển doanh thu} khi hủy muộn hoặc khách không đến. & QT-HD-09, 11\\\hline
+Chênh lệch kiểm kê & \textit{Chờ duyệt}, \textit{Đã duyệt} & \textit{Chờ duyệt} $\to$ \textit{Đã duyệt} khi quản lý ca (trong ngưỡng) hoặc chủ quán (vượt ngưỡng) duyệt, lập phiếu điều chỉnh. Chưa duyệt thì không trừ vào tồn. & QT-KH-04, QT-BC-03\\\hline
+Tài khoản khách & \textit{Chưa kích hoạt}, \textit{Hoạt động}, \textit{Đã khóa} & \textit{Chưa kích hoạt} (thu ngân tạo nhanh) $\to$ \textit{Hoạt động} khi khách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu); tự đăng ký thì vào thẳng \textit{Hoạt động}. $\to$ \textit{Đã khóa} khi chủ quán khóa. Khách xóa tài khoản thì bỏ liên kết số điện thoại khỏi hóa đơn cũ. & QT-KQ-01\\\hline
+Báo cáo ngày & \textit{Chưa chốt}, \textit{Đã chốt} & \textit{Chưa chốt} $\to$ \textit{Đã chốt} khi quản lý ca chốt sau khi ca B chốt tiền. Phát sinh sau đó ghi vào ngày phát sinh. & QT-BC-04\\*
+\bottomrule\nopagebreak
+\caption{Trạng thái và điều kiện chuyển trạng thái của các đối tượng}\label{tab:trang-thai}
+\end{longtable}
+
+\section{Nhận xét về kết quả phân tích hướng đối tượng}
+So với chương 3, chương này làm rõ thêm ba điều: thứ tự và nhánh rẽ (phần lớn quy tắc của quán nằm ở luồng thay thế), vòng đời (hủy một dòng Chờ làm khác hẳn hủy một dòng Đang làm), và trách nhiệm (\maurl{DieuKhienTonKho} là chỗ gọi món, thanh toán và nhập kho cùng phụ thuộc, nên phải có giao diện cố định trước khi chia nhau cài đặt).

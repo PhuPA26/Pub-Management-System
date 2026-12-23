@@ -1,0 +1,177 @@
+\renewcommand{\caohinh}{0.42\textheight}
+\chapter{Thiết kế giao diện}
+
+Giao diện viết bằng React 19 và Vite, định tuyến bằng React Router, icon lấy từ Lucide. Mỗi form trong BFD là một tệp màn hình \maurl{src/screens/F1-x-y.jsx}, tổng cộng 78 màn, mở tại đường dẫn \maurl{/man-hinh/F1-x-y}. Nhờ đặt tên theo mã form, từ một yêu cầu trong khảo sát có thể lần thẳng tới tệp mã nguồn tương ứng. Các thành phần dùng chung (khung trang, hộp thoại, nhãn trạng thái, định dạng tiền, đồng hồ, mã QR) nằm trong \maurl{src/shell}; lớp gọi API nằm trong \maurl{src/api}.
+
+Ảnh trong chương được chụp ngày 23/12/2026 từ bản đang chạy với dữ liệu mẫu ngày 14/11/2026. Đồng hồ của hệ thống được giả lập ở 20:00 để có cảnh giữa giờ cao điểm. Riêng các chứng từ cuối ngày (kiểm kê, chốt ca, chốt báo cáo) là dữ liệu mẫu có sẵn, ghi giờ thật của chúng sau nửa đêm.
+
+\section{Nguyên tắc thiết kế}
+
+Nhóm tham khảo website của hai quán nhậu có thật để chọn cách trình bày, rồi viết thành một bộ quy chuẩn riêng (tài liệu \maurl{docs/ui/de-xuat-thiet-ke-giao-dien.md}). Giao diện có hai lớp dùng chung màu, font, khoảng cách và thành phần:
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|}
+\toprule
+ & \textbf{Lớp khách hàng} & \textbf{Lớp nhân viên}\\\midrule\endfirsthead
+\toprule
+ & \textbf{Lớp khách hàng} & \textbf{Lớp nhân viên}\\\midrule\endhead
+Phân hệ & Khách hàng (F1.8.1--F1.8.5) & Quản lý, phục vụ, bếp và bar, thu ngân, kho\\\hline
+Mục tiêu & Khách thích, muốn đặt bàn và gọi món & Nhanh, ít sai, đọc được ngay giữa giờ đông khách (18:00--21:30)\\\hline
+Thiết bị & Trình duyệt điện thoại, không cần cài & Máy tính bảng (phục vụ), màn hình cố định (bếp, bar), máy tính (thu ngân, kho, quản lý)\\\hline
+Trang trí & Vừa: ảnh thật, tiêu đề lớn & Tối thiểu: không ảnh trang trí, không hiệu ứng\\\hline
+Giọng văn & Thân thiện, xưng ``bạn'' & Ngắn, động từ đứng đầu\\*
+\bottomrule\nopagebreak
+\caption{Hai lớp giao diện}\label{tab:hai-lop}
+\end{longtable}
+
+Năm nguyên tắc áp dụng cho mọi màn:
+\begin{enumerate}
+\item \textbf{Một màn hình, một việc chính}: mỗi màn chỉ có một nút màu vàng là hành động chính.
+\item \textbf{Trạng thái luôn nhìn thấy}: bàn, món, hóa đơn, đặt bàn đều có nhãn trạng thái; cùng trạng thái thì cùng chữ và cùng màu ở mọi nơi.
+\item \textbf{Số liệu đọc được ngay}: tiền, giờ, số lượng dùng chữ số đều cột, căn phải, luôn kèm đơn vị.
+\item \textbf{Đúng người, đúng chức năng}: menu chỉ hiện chức năng của vai trò đang đăng nhập; quyền vẫn được kiểm ở backend, không chỉ ẩn nút.
+\item \textbf{Không bắt người dùng đoán}: form có nhãn rõ, mặc định hợp lý, báo lỗi kèm cách sửa.
+\end{enumerate}
+
+Màu thương hiệu là xanh lá \maurl{#1B4E30} và vàng nhấn \maurl{#FFB627} trên nền kem \maurl{#FAFAF6}. Màu trạng thái được tách riêng (xanh: ổn, xong; lam: đang làm, đã đặt; vàng nâu: cảnh báo, sắp trễ, cận hạn; đỏ: lỗi, quá hạn, hủy; xám: trung tính) và không bao giờ đứng một mình mà luôn có chữ đi kèm. Màn bếp và bar bắt buộc dùng chế độ tối vì bật cả buổi tối. Toàn hệ thống dùng một họ font là Be Vietnam Pro, được thiết kế cho tiếng Việt; số liệu bật \maurl{tabular-nums} để thẳng cột. Các cặp màu chữ và nền đã được kiểm tra đạt độ tương phản WCAG AA.
+
+\subsection{Các mẫu trình bày lặp lại}
+
+78 màn không được vẽ riêng từng cái mà ghép từ một số mẫu cố định. Người dùng quen một màn thì đọc được các màn cùng loại.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.44\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|}
+\toprule
+\textbf{Mẫu} & \textbf{Cách trình bày} & \textbf{Màn tiêu biểu}\\\midrule\endfirsthead
+\toprule
+\textbf{Mẫu} & \textbf{Cách trình bày} & \textbf{Màn tiêu biểu}\\\midrule\endhead
+Danh sách và chi tiết & Danh sách phiếu bên trái, phiếu đang chọn bên phải; phía trên là bộ lọc theo trạng thái kèm số lượng & F1.4.4 phiếu nhập, F1.5.6 phiếu hoàn tiền, F1.5.9 chốt ca\\\hline
+Lưới ô & Mỗi ô là một đối tượng, vạch màu bên trái và nhãn chữ cho biết trạng thái & F1.1.1 sơ đồ bàn, F1.2.1 bàn trong khu vực\\\hline
+Cột theo trạng thái & Mỗi trạng thái một cột, thẻ chuyển cột khi người dùng bấm nút trên thẻ & F1.2.4 màn chế biến\\\hline
+Bảng và ô sửa & Bảng danh mục bên trái, form của dòng đang chọn bên phải & F1.4.1 nguyên liệu, F1.0.2 tài khoản\\\hline
+Báo cáo & Hàng chọn kỳ, hàng ô số lớn, rồi bảng chi tiết và biểu đồ thanh & F1.7.1 doanh thu, F1.7.3 tồn kho\\\hline
+Thao tác nhanh & Một việc trên cả màn, chữ và nút lớn & F1.6.6 máy chấm công, F1.5.3 thanh toán\\*
+\bottomrule\nopagebreak
+\caption{Các mẫu trình bày dùng lại giữa các màn}\label{tab:mau-man}
+\end{longtable}
+
+\subsection{Trạng thái tải, lỗi và mất kết nối}
+
+Màn nào cũng phải trả lời được câu hỏi ``bây giờ thế nào'' kể cả khi có sự cố:
+\begin{itemize}
+\item \textbf{Đang tải và rỗng}: khi chờ dữ liệu màn ghi ``Đang tải''; khi không có dữ liệu màn nói rõ là không có, không để khoảng trắng.
+\item \textbf{Lỗi nhập liệu}: backend trả câu báo lỗi kèm danh sách trường sai; màn hiện câu báo trong một khung đỏ, dữ liệu đã nhập vẫn giữ nguyên để sửa.
+\item \textbf{Vi phạm quy tắc}: thông báo nêu lý do bằng lời thường, ví dụ ``Đặt online trước ít nhất 60 phút'', không hiện mã lỗi kỹ thuật.
+\item \textbf{Xung đột}: khi người khác vừa đổi cùng bản ghi, máy chủ từ chối và màn nêu trạng thái hiện tại, ví dụ bàn không còn Trống; những màn nhiều máy cùng dùng tự tải lại theo chu kỳ.
+\item \textbf{Mất kết nối}: dữ liệu đang nhập vẫn còn trên màn. Nút bị khóa trong lúc chờ, và máy chủ chỉ nhận thanh toán khi hóa đơn còn ở trạng thái Tạm và đúng phiên bản, nên bấm lại không thu tiền hai lần.
+\item \textbf{Màn gặp sự cố}: lỗi được giữ trong phạm vi màn đó, khung trang và menu vẫn dùng được.
+\end{itemize}
+
+\subsection{Điều chỉnh sau kiểm thử}\label{sec:gd-sau-kt}
+
+Hai đợt kiểm thử API và E2E (Phụ lục~\ref{pl:kiem-thu}) dẫn tới nhiều thay đổi nhìn thấy được trên giao diện. Nhóm ghi lại những thay đổi chính vì chúng cho thấy cách người dùng thật có thể gặp khó.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.39\linewidth}|}
+\toprule
+\textbf{Chỗ thay đổi} & \textbf{Trước khi sửa} & \textbf{Sau khi sửa}\\\midrule\endfirsthead
+\toprule
+\textbf{Chỗ thay đổi} & \textbf{Trước khi sửa} & \textbf{Sau khi sửa}\\\midrule\endhead
+Khóa màn máy dùng chung (E-01) & Tải lại trang là qua được màn khóa, không cần PIN & Cờ khóa lưu lại trong trình duyệt và dùng chung cho mọi tab; chỉ nhập đúng PIN, đăng nhập lại hoặc đăng xuất mới gỡ\\\hline
+Màn tối của bếp và bar (E-02) & Dòng cảnh báo có chữ gần trùng màu nền, tỷ lệ tương phản 1,00 & Đủ bản tối cho mọi màu trạng thái; không chữ nào dưới 4,5:1\\\hline
+Kiểm kê (E-04, E-08) & Đòi lý do lệch cho hàng đã ra bàn chưa trả tiền; duyệt dòng đếm lại khớp sổ thì báo lỗi lập trình & Trừ hàng đã ra bàn trước khi tính lệch; dòng khớp sổ báo ``đếm lại không lệch nên không điều chỉnh tồn''\\\hline
+Yêu cầu phòng VIP tại quầy (E-05) & Nút ``Chuyển yêu cầu VIP'' không làm gì & Gửi thông báo cho quản lý ca đang trong ca, kèm số khách; thu ngân thấy tên người nhận\\\hline
+Hạn cọc (E-07) & Đồng hồ máy chủ về chậm thì màn ghi ``còn 0 giờ'' và vẫn mở nút thu & Chưa có giờ máy chủ thì khóa nút; có giờ thì vẽ lại ngay\\\hline
+Số phần còn bán (E-10) & Còn 10 phần nhưng báo còn 9 do sai số số thực & Làm tròn trước khi lấy phần nguyên\\\hline
+Xếp bàn (E-12) & Bấm đúp thì xếp đúng một lần nhưng hiện lỗi đỏ & Khóa nút ngay khi bấm\\\hline
+Ghi nhớ đăng nhập (E-13) & Ô tích không có tác dụng & Bỏ tích thì phiên chỉ nằm trong tab đang mở\\\hline
+Kỳ báo cáo (E-16) & Chọn khoảng ngày ngược thì hiện ``Đang tải'' mãi & Báo khoảng ngày sai\\*
+\bottomrule\nopagebreak
+\caption{Thay đổi trên giao diện sau kiểm thử}\label{tab:gd-sau-kt}
+\end{longtable}
+
+\section{Điều hướng theo vai trò}
+
+Sau khi đăng nhập (F1.0.1), người dùng vào thẳng màn đầu của vai trò và chỉ thấy các màn mình được dùng: chủ quán vào báo cáo doanh thu, quản lý ca và thu ngân vào sơ đồ bàn, phục vụ vào danh sách bàn thuộc khu vực, bếp và bar vào màn chế biến. Khách hàng đi từ trang chủ của quán, không qua đăng nhập nhân viên. Gõ thẳng địa chỉ của một màn không thuộc quyền thì màn bị chặn; kiểm thử E2E đã đối chiếu đủ 10 loại người dùng với 78 màn.
+
+\hinh{63}{Sơ đồ điều hướng theo vai trò và loại máy}
+
+78 màn chia theo loại form như sau: 17 danh mục (6 có dạng chính -- chi tiết), 26 chứng từ (21 có dạng chính -- chi tiết), 17 màn thao tác, 3 màn duyệt, 6 màn tra cứu và 9 báo cáo.
+
+\section{Một số màn hình chính}
+
+\subsection{Đăng nhập}
+
+Màn đăng nhập có hai cách. ``Tài khoản cá nhân'' dành cho chủ quán, quản lý ca, bếp trưởng và nhân viên xem lịch làm của mình. ``Máy của quán'' dành cho máy đặt tại quầy, bếp, bar và kho: mở máy trước, rồi người đứng máy chọn tên và nhập PIN. Nhờ vậy mọi chứng từ lập trên máy chung vẫn ghi đúng người làm.
+
+\anh{f1-0-1.jpg}{Màn F1.0.1 Đăng nhập}
+
+\subsection{Bàn, gọi món và chế biến}
+
+Sơ đồ bàn (Hình~\ref{fig:so-do-ban}) chia theo khu vực và ghi sẵn số bàn trống trên từng khu. Thu ngân nhập số khách, bấm lọc thì chỉ còn những bàn hợp số chỗ. Ô bên phải hiện bàn đang chọn cùng đặt trước trong 60 phút tới; bàn không ở trạng thái Trống thì nút ``Xếp khách, mở order'' bị khóa kèm lý do. Dòng dưới cùng nhắc rằng phòng VIP do quản lý ca xếp và có nút chuyển yêu cầu.
+
+\anh{f1-1-1.jpg}{Màn F1.1.1 Sơ đồ bàn và xếp bàn\label{fig:so-do-ban}}
+
+Phục vụ dùng máy tính bảng. Màn đầu (F1.2.1) đặt lưới bàn cạnh danh sách ``Việc cần làm'': bàn mới, món đã xong chờ bưng, bàn chờ dọn. Mỗi việc có đúng một nút, nên lúc đông khách phục vụ chỉ cần làm lần lượt từ trên xuống.
+
+\anh{f1-2-1.jpg}{Màn F1.2.1 Bàn trong khu vực, máy tính bảng của phục vụ}
+
+Màn order (Hình~\ref{fig:order}) để thực đơn bên trái, order của bàn bên phải. Dòng đã gửi hiện trạng thái, nơi làm và hạn ra món. Nút trên từng dòng đổi theo trạng thái: dòng Chờ làm cho hủy thẳng, dòng Đang làm hoặc Đã xong chỉ cho đề nghị hủy để quản lý ca duyệt (QT-BG-04).
+
+\anh{f1-2-2.jpg}{Màn F1.2.2 Order của bàn\label{fig:order}}
+
+Màn chế biến (Hình~\ref{fig:bep}) luôn ở chế độ tối vì bật suốt buổi. Bốn cột Quá hạn, Sắp trễ, Đang làm, Chờ làm giúp bếp thấy ngay món nào phải làm trước. Bên phải là món đã xong chờ bưng và danh sách để báo hết món bằng một lần chạm. Màn này không hiện giá bán.
+
+\anh{f1-2-4.jpg}{Màn F1.2.4 Màn hình chế biến bếp và bar\label{fig:bep}}
+
+\subsection{Kho}
+
+Phiếu nhập (F1.4.4) ghi số giao, số trả lại ngay và số thực nhập trên cùng một dòng, kèm mã lô và hạn dùng. Sau khi nhập, màn hiện giá vốn bình quân mới và xác nhận nhận hàng của bếp, bar.
+
+\anh{f1-4-4.jpg}{Màn F1.4.4 Phiếu nhập kho}
+
+Biên bản kiểm kê (Hình~\ref{fig:kiem-ke}) cho thấy hai cấp duyệt. Bia lệch 2 chai, giá trị 24.444 đồng, trong ngưỡng nên quản lý ca duyệt. Tôm sú lệch 0,6 kg, giá trị 228.000 đồng, vượt 200.000 đồng nên phải chờ chủ quán. Người đếm không thấy tồn sổ sách trước khi nhập số, để không bị dẫn số.
+
+\anh{f1-4-10.jpg}{Màn F1.4.10 Biên bản kiểm kê cuối ngày 14/11/2026\label{fig:kiem-ke}}
+
+Thẻ kho (F1.4.12) liệt kê từng lần nhập, xuất của một nguyên liệu theo chứng từ và theo lô. Với bia Hà Nội ngày 14/11, thẻ ghi tồn đầu 240, nhập 120, bán 186, điều chỉnh 2 và tồn cuối 172, đúng bằng số đếm thực tế.
+
+\anh{f1-4-12.jpg}{Màn F1.4.12 Thẻ kho của bia Hà Nội}
+
+\subsection{Hóa đơn, thanh toán và chốt ca}
+
+Hình~\ref{fig:hoa-don-ban} là hóa đơn B05 của ca minh họa, được nhập lại lúc 20:00 để chụp nên giờ vào bàn khác phiếu khảo sát, còn món và tiền giữ nguyên: tạm tính 1.050.000 đồng, chương trình KM-11 giảm 32.000 đồng, phải trả 1.018.000 đồng. Thu ngân không sửa được dòng món tại đây. Ô bên phải lần lượt là gắn tài khoản khách, chọn một ưu đãi duy nhất và các nút in, tách, thanh toán.
+
+\anh{f1-5-1.jpg}{Màn F1.5.1 Hóa đơn bàn\label{fig:hoa-don-ban}}
+
+Ở màn thanh toán, thu ngân thêm bao nhiêu khoản tùy khách trả: tiền mặt, chuyển khoản, thẻ, ví. Nút xác nhận chỉ mở khi tổng các khoản bằng tổng phải trả. Dòng chữ dưới nút nói trước những gì sẽ xảy ra trong giao dịch.
+
+\anh{f1-5-3.jpg}{Màn F1.5.3 Thanh toán}
+
+Phiếu chốt ca (Hình~\ref{fig:chot-ca}) đặt số hệ thống, số đếm và chênh lệch cạnh nhau. Ca B ngày 14/11 thiếu 20.000 đồng tiền mặt; thu ngân phải ghi lý do, còn mức này dưới 50.000 đồng nên chưa phải báo chủ quán.
+
+\anh{f1-5-9.jpg}{Màn F1.5.9 Phiếu chốt ca thu ngân\label{fig:chot-ca}}
+
+\subsection{Nhân viên}
+
+Danh sách đóng quán (F1.6.4) là chỗ quản lý ca giao việc cho người ở lại sau 24:00. Mỗi việc được giao mở đúng một chức năng, và quyền đó tự khóa khi chốt báo cáo ngày hoặc lúc 02:00. Cột ``Xong việc'' cho biết giờ hoàn thành, dùng luôn để tính làm thêm.
+
+\anh{f1-6-4.jpg}{Màn F1.6.4 Danh sách đóng quán}
+
+Máy chấm công (F1.6.6) đặt tại quầy, dùng giờ hệ thống và không cho sửa giờ. Người vào muộn quá 10 phút được ghi ngay trên danh sách bên phải, như Trần Văn Nam vào lúc 16:12.
+
+\anh{f1-6-6.jpg}{Màn F1.6.6 Máy chấm công}
+
+\subsection{Khách hàng}
+
+Trang của khách mở thẳng trên trình duyệt điện thoại, không phải cài ứng dụng. Khách đặt bàn được mà không cần tài khoản; quán xác nhận rồi gọi lại. Thành viên có thêm thẻ với mã QR để thu ngân quét khi muốn dùng voucher, sổ điểm và ví voucher. Khách không có tài khoản muốn xem lại đặt bàn thì nhập số điện thoại và mã OTP gửi về số đó.
+
+\anhbon{trang-chu.jpg}{f1-8-4.jpg}{f1-8-2.jpg}{f1-8-3.jpg}{Giao diện điện thoại của khách: trang chủ, đặt bàn (F1.8.4), tài khoản của tôi (F1.8.2) và ví voucher (F1.8.3)}
+
+\section{Báo cáo và tra cứu}
+
+Hệ thống có 9 báo cáo và 6 màn tra cứu. Các báo cáo gồm: doanh thu, món bán chạy, tồn kho tổng hợp, thất thoát, thời gian ra món, thẻ kho, hủy hàng tươi và giờ hết tồn, bảng công tháng, khách hàng thân thiết. Nút ``Xuất Excel'' gọi backend trả tệp \maurl{.xlsx} với cùng tham số lọc, nên số trong tệp khớp số trên màn. Nút ``In'' dùng chức năng in của trình duyệt trên dữ liệu đang hiện; backend không sinh PDF.
+
+Báo cáo doanh thu (Hình~\ref{fig:doanh-thu}) đọc được theo hai chiều: theo ca và theo phương thức thanh toán. Hai chiều cùng ra 48.650.000 đồng, trong đó tiền mặt 19.200.000, chuyển khoản 26.950.000 và thẻ 2.500.000 đồng.
+
+\anh{f1-7-1.jpg}{Màn F1.7.1 Báo cáo doanh thu ngày 14/11/2026\label{fig:doanh-thu}}
+
+Số liệu báo cáo lọc theo ngày kinh doanh, từ 06:00 đến 05:59 hôm sau. Sau khi quản lý ca B chốt báo cáo ngày (F1.7.6), số liệu của ngày đó được khóa. Phát sinh sau khi chốt, ví dụ hoàn tiền cho hóa đơn hôm trước, được ghi vào ngày phát sinh kèm ghi chú trên báo cáo cũ. Trong chính ngày đã chốt thì không lập thêm phiếu hoàn tiền được nữa, vì khi đó khoản hoàn sẽ không hiện ở báo cáo nào.
+
+\anh{f1-7-6.jpg}{Màn F1.7.6 Chốt báo cáo ngày}

@@ -1,0 +1,135 @@
+\chapter{Từ điển dữ liệu các bảng chính}\label{pl:tu-dien}
+
+Phụ lục này mô tả 5 bảng trung tâm trong số 105 bảng; danh sách đủ các bảng ở Bảng~\ref{tab:nhom-bang}, định nghĩa đầy đủ ở \maurl{db/schema.sql}. Ký hiệu: PK khóa chính, NN không rỗng, UQ duy nhất, FK khóa ngoại tới bảng, $\in$ miền giá trị của ràng buộc \maurl{CHECK}. Bốn cột truy vết \maurl{tao_boi}, \maurl{tao_luc}, \maurl{sua_boi}, \maurl{sua_luc} của bảng danh mục không liệt kê lại.
+
+\bangdl{dat\_ban}
+\noindent{đặt bàn, đặt phòng VIP, yêu cầu đặt online và danh sách chờ (F1.1.2, F1.1.5, F1.8.4)}\par\nopagebreak
+\begin{longtable}{|>{\ttfamily\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textrm{\textbf{Cột}} & \textbf{Kiểu} & \textbf{Ràng buộc, ghi chú}\\\midrule\endhead
+id & INTEGER & PK\\\hline
+so\_phieu & TEXT & NN; UQ; DP-20261110-07 (VIP), DB-... (thường)\\\hline
+loai & TEXT & NN; $\in$ \{Đặt trước, Danh sách chờ\}; mặc định Đặt trước\\\hline
+kenh & TEXT & NN; $\in$ \{Tại quầy, Điện thoại, Zalo, Web\}\\\hline
+loai\_ban\_yeu\_cau & TEXT & $\in$ \{Thường, VIP\}\\\hline
+tai\_khoan\_khach\_id & INTEGER & FK tai\_khoan\_khach; thành viên đã đăng nhập, nếu có\\\hline
+ten\_khach & TEXT & \\\hline
+sdt\_khach & TEXT & \\\hline
+so\_khach & INTEGER & NN\\\hline
+khu\_vuc\_mong\_muon\_id & INTEGER & FK khu\_vuc\\\hline
+goi\_decor\_mong\_muon\_id & INTEGER & FK goi\_decor; gói khách chọn khi đặt phòng VIP trên web (F1.8.4)\\\hline
+gio\_hen & TEXT & NN\\\hline
+ban\_id & INTEGER & FK ban\\\hline
+chan\_tu & TEXT & khung chặn trùng [chan\_tu, chan\_den)\\\hline
+chan\_den & TEXT & \\\hline
+trang\_thai & TEXT & NN; $\in$ \{Chờ xác nhận, Bị từ chối, Chờ đến,
+                                Đã nhận bàn, Đã hủy, Không đến\}\\\hline
+thoi\_diem\_gui & TEXT & NN\\\hline
+nguoi\_tiep\_nhan\_id & INTEGER & FK nhan\_vien\\\hline
+nguoi\_xac\_nhan\_id & INTEGER & FK nhan\_vien\\\hline
+thoi\_diem\_xac\_nhan & TEXT & \\\hline
+ly\_do\_tu\_choi & TEXT & \\\hline
+thoi\_diem\_huy & TEXT & \\\hline
+ben\_huy & TEXT & $\in$ \{Khách, Hệ thống, Nhân viên\}\\\hline
+ly\_do\_huy & TEXT & \\\hline
+ghi\_chu & TEXT & \\*
+\bottomrule\end{longtable}
+\bangdl{don\_goi\_mon}
+\noindent{order (F1.2.2)}\par\nopagebreak
+\begin{longtable}{|>{\ttfamily\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textrm{\textbf{Cột}} & \textbf{Kiểu} & \textbf{Ràng buộc, ghi chú}\\\midrule\endhead
+id & INTEGER & PK\\\hline
+so\_order & TEXT & NN; UQ; OD-20261114-031\\\hline
+ngay\_kd & TEXT & NN\\\hline
+ban\_id & INTEGER & NN; UQ; FK ban; bàn chính; bàn ghép thêm ở order\_ban\_ghep\\\hline
+dat\_ban\_id & INTEGER & UQ; FK dat\_ban\\\hline
+so\_khach & INTEGER & NN\\\hline
+thoi\_diem\_mo & TEXT & NN\\\hline
+nguoi\_mo\_id & INTEGER & NN; FK nhan\_vien\\\hline
+trang\_thai & TEXT & NN; $\in$ \{Đang mở, Đã đóng\}; mặc định Đang mở\\\hline
+ly\_do\_dong & TEXT & $\in$ \{Thanh toán, Gộp bàn\}\\\hline
+thoi\_diem\_dong & TEXT & \\\hline
+gop\_vao\_order\_id & INTEGER & FK don\_goi\_mon\\\hline
+tach\_tu\_order\_id & INTEGER & FK don\_goi\_mon\\\hline
+phien\_ban & INTEGER & NN; mặc định 0; ứng dụng tăng mỗi lần sửa (NFR-05)\\*
+\bottomrule\end{longtable}
+\bangdl{dong\_order}
+\noindent{order -- món (n--n có thuộc tính, QT-BG-03, 04, 06, 09)}\par\nopagebreak
+\begin{longtable}{|>{\ttfamily\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textrm{\textbf{Cột}} & \textbf{Kiểu} & \textbf{Ràng buộc, ghi chú}\\\midrule\endhead
+id & INTEGER & PK\\\hline
+don\_goi\_mon\_id & INTEGER & NN; FK don\_goi\_mon\\\hline
+mon\_id & INTEGER & NN; FK mon\\\hline
+so\_luong\_goi & INTEGER & NN\\\hline
+so\_luong\_tra\_lai & INTEGER & NN; mặc định 0\\\hline
+so\_luong\_huy & INTEGER & NN; mặc định 0; số lượng tính tiền: xem v\_dong\_order\\\hline
+gia\_luc\_goi & INTEGER & NN; QT-TD-01\\\hline
+ghi\_chu & TEXT & \\\hline
+nguon & TEXT & NN; $\in$ \{Phục vụ, QR\}; mặc định Phục vụ\\\hline
+nguoi\_goi\_id & INTEGER & FK nhan\_vien\\\hline
+tai\_khoan\_khach\_id & INTEGER & FK tai\_khoan\_khach\\\hline
+thoi\_diem\_goi & TEXT & NN; giữ nguyên khi chuyển, tách bàn\\\hline
+nguoi\_xac\_nhan\_id & INTEGER & FK nhan\_vien\\\hline
+thoi\_diem\_xac\_nhan & TEXT & \\\hline
+han\_ra\_mon & TEXT & \\\hline
+thoi\_diem\_bat\_dau & TEXT & \\\hline
+thoi\_diem\_xong & TEXT & \\\hline
+thoi\_diem\_phuc\_vu & TEXT & \\\hline
+nguoi\_phuc\_vu\_id & INTEGER & FK nhan\_vien; phục vụ xác nhận Đã phục vụ (F1.2.2)\\\hline
+trang\_thai & TEXT & NN; $\in$ \{Chờ xác nhận, Chờ làm, Đang làm,
+                            Đã xong, Đã phục vụ, Đã hủy, Hủy sau chế biến\}\\*
+\bottomrule\end{longtable}
+\bangdl{giao\_dich\_kho}
+\noindent{sổ cái kho, nguồn của thẻ kho (F1.4.12, YC-KH-05)}\par\nopagebreak
+\begin{longtable}{|>{\ttfamily\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textrm{\textbf{Cột}} & \textbf{Kiểu} & \textbf{Ràng buộc, ghi chú}\\\midrule\endhead
+id & INTEGER & PK\\\hline
+thoi\_diem & TEXT & NN\\\hline
+ngay\_kd & TEXT & NN\\\hline
+nguyen\_lieu\_id & INTEGER & NN; FK nguyen\_lieu\\\hline
+ma\_lo & TEXT & FK lo\_hang; chỉ hàng có hạn sử dụng\\\hline
+loai & TEXT & NN; $\in$ \{Tồn đầu kỳ, Nhập, Xuất bán, Xuất hao hụt,
+                            Xuất hủy, Trả NCC, Xuất decor, Điều chỉnh, Điều chỉnh giá, Hoàn nhập\}\\\hline
+so\_luong & REAL & NN; nhập dương, xuất âm; Điều chỉnh giá: 0\\\hline
+gia\_von & REAL & NN; đơn giá vốn theo ĐVT kho; giá trị: xem v\_the\_kho\\\hline
+gia\_tri\_dieu\_chinh & INTEGER & NN; mặc định 0; chỉ loại Điều chỉnh giá (F1.4.15)\\\hline
+dong\_nhap\_id & INTEGER & UQ; FK dong\_nhap\\\hline
+dong\_xuat\_id & INTEGER & UQ; FK dong\_xuat\\\hline
+dong\_dieu\_chinh\_id & INTEGER & UQ; FK dong\_dieu\_chinh\\\hline
+dong\_hoa\_don\_id & INTEGER & FK dong\_hoa\_don; một dòng hóa đơn trừ nhiều nguyên liệu, nhiều lô\\\hline
+huy\_mon\_id & INTEGER & FK huy\_mon\\\hline
+dong\_hoan\_id & INTEGER & FK dong\_hoan\\\hline
+nhan\_vien\_id & INTEGER & FK nhan\_vien\\*
+\bottomrule\end{longtable}
+\bangdl{hoa\_don}
+\noindent{hóa đơn (F1.5.1, F1.5.2, F1.5.3)}\par\nopagebreak
+\begin{longtable}{|>{\ttfamily\raggedright\arraybackslash}p{0.35\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textrm{\textbf{Cột}} & \textbf{Kiểu} & \textbf{Ràng buộc, ghi chú}\\\midrule\endhead
+id & INTEGER & PK\\\hline
+so\_hoa\_don & TEXT & NN; UQ; HD-20261114-0047\\\hline
+don\_goi\_mon\_id & INTEGER & NN; FK don\_goi\_mon\\\hline
+thu\_tu\_tach & INTEGER & NN; mặc định 1\\\hline
+ngay\_kd & TEXT & NN; ghi lại khi thanh toán\\\hline
+so\_khach & INTEGER & NN\\\hline
+trang\_thai & TEXT & NN; $\in$ \{Tạm, Đã hủy, Đã thanh toán\}; mặc định Tạm\\\hline
+so\_lan\_in & INTEGER & NN; mặc định 0\\\hline
+tam\_tinh & INTEGER & NN; mặc định 0; cache: $\Sigma$ dong\_hoa\_don.thanh\_tien\\\hline
+chuong\_trinh\_giam\_gia\_id & INTEGER & FK chuong\_trinh\_giam\_gia\\\hline
+tien\_giam\_uu\_dai & INTEGER & NN; mặc định 0\\\hline
+tien\_giam\_ngoai\_ct & INTEGER & NN; mặc định 0\\\hline
+phu\_thu\_phong\_rieng & INTEGER & NN; mặc định 0\\\hline
+phu\_thu\_ngay\_le & INTEGER & NN; mặc định 0\\\hline
+yeu\_cau\_decor\_id & INTEGER & UQ; FK yeu\_cau\_decor\\\hline
+phi\_decor & INTEGER & NN; mặc định 0\\\hline
+tru\_coc & INTEGER & NN; mặc định 0; tổng cộng, tổng phải trả: xem v\_hoa\_don\\\hline
+tai\_khoan\_khach\_id & INTEGER & FK tai\_khoan\_khach\\\hline
+cach\_gan\_tai\_khoan & TEXT & $\in$ \{QR, SĐT\}\\\hline
+diem\_cong & INTEGER & NN; mặc định 0\\\hline
+phuc\_vu\_id & INTEGER & FK nhan\_vien\\\hline
+nguoi\_lap\_id & INTEGER & NN; FK nhan\_vien\\\hline
+thoi\_diem\_lap & TEXT & NN\\\hline
+thoi\_diem\_thanh\_toan & TEXT & \\\hline
+phan\_ca\_id & INTEGER & FK phan\_ca; ca thu tiền, dùng khi chốt ca\\\hline
+ly\_do\_huy & TEXT & \\\hline
+thoi\_diem\_huy & TEXT & \\\hline
+phien\_ban & INTEGER & NN; mặc định 0; ứng dụng tăng mỗi lần sửa (NFR-05)\\*
+\bottomrule\end{longtable}

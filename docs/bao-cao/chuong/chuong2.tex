@@ -1,0 +1,753 @@
+\chapter{Khảo sát hiện trạng và xác định yêu cầu}
+
+Chương này trả lời ba câu hỏi: quán đang vận hành thế nào, cách làm đó gây sai sót ở đâu, và hệ thống mới phải làm được gì. Phần đầu mô tả hiện trạng bằng giấy tờ, phần sau trình bày quy trình thiết kế lại cùng các yêu cầu rút ra. Hai phần được viết tách nhau để người đọc không nhầm việc quán đang làm với việc nhóm đề xuất.
+
+\section{Mục đích, phương pháp và nội dung khảo sát}
+Mục đích của khảo sát là hiểu ai làm việc gì, thông tin đi qua những giấy tờ nào, và chỗ nào đang gây sai sót. Nhóm chưa khảo sát trực tiếp tại một quán cụ thể, nên hồ sơ mô tả quy trình giả định dựa trên cách vận hành phổ biến của quán nhậu quy mô vừa. Những con số chưa xác minh được ghi rõ là giả định trong tài liệu khảo sát, kèm câu hỏi cần hỏi lại chủ quán khi áp dụng thật.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.69\linewidth}|}
+\toprule \textbf{Mục} & \textbf{Nội dung} \\ \midrule\endfirsthead
+\toprule \textbf{Mục} & \textbf{Nội dung} \\ \midrule\endhead
+Cơ sở mô phỏng & Quán nhậu Sông Quê (tên giả định), một cơ sở tại Hà Nội, hộ kinh doanh do chủ quán điều hành \\\hline
+Quy mô & 30 bàn, khoảng 150 chỗ; doanh thu trung bình 45--60 triệu đồng mỗi ngày, đồ uống chiếm khoảng 40\% \\\hline
+Nhân sự & 23 người, hai ca chính (ca A 10:00--16:00, ca B 16:00--24:00) \\\hline
+Người thực hiện & Năm thành viên của nhóm, mỗi người phụ trách một nghiệp vụ \\\hline
+Phương pháp & Mô tả quy trình theo vị trí công việc; trả lời 4W+1H cho từng nghiệp vụ; dựng biểu mẫu mô phỏng và kiểm tra chéo số liệu giữa các nghiệp vụ theo mã bàn, mã order, mã hóa đơn, ngày kinh doanh và ca \\\hline
+Ca minh họa & Bàn B05, tối thứ Bảy 14/11/2026; tiệc sinh nhật ở phòng VIP P02 tối 15/11/2026 cho phần decor \\*
+\bottomrule\nopagebreak
+\caption{Thông tin khảo sát}
+\end{longtable}
+
+Nội dung khảo sát được chia thành sáu tài liệu: tổng quan quán và năm nghiệp vụ. Mỗi tài liệu nghiệp vụ theo cùng một khung: mục đích, đối tượng, quy trình hiện tại, dữ liệu đầu vào và đầu ra, biểu mẫu, quy tắc, hạn chế và yêu cầu.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.06\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Nghiệp vụ} & \textbf{Phụ trách} & \textbf{Nội dung khảo sát} \\ \midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Nghiệp vụ} & \textbf{Phụ trách} & \textbf{Nội dung khảo sát} \\ \midrule\endhead
+00 & Tổng quan quán nhậu & Cả nhóm & Quy mô, mô hình kinh doanh, cơ cấu nhân sự, vị trí và nhiệm vụ \\\hline
+01 & Quản lý bàn và gọi món & Phạm Việt Quang & Sơ đồ bàn, trạng thái bàn, xếp bàn tại thu ngân, đặt phòng VIP kèm decor, chuyển bàn, gọi món có kiểm tra tồn, màn hình bếp, hủy món \\\hline
+02 & Quản lý thực đơn và kho & Giang Minh Quân & Món, giá bán, nguyên liệu, định mức, nhập, xuất, kiểm kê, hạn sử dụng \\\hline
+03 & Hóa đơn và thanh toán & Nguyễn Xuân Bắc & Lập hóa đơn, giảm giá, phụ thu, thanh toán, hoàn tiền, chốt ca \\\hline
+04 & Nhân viên và báo cáo & Hoàng Văn Quân & Phân quyền, phân ca, chấm công, doanh thu, món bán chạy, tồn kho \\\hline
+05 & Khách hàng thân thiết & Phạm Anh Phú & Tài khoản khách, tích điểm, hạng, voucher, đặt bàn online, gọi món qua QR \\*
+\bottomrule\nopagebreak
+\caption{Danh sách nghiệp vụ khảo sát}
+\end{longtable}
+
+\Needspace{8\baselineskip}
+\section{Tổng quan về quán}
+\subsection{Mặt bằng và mô hình kinh doanh}
+Quán có diện tích khoảng 400 m\textsuperscript{2}, gồm tầng 1, sân trước, tầng 2, bếp và kho. Khu phụ trợ có bếp nóng, bếp nướng ngoài sân, quầy bar, kho khô, tủ đông và tủ mát, cùng quầy thu ngân cạnh lối vào. Phòng riêng tầng 2 bắt buộc đặt trước và nhận trang trí (decor) theo yêu cầu cho tiệc.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.08\linewidth}|>{\raggedright\arraybackslash}p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.38\linewidth}|}
+\toprule \textbf{Khu vực} & \textbf{Mã bàn} & \textbf{Số bàn} & \textbf{Chỗ/bàn} & \textbf{Ghi chú} \\ \midrule\endfirsthead
+\toprule \textbf{Khu vực} & \textbf{Mã bàn} & \textbf{Số bàn} & \textbf{Chỗ/bàn} & \textbf{Ghi chú} \\ \midrule\endhead
+Tầng 1 trong nhà & B01--B16 & 16 & 4--6 & Có điều hòa, gần quầy bar và thu ngân \\\hline
+Sân trước & S01--S10 & 10 & 4--8 & Ghép được khi đông, chỉ phục vụ khi không mưa \\\hline
+Tầng 2 phòng riêng & P01--P04 & 4 & 10--12 & Phòng VIP, có phụ thu, nhận decor theo yêu cầu \\*
+\bottomrule\nopagebreak
+\caption{Bố trí bàn của quán}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.755\linewidth}|}
+\toprule \textbf{Khía cạnh} & \textbf{Mô tả}\\\midrule\endfirsthead
+\toprule \textbf{Khía cạnh} & \textbf{Mô tả}\\\midrule\endhead
+Phân khúc & Quán nhậu bình dân đến trung cấp, khách chủ yếu là nhóm bạn, đồng nghiệp sau giờ làm, tiệc nhỏ.\\\hline
+Sản phẩm & Khoảng 80 món ăn (mồi nhậu, nướng, lẩu, hải sản, rau) và 30 loại đồ uống (bia chai, bia lon, bia hơi theo cốc, rượu, nước ngọt).\\\hline
+Cách phục vụ & Khách ngồi bàn, phục vụ ghi món tại bàn. Món ăn chuyển xuống bếp, đồ uống chuyển ra quầy bar. Khách thanh toán một lần khi ra về.\\\hline
+Đặt bàn & Nhận qua điện thoại, Zalo hoặc trực tiếp. Phòng riêng tầng 2 bắt buộc đặt trước.\\\hline
+Dịch vụ decor & Trang trí phòng VIP cho sinh nhật, liên hoan, sự kiện công ty theo yêu cầu của khách khi đặt phòng. Hiện báo giá miệng, ghi chú tay, có khách cọc có khách không.\\\hline
+Thanh toán & Tiền mặt, chuyển khoản qua mã QR của quán, thẻ ngân hàng qua máy POS và ví điện tử.\\\hline
+Giá & Giá niêm yết trên thực đơn, đã gồm thuế. Phụ thu phòng riêng và phụ thu ngày lễ theo quy định của chủ quán.\\\hline
+Khuyến mại & Giảm giá theo chương trình do chủ quán ban hành (ví dụ giảm 5\% món ăn với hóa đơn từ 1.000.000 đồng). Ngoài chương trình, quản lý ca có thể giảm giá cho khách quen hoặc khi có khiếu nại.\\\hline
+Nguồn hàng & Bia và nước ngọt từ đại lý, giao 2--3 lần/tuần. Hải sản, thịt, rau từ chợ đầu mối và mối quen, giao hằng ngày buổi sáng.\\\hline
+Không có & Giao hàng tận nơi, bán qua ứng dụng giao đồ ăn, nhiều chi nhánh.\\*
+\bottomrule\nopagebreak
+\caption{Mô hình kinh doanh}
+\end{longtable}
+
+\subsection{Cơ cấu tổ chức}
+Chủ quán điều hành chung, hai quản lý ca thay nhau phụ trách ca A và ca B. Thủ kho kiêm mua hàng báo cáo thẳng cho chủ quán. Hình~\ref{fig:co-cau} thể hiện quan hệ báo cáo giữa các vị trí, Bảng~\ref{tab:nhan-su} ghi số người và lịch làm.
+{\renewcommand{\caohinh}{0.3\textheight}\hinh{1}{Cơ cấu tổ chức của Quán nhậu Sông Quê\label{fig:co-cau}}}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.088\linewidth}|>{\raggedright\arraybackslash}p{0.442\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|}
+\toprule \textbf{Vị trí} & \textbf{Số người} & \textbf{Ca} & \textbf{Báo cáo cho}\\\midrule\endfirsthead
+\toprule \textbf{Vị trí} & \textbf{Số người} & \textbf{Ca} & \textbf{Báo cáo cho}\\\midrule\endhead
+Chủ quán & 1 & Theo nhu cầu, thường có mặt buổi tối & ---\\\hline
+Quản lý ca & 2 & Mỗi người phụ trách một ca, xoay ca theo tuần & Chủ quán\\\hline
+Thu ngân & 3 & Ca A 1 người. Ca B 2 người: một phụ trách bàn, một phụ trách thanh toán & Quản lý ca\\\hline
+Phục vụ & 8 & Định biên ca A 3 người, ca B 5 người (thứ Sáu--Chủ nhật 7 người). 8 phục vụ chính thức xoay ca, mỗi người nghỉ 1 ngày/tuần; chỗ trống được bù bằng phục vụ bán thời gian & Quản lý ca\\\hline
+Bếp trưởng & 1 & 14:00--23:30 & Quản lý ca, chủ quán về thực đơn\\\hline
+Phụ bếp & 3 & Ca A 1 người, ca B 2 người & Bếp trưởng\\\hline
+Pha chế quầy bar & 2 & Ca A, ca B & Quản lý ca\\\hline
+Thủ kho kiêm mua hàng & 1 & 07:00--15:00 & Chủ quán\\\hline
+Bảo vệ kiêm giữ xe & 2 & Ca A, ca B & Quản lý ca\\\hline
+\textbf{Tổng} & \textbf{23} &  & \\*
+\bottomrule\nopagebreak
+\caption{Cơ cấu nhân sự}\label{tab:nhan-su}
+\end{longtable}
+
+Ngoài hai ca chính, hai vị trí có giờ riêng được khai báo thành ca theo vị trí: ca kho 07:00--15:00 và ca bếp trưởng 14:00--23:30. Nhân viên bán thời gian đăng ký ca lẻ theo tuần để bù chỗ trống, không tính vào 23 người ở bảng trên. Sau 24:00, những người được quản lý ca B giữ lại (thanh toán bàn cuối, chốt ca, kiểm kê, hủy hàng tươi) làm tiếp đến khi xong việc.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.74\linewidth}|}
+\toprule \textbf{Vị trí} & \textbf{Nhiệm vụ chính} \\ \midrule\endfirsthead
+\toprule \textbf{Vị trí} & \textbf{Nhiệm vụ chính} \\ \midrule\endhead
+Chủ quán & Quyết định thực đơn, giá bán, khuyến mại, phụ thu; duyệt lịch ca tuần và chênh lệch kiểm kê lớn; xem doanh thu, tồn kho, thất thoát; cấp và khóa tài khoản \\\hline
+Quản lý ca & Điều phối nhân viên trong ca, xử lý khiếu nại, nhận đặt phòng VIP; duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền; lập lịch ca, sửa chấm công có lý do; nhận bàn giao chốt ca, chốt báo cáo ngày \\\hline
+Thu ngân & Nhận đặt bàn, lập hóa đơn, áp giảm giá và phụ thu, thu tiền, chốt ca. Ca B có hai người: một phụ trách bàn, một phụ trách thanh toán \\\hline
+Phục vụ & Đón khách, ghi món, chuyển phiếu cho bếp và bar, bưng món, xử lý trả lại đồ uống, báo thu ngân khi khách gọi thanh toán, dọn bàn \\\hline
+Bếp trưởng, phụ bếp & Chế biến, kiểm soát chất lượng; bếp trưởng lập định mức nguyên liệu, báo hết món, đề nghị nhập \\\hline
+Pha chế quầy bar & Lấy bia, rượu, nước ngọt, đá theo phiếu; đếm bia tồn ở quầy cuối ca \\\hline
+Thủ kho & Đặt hàng nhà cung cấp, nhận hàng, nhập kho, xuất hủy, kiểm kê \\\hline
+Bảo vệ & Giữ xe, hướng dẫn khách (ngoài phạm vi hệ thống) \\*
+\bottomrule\nopagebreak
+\caption{Các vị trí và nhiệm vụ chính}
+\end{longtable}
+
+\subsection{Một ngày vận hành}
+Theo dõi quán trong một ngày cho thấy các nghiệp vụ nối nhau thế nào (Bảng~\ref{tab:mot-ngay}). Hai thời điểm dễ sai nhất là giao ca lúc 16:00, khi bàn còn khách mà người ghi phiếu đã đổi, và sau 24:00, khi nhiều việc đối chiếu dồn vào vài người ở lại.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.170\linewidth}|>{\raggedright\arraybackslash}p{0.551\linewidth}|>{\raggedright\arraybackslash}p{0.220\linewidth}|}
+\toprule \textbf{Thời điểm} & \textbf{Hoạt động} & \textbf{Người thực hiện}\\\midrule\endfirsthead
+\toprule \textbf{Thời điểm} & \textbf{Hoạt động} & \textbf{Người thực hiện}\\\midrule\endhead
+07:00--09:30 & Nhận hàng tươi từ nhà cung cấp, cân, ghi Excel kho. Xuất nguyên liệu cho bếp theo phiếu lĩnh. & Thủ kho, bếp trưởng\\\hline
+09:45 & Nhân viên ca A ký sổ chấm công. Quản lý ca ghi sơ đồ bàn đặt trước lên bảng trắng. & Ca A\\\hline
+10:00--15:59 & Phục vụ khách trưa, chủ yếu khách lẻ và khách văn phòng. & Ca A\\\hline
+15:45--16:15 & Giao ca: thu ngân ca A đếm tiền, ghi sổ bàn giao. Bàn còn khách được chuyển phiếu cho ca B. & Thu ngân, quản lý ca\\\hline
+16:00--24:00 & Ca chính. Cao điểm 18:00--21:30, nhiều thao tác chuyển bàn, ghép bàn, thêm món. & Ca B\\\hline
+23:30 & Bếp ngừng nhận món mới. & Bếp\\\hline
+24:00--00:45 & Thanh toán các bàn cuối, chốt ca, đếm tiền. Pha chế và thủ kho (sáng hôm sau) đếm bia tồn. & Thu ngân, quản lý ca\\\hline
+Sáng hôm sau & Chủ quán xem sổ doanh thu và tin nhắn báo cáo của quản lý ca. & Chủ quán\\*
+\bottomrule\nopagebreak
+\caption{Một ngày vận hành điển hình theo hiện trạng}\label{tab:mot-ngay}
+\end{longtable}
+
+Để làm các việc trên, quán dùng sáu công cụ rời nhau. Không công cụ nào đọc được dữ liệu của công cụ khác, nên cùng một thông tin bị chép lại nhiều lần.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.200\linewidth}|>{\raggedright\arraybackslash}p{0.341\linewidth}|>{\raggedright\arraybackslash}p{0.401\linewidth}|}
+\toprule \textbf{Công cụ} & \textbf{Dùng cho} & \textbf{Vấn đề}\\\midrule\endfirsthead
+\toprule \textbf{Công cụ} & \textbf{Dùng cho} & \textbf{Vấn đề}\\\midrule\endhead
+Phiếu order giấy ba liên & Gọi món: liên 1 cho bếp hoặc bar, liên 2 phục vụ giữ, liên 3 cho thu ngân & Thất lạc liên, ghi sai số bàn, chữ khó đọc, phiếu thêm món không ghim chung phiếu gốc\\\hline
+Bảng trắng sơ đồ bàn & Trạng thái bàn, bàn đặt trước & Không cập nhật kịp giờ cao điểm\\\hline
+Máy tính tiền đơn giản & Nhập món, in hóa đơn & Thu ngân nhập lại từ phiếu giấy, không liên kết kho\\\hline
+Excel kho & Nhập, xuất, tồn & Cập nhật cuối ngày, không biết thời điểm lệch\\\hline
+Sổ chấm công & Ký giờ vào và ra & Dễ ghi bù, ghi hộ\\\hline
+Zalo, điện thoại & Đặt bàn, nhận báo hàng từ nhà cung cấp, báo cáo cho chủ quán & Thông tin phân tán, khó tra lại\\*
+\bottomrule\nopagebreak
+\caption{Công cụ đang dùng và vấn đề}
+\end{longtable}
+
+\section{Quy trình nghiệp vụ hiện tại}
+Mỗi mục dưới đây ghi lại quy trình hiện tại theo từng bước: ai làm, ở đâu, làm thế nào và kết quả là gì.
+
+\subsection{Đặt bàn, xếp bàn và gọi món}
+Khách đặt trước qua điện thoại hoặc Zalo, hoặc đến thẳng quán. Người xếp bàn là phục vụ đứng ở cửa, trong khi người ghi sổ đặt bàn là thu ngân, nên hai bên thường không khớp nhau.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139\linewidth}|>{\raggedright\arraybackslash}p{0.209\linewidth}|>{\raggedright\arraybackslash}p{0.358\linewidth}|>{\raggedright\arraybackslash}p{0.219\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Đặt trước & Thu ngân, qua điện thoại hoặc Zalo & Hỏi tên, số điện thoại, số khách, giờ đến. Ghi sổ đặt bàn. Quản lý ca chép lên bảng trắng trước ca. & Bàn được giữ.\\\hline
+2. Khách đến & Phục vụ đứng ở cửa & Nhìn bảng trắng và nhìn quanh quán để tìm bàn trống, tự xếp khách vào bàn. & Khách ngồi bàn. Thu ngân không biết bàn nào vừa có khách.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình đặt bàn và xếp bàn hiện tại}
+\end{longtable}
+
+Việc gọi món dựa hoàn toàn vào phiếu giấy ba liên. Bếp chỉ biết hết nguyên liệu khi đã nhận phiếu, nên khách chờ một lúc rồi mới được báo đổi món.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139\linewidth}|>{\raggedright\arraybackslash}p{0.169\linewidth}|>{\raggedright\arraybackslash}p{0.417\linewidth}|>{\raggedright\arraybackslash}p{0.199\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Ghi món & Phục vụ tại bàn & Ghi món, số lượng, ghi chú lên phiếu order giấy ba liên. & Phiếu order.\\\hline
+2. Chuyển phiếu & Phục vụ & Liên 1 cắm vào giá phiếu ở bếp hoặc đưa ra bar, liên 3 kẹp tại quầy thu ngân. & Bếp và bar có phiếu.\\\hline
+3. Chế biến & Bếp, bar & Làm theo thứ tự cắm phiếu. Khi hết nguyên liệu, bếp báo miệng cho phục vụ, phục vụ quay lại bàn xin khách đổi món. & Món ra hoặc báo hết.\\\hline
+4. Thêm món, hủy món & Phục vụ & Viết phiếu thêm. Hủy thì gạch phiếu, báo bếp. Hủy món đã làm do quản lý ca quyết định miệng. & Phiếu rời rạc.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình gọi món hiện tại}
+\end{longtable}
+
+\subsection{Đặt phòng VIP và decor}
+Yêu cầu trang trí phòng VIP không có biểu mẫu. Giá, tiền cọc và nội dung trang trí nằm trong tin nhắn hoặc trí nhớ của quản lý ca, vì vậy sai sót thường lộ ra đúng lúc khách đã đến.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139\linewidth}|>{\raggedright\arraybackslash}p{0.209\linewidth}|>{\raggedright\arraybackslash}p{0.377\linewidth}|>{\raggedright\arraybackslash}p{0.199\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Nhận yêu cầu & Quản lý ca hoặc chủ quán, qua điện thoại hoặc Zalo khi khách đặt phòng & Khách nói dịp tiệc, số khách và muốn trang trí gì (bóng bay, chữ tên, hoa, màu chủ đạo). Quản lý ghi vào sổ đặt bàn hoặc nhớ trong tin nhắn Zalo. & Ghi chú decor rời rạc.\\\hline
+2. Báo giá, nhận cọc & Quản lý ca & Báo giá miệng theo kinh nghiệm. Có khách chuyển khoản cọc vào tài khoản chủ quán, có khách không cọc. & Không có phiếu cọc.\\\hline
+3. Chuẩn bị & Quản lý ca nhờ phục vụ rảnh tay, chiều ngày tiệc & Mua thêm bóng bay, nến nếu thiếu, trang trí theo trí nhớ hoặc theo tin nhắn. & Phòng được trang trí.\\\hline
+4. Tính tiền & Thu ngân khi khách thanh toán & Quản lý ca dặn miệng số tiền decor, thu ngân cộng tay vào hóa đơn và trừ cọc nếu nhớ. & Hóa đơn tiệc.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình nhận yêu cầu decor hiện tại}
+\end{longtable}
+
+\subsection{Thực đơn và kho}
+Thực đơn hiện có khoảng 80 món ăn chia các nhóm mồi nhậu, đồ nướng, lẩu, hải sản, rau và cơm, cùng khoảng 30 đồ uống. Giá mới được báo miệng trước, thực đơn giấy chỉ in lại khi đủ nhiều thay đổi, nên có giai đoạn giá trên thực đơn, giá trong máy tính tiền và lời phục vụ không giống nhau.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.199\linewidth}|>{\raggedright\arraybackslash}p{0.358\linewidth}|>{\raggedright\arraybackslash}p{0.219\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Đề xuất & Bếp trưởng hoặc chủ quán, khi muốn thêm món hoặc đổi giá & Bếp nấu thử, ước lượng nguyên liệu, giá vốn. Chủ quán định giá bán. & Món và giá dự kiến.\\\hline
+2. Ban hành & Chủ quán & Báo quản lý ca, in lại thực đơn giấy khi đủ nhiều thay đổi. Món mới chưa in thì phục vụ đọc miệng cho khách. & Thực đơn mới, máy tính tiền được thu ngân cập nhật giá.\\\hline
+3. Tạm ngưng trong ngày & Bếp báo phục vụ khi hết nguyên liệu & Báo miệng, không ghi lại. & Phục vụ báo khách món hết.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình thay đổi thực đơn và giá bán hiện tại}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.209\linewidth}|>{\raggedright\arraybackslash}p{0.368\linewidth}|>{\raggedright\arraybackslash}p{0.199\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Đặt hàng & Thủ kho, tối hôm trước hoặc sáng sớm & Xem tồn cuối ngày trên Excel và đề nghị của bếp, gọi điện hoặc nhắn Zalo cho nhà cung cấp. & Đơn đặt hàng miệng.\\\hline
+2. Nhận hàng & Thủ kho tại cửa kho, 07:00--09:30 & Cân hoặc đếm, kiểm tra chất lượng. Hàng tươi không đạt thì trả lại ngay. & Hàng đã nhận, phiếu giao của nhà cung cấp.\\\hline
+3. Ghi sổ & Thủ kho, sau khi nhận hàng & Nhập số lượng, đơn giá, nhà cung cấp vào Excel kho. Lưu phiếu giao vào bìa hồ sơ. & Tồn kho cập nhật.\\\hline
+4. Thanh toán nhà cung cấp & Chủ quán, theo kỳ hẹn với nhà cung cấp & Đối chiếu phiếu giao, trả tiền mặt hoặc chuyển khoản. & Ngoài phạm vi hệ thống.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình nhập kho hiện tại}
+\end{longtable}
+
+Xuất kho có năm trường hợp, mỗi trường hợp một cách ghi khác nhau (Bảng~\ref{tab:xuat-kho}). Điểm chung là không trường hợp nào nối với món đã bán, nên cuối ngày không phân biệt được dùng thật, hao hụt hay thất thoát.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.755\linewidth}|}
+\toprule \textbf{Loại xuất} & \textbf{Cách làm hiện tại}\\\midrule\endfirsthead
+\toprule \textbf{Loại xuất} & \textbf{Cách làm hiện tại}\\\midrule\endhead
+Xuất cho bếp & Bếp trưởng ghi phiếu lĩnh đầu ngày, thủ kho xuất và ghi Excel. Nguyên liệu thừa cuối ngày để lại bếp, không nhập lại.\\\hline
+Xuất cho bar & Pha chế lấy bia, nước ngọt từ kho vào tủ mát quầy theo két, thủ kho ghi số két.\\\hline
+Xuất hủy & Hàng hỏng, vỡ chai: thủ kho ghi chú vào Excel, thường không có xác nhận.\\\hline
+Trả nhà cung cấp & Hàng lỗi phát hiện sau khi nhập: gọi nhà cung cấp đổi, ghi chú tay.\\\hline
+Vật tư decor & Không qua kho: quản lý ca nhờ phục vụ mua thêm bóng bay, nến khi thiếu vào chiều ngày tiệc, không ghi lại.\\*
+\bottomrule\nopagebreak
+\caption{Các loại xuất kho hiện tại}\label{tab:xuat-kho}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.129\linewidth}|>{\raggedright\arraybackslash}p{0.248\linewidth}|>{\raggedright\arraybackslash}p{0.328\linewidth}|>{\raggedright\arraybackslash}p{0.219\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Đếm & Pha chế cuối ca B đếm bia, nước ngọt ở quầy; thủ kho sáng hôm sau đếm kho & Đếm số chai, két; cân hải sản, thịt còn lại. Kiểm kê toàn bộ vào chủ nhật hằng tuần. & Số thực tế.\\\hline
+2. Đối chiếu & Thủ kho & So với Excel, ghi số lệch. Không truy được lệch phát sinh ở khâu nào. & Bảng chênh lệch.\\\hline
+3. Xử lý & Chủ quán khi được báo & Hỏi pha chế và phục vụ, thường chỉ nhắc nhở. Thủ kho sửa Excel theo số thực tế. & Tồn được sửa, không còn dấu vết số cũ.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình kiểm kê hiện tại}
+\end{longtable}
+
+Hạn sử dụng gần như không được theo dõi. Đây là lý do hệ thống mới tách hàng tươi trong ngày với hàng có hạn sử dụng.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.200\linewidth}|>{\raggedright\arraybackslash}p{0.371\linewidth}|>{\raggedright\arraybackslash}p{0.371\linewidth}|}
+\toprule \textbf{Loại hàng} & \textbf{Cách làm hiện tại} & \textbf{Vấn đề}\\\midrule\endfirsthead
+\toprule \textbf{Loại hàng} & \textbf{Cách làm hiện tại} & \textbf{Vấn đề}\\\midrule\endhead
+Hàng tươi trong ngày & Thủ kho nhập theo ước lượng. Cuối ngày bếp trưởng bỏ phần còn thừa, không ghi lại. & Không biết mỗi ngày bỏ đi bao nhiêu nên khó giảm lượng nhập.\\\hline
+Bia, nước ngọt, rượu & Pha chế xếp két mới vào trong, két cũ ra ngoài theo thói quen. Không ghi hạn sử dụng. & Có lúc két cũ bị dồn xuống dưới, phát hiện bia hết hạn khi khách phàn nàn.\\\hline
+Đồ đông lạnh, đồ khô, đồ đóng gói & Để trong tủ đông, kệ kho, thỉnh thoảng thủ kho xem nhãn. & Hàng hết hạn chỉ được phát hiện khi kiểm kê toàn bộ cuối tuần, có khi đã dùng cho món.\\*
+\bottomrule\nopagebreak
+\caption{Cách theo dõi hạn sử dụng hiện tại}
+\end{longtable}
+
+\subsection{Hóa đơn và thanh toán}
+Hóa đơn được dựng lại từ các liên giấy, vì thế mọi sai sót của khâu gọi món đều dồn về quầy thu ngân. Giảm giá và phụ thu tính tay; hoàn tiền không có phiếu.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.199\linewidth}|>{\raggedright\arraybackslash}p{0.397\linewidth}|>{\raggedright\arraybackslash}p{0.179\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Yêu cầu thanh toán & Phục vụ báo thu ngân khi khách gọi ``tính tiền'' & Phục vụ đếm lại vỏ chai, đồ uống chưa mở, báo số thực dùng. & Thu ngân biết bàn cần tính.\\\hline
+2. Tổng hợp món & Thu ngân tại quầy & Lấy các liên 3 trong kẹp bàn, nhập từng món vào máy tính tiền, trừ món đã gạch và số chai trả lại. & Hóa đơn tạm.\\\hline
+3. Giảm giá, phụ thu & Thu ngân & Áp chương trình đang chạy. Giảm cho khách quen theo lời quản lý ca. Cộng phụ thu phòng riêng tầng 2 hoặc ngày lễ. Tính tay rồi nhập số tiền giảm. & Tổng phải trả.\\\hline
+4. Khách kiểm tra & Phục vụ mang hóa đơn tạm ra bàn & Khách xem, nếu thắc mắc thì phục vụ về quầy để thu ngân sửa và in lại. & Khách đồng ý.\\\hline
+5. Thanh toán & Thu ngân tại quầy hoặc phục vụ tại bàn & Tiền mặt: đếm, trả tiền thừa. Chuyển khoản: khách quét mã QR của quán, thu ngân xem thông báo trên điện thoại chủ quán hoặc điện thoại quầy. Thẻ: quẹt máy POS. Có thể trả một phần tiền mặt, phần còn lại chuyển khoản. & Hóa đơn in, khách ra về.\\\hline
+6. Hoàn tiền & Thu ngân, quản lý ca, khi tính thừa và khách quay lại hoặc phát hiện ngay & Trả lại tiền mặt, ghi chú vào sổ. Không có phiếu riêng. & Khách nhận lại tiền.\\\hline
+7. Chốt ca & Thu ngân và quản lý ca, cuối ca A (16:00) và cuối ca B (sau 24:00) & Đếm tiền mặt trong két, trừ tiền đầu ca, so với tổng tiền mặt trên máy tính tiền. Cộng chuyển khoản theo thông báo ngân hàng. Ghi sổ bàn giao, quản lý ca ký nhận. & Sổ bàn giao ca, tiền nộp chủ quán.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình lập hóa đơn và thanh toán hiện tại}
+\end{longtable}
+
+\subsection{Nhân viên và báo cáo}
+Hồ sơ, lịch ca và chấm công nằm ở ba nơi khác nhau. Lịch sau khi đổi ca bị sửa đè, nên cuối tháng khó đối chiếu khi có tranh chấp về công.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.129\linewidth}|>{\raggedright\arraybackslash}p{0.179\linewidth}|>{\raggedright\arraybackslash}p{0.417\linewidth}|>{\raggedright\arraybackslash}p{0.199\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Tiếp nhận & Chủ quán khi tuyển người mới & Ghi họ tên, ngày sinh, số điện thoại, địa chỉ, CCCD, vị trí, hình thức (toàn thời gian, bán thời gian), mức lương theo giờ vào sổ nhân viên. & Hồ sơ nhân viên.\\\hline
+2. Cấp quyền & Chủ quán & Hiện tại chỉ có mật khẩu máy tính tiền dùng chung cho thu ngân và quản lý ca. & Quyền dùng máy tính tiền.\\\hline
+3. Nghỉ việc & Chủ quán & Gạch tên trong sổ, đổi mật khẩu máy tính tiền nếu là thu ngân. & Nhân viên đã nghỉ.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình quản lý hồ sơ nhân viên hiện tại}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.238\linewidth}|>{\raggedright\arraybackslash}p{0.358\linewidth}|>{\raggedright\arraybackslash}p{0.179\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Đăng ký ca & Nhân viên bán thời gian, nhắn Zalo cho quản lý ca trước thứ Năm & Báo các ca có thể làm tuần sau. & Danh sách đăng ký.\\\hline
+2. Lập lịch & Quản lý ca, thứ Năm--thứ Sáu & Lập lịch tuần trên Excel, đảm bảo mỗi ca có đủ định biên tối thiểu (mục 7). Cuối tuần tăng phục vụ. & Lịch ca dự kiến.\\\hline
+3. Duyệt và công bố & Chủ quán duyệt, quản lý ca dán bảng tin và gửi nhóm Zalo, trước tối thứ Sáu &  & Lịch ca tuần.\\\hline
+4. Đổi ca & Nhân viên tự thỏa thuận, báo quản lý ca bằng lời & Quản lý ca sửa tay trên lịch dán. & Lịch sau đổi, không lưu lịch sử.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình phân ca và đổi ca hiện tại}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.238\linewidth}|>{\raggedright\arraybackslash}p{0.358\linewidth}|>{\raggedright\arraybackslash}p{0.179\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Vào ca & Nhân viên tại quầy thu ngân, đầu ca & Ghi giờ vào và ký sổ chấm công. & Giờ vào.\\\hline
+2. Ra ca & Nhân viên tại quầy, cuối ca & Ghi giờ ra và ký. & Giờ ra.\\\hline
+3. Tổng hợp & Quản lý ca cuối tháng & Cộng giờ từng người, đánh dấu đi muộn, quên ký, gửi chủ quán. & Bảng công tháng.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình chấm công hiện tại}
+\end{longtable}
+
+Báo cáo cho chủ quán chủ yếu là tổng tiền. Những khoản dễ thất thoát nhất, gồm hủy món, giảm giá và hoàn tiền, hoàn toàn không có thống kê.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.245\linewidth}|>{\raggedright\arraybackslash}p{0.714\linewidth}|}
+\toprule \textbf{Báo cáo} & \textbf{Hiện trạng}\\\midrule\endfirsthead
+\toprule \textbf{Báo cáo} & \textbf{Hiện trạng}\\\midrule\endhead
+Doanh thu ngày & Quản lý ca B nhắn Zalo cho chủ quán sau khi chốt ca: tổng tiền mặt, chuyển khoản, thẻ. Chủ quán ghi sổ.\\\hline
+Doanh thu tháng & Chủ quán cộng sổ ngày, không chia theo nhóm món.\\\hline
+Món bán chạy & Không có. Bếp trưởng ước lượng theo kinh nghiệm.\\\hline
+Tồn kho & Thủ kho gửi ảnh Excel kho cuối tuần.\\\hline
+Hủy món, giảm giá, hoàn tiền & Không thống kê.\\*
+\bottomrule\nopagebreak
+\caption{Báo cáo hiện có}
+\end{longtable}
+
+\subsection{Khách hàng quen}
+Khách quen được nhận ra nhờ trí nhớ và danh bạ cá nhân của quản lý ca hoặc chủ quán. Trong ca minh họa ngày 14/11 có hai hóa đơn giảm ngoài chương trình với lý do ``khách quen'' mà chủ quán không kiểm tra được.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.147\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
+1. Nhận diện khách quen & Quản lý ca, chủ quán, thu ngân lâu năm, khi khách đến & Nhận mặt, nhớ tên hoặc số điện thoại. Số điện thoại khách quen nằm trong danh bạ và Zalo cá nhân của quản lý ca hoặc chủ quán. & Biết ``đây là khách quen'' nếu người nhớ đang có mặt.\\\hline
+2. Đặt bàn & Khách quen gọi hoặc nhắn Zalo thẳng cho quản lý ca & Quản lý ca giữ bàn đẹp, ghi sổ đặt bàn hoặc báo thu ngân. & Bàn được giữ, nhưng thu ngân có thể không biết.\\\hline
+3. Ưu đãi khi thanh toán & Quản lý ca báo thu ngân & Giảm vài phần trăm hoặc bớt số lẻ theo lời quản lý ca, có khi tặng đĩa lạc hoặc vài chai bia. Thu ngân ghi lý do ``khách quen''. & Giảm giá ngoài chương trình, mức giảm tùy người.\\\hline
+4. Chăm sóc & Chủ quán, không định kỳ & Nhắn Zalo chúc sinh nhật hoặc báo chương trình mới cho những khách mình nhớ. & Không có danh sách, không đo được hiệu quả.\\*
+\bottomrule\nopagebreak
+\caption{Cách chăm sóc khách quen hiện tại}
+\end{longtable}
+
+\section{Đánh giá hiện trạng}
+Bảng~\ref{tab:van-de} tổng hợp các vấn đề rút ra từ năm nghiệp vụ, cùng mong muốn của chủ quán.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3\linewidth}|>{\raggedright\arraybackslash}p{0.3\linewidth}|>{\raggedright\arraybackslash}p{0.34\linewidth}|}
+\toprule \textbf{Vấn đề} & \textbf{Ảnh hưởng} & \textbf{Mong muốn} \\ \midrule\endfirsthead
+\toprule \textbf{Vấn đề} & \textbf{Ảnh hưởng} & \textbf{Mong muốn} \\ \midrule\endhead
+Phục vụ tự tìm bàn trống, không ai nắm số bàn còn trống & Khách chờ trong khi còn bàn; hai nhóm bị xếp vào một bàn; bàn đặt trước bị xếp cho khách vãng lai & Thu ngân xếp bàn tập trung trên sơ đồ bàn \\\hline
+Order giấy thất lạc, ghi sai bàn, không biết tồn kho & Món lên nhầm bàn; khách chờ rồi mới biết món đã hết; thu thiếu tiền & Order điện tử theo bàn, kiểm tra tồn khi gửi món, bếp và bar nhận ngay \\\hline
+Bếp không theo dõi thời gian ra món & Món lên chậm, phiếu bị sót, khách phải nhắc nhiều lần & Hạn ra món trên màn hình bếp, cảnh báo món sắp trễ \\\hline
+Decor ghi tay, giá và cọc không rõ & Trang trí sai, quên cộng phí decor hoặc quên trừ cọc; khách hủy sát giờ thì quán mất vật tư & Gói decor có giá, phiếu cọc, việc decor có danh sách hạng mục \\\hline
+Hủy món, giảm giá, hoàn tiền không kiểm soát & Thất thoát không phát hiện được & Mọi khoản đều có người duyệt và vào báo cáo thất thoát \\\hline
+Kho cập nhật cuối ngày, sửa đè chênh lệch, không theo dõi hạn dùng & Không biết lệch ở khâu nào; hàng hết hạn chỉ phát hiện khi khách phàn nàn & Trừ kho theo định mức của món bán, kiểm kê có duyệt, theo dõi lô và hạn sử dụng \\\hline
+Doanh thu và chốt ca cộng tay & Báo cáo chậm, chênh lệch không rõ nguyên nhân & Báo cáo tự động theo ngày kinh doanh và theo ca \\\hline
+Mật khẩu dùng chung, chấm công bằng sổ & Không biết ai thao tác; dễ ghi bù, ghi hộ & Tài khoản riêng, người trực máy, chấm công theo giờ hệ thống \\\hline
+Khách quen nhận diện bằng trí nhớ & Mất thông tin khi quản lý ca nghỉ; ưu đãi tùy người & Tài khoản thành viên, điểm, hạng và voucher có tiêu chí rõ ràng \\*
+\bottomrule\nopagebreak
+\caption{Vấn đề của hiện trạng và mong muốn của chủ quán}\label{tab:van-de}
+\end{longtable}
+
+Các vấn đề trên quy về ba nguyên nhân chung. Thứ nhất, thông tin được ghi nhiều lần ở nhiều nơi, và lần ghi sau không kiểm tra được lần ghi trước. Thứ hai, việc có rủi ro thất thoát (hủy, giảm, hoàn, sửa tồn) không bắt buộc có người thứ hai xác nhận. Thứ ba, thông tin đến muộn: bếp biết hết hàng sau khi nhận phiếu, chủ quán biết doanh thu sau khi đóng cửa, thủ kho biết lệch tồn vào sáng hôm sau. Quy trình thiết kế lại ở mục sau nhắm vào đúng ba nguyên nhân này.
+
+\section{Quy trình thiết kế lại}
+\subsection{Đăng ký và xếp bàn tại thu ngân}
+Khách đăng ký tại quầy thay cho việc phục vụ tự tìm bàn. Mỗi loại bàn chỉ có một người được quyền xếp trong ca, nên hai người không thể chọn cùng một bàn. Hệ thống vẫn kiểm tra trạng thái bàn lúc lưu như một lớp chặn cuối.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.138\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.393\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Tiếp nhận & Thu ngân phụ trách bàn tại quầy (khách đến trực tiếp) hoặc qua điện thoại (đặt trước) & Nhập số khách, khu vực mong muốn. Đặt trước thì nhập thêm tên, số điện thoại, giờ đến. Nếu khách muốn \textbf{phòng VIP}, thu ngân chuyển yêu cầu cho quản lý ca trên hệ thống. & Yêu cầu đăng ký bàn.\\\hline
+2. Xem bàn trống & Hệ thống & Hiện sơ đồ bàn theo khu vực và \textbf{số lượng bàn còn trống}, lọc những bàn đủ chỗ cho số khách. Bàn đã có đặt trước trong 60 phút tới được đánh dấu để tránh xếp nhầm. & Danh sách bàn phù hợp.\\\hline
+3a. Xếp bàn thường & Thu ngân phụ trách bàn & Chọn bàn trong khu tầng 1 hoặc sân (hoặc ghép hai bàn liền kề khi đông khách). Hệ thống đổi trạng thái bàn ngay. & Bàn \textit{Đang phục vụ} (khách vào luôn) hoặc \textit{Đã đặt} (đặt trước).\\\hline
+3b. Xếp phòng VIP & Quản lý ca & Xem các phòng P01--P04 còn trống, xếp phòng, báo khách mức phụ thu phòng riêng. & Phòng \textit{Đang phục vụ} hoặc \textit{Đã đặt}.\\\hline
+4. Báo phục vụ & Hệ thống & Gửi thông báo lên app của phục vụ phụ trách khu vực: bàn, số khách. Phục vụ dẫn khách tới bàn. & Khách ngồi đúng bàn đã xếp.\\\hline
+5. Hết chỗ & Thu ngân & Nếu không còn bàn phù hợp, ghi khách vào danh sách chờ, hệ thống báo khi có bàn chuyển \textit{Trống}. & Danh sách chờ.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình đăng ký và xếp bàn đề xuất}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.236\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.295\linewidth}|}
+\toprule \textbf{Ca} & \textbf{Bàn thường (B, S)} & \textbf{Phòng VIP (P)} & \textbf{Thanh toán}\\\midrule\endfirsthead
+\toprule \textbf{Ca} & \textbf{Bàn thường (B, S)} & \textbf{Phòng VIP (P)} & \textbf{Thanh toán}\\\midrule\endhead
+Ca A 10:00--16:00 & Thu ngân ca A & Quản lý ca & Thu ngân ca A (kiêm, vì chỉ có một người)\\\hline
+Ca B 16:00--24:00 & Thu ngân phụ trách bàn & Quản lý ca & Thu ngân thanh toán\\*
+\bottomrule\nopagebreak
+\caption{Phân quyền xếp bàn theo ca}
+\end{longtable}
+
+Chuyển, gộp và tách bàn cũng do người xếp loại bàn đó làm khi phục vụ báo yêu cầu của khách. Tách bàn (một phần khách sang bàn khác) khác với tách hóa đơn (khách vẫn ngồi chung nhưng trả riêng): tách bàn mở thêm một order, tách hóa đơn thì không.
+
+\subsection{Gọi món và kiểm tra tồn kho}
+Điểm thay đổi lớn nhất là tồn kho được kiểm tra \emph{trước khi} nhận món. Tồn khả dụng bằng tồn sổ sách trừ lượng đang giữ cho các order chưa thanh toán. Mỗi dòng món được nhận sẽ giữ ngay phần nguyên liệu của nó, nên hai bàn không thể cùng gọi được đĩa mực cuối cùng.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.167\linewidth}|>{\raggedright\arraybackslash}p{0.452\linewidth}|>{\raggedright\arraybackslash}p{0.177\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Chọn bàn & Phục vụ trên app & App chỉ hiện các bàn \textit{Đang phục vụ} thuộc khu vực của mình. & Order của bàn.\\\hline
+2. Chọn món & Phục vụ & Chọn món theo nhóm hoặc tìm theo tên, nhập số lượng và ghi chú. Bên cạnh mỗi món, app hiện \textbf{số phần còn có thể bán} tính từ tồn kho khả dụng và định mức. Món không còn đủ nguyên liệu hiện màu xám, không chọn được. & Danh sách món chờ gửi.\\\hline
+3. Kiểm tra tồn & Hệ thống, khi phục vụ bấm gửi & Với mỗi dòng: tồn khả dụng của từng nguyên liệu phải $\ge$ số lượng $\times$ định mức. Nếu đủ, hệ thống \textbf{giữ tồn} cho dòng đó. Nếu không đủ, dòng bị chặn kèm số phần còn lại để phục vụ tư vấn khách giảm số lượng hoặc đổi món ngay tại bàn. & Dòng được nhận hoặc bị chặn có lý do.\\\hline
+4. Gửi bếp và bar & Hệ thống & Các dòng được nhận \textbf{lên thẳng màn hình bếp} (món ăn) hoặc \textbf{bar} (đồ uống) cùng giờ gọi và hạn ra món. Không còn phiếu giấy. & Phiếu chế biến điện tử.\\\hline
+5. Thêm món & Phục vụ & Lặp lại bước 2--4 trên cùng order. Món thêm nối vào order của bàn, không tách phiếu. & Order đầy đủ.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình gọi món đề xuất}
+\end{longtable}
+
+\subsection{Theo dõi thời gian ra món ở bếp}
+Mỗi món có thời gian chế biến chuẩn do bếp trưởng đề xuất, chủ quán duyệt. Hạn ra món bằng giờ gọi cộng thời gian chuẩn và là căn cứ để đổi màu cảnh báo.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.138\linewidth}|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.462\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Nhận món & Bếp, bar & Màn hình xếp món theo thứ tự giờ gọi. Mỗi dòng hiện bàn, món, số lượng, ghi chú, \textbf{hạn ra món} = giờ gọi + thời gian chế biến chuẩn của món và thời gian còn lại. & Hàng đợi chế biến.\\\hline
+2. Chế biến & Bếp, bar & Bấm \textit{Đang làm} khi bắt đầu, \textit{Đã xong} khi món ra cửa lấy món. & Trạng thái dòng cập nhật.\\\hline
+3. Cảnh báo & Hệ thống & Dòng chuyển \textbf{vàng} khi đã dùng 80\% thời gian chuẩn, \textbf{đỏ} khi quá hạn. Dòng đỏ hiện trên màn hình của quản lý ca để điều phối thêm người. & Món chậm được phát hiện ngay.\\\hline
+4. Bưng món & Phục vụ & App báo ``món đã xong'' kèm số bàn, phục vụ mang ra và xác nhận \textit{Đã phục vụ}. & Thời gian ra món được lưu cho báo cáo.\\\hline
+5. Hết nguyên liệu bất thường & Bếp & Nếu thực tế hết sớm hơn sổ sách (hỏng, rơi vỡ), bếp bấm \textit{Báo hết} để chuyển món sang \textit{Tạm ngưng}. Thủ kho xử lý chênh lệch khi kiểm kê. & Món không nhận thêm.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình chế biến và ra món đề xuất}
+\end{longtable}
+
+\subsection{Đặt phòng VIP kèm decor}
+Decor chỉ áp dụng cho bốn phòng VIP và chỉ khi đặt trước. Quán chuẩn hóa thành ba gói có giá niêm yết; phụ kiện thêm lấy từ bảng giá, yêu cầu ngoài bảng giá phải được chủ quán báo giá và duyệt.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.491\linewidth}|>{\raggedleft\arraybackslash}p{0.138\linewidth}|>{\raggedright\arraybackslash}p{0.167\linewidth}|}
+\toprule \textbf{Gói} & \textbf{Nội dung chính} & \textbf{Giá (đồng)} & \textbf{Đặt trước tối thiểu}\\\midrule\endfirsthead
+\toprule \textbf{Gói} & \textbf{Nội dung chính} & \textbf{Giá (đồng)} & \textbf{Đặt trước tối thiểu}\\\midrule\endhead
+Cơ bản & Bóng bay theo màu chủ đạo, khăn trải bàn màu, nến bàn & 300.000 & 4 giờ\\\hline
+Sinh nhật & Gói cơ bản, cổng bóng, bộ chữ dán tên theo yêu cầu, bánh kem do khách mang tới được bảo quản và mang ra theo giờ hẹn & 800.000 & 24 giờ\\\hline
+Sự kiện & Backdrop in chữ hoặc logo theo yêu cầu, hoa tươi trên bàn, loa và màn chiếu & 1.500.000 & 48 giờ\\*
+\bottomrule\nopagebreak
+\caption{Các gói decor}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.177\linewidth}|>{\raggedright\arraybackslash}p{0.452\linewidth}|>{\raggedright\arraybackslash}p{0.167\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Nhận yêu cầu & Quản lý ca (thu ngân phụ trách bàn chuyển yêu cầu phòng VIP sang) & Trên đặt phòng VIP, ghi \textbf{yêu cầu decor}: dịp tiệc, gói, phụ kiện thêm, chữ hoặc tên cần thể hiện, màu chủ đạo, ghi chú (bánh kem, nhạc), giờ phải xong. Hệ thống kiểm tra thời gian đặt trước tối thiểu của gói (QT-BG-10). & Yêu cầu decor \textit{Chờ cọc}.\\\hline
+2. Báo giá và cọc & Hệ thống tính, thu ngân thanh toán thu & Phí decor = giá gói + phụ kiện. Tiền cọc = 50\% phí decor. Thu ngân thanh toán lập phiếu thu cọc. Chưa có cọc thì phòng chỉ giữ tới hạn cọc: 24 giờ sau khi đặt hoặc giờ bắt đầu chuẩn bị decor, mốc nào đến trước (QT-BG-11). & Yêu cầu \textit{Đã xác nhận}, phòng \textit{Đã đặt}.\\\hline
+3. Giao việc & Hệ thống, quản lý ca & Ngày tiệc, hệ thống tạo \textbf{việc decor} cho ca có giờ tiệc: danh sách hạng mục, giờ bắt đầu = giờ phải xong -- thời gian chuẩn bị của gói. Quản lý ca giao cho phục vụ; vật tư tiêu hao (bóng bay, nến, băng dính) xuất kho theo danh mục vật tư của gói (QT-KH-12). & Việc decor \textit{Đang làm}.\\\hline
+4. Kiểm tra & Quản lý ca & Đối chiếu từng hạng mục trong danh sách, chụp ảnh phòng, xác nhận \textit{Hoàn tất} chậm nhất 30 phút trước giờ khách đến. Quá giờ chưa hoàn tất thì hệ thống báo đỏ cho quản lý ca (QT-BG-12). & Phòng sẵn sàng đón khách.\\\hline
+5. Tính tiền & Thu ngân thanh toán & Hóa đơn của phòng tự có dòng \textbf{Phí decor} và dòng \textbf{Trừ tiền cọc} (QT-HD-09). & Không quên phí, không quên cọc.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình đặt phòng VIP kèm decor đề xuất}
+\end{longtable}
+
+\subsection{Quản lý kho theo loại hàng}
+Hệ thống mới chia hàng thành ba loại vì cách kiểm soát khác nhau. Hàng tươi phải về 0 cuối ngày nên theo dõi hạn dùng là thừa; ngược lại, bia hay đồ đông lạnh để nhiều ngày thì không thể thiếu.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.200\linewidth}|>{\raggedright\arraybackslash}p{0.270\linewidth}|>{\raggedright\arraybackslash}p{0.471\linewidth}|}
+\toprule \textbf{Loại hàng} & \textbf{Ví dụ} & \textbf{Cách quản lý}\\\midrule\endfirsthead
+\toprule \textbf{Loại hàng} & \textbf{Ví dụ} & \textbf{Cách quản lý}\\\midrule\endhead
+\textbf{Hàng tươi trong ngày} & Thịt, hải sản tươi, rau, đậu phụ, bún & Nhập buổi sáng và dùng hết trong ngày. Phần còn lại cuối ngày phải bỏ đi, nên \textbf{không cần theo dõi hạn sử dụng}. Chỉ ghi lại lượng hủy cuối ngày để điều chỉnh lượng nhập.\\\hline
+\textbf{Hàng có hạn sử dụng} & Bia, nước ngọt, rượu, đồ đông lạnh, đồ khô, gia vị và đồ ăn vặt đóng gói & Để qua nhiều ngày nên \textbf{quản lý hạn sử dụng theo lô}: biết lô nào sắp hết hạn để bán trước, lô nào đã hết hạn để khóa và hủy.\\\hline
+\textbf{Vật tư} & Bóng bay, nến bàn, băng dính dùng cho decor phòng VIP & Không bán và không có định mức món, nhập và xuất theo số lượng, không theo dõi hạn sử dụng. Xuất theo danh mục vật tư của gói decor khi việc decor bắt đầu (QT-KH-12).\\*
+\bottomrule\nopagebreak
+\caption{Ba loại hàng trong kho}
+\end{longtable}
+
+Kho được trừ theo \emph{định mức} (lượng nguyên liệu cho một đơn vị món) khi hóa đơn thanh toán, không phải khi gọi món. Từ lúc gọi đến lúc trả tiền, nguyên liệu ở trạng thái đang giữ. Cách này giúp hủy món hay trả lại đồ uống chỉ cần nhả phần đang giữ, không phải nhập lại kho.
+
+\subsection{Khách hàng thân thiết}
+Khách tự đăng ký bằng số điện thoại. Khách quen là khách từ hạng Bạc trở lên, hệ thống tự xét theo chi tiêu 12 tháng gần nhất. Mọi ưu đãi cho khách quen đi qua voucher do chủ quán ban hành; lý do ``khách quen'' không còn được chấp nhận khi giảm giá ngoài chương trình.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.138\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.403\linewidth}|>{\raggedright\arraybackslash}p{0.187\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Đăng ký & Khách muốn tích điểm, trên web của quán (quét QR ở bàn hoặc quầy) & Nhập số điện thoại, nhận mã xác nhận qua SMS, đặt mật khẩu, nhập họ tên, ngày sinh (tùy chọn), đồng ý điều khoản dữ liệu. Lần sau đăng nhập bằng số điện thoại và mật khẩu (QT-KQ-01). & Tài khoản \textit{Hoạt động}, hạng Thành viên.\\\hline
+1b. Tạo nhanh tại quầy & Thu ngân thanh toán & Khách chưa đăng ký thì thu ngân nhập số điện thoại để tạo tài khoản và tích điểm ngay. Khách kích hoạt sau bằng cách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu). & Tài khoản \textit{Chưa kích hoạt}, vẫn tích điểm.\\\hline
+2. Xét hạng & Hệ thống, ngày 1 hằng tháng & Tính chi tiêu 12 tháng gần nhất, xếp hạng Thành viên, Bạc, Vàng. Khách lên hạng nhận voucher theo mẫu (QT-KQ-04, 05). & Khách quen (Bạc, Vàng) được nhận diện tự động.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình đăng ký và nhận diện khách quen đề xuất}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.138\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.403\linewidth}|>{\raggedright\arraybackslash}p{0.187\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Gắn khách & Thu ngân thanh toán trên hóa đơn bàn & Quét mã QR thành viên trong tài khoản của khách hoặc nhập số điện thoại. Hệ thống hiện tên, hạng, điểm, voucher dùng được. Order khách gọi qua QR khi đã đăng nhập thì đã gắn sẵn. & Hóa đơn gắn một tài khoản.\\\hline
+2. Chọn ưu đãi & Khách chọn voucher, hệ thống so sánh & Hệ thống so số tiền giảm của chương trình đủ điều kiện với của voucher khách chọn, áp mức có lợi hơn cho khách (QT-KQ-06). & Hóa đơn tạm có một ưu đãi.\\\hline
+3. Thanh toán & Thu ngân thanh toán & Thanh toán như QT-HD-06. Trong cùng giao dịch: cộng điểm, voucher đã áp chuyển \textit{Đã dùng}. & Khách thấy điểm mới trên app.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình tích điểm và dùng voucher đề xuất}
+\end{longtable}
+
+Khách có thêm hai kênh tự phục vụ là đặt bàn online và gọi món qua mã QR. Ở cả hai kênh, khách chỉ gửi yêu cầu, nhân viên vẫn là người quyết định. Muốn tra cứu hoặc hủy một đặt bàn đã gửi, khách nhập số điện thoại và mã xác nhận gửi về số đó; chỉ biết số điện thoại của người khác thì không xem được.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.413\linewidth}|>{\raggedright\arraybackslash}p{0.187\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Gửi yêu cầu & Khách trên web của quán, không cần tài khoản & Chọn ngày giờ, số khách, khu vực (tầng 1, sân, phòng VIP), nhập họ tên, số điện thoại, ghi chú; thành viên đã đăng nhập thì được điền sẵn. Phòng VIP có thể chọn gói decor; hệ thống kiểm tra thời gian đặt trước tối thiểu (QT-BG-10). & Yêu cầu \textit{Chờ xác nhận}.\\\hline
+2. Xác nhận & Thu ngân phụ trách bàn (bàn thường) hoặc quản lý ca (phòng VIP) & Chọn bàn theo QT-BG-01, QT-BG-02 hoặc từ chối có lý do. Quản lý ca hoàn thiện yêu cầu decor (phụ kiện, chữ, màu). & Đặt bàn \textit{Chờ đến}, bàn \textit{Đã đặt}; báo khách qua số điện thoại đã để lại.\\\hline
+3. Cọc decor & Khách chuyển khoản theo QR, thu ngân thanh toán ghi nhận & Lập phiếu thu cọc theo QT-HD-09. & Yêu cầu decor \textit{Đã xác nhận}.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình đặt bàn online đề xuất}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.167\linewidth}|>{\raggedright\arraybackslash}p{0.442\linewidth}|>{\raggedright\arraybackslash}p{0.187\linewidth}|}
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
+\toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
+1. Quét mã & Khách tại bàn & Mã QR của bàn chỉ mở thực đơn khi bàn \textit{Đang phục vụ} và có order mở; phiên gọi món gắn với order đó. Thực đơn mở đầu bằng nhóm \textbf{Bán chạy}, mỗi món kèm một dòng lý do có số liệu (QT-KQ-09). & Thực đơn đang bán.\\\hline
+2. Gửi món & Khách & Chọn món, số lượng, ghi chú, gửi. Hệ thống kiểm tra và giữ tồn như QT-BG-03; dòng thiếu tồn bị chặn ngay. & Dòng order \textit{Chờ xác nhận}.\\\hline
+3. Xác nhận & Phục vụ khu vực trên app & Xem dòng mới của bàn, xác nhận hoặc từ chối. & Dòng \textit{Chờ làm}, lên màn hình bếp và bar kèm hạn ra món.\\\hline
+4. Theo dõi & Khách & Xem order và tạm tính, bấm ``Gọi thanh toán'' để báo phục vụ. & Phục vụ đếm vỏ và yêu cầu thanh toán như QT-BG-07.\\*
+\bottomrule\nopagebreak
+\caption{Quy trình gọi món qua QR đề xuất}
+\end{longtable}
+
+\subsection{Đối chiếu hạn chế và cách giải quyết}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.31\linewidth}|>{\raggedright\arraybackslash}p{0.63\linewidth}|}
+\toprule \textbf{Hạn chế} & \textbf{Cách hệ thống mới giải quyết} \\ \midrule\endfirsthead
+\toprule \textbf{Hạn chế} & \textbf{Cách hệ thống mới giải quyết} \\ \midrule\endhead
+Xếp bàn không có đầu mối & Mỗi loại bàn có đúng một người xếp trong ca, nhìn số bàn trống theo thời gian thực (QT-BG-01); bàn sắp có khách đặt được cảnh báo (QT-BG-02) \\\hline
+Phiếu giấy thất lạc, nhận món đã hết & Order điện tử gắn với bàn; tồn kho được kiểm tra trước khi nhận món (QT-BG-03) \\\hline
+Bếp không theo dõi thời gian & Hạn ra món, cảnh báo vàng và đỏ, quản lý ca thấy món trễ của mọi bàn (QT-BG-09) \\\hline
+Decor ghi tay & Yêu cầu decor gắn với đặt phòng, có gói, phiếu cọc và danh sách hạng mục; phí và cọc tự vào hóa đơn (QT-BG-10 đến QT-BG-12, QT-HD-09) \\\hline
+Thu ngân gõ lại món, giảm giá tính tay & Hóa đơn lấy thẳng từ order; ưu đãi tự áp, giảm ngoài chương trình phải có người duyệt (QT-HD-01, QT-HD-02) \\\hline
+Hoàn tiền không có phiếu, chốt ca cộng tay & Phiếu hoàn tham chiếu hóa đơn gốc (QT-HD-05); phiếu chốt ca có số hệ thống theo từng phương thức (QT-HD-07) \\\hline
+Tồn kho sửa đè, không rõ lệch từ đâu & Sổ cái kho chỉ thêm, không sửa; chênh lệch kiểm kê thành phiếu điều chỉnh có người duyệt (QT-KH-01, QT-KH-04) \\\hline
+Không theo dõi hạn dùng & Nhập theo lô, xuất lô hết hạn trước, khóa lô hết hạn (QT-KH-07 đến QT-KH-10) \\\hline
+Mật khẩu chung, chấm công bằng sổ & Tài khoản cá nhân, người trực máy nhận bằng PIN (QT-NV-07), chấm công theo giờ máy chủ (QT-NV-03) \\\hline
+Khách quen dựa vào trí nhớ & Tài khoản khách, hạng xét theo chi tiêu, voucher gắn với một tài khoản và dùng một lần (QT-KQ-01 đến QT-KQ-06) \\*
+\bottomrule\nopagebreak
+\caption{Cách thiết kế mới giải quyết hạn chế của hiện trạng}
+\end{longtable}
+
+\section{Yêu cầu đối với hệ thống mới}
+\subsection{Các hệ thống con và vai trò}
+Nhóm chia hệ thống theo bộ phận của quán, mỗi hệ thống con chỉ chứa những việc bộ phận đó làm hằng ngày. Bốn nguyên tắc được giữ xuyên suốt:
+\begin{itemize}
+\item mỗi loại dữ liệu chỉ có một hệ thống con được tạo và sửa, hệ thống con khác chỉ đọc;
+\item thao tác có nguy cơ thất thoát phải được quản lý ca hoặc chủ quán duyệt;
+\item người duyệt không duyệt chứng từ do chính mình lập;
+\item khách chỉ gửi yêu cầu, nhân viên quyết định.
+\end{itemize}
+Quyền cấp theo sáu vai trò: Chủ quán, Quản lý ca, Thu ngân, Phục vụ, Bếp và bar, Kho. Bếp trưởng là quyền bổ sung trên vai trò Bếp và bar.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.36\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|}
+\toprule \textbf{Hệ thống con} & \textbf{Người dùng, đăng nhập} & \textbf{Chức năng chính} & \textbf{Không được làm} \\ \midrule\endfirsthead
+\toprule \textbf{Hệ thống con} & \textbf{Người dùng, đăng nhập} & \textbf{Chức năng chính} & \textbf{Không được làm} \\ \midrule\endhead
+Quản lý & Chủ quán, quản lý ca; tài khoản cá nhân & Tài khoản, phân quyền, danh mục dùng chung; ban hành thực đơn, giá, giảm giá, phụ thu; đặt phòng VIP và decor; duyệt hủy món, giảm giá, hoàn tiền, chênh lệch kiểm kê, đổi ca; phân ca; xem báo cáo; chính sách điểm, voucher & Gọi món, thu tiền, lập phiếu kho (trừ khi được cấp thêm vai trò) \\\hline
+Phục vụ & Phục vụ; máy tính bảng dùng chung & Xem bàn trong khu vực, gọi món, thêm món, trả đồ uống, xác nhận món QR, hủy món chưa chế biến, đề nghị hủy món đã chế biến, yêu cầu thanh toán, làm việc decor được giao & Xếp, chuyển bàn; sửa giá; lập hóa đơn \\\hline
+Bếp và quầy bar & Bếp, phụ bếp, pha chế; màn hình cố định & Nhận phiếu chế biến, cập nhật Đang làm, Đã xong, báo hết món; bếp trưởng lập định mức, đề xuất thời gian chuẩn, hủy hàng tươi cuối ngày & Xem giá, hóa đơn; ban hành định mức \\\hline
+Thu ngân & Thu ngân; máy thu ngân & Vai phụ trách bàn: đặt bàn, xếp, chuyển, gộp, tách bàn thường. Vai thanh toán: lập hóa đơn, áp ưu đãi, gắn tài khoản khách, thu tiền, thu cọc decor, đề nghị giảm giá và hoàn tiền, chốt ca & Thêm, hủy món; duyệt giảm giá, hoàn tiền \\\hline
+Kho & Thủ kho; máy kho & Nguyên liệu, nhà cung cấp; phiếu nhập theo lô, phiếu xuất hủy, trả nhà cung cấp, điều chỉnh; theo dõi lô cận hạn; kiểm kê; xem tồn & Bán hàng; duyệt chênh lệch \\\hline
+Khách hàng & Khách (không cần tài khoản khi đặt bàn, gọi QR); thành viên & Đăng ký bằng số điện thoại, xem điểm, hạng, voucher, đổi điểm; gửi yêu cầu đặt bàn; gọi món qua QR của bàn đang phục vụ & Chọn bàn cụ thể; tự áp voucher; thanh toán trực tuyến \\*
+\bottomrule\nopagebreak
+\caption{Hệ thống con, người dùng và chức năng chính}
+\end{longtable}
+
+\subsection{Ma trận nghiệp vụ và hệ thống con}
+Bảng~\ref{tab:ma-tran} đối chiếu nghiệp vụ với hệ thống con. Ký hiệu T là tạo hoặc sửa dữ liệu, D là duyệt, X là chỉ xem. Hàng nào cũng có ít nhất một chữ T, nghĩa là không nghiệp vụ nào thiếu nơi nhập dữ liệu; cột Khách hàng không có chữ D vì khách không duyệt gì.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.110\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.110\linewidth}|>{\raggedright\arraybackslash}p{0.135\linewidth}|>{\raggedright\arraybackslash}p{0.144\linewidth}|>{\raggedright\arraybackslash}p{0.101\linewidth}|>{\raggedright\arraybackslash}p{0.110\linewidth}|}
+\toprule \textbf{Nghiệp vụ} & \textbf{Quản lý} & \textbf{Phục vụ} & \textbf{Bếp và bar} & \textbf{Thu ngân} & \textbf{Kho} & \textbf{Khách hàng}\\\midrule\endfirsthead
+\toprule \textbf{Nghiệp vụ} & \textbf{Quản lý} & \textbf{Phục vụ} & \textbf{Bếp và bar} & \textbf{Thu ngân} & \textbf{Kho} & \textbf{Khách hàng}\\\midrule\endhead
+00 Danh mục, tài khoản & T & --- & --- & --- & T (nguyên liệu, nhà cung cấp) & ---\\\hline
+01 Bàn và gọi món & T (xếp phòng VIP), X (món trễ hạn), D (hủy món sau chế biến, đặt phòng VIP online) & T (gọi món, thêm món), D (dòng gọi qua QR) & X (phiếu chế biến), T (trạng thái chế biến) & T (vai phụ trách bàn: đăng ký, xếp, chuyển bàn thường), D (đặt bàn thường online), X (order) & --- & T (yêu cầu đặt bàn, dòng gọi qua QR)\\\hline
+02 Thực đơn và kho & T (thực đơn, giá), D (định mức, chênh lệch) & X (thực đơn đang bán) & T (báo hết món, mở bán lại; bếp trưởng lập định mức), X (định mức đã duyệt) & X (giá) & T & X (thực đơn đang bán)\\\hline
+03 Hóa đơn và thanh toán & D (giảm giá ngoài chương trình, hoàn tiền), T (chương trình giảm giá, phụ thu) & T (yêu cầu thanh toán), X (hóa đơn tạm) & --- & T & --- & X (tạm tính, hóa đơn của mình)\\\hline
+04 Nhân viên và báo cáo & T (phân ca, sửa công), X (mọi báo cáo) & T (đăng ký ca), X (ca, công của mình) & T (đăng ký ca), X (ca, công của mình) & T (đăng ký ca), X (ca, công của mình; báo cáo ca) & T (đăng ký ca), X (ca, công của mình; báo cáo tồn, món bị chặn) & ---\\\hline
+05 Khách hàng thân thiết & T (chính sách điểm, hạng, mẫu voucher, đợt phát), X (hồ sơ khách, báo cáo) & --- & --- & T (gắn tài khoản, tạo nhanh, áp voucher) & --- & T (tài khoản, đổi điểm), X (điểm, hạng, voucher)\\*
+\bottomrule\nopagebreak
+\caption{Ma trận nghiệp vụ và hệ thống con}\label{tab:ma-tran}
+\end{longtable}
+
+\subsection{Dữ liệu dùng chung}
+Nguyên tắc ``mỗi dữ liệu một nơi tạo'' được cụ thể hóa ở hai bảng sau: danh mục dùng chung ít thay đổi và chứng từ phát sinh hằng ngày. Khi cài đặt, cột Tạo và sửa trở thành quyền ghi của từng nhóm API.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.321\linewidth}|>{\raggedright\arraybackslash}p{0.107\linewidth}|>{\raggedright\arraybackslash}p{0.194\linewidth}|}
+\toprule \textbf{Dữ liệu} & \textbf{Tạo và sửa} & \textbf{Duyệt} & \textbf{Nghiệp vụ dùng}\\\midrule\endfirsthead
+\toprule \textbf{Dữ liệu} & \textbf{Tạo và sửa} & \textbf{Duyệt} & \textbf{Nghiệp vụ dùng}\\\midrule\endhead
+Khu vực, bàn, số chỗ & Quản lý & --- & 01, 03, 04\\\hline
+Ca làm việc, giờ mở cửa, giờ đóng bếp, ngày kinh doanh & Chủ quán & --- & 01, 03, 04\\\hline
+Nhóm món, món & Chủ quán; quản lý ca cập nhật theo quyết định của chủ quán & --- & 01, 03, 04\\\hline
+Giá bán theo hiệu lực & Chủ quán ban hành & --- & 01, 03, 04\\\hline
+Nguyên liệu, đơn vị tính & Thủ kho & --- & 02, 03, 04\\\hline
+Định mức món & Bếp trưởng lập & Chủ quán & 01 (số phần còn bán), 02, 04\\\hline
+Nhà cung cấp & Thủ kho & --- & 02\\\hline
+Chương trình giảm giá, phụ thu & Chủ quán & --- & 03, 04\\\hline
+Gói decor, bảng giá phụ kiện decor, danh mục vật tư của gói & Chủ quán & --- & 01, 02 (xuất vật tư), 03\\\hline
+Phương thức thanh toán & Chủ quán & --- & 03\\\hline
+Nhân viên, tài khoản, vai trò & Chủ quán & --- & Tất cả\\\hline
+Chính sách điểm, hạng thành viên, mẫu voucher & Chủ quán & --- & 03 (áp voucher), 05\\*
+\bottomrule\nopagebreak
+\caption{Danh mục dùng chung và nơi quản lý}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.243\linewidth}|>{\raggedright\arraybackslash}p{0.263\linewidth}|>{\raggedright\arraybackslash}p{0.224\linewidth}|>{\raggedright\arraybackslash}p{0.194\linewidth}|}
+\toprule \textbf{Dữ liệu} & \textbf{Tạo và sửa} & \textbf{Duyệt hoặc xác nhận} & \textbf{Nghiệp vụ dùng}\\\midrule\endfirsthead
+\toprule \textbf{Dữ liệu} & \textbf{Tạo và sửa} & \textbf{Duyệt hoặc xác nhận} & \textbf{Nghiệp vụ dùng}\\\midrule\endhead
+Đăng ký, đặt bàn và xếp bàn & Thu ngân phụ trách bàn (bàn thường), quản lý ca (phòng VIP) & --- & 01\\\hline
+Yêu cầu decor và việc decor & Quản lý ca & Chủ quán duyệt phụ kiện ngoài bảng giá; quản lý ca xác nhận hoàn tất & 01, 02 (xuất vật tư), 03 (phí decor)\\\hline
+Phiếu thu cọc decor & Thu ngân thanh toán & Quản lý ca duyệt hoàn cọc & 01, 03, 04\\\hline
+Order và dòng order & Phục vụ & Quản lý ca duyệt hủy món sau chế biến & 02 (trừ kho), 03 (hóa đơn), 04 (món bán chạy, hủy món)\\\hline
+Trạng thái chế biến, báo hết món & Bếp, quầy bar & --- & 01\\\hline
+Phiếu nhập, xuất, kiểm kê & Thủ kho & Chủ quán duyệt chênh lệch vượt ngưỡng & 04 (báo cáo tồn kho)\\\hline
+Hóa đơn, thanh toán, hoàn tiền & Thu ngân & Quản lý ca duyệt giảm giá ngoài chương trình và hoàn tiền & 01 (giải phóng bàn), 02 (trừ kho), 04\\\hline
+Phiếu chốt ca & Thu ngân & Quản lý ca & 04\\\hline
+Lịch phân ca (gồm vai trong ca của thu ngân, khu vực phụ trách của phục vụ), đổi ca, điều chuyển trong ca & Quản lý ca & Chủ quán duyệt lịch tuần & 01 (quyền xếp bàn, gọi món theo vai và khu vực), 02, 03 (quyền thao tác trong ca)\\\hline
+Danh sách đóng quán & Quản lý ca B & --- & 02, 03, 04 (thao tác sau 24:00)\\\hline
+Chấm công & Nhân viên tự chấm, quản lý ca sửa có lý do & --- & 04\\\hline
+Báo cáo ngày đã chốt & Hệ thống tổng hợp, quản lý ca chốt & --- & 04\\\hline
+Tài khoản khách & Khách tự đăng ký; thu ngân thanh toán tạo nhanh & Chủ quán khóa khi vi phạm & 03, 05\\\hline
+Điểm, hạng, voucher của khách & Hệ thống ghi khi thanh toán, hoàn tiền, xét hạng; khách đổi điểm; chủ quán lập đợt phát & --- & 03, 05\\\hline
+Yêu cầu đặt bàn online & Khách & Thu ngân phụ trách bàn hoặc quản lý ca xác nhận, chọn bàn & 01, 05\\\hline
+Dòng order gọi qua QR & Khách & Phục vụ khu vực xác nhận & 01, 02 (giữ tồn), 03\\*
+\bottomrule\nopagebreak
+\caption{Chứng từ dùng chung và nơi quản lý}
+\end{longtable}
+
+\subsection{Yêu cầu chức năng}
+Khảo sát rút ra 57 yêu cầu chức năng, xếp theo nhóm nghiệp vụ. Mỗi yêu cầu dẫn tới quy tắc liên quan và về sau được gắn vào ít nhất một form ở chương 3. Các yêu cầu này được cụ thể hóa thành 78 chức năng lá và 18 use case cốt lõi.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.133\linewidth}|>{\raggedright\arraybackslash}p{0.827\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endhead
+YC-BG-01 & Màn hình xếp bàn cho thu ngân phụ trách bàn và quản lý ca: sơ đồ theo khu vực, màu theo trạng thái, đếm số bàn trống theo số chỗ, lọc bàn phù hợp số khách, xếp bàn một chạm. Mỗi người chỉ thao tác được loại bàn của mình; yêu cầu phòng VIP được chuyển cho quản lý ca (QT-BG-01).\\\hline
+YC-BG-02 & Quản lý đặt bàn và danh sách chờ, cảnh báo trùng, tự nhả bàn quá hạn (QT-BG-02).\\\hline
+YC-BG-03 & App gọi món cho phục vụ trên điện thoại hoặc máy tính bảng: chọn món theo nhóm, tìm kiếm, ghi chú, hiện số phần còn có thể bán, gửi nhiều món trong một lần xác nhận.\\\hline
+YC-BG-04 & Kiểm tra và giữ tồn kho khi gửi món theo QT-BG-03. Các dòng được nhận và giữ tồn trong một giao dịch.\\\hline
+YC-BG-05 & Màn hình bếp và bar: món lên ngay sau khi gửi ($\le$ 3 giây), hạn ra món, cảnh báo vàng và đỏ, cập nhật trạng thái một chạm, báo hết món (QT-BG-09).\\\hline
+YC-BG-06 & Thông báo trên app phục vụ khi có bàn mới được xếp và khi món đã xong.\\\hline
+YC-BG-07 & Hủy món, trả lại đồ uống theo QT-BG-04 và QT-BG-06, có lý do, có duyệt, lưu nhật ký, trả lại tồn giữ.\\\hline
+YC-BG-08 & Chuyển, gộp, tách bàn trong một giao dịch theo QT-BG-05 và QT-BG-13, không mất dòng order, tách được một phần số lượng của dòng, màn hình bếp cập nhật số bàn.\\\hline
+YC-BG-09 & Phục vụ không thấy giá vốn, doanh thu. Bếp và bar không thấy giá bán.\\\hline
+YC-BG-10 & Ghi yêu cầu decor trên đặt phòng VIP: chọn gói và phụ kiện, nhập chữ, màu, ghi chú, tự tính phí decor và tiền cọc, kiểm tra thời gian đặt trước tối thiểu, lưu lịch sử thay đổi (QT-BG-10, QT-BG-11).\\\hline
+YC-BG-11 & Lịch decor theo ngày, giao việc decor cho phục vụ, danh sách hạng mục để đánh dấu, tải ảnh xác nhận, cảnh báo chưa hoàn tất trước 30 phút (QT-BG-12).\\\hline
+YC-BG-12 & Nhận việc từ kênh tự phục vụ của khách: yêu cầu đặt bàn online hiện trong danh sách đặt bàn để người có quyền xếp loại bàn đó xác nhận và chọn bàn (QT-KQ-07); dòng món khách gọi qua QR hiện trên order của bàn ở trạng thái \textit{Chờ xác nhận} để phục vụ khu vực xác nhận hoặc từ chối (QT-KQ-08).\\*
+\bottomrule\nopagebreak
+\caption{Yêu cầu về bàn, đặt phòng VIP và gọi món}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.133\linewidth}|>{\raggedright\arraybackslash}p{0.827\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endhead
+YC-TD-01 & Quản lý nhóm món, món, giá bán theo hiệu lực, định mức nguyên liệu. Thay đổi thực đơn hiện ngay trên màn hình gọi món.\\\hline
+YC-TD-02 & Tạm ngưng và mở bán món một chạm từ màn hình bếp hoặc bar, tự tạm ngưng món khi hết tồn khả dụng.\\\hline
+YC-KH-01 & Quản lý nguyên liệu, đơn vị quy đổi, nhà cung cấp, mức tồn tối thiểu.\\\hline
+YC-KH-02 & Lập phiếu nhập nhiều dòng, tính giá vốn bình quân. Lập phiếu xuất hủy, trả nhà cung cấp, điều chỉnh.\\\hline
+YC-KH-03 & Tự xuất bán theo định mức khi hóa đơn thanh toán và xuất hao hụt khi hủy món sau chế biến (QT-KH-03).\\\hline
+YC-KH-04 & Kiểm kê theo danh sách, hiện số sổ sách khi đã nhập số thực tế, tính chênh lệch, trình duyệt theo ngưỡng (QT-KH-04).\\\hline
+YC-KH-05 & Thẻ kho theo nguyên liệu và khoảng thời gian, xuất Excel.\\\hline
+YC-KH-06 & Tính tồn khả dụng và số phần còn có thể bán theo QT-KH-06, cung cấp cho app gọi món kiểm tra trước khi nhận món.\\\hline
+YC-KH-07 & Phân loại nguyên liệu tươi trong ngày và có hạn sử dụng. Nhập hàng có hạn sử dụng theo lô, xuất theo lô hết hạn trước (QT-KH-07, QT-KH-08).\\\hline
+YC-KH-08 & Danh sách cận hạn và hết hạn cập nhật hằng ngày, tự khóa lô hết hạn, lập phiếu hủy hết hạn có xác nhận (QT-KH-09, QT-KH-10).\\\hline
+YC-KH-09 & Phiếu hủy hàng tươi cuối ngày, thống kê lượng hủy theo nguyên liệu và theo ngày (QT-KH-11).\\\hline
+YC-KH-10 & Quản lý vật tư decor và danh mục vật tư của gói, cảnh báo thiếu vật tư cho tiệc đã xác nhận, tự lập phiếu xuất vật tư khi việc decor bắt đầu (QT-KH-12).\\*
+\bottomrule\nopagebreak
+\caption{Yêu cầu về thực đơn và kho}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.133\linewidth}|>{\raggedright\arraybackslash}p{0.827\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endhead
+YC-HD-01 & Lập hóa đơn tạm từ order của bàn một chạm, in khổ 80 mm. Tự hủy hóa đơn tạm khi order thay đổi.\\\hline
+YC-HD-02 & Tự áp chương trình giảm giá hoặc voucher của khách (không cộng dồn) và phụ thu theo QT-HD-02, QT-HD-03, QT-KQ-06. Giảm giá ngoài chương trình gửi duyệt và chờ quản lý ca xác nhận trên hệ thống.\\\hline
+YC-HD-03 & Thanh toán nhiều phương thức, tính tiền thừa. Tạo mã QR chuyển khoản có nội dung là số hóa đơn để đối chiếu.\\\hline
+YC-HD-04 & Tách hóa đơn theo món hoặc theo số lượng, tự phân bổ giảm giá và phụ thu theo QT-HD-10. Gộp bàn xử lý ở order (QT-BG-05), không gộp hóa đơn.\\\hline
+YC-HD-05 & Thanh toán là một giao dịch trọn vẹn theo QT-HD-06. Không thanh toán trùng một order.\\\hline
+YC-HD-06 & Phiếu hoàn tiền có duyệt theo QT-HD-05.\\\hline
+YC-HD-07 & Chốt ca theo QT-HD-07: tổng hợp tự động theo phương thức, thu ngân nhập số đếm, ghi chênh lệch, quản lý ca xác nhận.\\\hline
+YC-HD-08 & Hệ thống con Thu ngân không sửa được order, giá bán, chương trình giảm giá.\\\hline
+YC-HD-09 & Lập phiếu thu cọc decor gắn với đặt phòng VIP, tự đưa phí decor và trừ cọc vào hóa đơn của phòng, xử lý giữ cọc khi hủy muộn (QT-HD-09) và phiếu hoàn cọc có duyệt (QT-HD-11).\\*
+\bottomrule\nopagebreak
+\caption{Yêu cầu về hóa đơn và thanh toán}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.133\linewidth}|>{\raggedright\arraybackslash}p{0.827\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endhead
+YC-NV-01 & Quản lý hồ sơ nhân viên, tài khoản cá nhân và vai trò theo QT-NV-01. Mật khẩu băm, khóa tài khoản khi nghỉ việc.\\\hline
+YC-NV-02 & Lập lịch ca tuần, cảnh báo thiếu định biên và trùng ca theo QT-NV-02, gán vai trong ca và khu vực phụ trách theo QT-NV-06, công bố cho nhân viên xem trên hệ thống.\\\hline
+YC-NV-06 & Điều chuyển vai hoặc khu vực trong ca có lưu vết (QT-NV-06). Lập danh sách đóng quán cho ca B và tự khóa quyền khi đã chốt báo cáo ngày hoặc quá 02:00 (QT-NV-04).\\\hline
+YC-NV-03 & Chấm công vào và ra bằng tài khoản trên máy tại quầy, bổ sung có lý do theo QT-NV-03. Tổng hợp công tháng, xuất Excel.\\\hline
+YC-NV-04 & Đổi ca có duyệt theo QT-NV-05.\\\hline
+YC-NV-05 & Kiểm tra ca khi thao tác nghiệp vụ theo QT-NV-04.\\\hline
+YC-NV-07 & Tài khoản máy của quán gắn với thiết bị, chọn và đổi người trực bằng mã PIN, ghi người thực hiện theo người trực, tự khóa màn hình theo QT-NV-07.\\\hline
+YC-NV-08 & Trang cá nhân của nhân viên: lịch ca, giờ công và lỗi đang ghi nhận theo QT-NV-08.\\\hline
+YC-BC-01 & Báo cáo doanh thu theo ngày, ca, khu vực, phương thức thanh toán, khoảng thời gian tùy chọn, có so sánh kỳ trước.\\\hline
+YC-BC-02 & Thống kê món bán chạy theo số lượng, doanh thu, nhóm món, kỳ.\\\hline
+YC-BC-03 & Báo cáo tồn kho và giá trị tồn, cảnh báo dưới mức tối thiểu.\\\hline
+YC-BC-04 & Báo cáo kiểm soát thất thoát theo người thực hiện và người duyệt.\\\hline
+YC-BC-05 & Chốt báo cáo ngày theo QT-BC-04. Xuất Excel hoặc PDF không lỗi phông tiếng Việt.\\\hline
+YC-BC-06 & Báo cáo thời gian ra món và món trễ hạn theo QT-BC-05, kèm số lần gọi món bị chặn do hết tồn để thủ kho điều chỉnh lượng nhập.\\\hline
+YC-BC-07 & Tự lập danh sách món bán chạy hiển thị sau mỗi lần chốt báo cáo ngày theo QT-BC-06, cung cấp cho app khách (QT-KQ-09) và app phục vụ. Báo cáo món bán chạy đánh dấu món đang có trong danh sách.\\*
+\bottomrule\nopagebreak
+\caption{Yêu cầu về nhân viên và báo cáo}
+\end{longtable}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.133\linewidth}|>{\raggedright\arraybackslash}p{0.827\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Yêu cầu đề xuất}\\\midrule\endhead
+YC-KQ-01 & Web cho khách chạy trên trình duyệt, không cần cài đặt: đăng ký thành viên bằng số điện thoại (xác nhận qua SMS) và mật khẩu, đăng nhập bằng số điện thoại và mật khẩu, đặt lại mật khẩu qua SMS, xem điểm, hạng, lịch sử hóa đơn, mã QR thành viên (QT-KQ-01).\\\hline
+YC-KQ-02 & Ví voucher: xem voucher còn hạn, đổi điểm lấy voucher theo mẫu (QT-KQ-05).\\\hline
+YC-KQ-03 & Trên hóa đơn bàn, gắn tài khoản khách bằng quét QR hoặc số điện thoại, hiện hạng, điểm và voucher dùng được, tự chọn ưu đãi lợi hơn cho khách (QT-KQ-02, 06).\\\hline
+YC-KQ-04 & Cộng và trừ điểm, đổi trạng thái voucher trong cùng giao dịch thanh toán hoặc duyệt hoàn tiền (QT-KQ-03, 06, QT-HD-06).\\\hline
+YC-KQ-05 & Tự xét hạng hằng tháng, tự phát voucher sinh nhật và lên hạng, chủ quán lập đợt phát voucher cho khách quen theo điều kiện lọc hoặc cho khách chọn đích danh (QT-KQ-04, 05).\\\hline
+YC-KQ-06 & Đặt bàn online không cần tài khoản, có xác nhận của người có quyền xếp loại bàn đó, báo kết quả qua số điện thoại khách để lại; tra cứu và hủy bằng số điện thoại kèm mã xác nhận gửi về số đó (QT-KQ-07).\\\hline
+YC-KQ-07 & Gọi món qua QR tại bàn có kiểm tra và giữ tồn, dòng chờ phục vụ xác nhận trước khi lên bếp (QT-KQ-08).\\\hline
+YC-KQ-08 & Báo cáo khách hàng thân thiết: thành viên theo hạng, khách quen lâu chưa quay lại, điểm phát và tiêu, voucher phát và dùng, giá trị giảm do voucher.\\\hline
+YC-KQ-09 & Thực đơn trên app khách có nhóm Bán chạy đứng đầu, mỗi món kèm dòng lý do có số liệu theo QT-KQ-09; nhãn Bán chạy ở các nhóm khác.\\*
+\bottomrule\nopagebreak
+\caption{Yêu cầu về khách hàng thân thiết}
+\end{longtable}
+
+\Needspace{10\baselineskip}
+\subsection{Yêu cầu phi chức năng}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.09\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.7\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\ \midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\ \midrule\endhead
+NFR-01 & Phân quyền & Người dùng chỉ thấy và thao tác chức năng của vai trò được cấp, trong ca đang hiệu lực; tài khoản máy xét theo người trực máy; quyền kiểm tra ở tầng nghiệp vụ, không chỉ ẩn nút \\\hline
+NFR-02 & Bảo mật & Mật khẩu lưu dạng băm; khóa tài khoản khi nhân viên nghỉ; tài khoản máy chỉ đăng nhập trên thiết bị đã gắn; máy dùng chung tự khóa sau 15 phút, mở lại bằng PIN của người trực \\\hline
+NFR-03 & Truy vết & Không xóa cứng order, hóa đơn, phiếu kho, chấm công; mọi hủy, sửa, giảm giá, hoàn tiền lưu người làm, người duyệt, lý do, thời điểm \\\hline
+NFR-04 & Toàn vẹn giao dịch & Gọi nhiều món, chuyển, gộp bàn, thanh toán (hóa đơn, trừ kho, giải phóng bàn), nhập kho nhiều dòng, kiểm kê thành công trọn vẹn hoặc hoàn tác toàn bộ \\\hline
+NFR-05 & Đồng thời & Hai người không thể mở cùng một bàn hoặc thanh toán cùng một order hai lần \\\hline
+NFR-06 & Hiệu năng & Phiếu chế biến hiện ở bếp trong 3 giây; kiểm tra tồn khi gửi món không quá 1 giây; lập hóa đơn một bàn không quá 2 giây \\\hline
+NFR-07 & Cấu hình & Giờ hoạt động, ngày kinh doanh, ngưỡng duyệt, phụ thu cấu hình được trên form tham số, mỗi lần sửa có nhật ký \\\hline
+NFR-08 & Định dạng & Tiền dạng \#,\#\#0 đồng, ngày dd/MM/yyyy, giờ HH:mm; in hóa đơn khổ 80 mm không lỗi phông tiếng Việt \\\hline
+NFR-09 & Dễ dùng & Màn phục vụ dùng tốt trên máy tính bảng, gọi một món không quá 3 chạm \\\hline
+NFR-10 & Dữ liệu khách & Chỉ lưu số điện thoại, họ tên, ngày sinh khi khách đồng ý; nhân viên chỉ thấy số điện thoại đã che một phần, trừ chủ quán \\\hline
+NFR-11 & Web khách & Chạy trên trình duyệt, không cần cài; mở thực đơn qua QR trong 3 giây; phiên gọi món chỉ thao tác trên order đang mở của bàn \\*
+\bottomrule\nopagebreak
+\caption{Yêu cầu phi chức năng}
+\end{longtable}
+
+\section{Biểu mẫu mô phỏng và đối chiếu số liệu}\label{sec:bieu-mau}
+Sáu biểu mẫu trong \maurl{docs/survey/forms/} được dựng để kiểm tra xem dữ liệu đầu ra của nghiệp vụ này có đủ làm đầu vào cho nghiệp vụ kia không. Mẫu 01--05 dùng chung một kịch bản: bàn B05 tối 14/11/2026, nằm trong ngày kinh doanh có 62 hóa đơn. Mẫu 06 là tiệc sinh nhật ngày 15/11, tách khỏi ngày 14/11 để không ảnh hưởng số liệu. Các con số này về sau trở thành dữ liệu mẫu của cơ sở dữ liệu và là mốc so sánh khi kiểm thử.
+
+\subsection{Order và hóa đơn bàn B05}
+Bốn khách vào bàn B05 lúc 18:42, gọi món ba lượt và thanh toán lúc 21:50. Bảng~\ref{tab:order-b05} cho thấy số lượng tính tiền khác số lượng gọi ở hai dòng: ba chai bia chưa mở được trả lại, và một đĩa ngô chiên bơ gọi trùng bị hủy sau khi đã làm xong. Lúc 20:38 khách gọi thêm mực nướng nhưng hệ thống chặn ngay, vì đĩa mực cuối đã được bàn S02 giữ lúc 20:31.
+\begin{longtable}{|l|>{\raggedright\arraybackslash}p{0.27\linewidth}|r|r|r|r|>{\raggedright\arraybackslash}p{0.19\linewidth}|}
+\toprule \textbf{Giờ gửi} & \textbf{Món} & \textbf{Gọi} & \textbf{Tính} & \textbf{Đơn giá} & \textbf{Thành tiền} & \textbf{Trạng thái} \\ \midrule\endfirsthead
+\toprule \textbf{Giờ gửi} & \textbf{Món} & \textbf{Gọi} & \textbf{Tính} & \textbf{Đơn giá} & \textbf{Thành tiền} & \textbf{Trạng thái} \\ \midrule\endhead
+18:44 & Bia Hà Nội chai 450 ml & 24 & 21 & 18.000 & 378.000 & Trả lại 3 chai \\\hline
+18:44 & Khăn lạnh & 4 & 4 & 3.000 & 12.000 & Đã phục vụ \\\hline
+18:44 & Đá viên & 2 & 2 & 10.000 & 20.000 & Đã phục vụ \\\hline
+18:45 & Lẩu thái hải sản & 1 & 1 & 280.000 & 280.000 & Đã phục vụ \\\hline
+18:45 & Gà rang muối (nửa con) & 1 & 1 & 180.000 & 180.000 & Đã phục vụ, trễ 1 phút \\\hline
+18:45 & Nem chua rán & 2 & 2 & 65.000 & 130.000 & Đã phục vụ \\\hline
+19:55 & Ngô chiên bơ & 1 & 1 & 50.000 & 50.000 & Đã phục vụ \\\hline
+20:10 & Ngô chiên bơ & 1 & 0 & 50.000 & 0 & Hủy sau chế biến \\\midrule
+\multicolumn{5}{|l|}{Tạm tính} & 1.050.000 & \\\hline
+\multicolumn{5}{|l|}{Giảm giá KM-11: 5\% của 640.000 đồng tiền món ăn} & --32.000 & \\\hline
+\multicolumn{5}{|l|}{\textbf{Tổng thanh toán}} & \textbf{1.018.000} & \\*
+\bottomrule\nopagebreak
+\caption{Order OD-20261114-031 và hóa đơn HD-20261114-0047 của bàn B05 (đồng)}\label{tab:order-b05}
+\end{longtable}
+Khách trả 500.000 đồng tiền mặt và 518.000 đồng chuyển khoản. Khi xác nhận thanh toán, order đóng, kho trừ theo định mức, bàn chuyển Chờ dọn; 21:56 phục vụ báo dọn xong và bàn về Trống.
+
+\subsection{Nhập kho, kiểm kê và chênh lệch}
+Trong ngày có ba phiếu nhập: hàng tươi 1.288.000 đồng, đồ uống 1.940.000 đồng và tôm đông lạnh 1.140.000 đồng. Phiếu đồ uống minh họa quy đổi đơn vị và giá vốn bình quân: tồn 10 két bia giá 290.000 đồng, nhập thêm 5 két giá 300.000 đồng, giá vốn mới là $(10 \times 290.000 + 5 \times 300.000) / 15 = 293.333$ đồng một két, tức 12.222 đồng một chai.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.22\linewidth}|r|r|r|r|r|r|r|r|}
+\toprule \textbf{Nguyên liệu} & \textbf{Tồn đầu} & \textbf{Nhập} & \textbf{Bán} & \textbf{Hủy} & \textbf{Sổ sách} & \textbf{Đếm} & \textbf{Lệch} & \textbf{Giá trị} \\ \midrule\endfirsthead
+\toprule \textbf{Nguyên liệu} & \textbf{Tồn đầu} & \textbf{Nhập} & \textbf{Bán} & \textbf{Hủy} & \textbf{Sổ sách} & \textbf{Đếm} & \textbf{Lệch} & \textbf{Giá trị} \\ \midrule\endhead
+Bia Hà Nội (chai) & 240 & 120 & 186 & 0 & 174 & 172 & --2 & --24.444 \\\hline
+Coca-Cola (lon) & 60 & 48 & 41 & 0 & 67 & 67 & 0 & 0 \\\hline
+Tôm sú đông lạnh (kg) & 0,6 & 3,0 & 2,2 & 0 & 1,4 & 0,8 & --0,6 & --228.000 \\\hline
+Ngô ngọt đông lạnh (kg) & 4,0 & 0 & 3,1 & 0,1 & 0,8 & 0,8 & 0 & 0 \\\hline
+Đậu phộng rang (túi) & 12 & 0 & 4 & 2 & 6 & 6 & 0 & 0 \\\hline
+Mực ống tươi (kg) & 0 & 2,1 & 2,1 & 0 & 0 & 0 & 0 & 0 \\\hline
+Thịt ba chỉ (kg) & 0 & 5,0 & 4,6 & 0,4 & 0 & 0 & 0 & 0 \\*
+\bottomrule\nopagebreak
+\caption{Biên bản kiểm kê cuối ngày 14/11/2026}\label{tab:kiem-ke}
+\end{longtable}
+Bảng~\ref{tab:kiem-ke} cho thấy hai mức xử lý chênh lệch. Bia thiếu 2 chai (1,1\%) nằm trong ngưỡng nên quản lý ca duyệt. Tôm sú thiếu 0,6 kg (43\%, 228.000 đồng) vượt cả ngưỡng 2\% lẫn ngưỡng 200.000 đồng nên phải chờ chủ quán. Mực và thịt ba chỉ là hàng tươi, tồn cuối luôn bằng 0; 0,4 kg thịt thừa đã có phiếu hủy cuối ngày.
+
+\subsection{Chốt ca và báo cáo ngày}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4\linewidth}|r|r|r|}
+\toprule \textbf{Chỉ tiêu ca B} & \textbf{Hệ thống} & \textbf{Thực tế} & \textbf{Chênh lệch} \\ \midrule\endfirsthead
+\toprule \textbf{Chỉ tiêu ca B} & \textbf{Hệ thống} & \textbf{Thực tế} & \textbf{Chênh lệch} \\ \midrule\endhead
+Tiền đầu ca & 2.000.000 & & \\\hline
+Tiền mặt thu theo hóa đơn & 17.850.000 & & \\\hline
+Tiền mặt hoàn cho khách & --150.000 & & \\\hline
+\textbf{Tiền mặt phải có trong két} & \textbf{19.700.000} & \textbf{19.680.000} & \textbf{--20.000} \\\hline
+Chuyển khoản & 21.400.000 & 21.400.000 & 0 \\\hline
+Thẻ & 1.900.000 & 1.900.000 & 0 \\*
+\bottomrule\nopagebreak
+\caption{Phiếu chốt ca B ngày 14/11/2026 (đồng)}
+\end{longtable}
+Phiếu chốt ca thiếu 20.000 đồng, dưới ngưỡng 50.000 đồng nên không phải báo ngay cho chủ quán, nhưng vẫn hiện trên báo cáo kiểm soát thất thoát.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.34\linewidth}|r|r|r|}
+\toprule \textbf{Chỉ tiêu} & \textbf{Ca A} & \textbf{Ca B} & \textbf{Cả ngày} \\ \midrule\endfirsthead
+\toprule \textbf{Chỉ tiêu} & \textbf{Ca A} & \textbf{Ca B} & \textbf{Cả ngày} \\ \midrule\endhead
+Số hóa đơn & 14 & 48 & 62 \\\hline
+Lượt khách & 41 & 177 & 218 \\\hline
+Tạm tính & 7.760.000 & 41.300.000 & 49.060.000 \\\hline
+Giảm giá & --110.000 & --1.130.000 & --1.240.000 \\\hline
+Phụ thu phòng riêng & 0 & 980.000 & 980.000 \\\hline
+Hoàn tiền & 0 & --150.000 & --150.000 \\\hline
+\textbf{Doanh thu thuần} & \textbf{7.650.000} & \textbf{41.000.000} & \textbf{48.650.000} \\*
+\bottomrule\nopagebreak
+\caption{Doanh thu ngày kinh doanh 14/11/2026 (đồng)}\label{tab:doanh-thu}
+\end{longtable}
+Doanh thu thuần 48.650.000 đồng ở Bảng~\ref{tab:doanh-thu} khớp với tổng theo phương thức thanh toán: 19.200.000 đồng tiền mặt (đã trừ khoản hoàn), 26.950.000 đồng chuyển khoản và 2.500.000 đồng thẻ.
+
+\subsection{Tiệc sinh nhật phòng P02}
+Anh Huy (tên giả định) đặt phòng P02 cho 12 khách, 19:00 ngày 15/11. Gói Sinh nhật 800.000 đồng cộng một bóng số cỡ lớn 100.000 đồng thành phí decor 900.000 đồng, tiền cọc 50\% là 450.000 đồng, thu ngày 10/11. Vật tư được xuất kho lúc 17:30, phòng hoàn tất lúc 18:22, trước hạn 18:30.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.62\linewidth}|r|}
+\toprule \textbf{Khoản} & \textbf{Số tiền (đồng)} \\ \midrule\endfirsthead
+\toprule \textbf{Khoản} & \textbf{Số tiền (đồng)} \\ \midrule\endhead
+Tạm tính đồ ăn, uống (món ăn 2.600.000; đồ uống 1.600.000) & 4.200.000 \\\hline
+Giảm giá KM-11: 5\% của 2.600.000 & --130.000 \\\hline
+Phụ thu phòng riêng: 10\% của 4.070.000 & 407.000 \\\hline
+Phí decor (không giảm giá, không tính phụ thu) & 900.000 \\\hline
+\textbf{Tổng} & \textbf{5.377.000} \\\hline
+Trừ tiền cọc TC-20261110-01 & --450.000 \\\hline
+\textbf{Còn phải trả} & \textbf{4.927.000} \\*
+\bottomrule\nopagebreak
+\caption{Hóa đơn HD-20261115-0052 của phòng P02}
+\end{longtable}
+Nếu khách hủy trước 19:00 ngày 14/11 (từ đủ 24 giờ trở lên), quán hoàn đủ cọc bằng phiếu hoàn cọc có duyệt. Hủy muộn hơn hoặc không đến thì cọc chuyển thành doanh thu dịch vụ decor của ngày đó.

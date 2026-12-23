@@ -42,6 +42,7 @@ Tài khoản mẫu và cách chạy từng phần: [backend/README.md](backend/R
 | Kiểm tra | Kiểm toán CSDL, chuẩn BCNF và đồng bộ BFD – giao diện – CSDL | [docs/kiem-tra/bao-cao-kiem-toan-csdl-bcnf.md](docs/kiem-tra/bao-cao-kiem-toan-csdl-bcnf.md), [docs/kiem-tra/bao-cao-kiem-toan-csdl-sqlite.md](docs/kiem-tra/bao-cao-kiem-toan-csdl-sqlite.md) |
 | | Kiểm tra giao diện so với BFD | [docs/kiem-tra/bao-cao-kiem-tra-giao-dien.md](docs/kiem-tra/bao-cao-kiem-tra-giao-dien.md) |
 | | Kiểm thử toàn hệ thống (CSDL, backend, giao diện) | [docs/kiem-tra/bao-cao-kiem-thu-truoc-merge-main.md](docs/kiem-tra/bao-cao-kiem-thu-truoc-merge-main.md) |
+| Báo cáo | Báo cáo bài tập lớn (LaTeX, 159 trang); biên dịch: chạy `pdflatex main.tex` ba lần trong `docs/bao-cao` | [docs/bao-cao/main.pdf](docs/bao-cao/main.pdf), [docs/bao-cao/main.tex](docs/bao-cao/main.tex) |
 
 ## Mã nguồn
 

@@ -1,0 +1,168 @@
+\chapter{Triển khai và kiểm thử}\label{pl:kiem-thu}
+
+\section{Môi trường}
+
+\begin{itemize}
+\item Backend: Python 3.11, FastAPI, Uvicorn, Pydantic, openpyxl; kiểm thử tự động bằng pytest và httpx.
+\item Giao diện: Node.js, React 19, React Router 7, Vite 6, Lucide.
+\item CSDL: SQLite, dựng từ \maurl{db/ket-noi.sql}, \maurl{db/schema.sql}, \maurl{db/seed.sql}, phần bổ sung của backend \maurl{backend/sql/bo-sung.sql} và \maurl{backend/app/chung/bo_sung_csdl.py}.
+\item Kiểm thử E2E: pytest-playwright mở giao diện bằng Google Chrome trên Windows 11, gọi backend chạy tại máy. Mỗi ca dùng một CSDL tạm chép mới nên các ca không ảnh hưởng nhau; giờ của hệ thống được giả lập theo mốc mà ca thử yêu cầu.
+\end{itemize}
+
+\section{Cách chạy}
+
+\begin{enumerate}
+\item Lấy mã nguồn: \maurl{git clone https://github.com/PhuPA26/Pub-Management-System.git}.
+\item Cách nhanh trên Windows (cần có sẵn Python và Node.js): mở cửa sổ lệnh ở thư mục gốc, gõ \maurl{chay}. Lần đầu lệnh tự cài thư viện và tạo CSDL mẫu, rồi bật backend, giao diện và mở \maurl{http://localhost:5173}.
+\item Chạy riêng từng phần: ở \maurl{backend}, cài \maurl{requirements.txt}, chạy \maurl{python tao_csdl.py} rồi \maurl{uvicorn app.main:app --port 8080}; ở \maurl{frontend}, chạy \maurl{npm install} rồi \maurl{npm run dev}. Tài khoản mẫu dùng chung mật khẩu \maurl{songque123} và PIN \maurl{123456}.
+\item Nhân viên phải chấm công vào (máy chấm công, F1.6.6) trước khi thao tác nghiệp vụ; thu ngân, phục vụ, bếp, bar và kho thao tác trên máy của quán.
+\end{enumerate}
+
+\section{Cách kiểm thử}
+
+Ca kiểm thử được viết từ tài liệu (quy tắc QT, yêu cầu, BFD và thiết kế), không lấy từ hành vi của mã nguồn. Có hai bộ, bổ sung cho nhau:
+\begin{itemize}
+\item \textbf{Bộ API} gửi yêu cầu thẳng tới backend: từng trường nhập của 154 API có thân yêu cầu (bỏ trống, sai kiểu, tại biên, ngoài biên), tham số đường dẫn, phân quyền, ngưỡng nghiệp vụ, và 16 tình huống 4 đến 8 yêu cầu gửi cùng lúc.
+\item \textbf{Bộ E2E} thao tác trên trình duyệt như người dùng: ma trận 10 loại người dùng với 78 màn, luồng đúng và luồng lỗi của các màn có ghi dữ liệu, hai máy cùng thao tác, mất kết nối, thu tiền sau nửa đêm, xuất Excel, điện thoại và máy tính bảng.
+\end{itemize}
+Mỗi lỗi tìm thấy được ghi quy tắc bị vi phạm, bước tái hiện, kết quả mong đợi và thực tế, nguyên nhân, và tên ca thử giữ lỗi đó không tái phát. Báo cáo đầy đủ nằm ở \maurl{docs/kiem-tra/}.
+
+\section{Kết quả kiểm thử}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.5\linewidth}|r|r|r|}
+\toprule
+\textbf{Lượt chạy} & \textbf{Số ca} & \textbf{Đạt} & \textbf{Không đạt}\\\midrule\endfirsthead
+\toprule
+\textbf{Lượt chạy} & \textbf{Số ca} & \textbf{Đạt} & \textbf{Không đạt}\\\midrule\endhead
+API, lượt tìm lỗi 22/12/2026 & 2.390 & 2.327 & 63\\\hline
+API, hồi quy 23/12/2026 sau khi sửa 26 lỗi & 2.409 & 2.409 & 0\\\hline
+Bộ \maurl{pytest} cũ của backend, cùng lượt hồi quy & 92 & 92 & 0\\\hline
+Toàn bộ ca của backend sau khi sửa tiếp lỗi giao diện & 2.514 & 2.514 & 0\\\hline
+E2E, lượt tìm lỗi 22/12/2026 & 667 & 638 & 29\\\hline
+E2E, chạy lại trước khi sửa giao diện 23/12/2026 & 667 & 644 & 23\\\hline
+E2E, hồi quy cả bộ 23/12/2026 & 678 & 677 & 1\\*
+\bottomrule\nopagebreak
+\caption{Kết quả các lượt kiểm thử}\label{tab:kiem-thu}
+\end{longtable}
+
+Ca E2E còn lại ở lượt cuối là lỗi của ca thử: nó tìm một dòng chữ chỉ hiện tới lúc danh sách tải lại. Ca này đã được viết lại, chạy lặp 20 lần đều đạt và cả tệp 17 ca chứa nó đạt; sau đó nhóm không chạy lại cả bộ. Mã ứng dụng không đổi.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.077\linewidth}|>{\raggedright\arraybackslash}p{0.540\linewidth}|>{\raggedleft\arraybackslash}p{0.096\linewidth}|>{\raggedleft\arraybackslash}p{0.096\linewidth}|>{\raggedleft\arraybackslash}p{0.096\linewidth}|}
+\toprule \textbf{Mức} & \textbf{Phạm vi} & \textbf{Số ca} & \textbf{Đạt} & \textbf{Fail}\\\midrule\endfirsthead
+\toprule \textbf{Mức} & \textbf{Phạm vi} & \textbf{Số ca} & \textbf{Đạt} & \textbf{Fail}\\\midrule\endhead
+P0 & Đăng nhập, quyền, bán hàng, hóa đơn, thanh toán, chốt ca & 264 & 251 & 13\\\hline
+P1 & Đặt bàn, VIP và decor, kho, khách hàng, QR & 224 & 219 & 5\\\hline
+P2 & Nhân viên, thực đơn, quản trị & 111 & 110 & 1\\\hline
+P3 & Báo cáo, Excel, trang chủ, thiết bị nhỏ, độ đọc được & 68 & 58 & 10\\\hline
+ & \textbf{Tổng} & \textbf{667} & \textbf{638} & \textbf{29}\\*
+\bottomrule\nopagebreak
+\caption{Kiểm thử E2E theo mức ưu tiên ở lượt tìm lỗi}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.532\linewidth}|>{\raggedright\arraybackslash}p{0.205\linewidth}|>{\raggedright\arraybackslash}p{0.205\linewidth}|}
+\toprule \textbf{Mỗi API có ít nhất một ca} & \textbf{Trước khi bổ sung} & \textbf{Hiện tại}\\\midrule\endfirsthead
+\toprule \textbf{Mỗi API có ít nhất một ca} & \textbf{Trước khi bổ sung} & \textbf{Hiện tại}\\\midrule\endhead
+Thành công (2xx) & 235 / 325 & 325 / 325\\\hline
+Dữ liệu sai (422), API có thân request & 67 / 154 & 154 / 154\\\hline
+Bản ghi không có (404), API có tham số trên đường dẫn & 50 / 177 & 169 / 177\\\hline
+Xung đột trạng thái (409) & 127 API & 166 API\\*
+\bottomrule\nopagebreak
+\caption{Độ phủ của bộ kiểm thử API}
+\end{longtable}
+
+Tám API chưa có ca 404 là tám API không áp dụng được hoặc khi đó còn lỗi: ba API báo cáo ngày nhận ngày chứ không nhận mã bản ghi, năm API là lỗi L-18, L-19, nay đã sửa. Nhóm chưa đo độ phủ theo dòng lệnh.
+
+Dữ liệu mẫu ngày 14/11/2026 cũng được đối chiếu trên hệ thống: 62 hóa đơn, doanh thu thuần 48.650.000 đồng, bán 186 chai bia Hà Nội, tồn 172 chai, khớp với biểu mẫu khảo sát ở mục~\ref{sec:bieu-mau}.
+
+\section{Lỗi phát hiện và cách xử lý}
+
+Bộ API tìm ra 26 lỗi: 5 mức Cao, 7 Trung bình, 14 Thấp. Bộ E2E tìm ra 19 lỗi, trong đó 16 lỗi mới và 3 lỗi đã có ở báo cáo API nay thấy cả trên giao diện. Tất cả đã sửa.
+
+\begin{longtable}{|l|>{\raggedright\arraybackslash}p{0.41\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|}
+\toprule
+\textbf{Mã} & \textbf{Lỗi} & \textbf{Cách sửa}\\\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Lỗi} & \textbf{Cách sửa}\\\midrule\endhead
+L-01 & Dùng được voucher của khách dù khách không quét mã QR & Mã không có chữ ký chỉ được tích điểm; API của nhân viên không trả mã QR của khách nữa\\\hline
+L-02 & API trả luôn mã OTP nên người biết số điện thoại đặt lại được mật khẩu & Mặc định tắt; chỉ bật bằng \maurl{HIEN_MA_OTP=1} khi demo\\\hline
+L-03 & Hoàn tiền sau khi chốt báo cáo ngày không hiện ở báo cáo nào & Báo cáo ngày đã chốt thì không lập, không duyệt phiếu hoàn trong ngày đó\\\hline
+L-04 & Không duyệt được phiếu hoàn khi khách đã tiêu hết điểm & Lúc duyệt trừ theo điểm khách đang có, không đủ thì về 0\\\hline
+L-05 & Hoàn tiền món đã phục vụ vẫn cộng lại vào kho & Món đã có giờ phục vụ thì bỏ qua giá trị giao diện gửi và kiểm lại lúc duyệt\\\hline
+E-01 & Màn đã khóa, tải lại trang là vào được, không cần PIN & Lưu cờ khóa và giờ thao tác cuối trong trình duyệt, dùng chung mọi tab\\\hline
+E-02 & Chữ trùng màu nền trên máy bếp, máy bar & Thêm đủ bản tối cho màu trạng thái và tiêu đề\\*
+\bottomrule\nopagebreak
+\caption{Các lỗi mức Cao}\label{tab:loi-cao}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.069\linewidth}|>{\raggedright\arraybackslash}p{0.373\linewidth}|>{\raggedright\arraybackslash}p{0.167\linewidth}|>{\raggedright\arraybackslash}p{0.314\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Lỗi và bước tái hiện} & \textbf{Mong đợi} & \textbf{Thực tế}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Lỗi và bước tái hiện} & \textbf{Mong đợi} & \textbf{Thực tế}\\\midrule\endhead
+L-06 & Mã món được ghép thẳng vào tên tệp ảnh. Quản lý tạo món mã \maurl{../../x} rồi tải ảnh lên. & Mã bị từ chối, hoặc ảnh nằm trong thư mục ảnh & Tệp ghi ra \textbf{ngoài} thư mục ảnh hai cấp. Mã \maurl{A/B}, \textit{A\textbackslash{}B}, \maurl{A:B} gây lỗi 500. Nội dung vẫn phải là JPEG hoặc PNG và cần quyền quản lý, nên không xếp mức Cao.\\\hline
+L-07 & Bất kỳ nhân viên nào gọi \maurl{GET /nhan-vien/doi-ca/{id}} của người khác & 403 hoặc 404 (thiết kế 10.6) & 200, kèm lý do riêng tư\\\hline
+L-08 & Khoản thanh toán gửi \maurl{phuongThucTtId: 1} (tiền mặt) cùng \maurl{ma: "CK"} & 422 & 200. Tiền có thể ghi sai phương thức, làm lệch két khi chốt ca.\\\hline
+L-09 & Hủy đặt phòng, rồi chủ quán duyệt phụ kiện của yêu cầu decor đó & 409 & 200. Phí decor của yêu cầu \textbf{đã hủy} tăng từ 300.000 lên 350.000.\\\hline
+L-10 & Điểm tính theo sai chính sách: (a) hoàn tiền khi có chính sách mới đã ban hành nhưng chưa tới ngày hiệu lực; (b) thanh toán lúc 00:20, vẫn thuộc ngày kinh doanh cũ & (a) trừ 9 điểm; (b) cộng 18 điểm & (a) trừ thiếu vì dùng mức tương lai; (b) cộng 9 điểm\\\hline
+L-11 & Từ chối phiếu hoàn tiền hoặc phiếu hoàn cọc mà không gửi lý do & 422 (QT-HD-05, QT-HD-11) & 200, \maurl{lyDoTuChoi: null}\\\hline
+L-12 & Chủ quán ngừng dùng bàn B05, thu ngân xếp B06 và ghép B05 & 409 & 200, khách được xếp vào bàn ngừng dùng\\*
+\bottomrule\nopagebreak
+\caption{Lỗi API mức Trung bình (đã sửa)}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.069\linewidth}|>{\raggedright\arraybackslash}p{0.373\linewidth}|>{\raggedright\arraybackslash}p{0.197\linewidth}|>{\raggedright\arraybackslash}p{0.285\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Lỗi và bước tái hiện} & \textbf{Mong đợi} & \textbf{Thực tế}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Lỗi và bước tái hiện} & \textbf{Mong đợi} & \textbf{Thực tế}\\\midrule\endhead
+L-13 & Gửi token có ký tự ngoài ASCII. Không cần đăng nhập. & 401 & 500\\\hline
+L-14 & Gửi \textit{Infinity} vào trường số lẻ. Gặp ở 7 API: đề nghị nhập (tạo và sửa), phiếu xuất (\maurl{soCanThucTe}), sửa nguyên liệu (\maurl{tonToiThieu}), định mức món (\maurl{luongDung}), sửa gói decor và phụ kiện decor & 422 & 500\\\hline
+L-15 & \textit{GET /api/tep/anh/\%00} & 404 & 500\\\hline
+L-16 & Gắn khách bằng \maurl{0900 000 001} hoặc \maurl{+84900000001} & Tìm ra khách, như khi tạo nhanh & 422 ``Không tìm thấy''\\\hline
+L-17 & Lý do giảm giá ``Khách  quen'' (hai dấu cách) & Bị cấm (QT-KQ-04) & Được nhận\\\hline
+L-18 & \maurl{PATCH /mau-voucher/0}; \textit{PATCH /dot-phat/\{không có\}} & 404 & 200 kèm dữ liệu mẫu voucher \textbf{khác} (CSDL không đổi); 409\\\hline
+L-19 & Bản ghi trên đường dẫn không tồn tại, ở 5 API: gọi món, lập hóa đơn, đề nghị giảm giá cho order; xác nhận làm thêm cho ca; xem bảng công của nhân viên & 404 & Gọi món 403 ``bàn không thuộc khu vực''; lập hóa đơn, giảm giá, làm thêm 409; bảng công 200 với danh sách rỗng\\\hline
+L-20 & Danh sách tài khoản và đặt bàn bỏ qua \maurl{trang}, \maurl{soDong}; các danh sách khác gửi \maurl{trang=0} hoặc \maurl{-1}; \maurl{GET /kho/ton-kho} không gửi \maurl{soDong} & Chia trang như thiết kế 4.3; \maurl{trang} từ 1; mặc định 50 dòng & Trả hết mọi dòng; phản hồi ghi \maurl{trang: 0} nhưng dữ liệu là trang 1; tồn kho mặc định 200 dòng\\\hline
+L-21 & Đặt bàn online, không đăng nhập, \maurl{ghiChu} dài 100.000 ký tự & 422 & 201, lưu nguyên\\\hline
+L-22 & Chủ quán sửa thiết bị, gửi \maurl{dangDung: null} & 422 & 500\\\hline
+L-23 & \maurl{GET /quan-tri/tai-khoan/0} & 404 & 200, trả tài khoản số 1 (chủ quán). Chỉ chủ quán gọi được nên không lộ dữ liệu.\\\hline
+L-24 & \maurl{GET /quan-tri/ban?khuVucId=3} & Chỉ 4 phòng VIP & Trả đủ 30 bàn. Tham số thật tên \maurl{khu_vuc_id}, khác mọi API khác. Giao diện hiện không dùng bộ lọc này.\\\hline
+L-25 & Bấm rà soát xong biên bản kiểm kê khi còn dòng lệch \textit{Chờ duyệt} & 409 (thiết kế 9.11: mọi dòng lệch phải \textit{Đã duyệt}) & 200, biên bản ghi là đã rà soát\\\hline
+L-26 & Đếm bia khớp sổ, sau đó cùng người đếm phát hiện đếm nhầm và ghi lại số lệch trên cùng biên bản & 200, dòng thành \textit{Chờ duyệt} (thiết kế 9.11, bước 1) & 409, phải lập biên bản giữa ca để ghi lại\\*
+\bottomrule\nopagebreak
+\caption{Lỗi API mức Thấp (đã sửa)}
+\end{longtable}
+
+\begin{longtable}{|l|>{\raggedright\arraybackslash}p{0.86\linewidth}|}
+\toprule
+\textbf{Mã} & \textbf{Lỗi}\\\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Lỗi}\\\midrule\endhead
+E-03 & Người có tên trong danh sách đóng quán nhận được mọi máy, không theo việc được giao\\\hline
+E-04 & Người đếm kho bị bắt ghi lý do lệch dù hàng thiếu là hàng đã ra bàn chưa thanh toán\\\hline
+E-05 & Nút ``Chuyển yêu cầu VIP'' không gắn hành động\\\hline
+E-06 & Bấm ``Thêm phụ kiện'' trước khi dữ liệu tải xong làm sập màn F1.1.10\\\hline
+E-07 & Quá hạn cọc mà màn vẫn ghi còn hạn và mở nút thu; máy chủ vẫn chặn đúng\\\hline
+E-08 & Duyệt dòng đếm lại đã hết lệch thì báo lỗi lập trình\\\hline
+E-09 & Khu ``Sân'' chọn ở trang chủ bị mất khi sang màn đặt bàn\\*
+\bottomrule\nopagebreak
+\caption{Lỗi E2E mức Trung bình (đã sửa)}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.069\linewidth}|>{\raggedright\arraybackslash}p{0.373\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.265\linewidth}|}
+\toprule \textbf{Mã} & \textbf{Lỗi và bước tái hiện} & \textbf{Mong đợi} & \textbf{Thực tế}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Lỗi và bước tái hiện} & \textbf{Mong đợi} & \textbf{Thực tế}\\\midrule\endhead
+E-10 & F1.2.2: món lẩu còn 10 phần, gọi 11. Tương tự ở QR (F1.8.5) & Báo ``còn 10 phần'' & Báo ``còn 9 phần''; giỏ QR tự hạ xuống 9 nên khách mất 1 phần\\\hline
+E-11 & F1.5.1: bill 200.000, đề nghị giảm 40.001 đ & Vượt 20\%, chờ chủ quán duyệt (QT-HD-02) & Chờ quản lý ca duyệt\\\hline
+E-12 & F1.1.1: bấm đúp ``Xếp khách, mở order'' & Xếp một lần, báo thành công & Xếp đúng một lần nhưng hiện báo lỗi đỏ\\\hline
+E-13 & Bỏ tích ``Ghi nhớ đăng nhập'', đăng nhập, đóng rồi mở lại trình duyệt & Phải đăng nhập lại & Vẫn đang đăng nhập\\\hline
+E-14 & F1.4.10 trên máy quầy bar, biên bản không còn dòng chờ duyệt & Không có nút ``Rà soát xong'' (thiết kế backend: chỉ quản lý ca, chủ quán) & Có nút, bấm thì báo không đủ quyền\\\hline
+E-15 & F1.6.3: đổi thu ngân thanh toán sang ``Phụ trách bàn'' khi ca đã có người phụ trách & Nói rõ ca đã có người phụ trách bàn (QT-BG-01) & Chặn đúng nhưng chỉ báo ``Dữ liệu bị trùng với bản ghi đã có''\\\hline
+E-16 & F1.7.1--F1.7.5: kỳ ``Tùy chọn'', từ ngày 15/11, đến ngày 14/11 & Báo khoảng ngày sai & Hiện ``Đang tải\dots{}'' mãi\\\hline
+L-16 & F1.5.1: gắn khách bằng \maurl{0900 000 001}, \maurl{0900.000.001}, \maurl{+84900000001} & Tìm ra khách & Báo không tìm thấy\\*
+\bottomrule\nopagebreak
+\caption{Lỗi E2E mức Thấp (đã sửa)}
+\end{longtable}
+
+\section{Phần chưa phủ và điểm chờ quyết định}
+
+Chưa thử: tải lớn và thời gian phản hồi khi dữ liệu nhiều; nhiều trường cùng sai một lúc; đồng thời khi chốt ca và hoàn cọc; trình duyệt ngoài Chrome, thiết bị thật, máy in 80 mm và camera quét QR; cổng SMS và cổng thanh toán.
+
+Bốn điểm yêu cầu chưa rõ, cần chủ quán quyết định: (1) hoàn chuyển khoản sau khi ca đã chốt thì khoản hoàn không hiện ở phiếu chốt ca nào; (2) gộp bàn khi bàn nguồn đã được duyệt giảm giá thì khoản giảm mất mà không cảnh báo; (3) gọi thêm món vào order đã đóng bị chặn đúng nhưng thông báo lại nói về khu vực; (4) trang QR của bàn cho ai mở được trang cũng thấy số phần còn bán.
+

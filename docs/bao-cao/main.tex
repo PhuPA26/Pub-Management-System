@@ -1,0 +1,39 @@
+\documentclass[12pt,a4paper,twoside,openany]{report}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt,headsep=8pt,footskip=24pt]{geometry}
+
+\input{thongtin}
+\input{preamble}
+
+\begin{document}
+
+\input{phan-dau/trangbia}
+
+% ===== PHẦN ĐẦU (không in số trang) =====
+\pagenumbering{roman}
+\pagestyle{empty}
+\input{phan-dau/loimodau}
+\input{phan-dau/phancong}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% ===== NỘI DUNG CHÍNH =====
+% Đánh số trang từ 1 ở chương 1
+\pagenumbering{arabic}
+\pagestyle{fancy}
+\input{chuong/chuong1}
+\input{chuong/chuong2}
+\input{chuong/chuong3}
+\input{chuong/chuong4}
+\input{chuong/chuong5}
+\input{chuong/chuong6}
+\input{chuong/chuong7}
+
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+\appendix
+\input{phuluc/phuluc-a}
+\input{phuluc/phuluc-b}
+\input{phuluc/phuluc-c}
+
+\end{document}

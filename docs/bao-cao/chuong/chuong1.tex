@@ -1,0 +1,118 @@
+\chapter{Tổng quan dự án}
+\section{Giới thiệu đề tài}
+Quán nhậu Sông Quê (tên giả định) là một hộ kinh doanh ăn uống ở Hà Nội do chủ quán trực tiếp điều hành. Quán mở cửa từ 10:00 đến 24:00, có 30 bàn chia ở ba khu (tầng 1, sân trước và bốn phòng riêng ở tầng 2) và phục vụ trung bình 55--70 lượt bàn mỗi ngày. Hiện thông tin của quán nằm rải rác ở nhiều nơi: phiếu order giấy ba liên cho phục vụ, bếp và thu ngân, bảng trắng cho sơ đồ bàn, Excel cho kho, sổ giấy cho chấm công, Zalo và điện thoại cho đặt bàn.
+
+Cách làm này gây ra nhiều vấn đề lặp đi lặp lại. Phiếu order thất lạc hoặc ghi sai số bàn nên bếp làm nhầm, thu ngân tính thiếu món. Khi chuyển hoặc gộp bàn, phiếu không đi theo bàn mới. Hủy món và giảm giá không có người duyệt, không lưu lý do. Kho chỉ được cập nhật cuối ngày nên số sổ sách lệch với thực tế mà không ai biết lệch từ lúc nào. Doanh thu phải cộng tay từ hóa đơn giấy và sao kê chuyển khoản. Khách quen chỉ được nhận ra nhờ trí nhớ của quản lý ca.
+
+Các vấn đề này không tách rời nhau. Một phiếu order ghi sai kéo theo bếp làm sai, hóa đơn sai và số bia tồn cuối ngày cũng sai; đến lúc đếm kho thì không còn dấu vết để biết sai từ đâu. Vì vậy, sửa riêng từng công cụ (thay sổ bằng một tệp Excel tốt hơn, thay phiếu giấy bằng một ứng dụng ghi món) chỉ chuyển chỗ sai sang khâu khác. Quán cần một nơi lưu dữ liệu chung, trong đó order, hóa đơn, kho và ca làm việc tham chiếu lẫn nhau.
+
+Đề tài của nhóm là phân tích, thiết kế và cài đặt thử một hệ thống thông tin quản lý cho quán, thay các công cụ rời rạc trên bằng một hệ thống dùng chung cho mọi bộ phận và một trang web cho khách. Hệ thống đã chạy được trọn một ngày kinh doanh mẫu: từ nhập hàng buổi sáng, xếp bàn, gọi món, chế biến, thanh toán, đến hủy hàng tươi, chốt ca, kiểm kê và chốt báo cáo lúc 00:55 hôm sau.
+
+\section{Mục tiêu và phạm vi hệ thống}
+\tieude{Mục tiêu}
+Hệ thống hướng tới các mục tiêu sau:
+\begin{itemize}
+\item \textbf{Xếp bàn tập trung tại thu ngân}: thu ngân thấy ngay bàn còn trống và xếp khách trên hệ thống, không xếp trùng, không bỏ sót.
+\item \textbf{Một order điện tử cho mỗi bàn}: phục vụ gọi món trên máy tính bảng, món chỉ được nhận khi tồn kho còn đủ.
+\item \textbf{Món lên thẳng màn hình bếp} kèm hạn ra món, để bếp và quản lý ca thấy món sắp trễ.
+\item \textbf{Kiểm soát thất thoát}: mọi lần hủy món, giảm giá, hoàn tiền và chênh lệch kiểm kê đều có lý do, người thực hiện và người duyệt.
+\item \textbf{Tồn kho theo thời gian thực}: kho bị trừ theo định mức của món đã bán, kiểm kê chỉ còn là đối chiếu.
+\item \textbf{Tính tiền đúng và nhanh}: hóa đơn lập từ order, tự áp chương trình giảm giá và phụ thu, nhận nhiều phương thức thanh toán.
+\item \textbf{Báo cáo tức thì} về doanh thu, món bán chạy, tồn kho, công nhân viên và thất thoát.
+\item \textbf{Giữ chân khách quen}: khách có tài khoản để tích điểm, lên hạng, nhận voucher, tự đặt bàn và gọi món qua mã QR tại bàn.
+\end{itemize}
+
+\tieude{Lợi ích theo từng bộ phận}
+Mục tiêu trên được cụ thể hóa thành lợi ích mà từng nhóm người dùng nhìn thấy trong công việc hằng ngày (Bảng~\ref{tab:loi-ich}).
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.36\linewidth}|>{\raggedright\arraybackslash}p{0.39\linewidth}|}
+\toprule \textbf{Người dùng} & \textbf{Trước đây} & \textbf{Khi có hệ thống} \\ \midrule\endfirsthead
+\toprule \textbf{Người dùng} & \textbf{Trước đây} & \textbf{Khi có hệ thống} \\ \midrule\endhead
+Chủ quán & Nhận tổng tiền qua Zalo sau giờ đóng quán, xem Excel kho cuối tuần & Xem doanh thu theo ca, món bán chạy, giá trị tồn và mọi khoản thất thoát kèm người làm, người duyệt \\\hline
+Quản lý ca & Quyết định miệng, chép bảng trắng, cộng công bằng tay & Có hàng chờ duyệt, thấy món trễ hạn của cả quán, lịch ca và chấm công nằm trên cùng dữ liệu \\\hline
+Thu ngân & Gõ lại từng món từ liên giấy, tự tính giảm giá, đếm tiền rồi cộng sổ & Hóa đơn lập từ order trong một lần bấm, ưu đãi tự áp, phiếu chốt ca đã có sẵn số hệ thống \\\hline
+Phục vụ & Chạy giữa bàn, bếp và quầy; xin khách đổi món khi bếp báo hết & Gửi món từ máy tính bảng, biết ngay món còn mấy phần, được báo khi món xong \\\hline
+Bếp và bar & Làm theo thứ tự cắm phiếu, dễ sót phiếu & Hàng đợi có hạn ra món và màu cảnh báo, báo hết món một chạm \\\hline
+Thủ kho & Sửa đè số trên Excel, không theo dõi hạn dùng & Tồn tự trừ theo món bán, có thẻ kho, lô hàng, cảnh báo cận hạn và phiếu điều chỉnh \\\hline
+Khách & Gọi điện đặt bàn, chờ phục vụ tới ghi món, ưu đãi tùy người & Đặt bàn trên web, gọi món qua mã QR, tự xem điểm, hạng và voucher \\*
+\bottomrule\nopagebreak
+\caption{Thay đổi đối với từng nhóm người dùng}\label{tab:loi-ich}
+\end{longtable}
+
+\Needspace{8\baselineskip}
+\tieude{Phạm vi}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.7\linewidth}|}
+\toprule \textbf{Nội dung} & \textbf{Trong phạm vi} \\ \midrule\endfirsthead
+\toprule \textbf{Nội dung} & \textbf{Trong phạm vi} \\ \midrule\endhead
+Đơn vị sử dụng & Một quán, một cơ sở; dữ liệu theo ngày kinh doanh (06:00 hôm nay đến 05:59 hôm sau). \\\hline
+Nghiệp vụ & Năm nghiệp vụ NV01--NV05 và phần quản trị tài khoản, danh mục dùng chung (F1.0). \\\hline
+Người dùng & Nhân viên quán qua năm hệ thống con (Quản lý, Phục vụ, Bếp và bar, Thu ngân, Kho) và khách hàng qua hệ thống con Khách hàng. Một người kiêm nhiều việc được cấp nhiều vai trò. \\\hline
+Đầu ra cho khách & Hóa đơn tạm và hóa đơn thanh toán in tại quán; ứng dụng web cho khách xem điểm, hạng, voucher, lịch sử hóa đơn, đặt bàn và gọi món qua QR. \\*
+\bottomrule\nopagebreak
+\caption{Phạm vi của hệ thống}
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.6\linewidth}|}
+\toprule \textbf{Nội dung} & \textbf{Lý do hoặc cách xử lý} \\ \midrule\endfirsthead
+\toprule \textbf{Nội dung} & \textbf{Lý do hoặc cách xử lý} \\ \midrule\endhead
+Thanh toán trực tuyến trên ứng dụng khách & Khách vẫn thanh toán tại quầy hoặc tại bàn qua thu ngân. \\\hline
+Ứng dụng cài từ kho ứng dụng, kết nối Zalo OA & Ứng dụng khách là trang web chạy trên trình duyệt điện thoại. \\\hline
+Giao hàng, ứng dụng giao đồ ăn & Quán chỉ phục vụ tại chỗ. \\\hline
+Tính lương, bảo hiểm, hợp đồng lao động & Hệ thống chỉ tổng hợp giờ công làm căn cứ. \\\hline
+Kế toán, thuế, hóa đơn điện tử & Cần xác minh quy định hiện hành; hệ thống chỉ in hóa đơn bán hàng nội bộ. \\\hline
+Kết nối máy POS ngân hàng, cổng thanh toán & Thu ngân ghi nhận và đối chiếu thủ công theo mã hóa đơn. \\\hline
+Nhiều chi nhánh & Quán có một cơ sở. \\*
+\bottomrule\nopagebreak
+\caption{Những nội dung nằm ngoài phạm vi}
+\end{longtable}
+
+\section{Hướng tiếp cận}
+Nhóm đi theo trình tự của môn học, mỗi bước đều để lại tài liệu trong thư mục \maurl{docs/} của kho mã nguồn. Bước sau chỉ bắt đầu khi bước trước đã có tài liệu để dựa vào, nhưng tài liệu trước vẫn được sửa khi bước sau phát hiện chỗ thiếu.
+\begin{enumerate}
+\item \textbf{Khảo sát} theo từng vị trí công việc, trả lời câu hỏi 4W+1H cho mỗi nghiệp vụ, dựng sáu biểu mẫu mô phỏng có số liệu khớp nhau (\maurl{docs/survey/}). Mỗi quy tắc nghiệp vụ và mỗi yêu cầu có một mã riêng (QT-xx, YC-xx) để các bước sau dẫn lại.
+\item \textbf{Phân tích có cấu trúc}: phân rã chức năng theo nguyên tắc mỗi chức năng lá là một form, vẽ sơ đồ luồng dữ liệu và mô hình thực thể liên kết.
+\item \textbf{Phân tích hướng đối tượng} theo UML: 11 tác nhân, 18 use case cốt lõi, sơ đồ hoạt động cho từng use case, lớp biên, điều khiển và thực thể, sơ đồ tuần tự và sơ đồ trạng thái.
+\item \textbf{Thiết kế}: kiến trúc ba tầng, các phân hệ và giao diện kết nối, lớp thiết kế, cơ sở dữ liệu 105 bảng trong đó 103 bảng nghiệp vụ đạt BCNF (\maurl{docs/design/}), quy chuẩn giao diện (\maurl{docs/ui/}).
+\item \textbf{Cài đặt}: cơ sở dữ liệu SQLite (\maurl{db/}), máy chủ FastAPI (\maurl{backend/}), giao diện React với 78 màn hình (\maurl{frontend/}).
+\item \textbf{Kiểm thử}: năm bộ kiểm tra cơ sở dữ liệu, bộ kiểm thử API (\maurl{backend/tests/}) và bộ kiểm thử đầu cuối trên trình duyệt (\maurl{e2e/}). Ca kiểm thử được viết từ tài liệu khảo sát và thiết kế, không viết theo hành vi của mã nguồn; lỗi tìm được đều ghi lại, sửa rồi chạy hồi quy (\maurl{docs/kiem-tra/}).
+\end{enumerate}
+
+\tieude{Truy vết từ yêu cầu đến kiểm thử}
+Mã quy tắc là sợi dây nối các bước với nhau. Lấy quy tắc QT-BG-03 (chỉ nhận món khi còn đủ tồn) làm ví dụ: quy tắc sinh ra ở tài liệu khảo sát nghiệp vụ 01, được gắn vào form F1.2.2 trên sơ đồ phân rã chức năng, xuất hiện trong đặc tả UC-13 và sơ đồ tuần tự gửi món, trở thành giao dịch 7.2 trong thiết kế cơ sở dữ liệu, được cài ở hàm \maurl{goi_mon.dich_vu.gui_mon} cùng ràng buộc \maurl{CHECK} trên bảng \maurl{nguyen_lieu}, và cuối cùng được thử bằng ca hai máy cùng tranh phần tồn cuối. Khi người dùng vi phạm, máy chủ trả lỗi kèm đúng mã quy tắc đó. Nhờ vậy, khi có một ca kiểm thử không đạt, nhóm lần ngược được về câu chữ trong khảo sát để biết mã nguồn sai hay ca thử sai.
+
+\section{Công cụ và công nghệ}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.70\linewidth}|}
+\toprule \textbf{Hạng mục} & \textbf{Công cụ} \\ \midrule\endfirsthead
+\toprule \textbf{Hạng mục} & \textbf{Công cụ} \\ \midrule\endhead
+Tài liệu, quản lý mã nguồn & Markdown và Git trên GitHub; mỗi phần việc làm trên nhánh riêng rồi gộp vào \maurl{main} \\\hline
+Sơ đồ & PlantUML (use case, hoạt động, tuần tự, trạng thái, lớp), Mermaid và Graphviz (phân rã chức năng, luồng dữ liệu, ERD) \\\hline
+Cơ sở dữ liệu & SQLite với bảng khai báo \maurl{STRICT}, bật khóa ngoại, chế độ ghi WAL; ràng buộc bằng \maurl{CHECK}, chỉ mục duy nhất có điều kiện và trigger \\\hline
+Máy chủ & Python 3.11, FastAPI, Pydantic, Uvicorn; thư viện \maurl{sqlite3} có sẵn, viết SQL trực tiếp, không dùng ORM; \maurl{openpyxl} để xuất Excel \\\hline
+Giao diện & React 19, Vite, React Router, bộ biểu tượng \maurl{lucide-react}, font Be Vietnam Pro \\\hline
+Kiểm thử & \maurl{pytest} và \maurl{httpx} cho API; Playwright điều khiển Google Chrome cho kiểm thử đầu cuối; đồng hồ giả lập để thử các mốc giờ \\*
+\bottomrule\nopagebreak
+\caption{Công cụ và công nghệ sử dụng}
+\end{longtable}
+
+\tieude{Quy mô sản phẩm}
+Bảng~\ref{tab:quy-mo} ghi quy mô của bản mã dùng trong báo cáo, đếm trực tiếp trên kho mã nguồn ngày 23/12/2026.
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.70\linewidth}|}
+\toprule \textbf{Phần} & \textbf{Quy mô} \\ \midrule\endfirsthead
+\toprule \textbf{Phần} & \textbf{Quy mô} \\ \midrule\endhead
+Phân tích & 5 nghiệp vụ, 6 hệ thống con, 78 chức năng lá, 18 use case, 6 biểu mẫu mô phỏng \\\hline
+Cơ sở dữ liệu & 105 bảng, 1.004 cột, 281 khóa ngoại, 39 view, 340 trigger, 130 chỉ mục khai báo; khoảng 7.700 dòng SQL \\\hline
+Máy chủ & 10 module nghiệp vụ và phần dùng chung, 324 thao tác API trên 275 đường dẫn, khoảng 14.600 dòng Python \\\hline
+Giao diện & 78 màn hình, khoảng 11.400 dòng JavaScript và CSS \\\hline
+Kiểm thử tự động & 2.514 ca \maurl{pytest} cho máy chủ và 678 ca đầu cuối trên trình duyệt \\*
+\bottomrule\nopagebreak
+\caption{Quy mô của sản phẩm}\label{tab:quy-mo}
+\end{longtable}
+
+\section{Bố cục và quy ước trong báo cáo}
+\begin{itemize}
+\item \textbf{Mã nghiệp vụ} NV01--NV05, \textbf{mã chức năng lá} F1.x.y (mỗi mã là một màn hình), \textbf{mã use case} UC-01 đến UC-18 giữ nguyên như trong tài liệu dự án để tra cứu được.
+\item \textbf{Quy tắc nghiệp vụ} có dạng QT-khu vực-số. Khu vực gồm BG (bàn, gọi món), TD (thực đơn), KH (kho), HD (hóa đơn), NV (nhân viên), BC (báo cáo), KQ (khách quen). Toàn bộ quy tắc ở Phụ lục~\ref{pl:quy-tac}.
+\item \textbf{Yêu cầu} có dạng YC-khu vực-số cho yêu cầu chức năng và NFR-số cho yêu cầu phi chức năng.
+\item Nội dung ở chương 2 phân biệt rõ \emph{hiện trạng} (quán đang làm bằng giấy tờ) với \emph{đề xuất} (quy trình của hệ thống mới).
+\item Tên trạng thái viết hoa chữ đầu và viết giống nhau trong tài liệu, cơ sở dữ liệu và trên màn hình, ví dụ Chờ làm, Đang làm, Đã xong.
+\item Chữ kiểu \maurl{ma_nguon} là tên bảng, cột, hàm, tệp hoặc đường dẫn có thật trong kho mã nguồn.
+\end{itemize}
