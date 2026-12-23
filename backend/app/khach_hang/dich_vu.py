@@ -442,15 +442,24 @@ def ban_qr(conn, ma_qr: str) -> tuple[dict, dict | None]:
     return b, o
 
 
+SO_LUOT_TINH_TRUNG_BINH = 5       # ít lượt hơn thì số trung bình chưa đáng tin, dùng thời gian chuẩn
+
+
 def thuc_don_khach(conn) -> dict:
-    """Thực đơn khách xem: thêm ảnh, mô tả và lý do bán chạy; bỏ số phần còn lại, chỉ báo còn hay hết."""
+    """Thực đơn khách xem: thêm ảnh, mô tả, thời gian ra món và lý do bán chạy; bỏ số phần còn lại, chỉ báo còn hay hết.
+    Thời gian là trung bình các lượt ra món 30 ngày gần nhất, tính từ lúc món được gửi bếp hoặc bar đến lúc làm xong."""
     from app.goi_mon.dich_vu import thuc_don
-    them_ = {r["id"]: r for r in nhieu(conn, "SELECT id, hinh_anh, mo_ta FROM mon")}
+    them_ = {r["id"]: r for r in nhieu(conn, "SELECT id, hinh_anh, mo_ta, thoi_gian_chuan_phut FROM mon")}
+    trung_binh = {r["ma"]: max(1, round(r["tb"])) for r in nhieu(
+        conn, "SELECT ma, avg(so_phut) AS tb FROM v_thoi_gian_ra_mon WHERE ngay_kd > date(?, '-30 days')"
+              " GROUP BY ma HAVING count(*) >= ?", (dong_ho.ngay_kd(conn), SO_LUOT_TINH_TRUNG_BINH))}
     ban_chay = {r["mon_id"]: r for r in nhieu(conn, "SELECT b.* FROM v_ban_chay_hien_hanh b JOIN mon m ON m.id = b.mon_id"
                                                     " WHERE m.an_khoi_ban_chay = 0")}
     nhom = [{"nhom": n["nhom"], "loai": n["loai"], "mon": [
         {"id": m["id"], "ten": m["ten"], "donViBan": m["donViBan"], "gia": m["gia"], "anh": them_[m["id"]]["hinh_anh"],
-         "moTa": them_[m["id"]]["mo_ta"], "conBan": m["trangThai"] == "Đang bán" and m["soPhanConBan"] != 0,
+         "moTa": them_[m["id"]]["mo_ta"],
+         "thoiGianPhut": trung_binh.get(m["ma"], them_[m["id"]]["thoi_gian_chuan_phut"]), "laTrungBinh": m["ma"] in trung_binh,
+         "conBan": m["trangThai"] == "Đang bán" and m["soPhanConBan"] != 0,
          "banChay": ban_chay[m["id"]]["ly_do_hien_thi"] if m["id"] in ban_chay else None}
         for m in n["mon"] if m["trangThai"] in ("Đang bán", "Tạm ngưng") and m["gia"] is not None]} for n in thuc_don(conn)]
     tat_ca = {m["id"]: m for n in nhom for m in n["mon"]}

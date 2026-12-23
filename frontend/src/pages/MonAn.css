@@ -1,0 +1,17 @@
+/* Kiểu riêng của trang chi tiết món; phần .mon-ct dùng chung nằm ở styles/components.css */
+.pg-mon-an > .site-in { padding-top: 32px; padding-bottom: 72px; }
+.pg-mon-an .mon-ct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.pg-mon-an .mon-ct h1 { font-size: 34px; line-height: 1.2; font-weight: 800; color: var(--brand-700); }
+.pg-mon-an .mon-ct .price { font-size: 26px; }
+.pg-mon-an .mon-trong { padding: 48px 0; display: grid; gap: 12px; justify-items: start; }
+.pg-mon-an .mon-khac { margin-top: 64px; }
+.pg-mon-an .mon-khac h2 { font-size: 24px; font-weight: 800; color: var(--brand-700); }
+.pg-mon-an .mon-khac-ds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+.pg-mon-an .mon-khac .photo { display: grid; place-items: center; color: var(--text-brand-2); }
+.pg-mon-an .mon-khac .photo svg { width: 40px; height: 40px; opacity: .5; }
+@media (max-width: 900px) {
+  .pg-mon-an .mon-ct { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .pg-mon-an .mon-ct h1 { font-size: 28px; }
+  .pg-mon-an .mon-khac { margin-top: 48px; }
+  .pg-mon-an .mon-khac-ds { grid-template-columns: 1fr 1fr; gap: 12px; }
+}

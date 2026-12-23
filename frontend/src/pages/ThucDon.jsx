@@ -28,10 +28,10 @@ export default function ThucDon() {
           <nav className="menu-tabs"><div className="site-in">{d.banChay.length > 0 && <a href="#ban-chay">Bán chạy</a>}{d.nhom.map((n) => <a key={n.nhom} href={"#" + neo(n.nhom)}>{n.nhom}</a>)}</div></nav>
           <div className="site-in">
             {d.banChay.length > 0 && <section className="menu-sec" id="ban-chay"><h2>Bán chạy</h2><div className="best">{d.banChay.map((m) => (
-              <article className="food-card" key={m.id}><div className="photo" style={nenMon(m)}><span className="tag nodot">{m.conBan ? m.banChay : "Hết món"}</span></div><div className="fc-b"><h3>{m.ten}</h3><div className="fc-f"><span className="price">{tien(m.gia)}</span><span className="muted sm">/ {m.donViBan}</span></div></div></article>))}</div></section>}
+              <Link className="food-card" key={m.id} to={"/thuc-don/" + m.id}><div className="photo" style={nenMon(m)}><span className="tag nodot">{m.conBan ? m.banChay : "Hết món"}</span></div><div className="fc-b"><h3>{m.ten}</h3><div className="fc-f"><span className="price">{tien(m.gia)}</span><span className="muted sm">/ {m.donViBan}</span></div></div></Link>))}</div></section>}
             {d.nhom.map((n) => (
               <section className="menu-sec" id={neo(n.nhom)} key={n.nhom}><h2>{n.nhom}</h2><div className="items">{n.mon.map((m) => (
-                <div className={"item" + (m.conBan ? "" : " out")} key={m.id}><div><div className="nm">{m.ten}{!m.conBan ? <span className="tag s-danger nodot">Hết món</span> : m.banChay ? <span className="tag s-warning nodot">Bán chạy</span> : null}</div><div className="ds">{m.moTa}</div></div><span className="dots-l" /><span className="pr">{so(m.gia)} / {m.donViBan}</span></div>))}</div></section>))}
+                <Link className={"item" + (m.conBan ? "" : " out")} key={m.id} to={"/thuc-don/" + m.id}><div><div className="nm">{m.ten}{!m.conBan ? <span className="tag s-danger nodot">Hết món</span> : m.banChay ? <span className="tag s-warning nodot">Bán chạy</span> : null}</div>{m.moTa && <div className="ds">{m.moTa}</div>}<div className="tg"><Icon name="clock-3" />Khoảng {m.thoiGianPhut} phút</div></div><span className="dots-l" /><span className="pr">{so(m.gia)} / {m.donViBan}</span></Link>))}</div></section>))}
             <div className="banner note-bar"><Icon name="info" /><div className="grow">Đã uống rượu bia, không lái xe. Quán hỗ trợ gọi taxi và dịch vụ lái hộ đưa khách về tận nhà.</div></div>
           </div>
         </>

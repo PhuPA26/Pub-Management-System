@@ -69,6 +69,23 @@ def test_thuc_don_hien_du_mon_dang_ban_va_het_mon(phien, nv):
     expect(page.locator("#bia")).to_be_in_viewport()
 
 
+def test_bam_mon_mo_chi_tiet_co_mo_ta_va_thoi_gian(phien, nv):
+    page = phien(None)
+    page.goto("/thuc-don")
+    page.locator(".item").filter(has_text="Gà rang muối").click()
+    expect(page).to_have_url(re.compile("/thuc-don/4$"))
+    expect(page.get_by_role("heading", level=1)).to_have_text("Gà rang muối (nửa con)")
+    expect(page.locator(".mon-ct")).to_contain_text("180.000 đ")
+    expect(page.locator(".mon-ct-tg b")).to_have_text(re.compile(r"^Chế biến trong khoảng \d+ phút$"))
+    expect(page.locator(".mon-ct-mt")).to_have_text(nv.may.gt("SELECT mo_ta FROM mon WHERE id = 4"))
+    page.locator(".mon-khac-ds a").first.click()                      # sang món khác cùng nhóm
+    expect(page.get_by_role("heading", level=1)).not_to_have_text("Gà rang muối (nửa con)")
+    page.locator(".breadcrumb").get_by_role("link", name="Thực đơn").click()
+    expect(page).to_have_url(re.compile("/thuc-don$"))
+    page.goto("/thuc-don/9999")
+    expect(page.get_by_role("heading", name="Không có món này")).to_be_visible()
+
+
 @pytest.mark.cho_loi_500
 def test_thuc_don_mat_ket_noi_roi_thu_lai(phien):
     page = phien(None)

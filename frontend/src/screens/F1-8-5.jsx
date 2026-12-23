@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { khach } from "../api/client";
 import { useApi } from "../api/useApi";
 import { Bao, Icon, Tag, Tai, useLam } from "../shell";
-import { nenMon } from "../shell/khach";
+import { ChiTietMon, nenMon } from "../shell/khach";
 import { useTenBan } from "../shell/SiteFrame";
 import { sl, so, tien } from "../shell/tien";
 
@@ -17,6 +17,24 @@ export default function ScreenF1_8_5() {
   return <TrangBan ma={ma} />;
 }
 
+/* Hộp chi tiết món: giữ nguyên trang gọi món phía sau để không mất các món đang chọn */
+function HopMon({ onDong, children }) {
+  const nut = useRef(null), dong = useRef(onDong);
+  dong.current = onDong;
+  useEffect(() => {
+    const truoc = document.activeElement;
+    nut.current.focus();
+    const phim = (e) => { if (e.key === "Escape") dong.current(); };
+    document.addEventListener("keydown", phim);
+    return () => { document.removeEventListener("keydown", phim); if (truoc && truoc.isConnected) truoc.focus(); };
+  }, []);
+  return (
+    <div className="overlay hop-mon" role="dialog" aria-modal="true" aria-labelledby="mon-ct-ten" onClick={(e) => { if (e.target === e.currentTarget) onDong(); }}>
+      <div className="modal"><button ref={nut} type="button" className="btn-icon hop-mon-x" aria-label="Đóng" onClick={onDong}><Icon name="x" /></button>{children}</div>
+    </div>
+  );
+}
+
 function TrangBan({ ma }) {
   const goc = "/app-khach/ban/" + encodeURIComponent(ma);
   const q = useApi(() => khach.get(goc), [goc], 15);
@@ -25,6 +43,7 @@ function TrangBan({ ma }) {
   const [tab, setTab] = useState("thuc-don");
   const [nhom, setNhom] = useState(null);
   const [gio, setGio] = useState({});
+  const [xem, setXem] = useState(null); /* id món đang mở chi tiết */
   useTenBan(q.data && "Bàn " + q.data.ban);
   /* Order lúc mở trang: bàn đổi sang nhóm khách khác thì trang này hết hiệu lực, phải quét lại mã */
   const [phien, setPhien] = useState(null);
@@ -47,6 +66,10 @@ function TrangBan({ ma }) {
         const r = await lam(() => khach.post(goc + "/goi-mon", { soOrder, dong: chon.map(([id, n]) => ({ monId: Number(id), soLuong: n })) }), (k) => (k.daGui.length ? `Đã gửi ${k.daGui.length} món, chờ phục vụ xác nhận. ` : "") + k.biChan.map((x) => `${x.ten}: không đủ, còn ${x.soPhanConLai} phần`).join("; "));
         if (r) setGio(Object.fromEntries(r.biChan.map((x) => [x.monId, x.soPhanConLai]).filter(([, n]) => n > 0)));
       };
+      const mXem = mon[xem];
+      const nutChon = (m, lon) => gio[m.id] ? <span className={"stepper" + (lon ? "" : " sm")}><button type="button" aria-label={"Bớt " + m.ten} onClick={() => them(m.id, -1)}>−</button><b>{gio[m.id]}</b><button type="button" aria-label={"Thêm " + m.ten} onClick={() => them(m.id, 1)}>+</button></span>
+        : lon ? <button type="button" className="btn btn-primary btn-lg" disabled={!m.conBan || !b.dangPhucVu} onClick={() => them(m.id, 1)}><Icon name="plus" />Chọn món này</button>
+          : <button type="button" className="btn-icon sm add" aria-label={"Chọn " + m.ten} disabled={!m.conBan || !b.dangPhucVu} onClick={() => them(m.id, 1)}><Icon name="plus" /></button>;
       const T = (k, i, n) => <a href={"#" + k} className={tab === k ? "on" : undefined} onClick={(e) => { e.preventDefault(); setTab(k); }}><Icon name={i} />{n}</a>;
       return (
         <>
@@ -66,13 +89,17 @@ function TrangBan({ ma }) {
               {cho.length > 0 && <div className="banner b-warning"><Icon name="hourglass" /><div className="grow"><b>{cho.map((d) => `${d.ten} × ${sl(d.soLuongTinh)}`).join(", ")}</b> đang chờ phục vụ xác nhận. Quán đã giữ hàng cho bạn.</div></div>}
               <div className="chips scroll">{ds.map(([n]) => <button type="button" key={n} className={"chip" + (dang[0] === n ? " on" : "")} onClick={() => setNhom(n)}>{n}</button>)}</div>
               {dang[1].map((m) => <div className={"dish" + (m.conBan ? "" : " off")} key={m.id}>
-                <div className="ph img" style={nenMon(m)} />
-                <div className="grow"><div className="nm">{m.ten}{!m.conBan && <> <Tag mau="s-danger nodot">Hết món</Tag></>}</div><div className="pr">{tien(m.gia)} / {m.donViBan}</div>{m.banChay ? <div className="why"><Icon name="trending-up" />{dang[0] === "Bán chạy" ? m.banChay : "Bán chạy"}</div> : m.moTa && <div className="left">{m.moTa}</div>}</div>
-                {gio[m.id] ? <span className="stepper sm"><button type="button" aria-label={"Bớt " + m.ten} onClick={() => them(m.id, -1)}>−</button><b>{gio[m.id]}</b><button type="button" aria-label={"Thêm " + m.ten} onClick={() => them(m.id, 1)}>+</button></span>
-                  : <button type="button" className="btn-icon sm add" aria-label={"Chọn " + m.ten} disabled={!m.conBan || !b.dangPhucVu} onClick={() => them(m.id, 1)}><Icon name="plus" /></button>}
+                <button type="button" className="dish-xem" aria-label={"Xem chi tiết " + m.ten} onClick={() => setXem(m.id)}>
+                  <span className="ph img" style={nenMon(m)} />
+                  <span className="grow"><span className="nm">{m.ten}{!m.conBan && <> <Tag mau="s-danger nodot">Hết món</Tag></>}</span><span className="pr">{tien(m.gia)} / {m.donViBan}</span><span className="why tg"><Icon name="clock-3" />Khoảng {m.thoiGianPhut} phút</span>{m.banChay && <span className="why"><Icon name="trending-up" />{dang[0] === "Bán chạy" ? m.banChay : "Bán chạy"}</span>}</span>
+                </button>
+                {nutChon(m)}
               </div>)}
             </>}
           </div>
+          {mXem && <HopMon onDong={() => setXem(null)}><ChiTietMon m={mXem} Ten="h2" doUong={t.nhom.find((n) => n.mon.includes(mXem)).loai !== "Món ăn"}>
+            {nutChon(mXem, true)}{!b.dangPhucVu && <p className="sm muted">Bàn chưa gọi món được lúc này.</p>}
+          </ChiTietMon></HopMon>}
           <div className="qr-dock">
             {chon.length > 0 ? <button type="button" className="btn btn-primary btn-block btn-lg" disabled={busy} onClick={gui}><Icon name="send" />Gửi {chon.reduce((s, [, n]) => s + n, 0)} phần, {tien(tong)}</button>
               : <div className="qr-cart"><span>Tạm tính {tien(tam)}</span>{tienCho > 0 && <span className="sm" style={{ opacity: 0.85 }}>+ {so(tienCho)} đ chờ xác nhận</span>}</div>}

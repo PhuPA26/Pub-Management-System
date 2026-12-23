@@ -6,6 +6,7 @@ import SiteFrame from "./shell/SiteFrame";
 import ScreenPage from "./shell/ScreenPage";
 import TrangChu, { meta as trangChuMeta } from "./pages/TrangChu";
 import ThucDon, { meta as thucDonMeta } from "./pages/ThucDon";
+import MonAn from "./pages/MonAn";
 import KiemTraBfd from "./pages/KiemTraBfd";
 import NotFound from "./pages/NotFound";
 
@@ -36,6 +37,7 @@ export default function App() {
           <SiteFrame id="thuc-don" meta={thucDonMeta} scope="pg-thuc-don"><ThucDon /></SiteFrame>
         </Titled>
       } />
+      <Route path="/thuc-don/:id" element={<MonAn />} />
       <Route path="/thuc-don.html" element={<Navigate to="/thuc-don" replace />} />
       <Route path="/kiem-tra-bfd" element={<Titled title="Bảng đối chiếu BFD – Sông Quê"><KiemTraBfd /></Titled>} />
       <Route path="/man-hinh/:file" element={<ScreenOrOld />} />

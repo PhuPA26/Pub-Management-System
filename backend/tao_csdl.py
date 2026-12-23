@@ -1,4 +1,4 @@
-"""Tạo quan_nhau.db: db/schema.sql → sql/bo-sung.sql → db/seed.sql, bật WAL.
+"""Tạo quan_nhau.db: db/schema.sql → sql/bo-sung.sql → db/seed.sql → db/mo-ta-mon.sql, bật WAL.
 
     python tao_csdl.py                 # theo DUONG_DAN_CSDL
     python tao_csdl.py duong/dan.db    # tạo ở chỗ khác
@@ -28,6 +28,11 @@ def dat_mat_khau_mau(conn) -> None:
     conn.execute("UPDATE tai_khoan_khach SET mat_khau_bam = ? WHERE mat_khau_bam = 'CHUA_DAT_MAT_KHAU'", (mk,))
 
 
+def dien_mo_ta_mon(conn) -> int:
+    """Mô tả cho khách của các món mẫu (F1.3.2); chỉ điền món còn trống. Trả số món đã điền."""
+    return conn.execute((cau_hinh.THU_MUC_REPO / "db" / "mo-ta-mon.sql").read_text(encoding="utf-8")).rowcount
+
+
 def tao(duong_dan: Path, du_lieu_mau: bool = True) -> Path:
     duong_dan = Path(duong_dan)
     for duoi in ("", "-wal", "-shm"):
@@ -42,6 +47,7 @@ def tao(duong_dan: Path, du_lieu_mau: bool = True) -> Path:
         bo_sung_csdl.ap_dung(conn)
         if du_lieu_mau:
             conn.executescript((cau_hinh.THU_MUC_REPO / "db" / "seed.sql").read_text(encoding="utf-8"))
+            dien_mo_ta_mon(conn)
             dat_mat_khau_mau(conn)
         conn.execute("PRAGMA journal_mode = WAL")
     finally:
@@ -66,6 +72,8 @@ def nang_cap(duong_dan: Path) -> tuple[list[str], Path | None]:
         finally:
             dich.close()
         da_doi = bo_sung_csdl.nang_cap(conn)
+        if not conn.execute("SELECT 1 FROM mon WHERE mo_ta IS NOT NULL").fetchone() and (so := dien_mo_ta_mon(conn)):
+            da_doi.append(f"điền mô tả cho {so} món mẫu")
     finally:
         conn.close()
     if not da_doi:                       # không có gì để đổi thì không để lại file thừa

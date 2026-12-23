@@ -125,14 +125,14 @@ export default function TrangChu() {
           </div>
           <div className="foods">
             {mon.map((m) => (
-              <article className="food-card" key={m.id}>
+              <Link className="food-card" key={m.id} to={"/thuc-don/" + m.id}>
                 <div className="photo" style={nenMon(m)}>{m.banChay && <span className="tag nodot">{m.banChay}</span>}</div>
                 <div className="fc-b">
                   <h3>{m.ten}</h3>
                   <p>{m.moTa}</p>
                   <div className="fc-f"><span className="price">{tien(m.gia)}</span><span className="muted sm">/ {m.donViBan}</span></div>
                 </div>
-              </article>
+              </Link>
             ))}
             {td.error && <p className="muted">Chưa tải được thực đơn. Vui lòng thử lại sau.</p>}
           </div>

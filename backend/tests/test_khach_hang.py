@@ -147,6 +147,34 @@ def test_thuc_don_cong_khai_va_tra_cuu_dat_ban(may):
     assert c.post("/api/app-khach/dat-ban/tra-cuu", json={"sdt": "0911000003", "maOtp": ma}).status_code == 409   # hết hạn
 
 
+def test_thuc_don_co_mo_ta_va_thoi_gian_ra_mon(may):
+    """Khách xem được mô tả và thời gian chế biến: trung bình lượt thật, ít hơn 5 lượt thì lấy thời gian chuẩn."""
+    mon = {m["id"]: m for n in may.client.get("/api/app-khach/thuc-don").json()["nhom"] for m in n["mon"]}
+    assert all(m["moTa"] and m["thoiGianPhut"] >= 1 for m in mon.values())
+    luot = {r["id"]: (r["so"], r["tb"], r["chuan"]) for r in may.sql(
+        "SELECT m.id, count(v.ma) AS so, avg(v.so_phut) AS tb, m.thoi_gian_chuan_phut AS chuan FROM mon m LEFT JOIN v_thoi_gian_ra_mon v ON v.ma = m.ma GROUP BY m.id")}
+    du = [i for i in mon if luot[i][0] >= 5]
+    thieu = [i for i in mon if luot[i][0] < 5]
+    assert du and thieu
+    assert all(mon[i]["laTrungBinh"] and abs(mon[i]["thoiGianPhut"] - luot[i][1]) <= 0.5 for i in du if luot[i][1] >= 1)
+    assert all(not mon[i]["laTrungBinh"] and mon[i]["thoiGianPhut"] == luot[i][2] for i in thieu)
+
+
+def test_nang_cap_dien_mo_ta_nhung_khong_ghi_de(tmp_path):
+    import sqlite3
+    from tao_csdl import nang_cap, tao
+    f = tao(tmp_path / "a.db")
+    with sqlite3.connect(f) as c:
+        c.execute("UPDATE mon SET mo_ta = NULL")
+    c.close()
+    assert nang_cap(f)[0] == ["điền mô tả cho 47 món mẫu"]
+    with sqlite3.connect(f) as c:
+        c.execute("UPDATE mon SET mo_ta = NULL WHERE id <> 1")
+        c.execute("UPDATE mon SET mo_ta = 'Quán tự viết' WHERE id = 1")
+    c.close()
+    assert nang_cap(f) == ([], None)                  # quán đã có mô tả riêng thì không điền lại
+
+
 def test_che_so_dien_thoai_voi_quan_ly_ca(may):
     assert may.get(QLC_B, "/khach-hang/1").json()["sdt"] == "0900***001"                                  # NFR-10
     assert may.get(CHU_QUAN, "/khach-hang/1").json()["sdt"] == "0900000001"

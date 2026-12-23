@@ -10,9 +10,12 @@
   .pg-thuc-don .best .food-card .photo { aspect-ratio: 1 / 1; }
   .pg-thuc-don .best .food-card h3 { font-size: 17px; }
   .pg-thuc-don .items { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 48px; margin-top: 20px; }
-  .pg-thuc-don .item { display: flex; align-items: baseline; gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--border-strong); }
+  .pg-thuc-don .item { color: inherit; text-decoration: none; display: flex; align-items: baseline; gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--border-strong); }
   .pg-thuc-don .item .nm { font-weight: 700; font-size: 16px; }
   .pg-thuc-don .item .ds { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .pg-thuc-don .item:hover .nm { color: var(--brand-600); text-decoration: underline; }
+  .pg-thuc-don .item .tg { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .pg-thuc-don .item .tg svg { width: 14px; height: 14px; }
   .pg-thuc-don .item .dots-l { flex: 1; }
   .pg-thuc-don .item .pr { font-weight: 800; color: var(--brand-600); white-space: nowrap; }
   .pg-thuc-don .item .tag { margin-left: 6px; }

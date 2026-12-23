@@ -17,6 +17,7 @@ const NAV = [
 /* Vị trí trang trên dải "Quay lại", theo trang */
 const CRUMBS = {
   "thuc-don": [["Thực đơn"]],
+  "mon-an": [["Thực đơn", "/thuc-don"]], /* thêm tên món đang xem, lấy từ title */
   "F1-8-1": [["Thành viên"]],
   "F1-8-2": [["Tài khoản của tôi"]],
   "F1-8-3": [["Tài khoản của tôi", screenPath("F1.8.2")], ["Ví voucher"]],
@@ -24,7 +25,7 @@ const CRUMBS = {
 };
 
 /* Khung trang ngoài cho khách: đầu trang, dải quay lại, chân trang.
-   id: "trang-chu" | "thuc-don" | "F1-8-x"; title: tên trang khi không có trong CRUMBS */
+   id: "trang-chu" | "thuc-don" | "mon-an" | "F1-8-x"; title: tên trang khi không có trong CRUMBS */
 export default function SiteFrame({ id, meta = {}, title, scope, children }) {
   useSessionVersion();
   useBodyClass("is-site");
@@ -43,7 +44,7 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
   useEffect(() => { if (member) daVao.current = true; }, [member]);
 
   const memberOut = (e) => { e.preventDefault(); daVao.current = false; navigate("/"); phienKhach.xoa(); };
-  const crumbs = CRUMBS[id] || [[title]];
+  const crumbs = id === "mon-an" ? [...CRUMBS[id], [title]] : CRUMBS[id] || [[title]];
   const backFall = crumbs.length > 1 ? crumbs[crumbs.length - 2][1] : "/";
 
   if (canDangNhap && daVao.current) return <Navigate to={screenPath("F1.8.1") + "#dang-nhap"} state={{ from: loc.pathname }} replace />;
@@ -55,7 +56,7 @@ export default function SiteFrame({ id, meta = {}, title, scope, children }) {
           <button className="tb-btn site-burger" aria-label="Mở menu" onClick={() => setMOpen((v) => !v)}><Icon name="menu" /></button>
           <Link className="site-logo" to="/"><Logo /></Link>
           <nav className="site-nav">
-            {NAV.map(([n, to]) => <Link key={to} to={to} className={to === loc.pathname ? "on" : undefined}>{n}</Link>)}
+            {NAV.map(([n, to]) => <Link key={to} to={to} className={to === loc.pathname || loc.pathname.startsWith(to + "/") ? "on" : undefined}>{n}</Link>)}
           </nav>
           <span className="grow" />
           <a className="site-hot" href="tel:0123456789"><Icon name="phone-call" /><span><small>Hotline đặt bàn</small><b>0123 456 789</b></span></a>

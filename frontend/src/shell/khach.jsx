@@ -14,6 +14,26 @@ const ANH_MAU = {
 /* Ảnh của quán nằm trên; file không còn thì lớp ảnh mẫu bên dưới hiện ra */
 export const nenMon = (m) => { const ds = [m.anh && anh(m.anh), ANH_MAU[m.ten]].filter(Boolean); return ds.length ? { backgroundImage: ds.map((x) => `url("${x}")`).join(", ") } : {}; };
 
+/* Nội dung chi tiết một món, dùng ở trang /thuc-don/:id và hộp xem món khi gọi qua QR.
+   m: món từ GET /app-khach/thuc-don; doUong: nhóm không phải món ăn; children: nút hành động */
+export function ChiTietMon({ m, doUong, Ten = "h1", children }) {
+  return (
+    <article className="mon-ct">
+      <div className="photo" style={nenMon(m)}>{!nenMon(m).backgroundImage && <Icon name={doUong ? "beer" : "utensils"} />}</div>
+      <div className="mon-ct-b">
+        <Ten id="mon-ct-ten">{m.ten}</Ten>
+        <div className="row wrap" style={{ gap: 10 }}><span className="price">{tien(m.gia)}</span><span className="muted">/ {m.donViBan}</span>{!m.conBan ? <span className="tag s-danger nodot">Hết món</span> : m.banChay && <span className="tag s-warning nodot">{m.banChay}</span>}</div>
+        <div className="mon-ct-tg"><Icon name="clock-3" /><div>
+          <b>{doUong ? "Mang ra" : "Chế biến"} trong khoảng {m.thoiGianPhut} phút</b>
+          <span className="sm muted">{m.laTrungBinh ? "Trung bình 30 ngày gần đây, tính từ lúc món được chuyển xuống " : "Thời gian dự kiến, tính từ lúc món được chuyển xuống "}{doUong ? "quầy" : "bếp"}. Giờ đông khách có thể lâu hơn.</span>
+        </div></div>
+        <p className="mon-ct-mt">{m.moTa || "Quán chưa có mô tả cho món này. Bạn hỏi phục vụ để biết thêm nhé."}</p>
+        {children}
+      </div>
+    </article>
+  );
+}
+
 export const mucGiam = (v) => (v.loaiGiam === "%" ? `${so(v.mucGiam)}%` : tien(v.mucGiam));
 export const moTaVoucher = (v) => [`Giảm ${mucGiam(v)}`, v.giamToiDa && `tối đa ${tien(v.giamToiDa)}`].filter(Boolean).join(", ");
 export function TheVoucher({ v }) {

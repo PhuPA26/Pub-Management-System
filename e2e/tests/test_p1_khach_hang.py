@@ -271,6 +271,23 @@ def test_qr_khach_tu_huy_mon_cho_xac_nhan(qr, nv):
     assert nv.may.gt("SELECT luong_dang_giu FROM v_ton_kha_dung WHERE nguyen_lieu_id = 1") == 0
 
 
+def test_qr_xem_chi_tiet_mon_roi_chon_ngay(qr, nv):
+    """Mở chi tiết không làm mất món đang chọn; chọn được ngay trong hộp chi tiết."""
+    qr.chon_mon(TEN[BIA], 2, "Bia")
+    qr.page.locator(".chip").filter(has_text=re.compile("^Món chính$")).click()
+    qr.nut("Xem chi tiết " + TEN[GA]).click()
+    hop = qr.page.get_by_role("dialog")
+    expect(hop).to_contain_text(nv.may.gt("SELECT mo_ta FROM mon WHERE id = ?", (GA,)))
+    expect(hop).to_contain_text(re.compile(r"Chế biến trong khoảng \d+ phút"))
+    hop.get_by_role("button", name="Chọn món này").click()
+    expect(hop.locator(".stepper b")).to_have_text("1")
+    qr.page.keyboard.press("Escape")
+    expect(hop).to_have_count(0)
+    expect(qr.page.get_by_role("button", name=re.compile("^Gửi 3 phần"))).to_be_visible()
+    qr.gui()
+    qr.bao("Đã gửi 2 món")
+
+
 def test_qr_phuc_vu_tu_choi_khach_thay_ly_do(qr, phien, nv):
     qr.chon_mon(TEN[GA], 1, "Món chính")
     qr.gui()

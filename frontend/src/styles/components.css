@@ -615,7 +615,7 @@ body.is-site .qr-wrap { max-width: 560px; margin: 0 auto; min-height: calc(100vh
 .qr-tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-decoration: none; padding: 4px 0; }
 .qr-tabs a.on { color: var(--brand-600); }
 .qr-tabs svg { width: 22px; height: 22px; }
-.dish .ph.img { background: center / cover; }
+.dish .ph.img { background: var(--brand-100) center / cover; }
 /* Màn hẹp: các bố cục nhiều cột của hệ thống nội bộ xếp thành một cột */
 @media (max-width: 900px) {
   .app-main .split, .app-main .split-r, .app-main .split-3, .app-main .grid { grid-template-columns: minmax(0, 1fr) !important; }
@@ -803,3 +803,24 @@ tbody.loc-dung tr[data-tt="ngung"], tbody.loc-ngung tr[data-tt="dung"] { display
 .theme-dark .btn-danger, .theme-dark .badge { background: var(--danger-line); }
 .theme-dark .tb-btn .badge { background: var(--accent-500); }
 .theme-dark .banner .btn-secondary { background: transparent; color: inherit; border-color: currentColor; }
+
+/* Chi tiết món cho khách: trang /thuc-don/:id và hộp xem món khi gọi qua QR */
+a.food-card { color: inherit; text-decoration: none; }
+a.food-card:hover { border-color: var(--brand-500); }
+.mon-ct .photo { aspect-ratio: 4 / 3; display: grid; place-items: center; color: var(--text-brand-2); }
+.mon-ct .photo svg { width: 64px; height: 64px; opacity: .5; }
+.mon-ct-b { display: grid; gap: 16px; align-content: start; justify-items: start; }
+.mon-ct .price { font-size: 22px; font-weight: 800; color: var(--brand-600); white-space: nowrap; }
+.mon-ct-tg { display: flex; gap: 12px; align-items: flex-start; background: var(--brand-100); border-radius: var(--radius-lg); padding: 14px 16px; }
+.mon-ct-tg > svg { width: 22px; height: 22px; flex: none; color: var(--text-brand-2); }
+.mon-ct-tg b { display: block; }
+.mon-ct-mt { line-height: 1.7; }
+.hop-mon { padding: 16px; }
+.hop-mon .modal { width: 480px; position: relative; overflow: hidden; }
+.hop-mon .photo { border-radius: 0; aspect-ratio: 16 / 9; }
+.hop-mon .mon-ct-b { padding: 20px; }
+.hop-mon-x { position: absolute; top: 12px; right: 12px; z-index: 1; background: var(--surface); }
+.dish-xem { flex: 1; min-width: 0; display: flex; gap: var(--space-3); align-items: center; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dish-xem .grow { min-width: 0; }
+.dish-xem .nm, .dish-xem .pr { display: block; }
+.dish .why.tg { color: var(--text-muted); }
