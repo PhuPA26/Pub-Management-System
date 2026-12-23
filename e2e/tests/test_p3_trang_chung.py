@@ -86,6 +86,24 @@ def test_bam_mon_mo_chi_tiet_co_mo_ta_va_thoi_gian(phien, nv):
     expect(page.get_by_role("heading", name="Không có món này")).to_be_visible()
 
 
+def test_moi_mon_deu_co_anh(phien):
+    """Món nào trên thực đơn cũng có ảnh tải được; trang chi tiết ghi nguồn ảnh minh họa."""
+    page = phien(None)
+    page.goto("/thuc-don")
+    expect(page.locator(".item").first).to_be_visible()
+    thieu = page.evaluate(r"""async () => {
+        const tai = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = src; });
+        const ds = await Promise.all([...document.querySelectorAll(".item")].map(async (e) => {
+            const u = (getComputedStyle(e.querySelector(".ph")).backgroundImage.match(/url\("([^"]+)"\)$/) || [])[1];
+            return u && await tai(u) && await tai(u.replace("/nho/", "/")) ? null : e.querySelector(".nm").textContent;
+        }));
+        return ds.filter(Boolean);
+    }""")
+    assert thieu == []
+    page.locator(".item").filter(has_text="Rau muống xào tỏi").click()
+    expect(page.locator(".mon-ct")).to_contain_text("Ảnh minh họa: Andy Wright, CC BY 2.0")
+
+
 @pytest.mark.cho_loi_500
 def test_thuc_don_mat_ket_noi_roi_thu_lai(phien):
     page = phien(None)

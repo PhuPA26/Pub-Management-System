@@ -1,22 +1,18 @@
 /* Phần dùng chung của các trang dành cho khách: ảnh món, thẻ voucher, cột trái trang tài khoản */
 import { Link } from "react-router-dom";
 import { anh } from "../api/client";
+import { ANH_MAU } from "../data/anhMon";
 import { screenPath } from "../data/bfd";
 import { Icon } from "./Icon";
 import { ngay, so, tien } from "./tien";
 
-const U = (id) => `https://images.unsplash.com/photo-${id}?w=600&q=70&auto=format&fit=crop`;
-/* Ảnh minh họa của thực đơn mẫu, dùng khi quán chưa tải ảnh món lên (F1.3.2) */
-const ANH_MAU = {
-  "Nem chua rán": U("1626082927389-6cd097cdc6ec"), "Ngô chiên bơ": U("1562967914-608f82629710"), "Ba chỉ nướng": U("1558030006-450675393462"), "Lẩu thái hải sản": U("1559847844-5315695dadae"),
-  "Gà rang muối (nửa con)": U("1569058242253-92a9c755a0ec"), "Mực nướng sa tế": U("1544025162-d76694265947"), "Bia hơi": U("1608270586620-248524c67de9"), "Bia Hà Nội chai 450 ml": U("1600788886242-5c96aabe3757"),
-};
-/* Ảnh của quán nằm trên; file không còn thì lớp ảnh mẫu bên dưới hiện ra */
-export const nenMon = (m) => { const ds = [m.anh && anh(m.anh), ANH_MAU[m.ten]].filter(Boolean); return ds.length ? { backgroundImage: ds.map((x) => `url("${x}")`).join(", ") } : {}; };
+/* Ảnh quán tải lên (F1.3.2) nằm trên; chưa có hoặc file không còn thì lớp ảnh mẫu bên dưới hiện ra */
+export const nenMon = (m, nho) => { const mau = ANH_MAU[m.ten] && ANH_MAU[m.ten].tep; const ds = [m.anh && anh(m.anh), mau && (nho ? mau.replace("/mon/", "/mon/nho/") : mau)].filter(Boolean); return ds.length ? { backgroundImage: ds.map((x) => `url("${x}")`).join(", ") } : {}; };
 
 /* Nội dung chi tiết một món, dùng ở trang /thuc-don/:id và hộp xem món khi gọi qua QR.
    m: món từ GET /app-khach/thuc-don; doUong: nhóm không phải món ăn; children: nút hành động */
 export function ChiTietMon({ m, doUong, Ten = "h1", children }) {
+  const nguon = !m.anh && ANH_MAU[m.ten]; /* giấy phép mở yêu cầu ghi tác giả */
   return (
     <article className="mon-ct">
       <div className="photo" style={nenMon(m)}>{!nenMon(m).backgroundImage && <Icon name={doUong ? "beer" : "utensils"} />}</div>
@@ -29,6 +25,7 @@ export function ChiTietMon({ m, doUong, Ten = "h1", children }) {
         </div></div>
         <p className="mon-ct-mt">{m.moTa || "Quán chưa có mô tả cho món này. Bạn hỏi phục vụ để biết thêm nhé."}</p>
         {children}
+        {nguon && <p className="cap muted">Ảnh minh họa: <a href={nguon.trang} target="_blank" rel="noreferrer">{nguon.tacGia}</a>, {nguon.giayPhep}, đã cắt</p>}
       </div>
     </article>
   );

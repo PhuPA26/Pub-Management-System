@@ -90,7 +90,7 @@ function TrangBan({ ma }) {
               <div className="chips scroll">{ds.map(([n]) => <button type="button" key={n} className={"chip" + (dang[0] === n ? " on" : "")} onClick={() => setNhom(n)}>{n}</button>)}</div>
               {dang[1].map((m) => <div className={"dish" + (m.conBan ? "" : " off")} key={m.id}>
                 <button type="button" className="dish-xem" aria-label={"Xem chi tiết " + m.ten} onClick={() => setXem(m.id)}>
-                  <span className="ph img" style={nenMon(m)} />
+                  <span className="ph img" style={nenMon(m, true)} />
                   <span className="grow"><span className="nm">{m.ten}{!m.conBan && <> <Tag mau="s-danger nodot">Hết món</Tag></>}</span><span className="pr">{tien(m.gia)} / {m.donViBan}</span><span className="why tg"><Icon name="clock-3" />Khoảng {m.thoiGianPhut} phút</span>{m.banChay && <span className="why"><Icon name="trending-up" />{dang[0] === "Bán chạy" ? m.banChay : "Bán chạy"}</span>}</span>
                 </button>
                 {nutChon(m)}
