@@ -155,6 +155,7 @@ function OrderBan({ ma }) {
                         {d.trangThai === "Chờ làm" && <button className="btn btn-danger-o btn-sm" onClick={() => setHop({ loai: "huy", d })}>Hủy món</button>}
                         {d.traLaiDuoc && ["Đã xong", "Đã phục vụ"].includes(d.trangThai) && d.soLuongTinh > 0 && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "tra", d })}>Trả lại</button>}
                         {["Đang làm", "Đã xong"].includes(d.trangThai) && !d.traLaiDuoc && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "de-nghi", d })}>Đề nghị hủy</button>}
+                        {d.trangThai === "Đã phục vụ" && d.soLuongTinh > 0 && <button className="btn btn-text btn-sm" onClick={() => setHop({ loai: "tra-mon", d })}>Khách trả món</button>}
                       </>
                     )}
                   </div>
@@ -205,6 +206,11 @@ function OrderBan({ ma }) {
       {hop && hop.loai === "de-nghi" && (
         <HopThoai tieuDe={"Đề nghị hủy " + hop.d.ten} moTa="Món đã chế biến: quản lý ca duyệt thì mới bỏ khỏi hóa đơn." toiDa={hop.d.soLuongTinh} nut="Gửi đề nghị"
           onOk={trongHop((sl, ly) => goiMonApi.deNghiHuy(hop.d.id, sl, ly))} onDong={() => setHop(null)} />
+      )}
+      {hop && hop.loai === "tra-mon" && (
+        <HopThoai tieuDe={"Khách trả " + hop.d.ten} moTa="Món đã ra bàn bị lỗi hoặc nhầm. Quản lý ca duyệt thì bếp làm lại phần mới, hoặc bỏ món khỏi hóa đơn." toiDa={hop.d.soLuongTinh}
+          cach={{ nhan: "Khách muốn", ds: ["Làm lại", "Bỏ khỏi hóa đơn"] }} nut="Gửi quản lý ca"
+          onOk={trongHop((sl, ly, cach) => goiMonApi.khachTraMon(hop.d.id, sl, ly, cach))} onDong={() => setHop(null)} />
       )}
       {hop && hop.loai === "tra" && (
         <HopThoai tieuDe={"Trả lại " + hop.d.ten} moTa="Chỉ nhận lại đồ uống chưa mở." toiDa={hop.d.soLuongTinh} canLyDo={false} nut="Trả lại"

@@ -128,7 +128,10 @@ class ManBep(Man):
         self.phieu(*chu).get_by_role("button", name="Đã xong").click()
 
     def cho_bung(self, chu: str) -> Locator:
-        return self.page.locator(".kds-side .checklist").first.locator(".ci").filter(has_text=chu)
+        return self.page.locator(".kds-side h3:text('Đã xong, chờ bưng') + .checklist .ci").filter(has_text=chu)
+
+    def vua_huy(self, chu: str) -> Locator:
+        return self.page.locator(".kds-side h3:text('Vừa hủy, dừng làm') + .checklist .ci").filter(has_text=chu)
 
     def mon(self, ten: str) -> Locator:
         return self.page.locator(".kds-side button.ci").filter(has=self.page.get_by_text(ten, exact=True))

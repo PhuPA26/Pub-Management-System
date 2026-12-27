@@ -4,7 +4,7 @@ import { goiMonApi, thongBaoApi } from "../api/services";
 import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
 import { Icon, phutTu, useScreen } from "../shell";
-import { ThongBao, useThaoTac } from "../shell/HopThoai";
+import HopThoai, { ThongBao, useThaoTac } from "../shell/HopThoai";
 import { gio, tien } from "../shell/tien";
 
 export const meta = { screen: "F1.2.1", time: "19:06", api: true };
@@ -34,6 +34,7 @@ export default function ScreenF1_2_1() {
   useScreen(); /* vẽ lại khi đồng hồ đổi phút để cập nhật thời gian ngồi */
   const [chiCoViec, setChiCoViec] = useState(false);
   const [chon, setChon] = useState(null);
+  const [khachDi, setKhachDi] = useState(null);
   const { data, error, reload } = useApi(() => goiMonApi.banCuaToi(), [], 10);
   const { busy, tb, chay } = useThaoTac();
   const ban = data ? data.ban : [];
@@ -99,6 +100,12 @@ export default function ScreenF1_2_1() {
                       Yêu cầu thanh toán
                     </button>
                   )}
+                  {o && !sel.ghepVoi && (
+                    <button className="btn btn-text" disabled={busy} onClick={() => setKhachDi({ ma: sel.ma, no: o.tamTinh })}>
+                      <Icon name="log-out" />
+                      Khách đi, không trả tiền
+                    </button>
+                  )}
                   {sel.trangThai === "cho-don" && (
                     <button className="btn btn-primary" disabled={busy} onClick={() => lam(() => goiMonApi.donXong(sel.ma), `${sel.ma} đã dọn xong, về Trống.`)}>
                       <Icon name="sparkles" />
@@ -116,6 +123,12 @@ export default function ScreenF1_2_1() {
             </div>
           )}
           {tb && <div className="mt-4"><ThongBao tb={tb} /></div>}
+          {khachDi && (
+            <HopThoai tieuDe={khachDi.no ? `Báo khách bàn ${khachDi.ma} bỏ về` : `Khách bàn ${khachDi.ma} đi, chưa gọi món`}
+              moTa={khachDi.no ? `Bàn còn ${tien(khachDi.no)} chưa trả. Quản lý ca duyệt thì bàn mới đóng.` : "Order đóng ngay, bàn chuyển Chờ dọn."}
+              nut={khachDi.no ? "Báo quản lý ca" : "Đóng bàn"} onDong={() => setKhachDi(null)}
+              onOk={async (_, ly) => { await (khachDi.no ? goiMonApi.khachBoVe : goiMonApi.khachDi)(khachDi.ma, ly); reload(); }} />
+          )}
         </div>
         <div className="card">
           <div className="card-h">

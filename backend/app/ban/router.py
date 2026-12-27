@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, File, Path, Query, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import Field
 
-from app.ban import dich_vu_ban as dvb, dich_vu_dat_ban as dvd, dich_vu_decor as dvc
+from app.ban import dich_vu_ban as dvb, dich_vu_dat_ban as dvd, dich_vu_decor as dvc, khach_bo_ve as dvk
 from app.chung import cau_hinh, dong_ho
 from app.chung.ket_noi import ket_noi
 from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, Sdt, SoDong, Trang, che_sdt, danh_sach, dem_theo
@@ -47,6 +47,10 @@ class YeuCauVip(MoHinh):
 
 class BanDich(MoHinh):
     ban_dich: str = Field(min_length=1)
+
+
+class GopBan(BanDich):
+    cach: Literal["Dồn sang", "Kê chung"]
 
 
 class DongTach(MoHinh):
@@ -95,8 +99,8 @@ def chuyen_ban(ma: str, body: BanDich, conn=Depends(ket_noi), ng: NguoiGoi = Dep
 
 
 @router.post("/ban/{ma}/gop")
-def gop_ban(ma: str, body: BanDich, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
-    return dvb.gop_ban(conn, ng, ma, body.ban_dich)
+def gop_ban(ma: str, body: GopBan, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
+    return dvb.gop_ban(conn, ng, ma, body.ban_dich, body.cach)
 
 
 @router.post("/ban/{ma}/tach")
@@ -112,6 +116,37 @@ def don_xong(ma: str, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DON_BAN)):
 @router.post("/ban/{ma}/yeu-cau-thanh-toan")
 def yeu_cau_thanh_toan(ma: str, conn=Depends(ket_noi), ng: NguoiGoi = Depends(PHUC_VU)):
     return dvb.yeu_cau_thanh_toan(conn, ng, ma)
+
+
+# --------------------------------------------------------------------------- khách đi mà không trả tiền (QT-HD-12)
+class LyDoKhachDi(MoHinh):
+    ly_do: str = Field(min_length=1)
+
+
+@router.post("/ban/{ma}/khach-di")
+def khach_di(ma: str, body: LyDoKhachDi, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DON_BAN)):
+    return dvk.khach_di(conn, ng, ma, body.ly_do)
+
+
+@router.post("/ban/{ma}/khach-bo-ve", status_code=201)
+def bao_khach_bo_ve(ma: str, body: LyDoKhachDi, conn=Depends(ket_noi),
+                    ng: NguoiGoi = Depends(yeu_cau_quyen("PHUC_VU", "THU_NGAN_BAN", "THU_NGAN"))):
+    return {"id": dvk.bao(conn, ng, ma, body.ly_do)}
+
+
+@router.get("/khach-bo-ve/cho-duyet")
+def khach_bo_ve_cho_duyet(conn=Depends(ket_noi), _=Depends(QLC)):
+    return dvk.cho_duyet(conn)
+
+
+@router.post("/khach-bo-ve/{id_}/duyet")
+def duyet_khach_bo_ve(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(QLC)):
+    return dvk.duyet(conn, ng, id_)
+
+
+@router.post("/khach-bo-ve/{id_}/tu-choi")
+def tu_choi_khach_bo_ve(id_: int, body: LyDoKhachDi, conn=Depends(ket_noi), ng: NguoiGoi = Depends(QLC)):
+    return dvk.tu_choi(conn, ng, id_, body.ly_do)
 
 
 # --------------------------------------------------------------------------- F1.1.2 đặt bàn, F1.1.5 phòng VIP

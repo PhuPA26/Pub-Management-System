@@ -15,6 +15,7 @@ export default function ScreenF1_1_3() {
   const [kieu, setKieu] = useState("chuyen");
   const [nguon, setNguon] = useState(qs.get("ban"));
   const [dich, setDich] = useState(null);
+  const [cach, setCach] = useState(null); /* gộp bàn: khách dồn sang hay kê hai bàn sát nhau (QT-BG-05) */
   const q = useApi(async () => (await http.get("/ban")).duLieu, [], 15);
   const { lam, busy, tb } = useLam(q.reload);
   return (
@@ -29,6 +30,9 @@ export default function ScreenF1_1_3() {
         const ds = !n ? [] : kieu === "chuyen" ? ban.filter((b) => b.trangThai === "Trống") : mo.filter((b) => b.ma !== n.ma && b.trangThai === "Đang phục vụ");
         const d = ds.find((b) => b.ma === dich);
         const tong = d && kieu === "gop" ? n.order.soKhach + d.order.soKhach : n ? n.order.soKhach : 0;
+        const lienKe = !!(d && n.lienKe.includes(d.ma));
+        const cachGop = kieu !== "gop" || !d ? null : !lienKe ? "Dồn sang" : cach;
+        const choNgoi = d ? d.soCho + (cachGop === "Kê chung" ? n.soCho : 0) : 0;
         const viec = kieu === "chuyen" ? "Chuyển" : "Gộp", gioi = kieu === "chuyen" ? "sang" : "vào";
         return (
           <>
@@ -54,17 +58,24 @@ export default function ScreenF1_1_3() {
               <div className="card">
                 <div className="card-b stack">
                   <h3>Sau khi {viec.toLowerCase()} {n.ma} {gioi} {d.ma}</h3>
+                  {kieu === "gop" && (
+                    <div className="row">
+                      <b className="sm">Khách ngồi thế nào?</b>
+                      <Seg gt={cachGop} onDoi={setCach} ds={lienKe ? [["Kê chung", "Kê chung hai bàn"], ["Dồn sang", `Dồn hết sang ${d.ma}`]] : [["Dồn sang", `Dồn hết sang ${d.ma}`]]} />
+                      {!lienKe && <span className="hint">{n.ma} không liền kề {d.ma} nên không kê chung được.</span>}
+                    </div>
+                  )}
                   <ul className="sm" style={{ margin: 0, paddingLeft: 20, lineHeight: "26px" }}>
                     <li>{kieu === "chuyen" ? `Order của ${n.ma} chuyển sang ${d.ma}` : `Các dòng của ${n.ma} nhập vào order của ${d.ma}`}; phiếu bếp và bar đổi thành <b>{d.ma}</b>.</li>
-                    <li>{n.ma} chuyển Chờ dọn, {d.ma} có {tong} khách. Hóa đơn tạm đã in (nếu có) bị hủy, thu ngân lập lại.</li>
+                    <li>{cachGop === "Kê chung" ? `${n.ma} thành bàn ghép của ${d.ma}, vẫn Đang phục vụ; hai bàn có ${tong} khách.` : `${n.ma} chuyển Chờ dọn, ${d.ma} có ${tong} khách.`} Hóa đơn tạm đã in (nếu có) bị hủy, thu ngân lập lại.</li>
                   </ul>
                   {d.datTruoc && <Nhac loai="warning" icon="alarm-clock"><b>{d.ma} có khách đặt {d.datTruoc.tenKhach} lúc {gio(d.datTruoc.gioHen)}.</b> Chọn bàn khác, hoặc chuyển khách đặt sang bàn khác.</Nhac>}
-                  {tong > d.soCho && <Nhac loai="warning" icon="alert-triangle"><b>{d.ma} có {d.soCho} chỗ, sau khi {viec.toLowerCase()} là {tong} khách.</b> Kê thêm ghế hoặc chọn bàn đủ chỗ.</Nhac>}
+                  {tong > choNgoi && <Nhac loai="warning" icon="alert-triangle"><b>{cachGop === "Kê chung" ? `${n.ma} và ${d.ma}` : d.ma} có {choNgoi} chỗ, sau khi {viec.toLowerCase()} là {tong} khách.</b> Kê thêm ghế hoặc chọn bàn đủ chỗ.</Nhac>}
                 </div>
                 <div className="card-f">
                   <Link className="btn btn-text" to={screenPath("F1.1.1")}>Về sơ đồ bàn</Link><span className="grow" />
-                  <Nut loai="primary" icon="git-merge" disabled={busy} onClick={async () => {
-                    if (await lam(() => http.post(`/ban/${n.ma}/${kieu}`, { banDich: d.ma }), `Đã ${viec.toLowerCase()} ${n.ma} ${gioi} ${d.ma}`)) { setNguon(d.ma); setDich(null); }
+                  <Nut loai="primary" icon="git-merge" disabled={busy || (kieu === "gop" && !cachGop)} onClick={async () => {
+                    if (await lam(() => http.post(`/ban/${n.ma}/${kieu}`, { banDich: d.ma, ...(cachGop ? { cach: cachGop } : {}) }), `Đã ${viec.toLowerCase()} ${n.ma} ${gioi} ${d.ma}`)) { setNguon(d.ma); setDich(null); setCach(null); }
                   }}>{viec} {n.ma} {gioi} {d.ma}</Nut>
                 </div>
               </div>

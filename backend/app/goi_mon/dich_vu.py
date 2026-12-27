@@ -16,6 +16,18 @@ from app.hoa_don.hoa_don_tam import huy_hoa_don_tam
 from app.kho import ton_kho
 
 TRAM = {"Bếp": ("Bếp", "Bếp nướng"), "Bar": ("Bar",)}
+PHUT_HIEN_VUA_HUY = 10
+
+
+def _bao_tram(conn, d: dict, noi_dung: str, dong_id: int | None = None) -> None:
+    """QT-BG-04: hủy món thì người đang nấu, pha món đó phải biết ngay (tên bàn ghép vào đầu câu)."""
+    vi_tri = ("PHA_CHE",) if d["noi_che_bien"] in TRAM["Bar"] else ("BEP_TRUONG", "PHU_BEP")
+    thong_bao.gui(conn, thong_bao.nguoi_theo_vi_tri(conn, *vi_tri, chi_trong_ca=True), "Hủy món",
+                  f"Bàn {_ma_ban(conn, d['don_goi_mon_id'])}: {noi_dung}", "dong_order", dong_id or d["id"])
+
+
+def _ma_ban(conn, order_id: int) -> str:
+    return gia_tri(conn, "SELECT b.ma FROM don_goi_mon o JOIN ban b ON b.id = o.ban_id WHERE o.id = ?", (order_id,))
 
 
 # --------------------------------------------------------------------------- đọc
@@ -167,11 +179,15 @@ def gui_mon(conn, ng: NguoiGoi | None, order_id: int, dong: list[dict], nguon: s
 
 
 # --------------------------------------------------------------------------- hủy, trả lại, xác nhận (7.3, 7.4, 7.13)
-def _dong_cua(conn, dong_id: int) -> dict:
+def dong(conn, dong_id: int) -> dict:
     d = _dong_order(conn, "d.id = ?", (dong_id,))
     if not d:
         raise khong_tim_thay("dòng order")
-    d = d[0]
+    return d[0]
+
+
+def _dong_cua(conn, dong_id: int) -> dict:
+    d = dong(conn, dong_id)
     if gia_tri(conn, "SELECT trang_thai FROM don_goi_mon WHERE id = ?", (d["don_goi_mon_id"],)) != "Đang mở":
         raise xung_dot("Order đã đóng", "QT-BG-04")
     return d
@@ -186,7 +202,7 @@ def _tra_giu(conn, dong_id: int, so_luong: int) -> set[int]:
     return nl
 
 
-def _huy_ngay(conn, ng: NguoiGoi | None, d: dict, so_luong: int, giai_doan: str, ly_do: str) -> None:
+def huy_ngay(conn, ng: NguoiGoi | None, d: dict, so_luong: int, giai_doan: str, ly_do: str) -> None:
     """Hủy có hiệu lực ngay (trước chế biến, từ chối hoặc khách hủy dòng QR): huy_mon Đã hủy, trả giữ tồn."""
     huy_hoa_don_tam(conn, [d["don_goi_mon_id"]], "Hủy món")
     them(conn, "huy_mon", {"dong_order_id": d["id"], "so_luong": so_luong, "giai_doan": giai_doan, "ly_do": ly_do,
@@ -198,6 +214,8 @@ def _huy_ngay(conn, ng: NguoiGoi | None, d: dict, so_luong: int, giai_doan: str,
     conn.execute("UPDATE don_goi_mon SET phien_ban = phien_ban + 1 WHERE id = ?", (d["don_goi_mon_id"],))
     if nl:
         ton_kho.sau_khi_doi_ton(conn, nl, "Trả tồn giữ", ng)
+    if d["trang_thai"] == "Chờ làm":                     # dòng Chờ xác nhận chưa tới màn hình bếp
+        _bao_tram(conn, d, f"hủy {so_luong} {d['ten']}, không làm nữa ({ly_do})")
 
 
 def huy_truoc_che_bien(conn, ng: NguoiGoi, dong_id: int, so_luong: int, ly_do: str) -> None:
@@ -210,15 +228,20 @@ def huy_truoc_che_bien(conn, ng: NguoiGoi, dong_id: int, so_luong: int, ly_do: s
                                                                           else "không hủy được"))
         if so_luong > d["so_luong_tinh"]:
             raise khong_hop_le(f"Chỉ còn {d['so_luong_tinh']} phần")
-        _huy_ngay(conn, ng, d, so_luong, "Trước chế biến", ly_do)
+        huy_ngay(conn, ng, d, so_luong, "Trước chế biến", ly_do)
         nhat_ky.ghi(conn, ng, "dong_order", dong_id, "Hủy trước chế biến", moi={"soLuong": so_luong}, ly_do=ly_do)
 
 
-def de_nghi_huy(conn, ng: NguoiGoi, dong_id: int, so_luong: int, ly_do: str) -> int:
+def de_nghi_huy(conn, ng: NguoiGoi, dong_id: int, so_luong: int, ly_do: str, cach_xu_ly: str | None = None) -> int:
+    """Hủy món bếp đang làm hoặc đã xong (QT-BG-04). Có `cach_xu_ly` là khách trả món đã bưng ra (QT-BG-14)."""
     d = _dong_cua(conn, dong_id)
     kiem_khu_phuc_vu(conn, ng, d["don_goi_mon_id"])
     with giao_dich(conn):
-        if d["trang_thai"] not in ("Đang làm", "Đã xong"):
+        if cach_xu_ly and d["trang_thai"] != "Đã phục vụ":
+            raise vi_pham("QT-BG-14", f"Dòng đang {d['trang_thai']}; món chưa ra bàn thì hủy món, không phải khách trả món")
+        if not cach_xu_ly and d["trang_thai"] == "Đã phục vụ":
+            raise vi_pham("QT-BG-04", "Món đã ra bàn; dùng Khách trả món")
+        if not cach_xu_ly and d["trang_thai"] not in ("Đang làm", "Đã xong"):
             raise vi_pham("QT-BG-04", f"Dòng đang {d['trang_thai']}; " + (
                 "dòng Chờ làm thì hủy ngay" if d["trang_thai"] == "Chờ làm" else "chỉ đề nghị hủy món đang làm hoặc đã xong"))
         if gia_tri(conn, "SELECT 1 FROM huy_mon WHERE dong_order_id = ? AND trang_thai = 'Chờ duyệt'", (dong_id,)):
@@ -231,10 +254,13 @@ def de_nghi_huy(conn, ng: NguoiGoi, dong_id: int, so_luong: int, ly_do: str) -> 
             raise khong_hop_le(f"Chỉ còn {d['so_luong_tinh']} phần")
         id_ = them(conn, "huy_mon", {"dong_order_id": dong_id, "so_luong": so_luong, "giai_doan": "Sau chế biến",
                                      "ly_do": ly_do, "nguoi_de_nghi_id": ng.nhan_vien_id,
-                                     "thoi_diem_de_nghi": dong_ho.bay_gio(conn), "trang_thai": "Chờ duyệt"})
-        ban = gia_tri(conn, "SELECT b.ma FROM don_goi_mon o JOIN ban b ON b.id = o.ban_id WHERE o.id = ?", (d["don_goi_mon_id"],))
-        thong_bao.gui(conn, quan_ly_ca_trong_ca(conn), "Chờ duyệt", f"Bàn {ban} đề nghị hủy {so_luong} {d['ten']}: {ly_do}",
+                                     "thoi_diem_de_nghi": dong_ho.bay_gio(conn), "trang_thai": "Chờ duyệt",
+                                     "cach_xu_ly": cach_xu_ly})
+        viec = f"khách trả {so_luong} {d['ten']}, {cach_xu_ly.lower()}" if cach_xu_ly else f"đề nghị hủy {so_luong} {d['ten']}"
+        thong_bao.gui(conn, quan_ly_ca_trong_ca(conn), "Chờ duyệt", f"Bàn {_ma_ban(conn, d['don_goi_mon_id'])} {viec}: {ly_do}",
                       "huy_mon", id_)
+        if d["trang_thai"] == "Đang làm":
+            _bao_tram(conn, d, f"khách xin hủy {so_luong} {d['ten']}, tạm dừng chờ quản lý ca duyệt")
         nhat_ky.ghi(conn, ng, "huy_mon", id_, "Thêm", moi={"dongOrderId": dong_id, "soLuong": so_luong}, ly_do=ly_do)
     return id_
 
@@ -242,7 +268,7 @@ def de_nghi_huy(conn, ng: NguoiGoi, dong_id: int, so_luong: int, ly_do: str) -> 
 def huy_cho_duyet(conn) -> list[dict]:
     return [{"id": h["id"], "ban": h["ban"], "soOrder": h["so_order"], "mon": h["ten"], "dongOrderId": h["dong_order_id"],
              "trangThaiDong": h["tt_dong"], "soLuong": h["so_luong"], "lyDo": h["ly_do"],
-             "nguoiDeNghi": kieu_nguoi(h["nguoi_de_nghi_id"], h["ho_ten"]), "thoiDiem": h["thoi_diem_de_nghi"],
+             "cachXuLy": h["cach_xu_ly"], "nguoiDeNghi": kieu_nguoi(h["nguoi_de_nghi_id"], h["ho_ten"]), "thoiDiem": h["thoi_diem_de_nghi"],
              "giaTriUocTinh": h["so_luong"] * h["gia_luc_goi"]} for h in nhieu(
         conn, "SELECT h.*, m.ten, d.trang_thai AS tt_dong, d.gia_luc_goi, o.so_order, b.ma AS ban, nv.ho_ten FROM huy_mon h"
               " JOIN dong_order d ON d.id = h.dong_order_id JOIN mon m ON m.id = d.mon_id"
@@ -266,43 +292,81 @@ def duyet_huy(conn, ng: NguoiGoi, huy_id: int, duyet: bool, ly_do: str | None) -
             conn.execute("UPDATE huy_mon SET trang_thai = 'Từ chối', ly_do_tu_choi = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ?"
                          " WHERE id = ?", (ly_do, ng.nhan_vien_id, bay_gio, huy_id))
             thong_bao.gui(conn, [h["nguoi_de_nghi_id"]], "Hủy món", f"Đề nghị hủy món bị từ chối: {ly_do}", "huy_mon", huy_id)
+            d = dong(conn, h["dong_order_id"])
+            if d["trang_thai"] == "Đang làm":
+                _bao_tram(conn, d, f"không hủy {h['so_luong']} {d['ten']}, làm tiếp")
             nhat_ky.ghi(conn, ng, "huy_mon", huy_id, "Từ chối", ly_do=ly_do)
             return {"trangThai": "Từ chối"}
-        d = _dong_order(conn, "d.id = ?", (h["dong_order_id"],))[0]
+        d = dong(conn, h["dong_order_id"])
         huy_hoa_don_tam(conn, [d["don_goi_mon_id"]], "Hủy món sau chế biến")
-        if h["so_luong"] > d["so_luong_tinh"]:
-            raise vi_pham("QT-BG-04", f"Dòng chỉ còn {d['so_luong_tinh']} phần")
-        dong_huy = d["id"]
-        if h["so_luong"] < d["so_luong_tinh"] or d["so_luong_tra_lai"] or d["so_luong_huy"]:
-            dong_huy = tach_dong_order(conn, d, h["so_luong"], d["don_goi_mon_id"])
-            conn.execute("UPDATE huy_mon SET dong_order_id = ? WHERE id = ?", (dong_huy, huy_id))
-        conn.execute("UPDATE huy_mon SET trang_thai = 'Đã duyệt', nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
-                     (ng.nhan_vien_id, bay_gio, huy_id))
-        conn.execute("UPDATE dong_order SET trang_thai = 'Hủy sau chế biến' WHERE id = ?", (dong_huy,))
-        hao_hut, nl = 0, set()
-        for g in nhieu(conn, "SELECT g.*, nl.loai, nl.gia_von_binh_quan FROM v_giu_ton g JOIN nguyen_lieu nl"
-                             " ON nl.id = g.nguyen_lieu_id WHERE g.dong_order_id = ?", (dong_huy,)):
-            q = round(g["luong_con_giu"], 3)
-            if q <= 0:
-                continue
-            conn.execute("UPDATE giu_ton SET luong_da_xuat = round(luong_da_xuat + ?, 3) WHERE dong_order_id = ?"
-                         " AND nguyen_lieu_id = ?", (q, dong_huy, g["nguyen_lieu_id"]))
-            lo = ton_kho.phan_lo_fefo(conn, g["nguyen_lieu_id"], q, dong_ho.ngay_kd_cua(d["thoi_diem_goi"])) \
-                if g["loai"] == "Có hạn sử dụng" else [(None, q)]
-            for ma_lo, sl in lo:
-                conn.execute("INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von,"
-                             " huy_mon_id, nhan_vien_id) VALUES (?, ?, ?, ?, 'Xuất hao hụt', ?, ?, ?, ?)",
-                             (bay_gio, dong_ho.ngay_kd_cua(bay_gio), g["nguyen_lieu_id"], ma_lo, -sl,
-                              round(g["gia_von_binh_quan"], 2), huy_id, ng.nhan_vien_id))
-            hao_hut += round(q * g["gia_von_binh_quan"])
-            nl.add(g["nguyen_lieu_id"])
-        conn.execute("UPDATE huy_mon SET gia_tri_hao_hut = ? WHERE id = ?", (hao_hut, huy_id))
-        conn.execute("UPDATE don_goi_mon SET phien_ban = phien_ban + 1 WHERE id = ?", (d["don_goi_mon_id"],))
-        if nl:
-            ton_kho.sau_khi_doi_ton(conn, nl, "Xuất kho", ng)
-        thong_bao.gui(conn, [h["nguoi_de_nghi_id"]], "Hủy món", f"Đã duyệt hủy {h['so_luong']} {d['ten']}", "huy_mon", huy_id)
+        dong_huy, hao_hut = huy_sau_che_bien(conn, ng, h)
+        if h["cach_xu_ly"] == "Làm lại":
+            _lam_lai(conn, ng, h, d)
+        elif d["trang_thai"] == "Đang làm":
+            _bao_tram(conn, d, f"đã duyệt hủy {h['so_luong']} {d['ten']}, dừng làm", dong_huy)
+        thong_bao.gui(conn, [h["nguoi_de_nghi_id"]], "Hủy món", f"Đã duyệt hủy {h['so_luong']} {d['ten']}"
+                      + (", bếp làm lại phần mới" if h["cach_xu_ly"] == "Làm lại" else ""), "huy_mon", huy_id)
         nhat_ky.ghi(conn, ng, "huy_mon", huy_id, "Duyệt", moi={"dongHuy": dong_huy, "giaTriHaoHut": hao_hut})
     return {"trangThai": "Đã duyệt", "dongHuyId": dong_huy, "giaTriHaoHut": hao_hut}
+
+
+def huy_sau_che_bien(conn, ng: NguoiGoi, h: dict) -> tuple[int, int]:
+    """Cho đề nghị hủy `h` có hiệu lực: tách dòng nếu hủy một phần, xuất hao hụt. Trả (dòng đã hủy, giá trị hao hụt).
+    Gọi trong giao dịch của người gọi."""
+    bay_gio, huy_id = dong_ho.bay_gio(conn), h["id"]
+    d = dong(conn, h["dong_order_id"])
+    if h["so_luong"] > d["so_luong_tinh"]:
+        raise vi_pham("QT-BG-04", f"Dòng chỉ còn {d['so_luong_tinh']} phần")
+    dong_huy = d["id"]
+    if h["so_luong"] < d["so_luong_tinh"] or d["so_luong_tra_lai"] or d["so_luong_huy"]:
+        dong_huy = tach_dong_order(conn, d, h["so_luong"], d["don_goi_mon_id"])
+        conn.execute("UPDATE huy_mon SET dong_order_id = ? WHERE id = ?", (dong_huy, huy_id))
+    conn.execute("UPDATE huy_mon SET trang_thai = 'Đã duyệt', nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
+                 (ng.nhan_vien_id, bay_gio, huy_id))
+    conn.execute("UPDATE dong_order SET trang_thai = 'Hủy sau chế biến' WHERE id = ?", (dong_huy,))
+    hao_hut, nl = 0, set()
+    for g in nhieu(conn, "SELECT g.*, nl.loai, nl.gia_von_binh_quan FROM v_giu_ton g JOIN nguyen_lieu nl"
+                         " ON nl.id = g.nguyen_lieu_id WHERE g.dong_order_id = ?", (dong_huy,)):
+        q = round(g["luong_con_giu"], 3)
+        if q <= 0:
+            continue
+        conn.execute("UPDATE giu_ton SET luong_da_xuat = round(luong_da_xuat + ?, 3) WHERE dong_order_id = ?"
+                     " AND nguyen_lieu_id = ?", (q, dong_huy, g["nguyen_lieu_id"]))
+        lo = ton_kho.phan_lo_fefo(conn, g["nguyen_lieu_id"], q, dong_ho.ngay_kd_cua(d["thoi_diem_goi"])) \
+            if g["loai"] == "Có hạn sử dụng" else [(None, q)]
+        for ma_lo, sl in lo:
+            conn.execute("INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von,"
+                         " huy_mon_id, nhan_vien_id) VALUES (?, ?, ?, ?, 'Xuất hao hụt', ?, ?, ?, ?)",
+                         (bay_gio, dong_ho.ngay_kd_cua(bay_gio), g["nguyen_lieu_id"], ma_lo, -sl,
+                          round(g["gia_von_binh_quan"], 2), huy_id, ng.nhan_vien_id))
+        hao_hut += round(q * g["gia_von_binh_quan"])
+        nl.add(g["nguyen_lieu_id"])
+    conn.execute("UPDATE huy_mon SET gia_tri_hao_hut = ? WHERE id = ?", (hao_hut, huy_id))
+    conn.execute("UPDATE don_goi_mon SET phien_ban = phien_ban + 1 WHERE id = ?", (d["don_goi_mon_id"],))
+    if nl:
+        ton_kho.sau_khi_doi_ton(conn, nl, "Xuất kho", ng)
+    return dong_huy, hao_hut
+
+
+def _lam_lai(conn, ng: NguoiGoi, h: dict, d: dict) -> None:
+    """QT-BG-14: khách trả món và muốn đổi phần khác: dòng mới cùng món, cùng giá lúc gọi, giữ tồn như món gọi mới."""
+    dm = nhieu(conn, "SELECT nguyen_lieu_id, luong_dung FROM v_dinh_muc_hien_hanh WHERE mon_id = ?", (d["mon_id"],)) \
+        if gia_tri(conn, "SELECT co_dinh_muc FROM mon WHERE id = ?", (d["mon_id"],)) else []
+    if gia_tri(conn, "SELECT trang_thai FROM mon WHERE id = ?", (d["mon_id"],)) != "Đang bán" and not dm or any(
+            round(h["so_luong"] * r["luong_dung"], 3) > ton_kho.ton_kha_dung(conn, r["nguyen_lieu_id"]) + 0.0005 for r in dm):
+        raise vi_pham("QT-BG-14", f"Không còn đủ nguyên liệu để làm lại {d['ten']}; từ chối rồi chọn bỏ khỏi hóa đơn")
+    bay_gio = dong_ho.bay_gio(conn)
+    moi = them(conn, "dong_order", {
+        "don_goi_mon_id": d["don_goi_mon_id"], "mon_id": d["mon_id"], "so_luong_goi": h["so_luong"], "gia_luc_goi": d["gia_luc_goi"],
+        "ghi_chu": f"Làm lại: {h['ly_do']}"[:200], "nguon": "Phục vụ", "nguoi_goi_id": h["nguoi_de_nghi_id"], "thoi_diem_goi": bay_gio,
+        "han_ra_mon": dong_ho.cong_phut(bay_gio, d["thoi_gian_chuan_phut"]), "trang_thai": "Chờ làm"})
+    for r in dm:
+        them(conn, "giu_ton", {"dong_order_id": moi, "nguyen_lieu_id": r["nguyen_lieu_id"], "luong_moi_don_vi": r["luong_dung"],
+                               "luong_giu": round(h["so_luong"] * r["luong_dung"], 3), "thoi_diem_giu": bay_gio})
+    if dm:
+        ton_kho.sau_khi_doi_ton(conn, {r["nguyen_lieu_id"] for r in dm}, "Giữ tồn", ng)
+    ve_dang_phuc_vu(conn, d["don_goi_mon_id"])
+    _bao_tram(conn, d, f"làm lại {h['so_luong']} {d['ten']} ({h['ly_do']})", moi)
 
 
 def tra_lai(conn, ng: NguoiGoi, dong_id: int, so_luong: int) -> None:
@@ -340,7 +404,7 @@ def xac_nhan_qr(conn, ng: NguoiGoi, dong_id: int, dong_y: bool, ly_do: str | Non
             huy_hoa_don_tam(conn, [d["don_goi_mon_id"]], "Gọi thêm món")
             ve_dang_phuc_vu(conn, d["don_goi_mon_id"])
         else:
-            _huy_ngay(conn, ng, d, d["so_luong_tinh"], "Phục vụ từ chối dòng QR", ly_do or "Phục vụ từ chối")
+            huy_ngay(conn, ng, d, d["so_luong_tinh"], "Phục vụ từ chối dòng QR", ly_do or "Phục vụ từ chối")
         nhat_ky.ghi(conn, ng, "dong_order", dong_id, "Xác nhận QR" if dong_y else "Từ chối QR", ly_do=ly_do)
 
 
@@ -351,7 +415,7 @@ def khach_huy_qr(conn, dong_id: int, order_id: int) -> None:
     with giao_dich(conn):
         if d["trang_thai"] != "Chờ xác nhận":
             raise xung_dot("Món đã được nhận, nhờ phục vụ nếu cần hủy", "QT-KQ-08")
-        _huy_ngay(conn, None, d, d["so_luong_tinh"], "Khách hủy dòng QR", "Khách tự hủy trên app")
+        huy_ngay(conn, None, d, d["so_luong_tinh"], "Khách hủy dòng QR", "Khách tự hủy trên app")
 
 
 def da_phuc_vu(conn, ng: NguoiGoi, dong_id: int) -> None:
@@ -388,8 +452,23 @@ def phieu_che_bien(conn, tram: str) -> list[dict]:
         b = mot(conn, "SELECT b.ma FROM don_goi_mon o JOIN ban b ON b.id = o.ban_id WHERE o.id = ?", (d["don_goi_mon_id"],))
         kq.append({"id": d["id"], "ban": b["ma"], "mon": d["ten"], "noiCheBien": d["noi_che_bien"], "soLuong": d["so_luong_tinh"],
                    "ghiChu": d["ghi_chu"], "trangThai": d["trang_thai"], "thoiDiemGoi": d["thoi_diem_xac_nhan"] or d["thoi_diem_goi"],
-                   "hanRaMon": d["han_ra_mon"], "thoiDiemXong": d["thoi_diem_xong"], "mau": _mau(conn, d, bay_gio)})
+                   "hanRaMon": d["han_ra_mon"], "thoiDiemXong": d["thoi_diem_xong"], "mau": _mau(conn, d, bay_gio),
+                   "huyChoDuyet": gia_tri(conn, "SELECT so_luong FROM huy_mon WHERE dong_order_id = ? AND trang_thai = 'Chờ duyệt'",
+                                          (d["id"],))})
     return kq
+
+
+def vua_huy(conn, tram: str) -> list[dict]:
+    """Món của trạm bị hủy trong ít phút gần nhất, để người nấu biết phiếu nào vừa rút khỏi màn hình (QT-BG-04)."""
+    noi = TRAM[tram]
+    return [{"id": h["id"], "ban": h["ban"], "mon": h["ten"], "soLuong": h["so_luong"], "lyDo": h["ly_do"], "thoiDiem": h["luc"]}
+            for h in nhieu(
+        conn, "SELECT h.id, h.so_luong, h.ly_do, coalesce(h.thoi_diem_duyet, h.thoi_diem_de_nghi) AS luc, m.ten, b.ma AS ban FROM huy_mon h"
+              " JOIN dong_order d ON d.id = h.dong_order_id JOIN mon m ON m.id = d.mon_id"
+              " JOIN don_goi_mon o ON o.id = d.don_goi_mon_id JOIN ban b ON b.id = o.ban_id"
+              " WHERE (h.giai_doan = 'Trước chế biến' OR (h.trang_thai = 'Đã duyệt' AND d.thoi_diem_xong IS NULL))"
+              f" AND m.noi_che_bien IN ({','.join('?' for _ in noi)}) AND luc >= ? ORDER BY luc DESC, h.id DESC",
+        (*noi, dong_ho.cong_phut(dong_ho.bay_gio(conn), -PHUT_HIEN_VUA_HUY)))]
 
 
 def mon_cua_tram(conn, tram: str) -> list[dict]:
@@ -488,6 +567,22 @@ def lam_tron_luong(x: float) -> float:
     return lam_tron(x)
 
 
+def _bao_ban_dang_cho(conn, m: dict) -> list[dict]:
+    """QT-TD-03: báo hết món thì phục vụ từng khu phải biết bàn nào của mình đã gọi mà bếp chưa làm, để hỏi khách đổi món."""
+    cho = [{"dongOrderId": d["id"], "orderId": d["don_goi_mon_id"], "ban": _ma_ban(conn, d["don_goi_mon_id"]),
+            "soLuong": d["so_luong_tinh"], "trangThai": d["trang_thai"]}
+           for d in _dong_order(conn, "d.mon_id = ? AND d.trang_thai IN ('Chờ xác nhận', 'Chờ làm') AND d.don_goi_mon_id IN"
+                                      " (SELECT id FROM don_goi_mon WHERE trang_thai = 'Đang mở') ORDER BY d.thoi_diem_goi, d.id", (m["id"],))]
+    nguoi_nhan: dict[int, list[dict]] = {}
+    for x in cho:
+        for nv in {*phuc_vu_khu(conn, {b["khu_vuc_id"] for b in ban_cua_order(conn, x["orderId"])}), *quan_ly_ca_trong_ca(conn)}:
+            nguoi_nhan.setdefault(nv, []).append(x)
+    for nv, ds in nguoi_nhan.items():
+        thong_bao.gui(conn, [nv], "Hết món, bàn đang chờ", f"Hết {m['ten']}, bàn đang chờ: "
+                      + ", ".join(f"{x['ban']} × {x['soLuong']}" for x in ds) + "; hỏi khách đổi món hoặc hủy", "mon", m["id"])
+    return cho
+
+
 def bao_het_mon(conn, ng: NguoiGoi, mon_id: int, bao_het: bool, ly_do: str | None) -> dict:
     """F1.2.4: bếp, bar báo hết món của trạm mình, và mở bán lại món mình đã báo hết (QT-TD-03)."""
     m = mot(conn, "SELECT * FROM mon WHERE id = ?", (mon_id,))
@@ -495,6 +590,7 @@ def bao_het_mon(conn, ng: NguoiGoi, mon_id: int, bao_het: bool, ly_do: str | Non
         raise khong_tim_thay("món")
     if ng.loai_may in ("Bếp", "Quầy bar") and m["noi_che_bien"] not in TRAM["Bếp" if ng.loai_may == "Bếp" else "Bar"]:
         raise khong_du_quyen("Món không thuộc trạm của máy này")
+    cho = []
     with giao_dich(conn):
         if bao_het:
             if m["trang_thai"] != "Đang bán":
@@ -502,10 +598,11 @@ def bao_het_mon(conn, ng: NguoiGoi, mon_id: int, bao_het: bool, ly_do: str | Non
             ton_kho.doi_trang_thai_mon(conn, mon_id, "Tạm ngưng", "Bếp báo hết", "Bếp báo hết", ly_do, ng)
             thong_bao.gui(conn, thong_bao.nguoi_theo_vi_tri(conn, "PHUC_VU", "QUAN_LY_CA", chi_trong_ca=True), "Món tạm ngưng",
                           f"Bếp báo hết {m['ten']}" + (f": {ly_do}" if ly_do else ""), "mon", mon_id)
+            cho = _bao_ban_dang_cho(conn, m)
         else:
             if m["trang_thai"] != "Tạm ngưng" or m["ly_do_tam_ngung"] != "Bếp báo hết":
                 raise vi_pham("QT-TD-03", "Bếp chỉ mở bán lại món do bếp báo hết")
             if ton_kho.so_phan_con_ban(conn, mon_id) == 0:
                 raise vi_pham("QT-KH-06", "Món chưa có số phần còn bán")
             ton_kho.doi_trang_thai_mon(conn, mon_id, "Đang bán", None, "Mở bán lại", None, ng)
-    return {"id": mon_id, "ten": m["ten"], "trangThai": "Tạm ngưng" if bao_het else "Đang bán"}
+    return {"id": mon_id, "ten": m["ten"], "trangThai": "Tạm ngưng" if bao_het else "Đang bán", "banDangCho": cho}

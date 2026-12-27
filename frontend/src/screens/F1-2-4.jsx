@@ -44,6 +44,7 @@ export default function ScreenF1_2_4() {
   const cuaTram = (data ? data.phieu : []).filter((p) => p.noiCheBien === tram);
   const phieu = cuaTram.filter((p) => p.trangThai !== "Đã xong");
   const daXong = cuaTram.filter((p) => p.trangThai === "Đã xong").reverse();
+  const vuaHuy = (data && data.vuaHuy) || [];
   const mon = (data ? data.mon : []).filter((m) => m.noiCheBien === tram);
   const theoCot = Object.fromEntries(COT.map(([k]) => [k, phieu.filter((p) => cotCua(p) === k)]));
 
@@ -96,6 +97,12 @@ export default function ScreenF1_2_4() {
                         {p.ghiChu}
                       </div>
                     )}
+                    {p.huyChoDuyet > 0 && (
+                      <div className="tk-note">
+                        <Icon name="hand" />
+                        <b>Khách xin hủy {p.huyChoDuyet}, tạm dừng.</b> Chờ quản lý ca duyệt.
+                      </div>
+                    )}
                     {p.trangThai === "Đang làm" && (
                       <div className={"timer " + timer}>
                         <div className="bar"><i style={{ width: tiLe(p) + "%" }} /></div>
@@ -119,6 +126,19 @@ export default function ScreenF1_2_4() {
           ))}
         </div>
         <div className="kds-side">
+          {vuaHuy.length > 0 && (
+            <>
+              <h3>Vừa hủy, dừng làm</h3>
+              <div className="checklist mt-2 mb-4 sm">
+                {vuaHuy.map((h) => (
+                  <div className="ci" key={h.id}>
+                    <span className="grow"><b className="danger-t">{h.ban}, {h.mon} × {h.soLuong}</b><br />{h.lyDo}</span>
+                    <span className="muted">{gio(h.thoiDiem)}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <h3>Đã xong, chờ bưng</h3>
           <div className="checklist mt-2 sm">
             {daXong.map((p) => (
@@ -138,7 +158,7 @@ export default function ScreenF1_2_4() {
               const khoa = het && m.lyDoTamNgung !== "Bếp báo hết";
               return (
                 <button type="button" className="ci" key={m.id} aria-pressed={het} disabled={busy || khoa}
-                  onClick={() => lam(() => (het ? bepApi.moBanLai(m.id) : bepApi.baoHet(m.id)), het ? `Đã mở bán lại ${m.ten}.` : `Đã báo hết ${m.ten}, phục vụ và quản lý ca được báo.`)}
+                  onClick={() => lam(() => (het ? bepApi.moBanLai(m.id) : bepApi.baoHet(m.id)), het ? `Đã mở bán lại ${m.ten}.` : (r) => `Đã báo hết ${m.ten}, phục vụ và quản lý ca được báo.` + (r.banDangCho.length ? ` Bàn đang chờ món này: ${r.banDangCho.map((b) => `${b.ban} × ${b.soLuong}`).join(", ")}; đợi phục vụ hỏi khách.` : ""))}
                   style={{ width: "100%", textAlign: "left", background: "none", border: 0, borderBottom: "1px solid var(--border)", font: "inherit", color: "inherit", cursor: khoa ? "default" : "pointer" }}>
                   <span className="grow b">{m.ten}</span>
                   {het ? <span className="tag s-danger nodot">{khoa ? m.lyDoTamNgung : "Đã báo hết"}</span> : <span className="tag s-success nodot">Đang bán</span>}

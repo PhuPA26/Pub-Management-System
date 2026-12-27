@@ -26,7 +26,7 @@ NGUOI = {
     "/kho/de-nghi-nhap/{dn_id}/rut-lai": BEP_TRUONG, "/kho/phieu-xuat/{phieu_id}": QLC_B,
     "/kho/kiem-ke/{bb_id}/ra-soat": QLC_B, "/kho/kiem-ke/{bb_id}/can-dem": QLC_B, "/kho/kiem-ke/dong/{dong_id}/duyet": CHU_QUAN,
     "/bep/dong/{dong_id}/bat-dau": MAY_BEP, "/bep/dong/{dong_id}/xong": MAY_BEP, "/bep/mon/{mon_id}/mo-ban-lai": MAY_BEP,
-    "/huy-mon/{huy_id}/duyet": QLC_B, "/giam-gia/{id_}/duyet": QLC_B, "/chot-ca/{id_}/nhan": QLC_B,
+    "/khach-bo-ve/{id_}/duyet": QLC_B, "/huy-mon/{huy_id}/duyet": QLC_B, "/giam-gia/{id_}/duyet": QLC_B, "/chot-ca/{id_}/nhan": QLC_B,
     "/app-khach/doi-diem/{mau_id}": KHACH, "/thong-bao/{id_}/da-doc": PHUC_VU,
 }
 

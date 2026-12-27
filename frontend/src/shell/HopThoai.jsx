@@ -2,10 +2,12 @@ import { useRef, useState } from "react";
 import { Icon } from "./Icon";
 
 /* Hộp thoại nhập số lượng và lý do (hủy món, đề nghị hủy, trả lại). toiDa > 1 thì cho chọn số lượng.
-   onOk(soLuong, lyDo) trả Promise; lỗi của máy chủ hiện ngay trong hộp thoại. */
-export default function HopThoai({ tieuDe, moTa, toiDa = 1, canLyDo = true, nut, onOk, onDong }) {
+   cach = { nhan, ds: [giá trị...] }: chọn thêm một cách xử lý.
+   onOk(soLuong, lyDo, cach) trả Promise; lỗi của máy chủ hiện ngay trong hộp thoại. */
+export default function HopThoai({ tieuDe, moTa, toiDa = 1, canLyDo = true, cach, nut, onOk, onDong }) {
   const [sl, setSl] = useState(toiDa);
   const [lyDo, setLyDo] = useState("");
+  const [chon, setChon] = useState(cach ? cach.ds[0] : undefined);
   const [loi, setLoi] = useState("");
   const [busy, setBusy] = useState(false);
   const dang = useRef(false);
@@ -14,7 +16,7 @@ export default function HopThoai({ tieuDe, moTa, toiDa = 1, canLyDo = true, nut,
     if (dang.current) return;
     dang.current = true;
     setBusy(true);
-    try { await onOk(sl, lyDo.trim()); onDong(); } catch (ex) { setLoi(ex.message); setBusy(false); dang.current = false; }
+    try { await onOk(sl, lyDo.trim(), chon); onDong(); } catch (ex) { setLoi(ex.message); setBusy(false); dang.current = false; }
   };
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="ht-h">
@@ -30,6 +32,14 @@ export default function HopThoai({ tieuDe, moTa, toiDa = 1, canLyDo = true, nut,
                 <b>{sl}</b>
                 <button type="button" aria-label="Thêm 1" onClick={() => setSl((n) => Math.min(toiDa, n + 1))}>+</button>
               </span>
+            </div>
+          )}
+          {cach && (
+            <div className="field">
+              <label>{cach.nhan}</label>
+              <div className="chips">
+                {cach.ds.map((k) => <button type="button" key={k} className={"chip" + (chon === k ? " on" : "")} aria-pressed={chon === k} onClick={() => setChon(k)}>{k}</button>)}
+              </div>
             </div>
           )}
           {canLyDo && (

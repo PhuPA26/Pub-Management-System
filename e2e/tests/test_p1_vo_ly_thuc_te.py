@@ -1,0 +1,98 @@
+"""P1. Các tình huống thật ở quán mà trước đây hệ thống không xử lý được (docs/kiem-tra/bao-cao-loi-vo-ly-thuc-te.md)."""
+from __future__ import annotations
+
+from playwright.sync_api import expect
+
+from ho_tro.nghiep_vu import BEP, BIA, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN
+from pages.ban_hang import BanKhuVuc, ManBep, OrderBan
+from pages.co_so import Man
+
+
+class DuyetHuy(Man):
+    ma, tieu_de = "F1.2.3", "Duyệt hủy món sau chế biến"
+
+
+def _ngo_da_ra_ban(nv, so_luong: int = 2) -> tuple[int, int]:
+    o = nv.mo_ban("B05")
+    d = nv.goi_mon(o, {NGO: so_luong})[NGO]
+    nv.lam_xong(d)
+    nv.goi(PHUC_VU_T1, "POST", f"/order/dong/{d}/da-phuc-vu")
+    return o, d
+
+
+def test_vl02_bep_thay_ngay_mon_khach_xin_huy(phien, nv):
+    o = nv.mo_ban("B05")
+    d = nv.goi_mon(o, {NGO: 2})[NGO]
+    nv.goi(BEP, "POST", f"/bep/dong/{d}/bat-dau")
+    bep = ManBep(phien(BEP)).mo()
+    pv = OrderBan(phien(PHUC_VU_T1)).mo_ban("B05")
+    pv.dong(TEN[NGO]).get_by_role("button", name="Đề nghị hủy").click()
+    pv.hop_huy("Khách đổi ý", "Gửi đề nghị").click()
+    expect(bep.phieu("B05", TEN[NGO])).to_contain_text("Khách xin hủy 2, tạm dừng.")
+    ql = DuyetHuy(phien(QUAN_LY_B)).mo()
+    ql.nut("Duyệt hủy món").click()
+    ql.bao("Đã duyệt hủy")
+    expect(bep.vua_huy("B05")).to_contain_text(TEN[NGO] + " × 2")
+    expect(bep.phieu("B05", TEN[NGO])).to_have_count(0)
+
+
+def test_vl08_khach_di_khi_chua_goi_mon(phien, nv):
+    nv.mo_ban("B05")
+    m = BanKhuVuc(phien(PHUC_VU_T1)).mo()
+    m.ban("B05").click()
+    m.nut("Khách đi, không trả tiền").click()
+    expect(m.hop()).to_contain_text("Khách bàn B05 đi, chưa gọi món")
+    m.xac_nhan("Đóng bàn", "Khách đổi ý")
+    expect(m.ban("B05").locator(".tag")).to_have_text("Chờ dọn")
+
+
+def test_vl08_khach_bo_ve_quan_ly_ca_duyet(phien, nv):
+    _ngo_da_ra_ban(nv)
+    m = BanKhuVuc(phien(PHUC_VU_T1)).mo()
+    m.ban("B05").click()
+    m.nut("Khách đi, không trả tiền").click()
+    expect(m.hop()).to_contain_text("100.000 đ chưa trả")
+    m.xac_nhan("Báo quản lý ca", "Khách ra xe rồi đi luôn")
+    ql = DuyetHuy(phien(QUAN_LY_B)).mo()
+    the = ql.the("B05: khách bỏ về không trả tiền")
+    expect(the).to_contain_text("Chưa thu 100.000 đ")
+    ql.nut("Duyệt, đóng bàn").click()
+    ql.bao("Đã đóng bàn B05")
+    assert nv.trang_thai_ban("B05") == "Chờ dọn"
+
+
+def test_vl09_khach_tra_mon_lam_lai(phien, nv):
+    o, _ = _ngo_da_ra_ban(nv)
+    pv = OrderBan(phien(PHUC_VU_T1)).mo_ban("B05")
+    pv.dong(TEN[NGO]).get_by_role("button", name="Khách trả món").click()
+    pv.nut("Làm lại", pv.hop()).click()
+    pv.hop_huy("Quá mặn", "Gửi quản lý ca", 1).click()
+    expect(pv.dong(TEN[NGO])).to_contain_text("Chờ duyệt hủy 1")
+    ql = DuyetHuy(phien(QUAN_LY_B)).mo()
+    expect(ql.page.locator(".kv")).to_contain_text("Làm lại phần mới")
+    ql.nut("Duyệt hủy món").click()
+    ql.bao("Đã duyệt hủy")
+    expect(ManBep(phien(BEP)).mo().phieu("B05", TEN[NGO])).to_contain_text("Làm lại: Quá mặn")
+    assert nv.may.gt("SELECT sum(so_luong_tinh * gia_luc_goi) FROM v_dong_order WHERE don_goi_mon_id = ?", (o,)) == 100_000
+
+
+def test_vl13_gop_ke_chung_hai_ban_lien_ke(phien, nv):
+    nv.ban_co_mon("B05", {BIA: 2}, 6)
+    nv.ban_co_mon("B06", {BIA: 1}, 6)
+    page = phien(THU_NGAN_BAN)
+    page.goto("/man-hinh/F1-1-3?ban=B05")
+    m = Man(page)
+    m.nut("Gộp bàn").click()
+    m.the("Bàn đích").locator(".tcard").filter(has_text="B06").click()
+    expect(m.nut("Gộp B05 vào B06")).to_be_disabled()
+    m.nut("Kê chung hai bàn").click()
+    m.nut("Gộp B05 vào B06").click()
+    m.bao("Đã gộp B05 vào B06")
+    assert (nv.trang_thai_ban("B05"), nv.trang_thai_ban("B06")) == ("Đang phục vụ", "Đang phục vụ")
+
+
+def test_vl14_bao_het_mon_hien_ban_dang_cho(phien, nv):
+    nv.ban_co_mon("B05", {NGO: 2})
+    bep = ManBep(phien(BEP)).mo()
+    bep.mon(TEN[NGO]).click()
+    bep.bao("B05 × 2")

@@ -1,4 +1,4 @@
-"""Áp sql/bo-sung.sql, đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1) và khối S8, S9 (thiết kế backend 7.0, 7.7).
+"""Áp sql/bo-sung.sql, đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1) và khối S8, S9, S10 (thiết kế backend 7.0, 7.7).
 
 S8 viết bằng Python vì phải dùng chung cho CSDL tạo mới và CSDL đang có dữ liệu: nang_cap() chạy lại nhiều lần vẫn cho
 cùng một kết quả, chỉ nới ràng buộc, thêm cột cho phép trống và đổi trigger, không đổi dòng dữ liệu nào.
@@ -6,6 +6,7 @@ cùng một kết quả, chỉ nới ràng buộc, thêm cột cho phép trống
 from __future__ import annotations
 
 import re
+import sqlite3
 
 from . import cau_hinh
 
@@ -46,6 +47,8 @@ COT_MOI = [
      "INTEGER REFERENCES nhom_mon(id) CHECK ((pham_vi = 'Nhóm món') = (nhom_mon_id IS NOT NULL))"),
     ("voucher", "nhom_mon_id",
      "INTEGER REFERENCES nhom_mon(id) CHECK ((pham_vi = 'Nhóm món') = (nhom_mon_id IS NOT NULL))"),
+    # S10: khách trả món đã bưng ra thì làm lại hoặc bỏ khỏi hóa đơn (QT-BG-14); trống: đề nghị hủy món thường
+    ("huy_mon", "cach_xu_ly", "TEXT CHECK (cach_xu_ly IN ('Làm lại', 'Bỏ khỏi hóa đơn', 'Khách bỏ về'))"),
 ]
 _PV_CU, _PV_MOI = "('Tất cả', 'Món ăn', 'Đồ uống')", "('Tất cả', 'Món ăn', 'Đồ uống', 'Nhóm món')"
 # (bảng, đoạn cũ, đoạn mới): mọi dòng hợp lệ theo đoạn cũ đều hợp lệ theo đoạn mới
@@ -56,6 +59,8 @@ CHECK_NOI = [
     ("voucher", _PV_CU, _PV_MOI),
     # S9: khách không có tài khoản tra cứu đặt bàn phải có mã gửi về số điện thoại đó (QT-KQ-07, NFR-10)
     ("ma_xac_nhan_sms", "('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn')", "('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn', 'Tra cứu đặt bàn')"),
+    # S10: khách đi mà không trả tiền thì order vẫn đóng được, có lý do riêng (QT-HD-12)
+    ("don_goi_mon", "('Thanh toán', 'Gộp bàn')", "('Thanh toán', 'Gộp bàn', 'Khách đi, chưa gọi món', 'Khách bỏ về không trả tiền')"),
 ]
 _COC_GIU = ("(SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc"
             " WHERE yeu_cau_decor_id = NEW.yeu_cau_decor_id AND trang_thai = 'Đang giữ')")
@@ -133,16 +138,31 @@ def _doi_doan(ten: str, sql: str, doan: list[tuple[str, str]]) -> str:
     return sql
 
 
+def _doi_tuong_s10() -> dict[str, str]:
+    """{tên: câu lệnh tạo} của từng đối tượng trong sql/s10.sql."""
+    kq, lenh = {}, ""
+    for dong in (cau_hinh.THU_MUC_BACKEND / "sql" / "s10.sql").read_text(encoding="utf-8").splitlines(keepends=True):
+        if not lenh and (dong.startswith("--") or not dong.strip()):
+            continue
+        lenh += dong
+        if sqlite3.complete_statement(lenh):
+            kq[re.match(r"CREATE (?:UNIQUE )?\w+ (\w+)", lenh)[1]] = lenh.strip().rstrip(";")
+            lenh = ""
+    return kq
+
+
 def con_thieu(conn) -> list[str]:
-    """Các cột, ràng buộc, trigger S8, S9 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
+    """Các cột, ràng buộc, trigger S8, S9, S10 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
     cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
     cot += [bang for bang, cu, moi in CHECK_NOI if _doi_doan(bang, sql := _dinh_nghia(conn, bang), [(cu, moi)]) != sql]
+    co = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
+    cot += [ten for ten in _doi_tuong_s10() if ten not in co]
     dinh_nghia = {ten: _dinh_nghia(conn, ten) for ten, _ in TRIGGER_DOI}
     return cot + [ten for ten, doan in TRIGGER_DOI if _doi_doan(ten, dinh_nghia[ten], doan) != dinh_nghia[ten]]
 
 
 def nang_cap(conn) -> list[str]:
-    """Đưa CSDL lên S7, S8, S9. Trả danh sách thay đổi đã làm (rỗng: CSDL đã mới nhất). Lỗi giữa chừng thì trả về như cũ."""
+    """Đưa CSDL lên S7, S8, S9, S10. Trả danh sách thay đổi đã làm (rỗng: CSDL đã mới nhất). Lỗi giữa chừng thì trả về như cũ."""
     da_doi = []
     conn.execute("PRAGMA writable_schema = ON")
     conn.execute("BEGIN IMMEDIATE")
@@ -164,6 +184,10 @@ def nang_cap(conn) -> list[str]:
             if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (ten,)).fetchone():
                 conn.execute(re.search(rf"CREATE TRIGGER {ten} .*?\nEND;", s7, re.S)[0])
                 da_doi.append(f"thêm trigger {ten}")
+        for ten, lenh in _doi_tuong_s10().items():
+            if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (ten,)).fetchone():
+                conn.execute(lenh)
+                da_doi.append(f"thêm {ten}")
         doi = {ten: _doi_doan(ten, _dinh_nghia(conn, ten), doan) for ten, doan in TRIGGER_DOI}
         for ten in ("trg_dong_hoan_them", "trg_dong_hoan_sua"):
             sql = _dinh_nghia(conn, ten)

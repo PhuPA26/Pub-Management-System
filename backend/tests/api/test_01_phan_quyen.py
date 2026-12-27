@@ -89,6 +89,9 @@ QUYEN = [
     ("POST", "/decor/goi", "CQ"), ("POST", "/decor/phu-kien", "CQ"), ("POST", "/decor/phu-kien-cho-duyet/1/duyet", "CQ"),
     # gọi món, bếp
     ("POST", "/order/1/gui-mon", "MPV QLC"), ("POST", "/order/dong/1/huy", "MPV QLC"),
+    ("POST", "/order/dong/1/khach-tra-mon", "MPV QLC"), ("POST", "/ban/B01/khach-di", "MPV TNB QLC"),
+    ("POST", "/ban/B01/khach-bo-ve", "MPV TNB TNT"), ("GET", "/khach-bo-ve/cho-duyet", "QLC"),
+    ("POST", "/khach-bo-ve/1/duyet", "QLC"), ("POST", "/khach-bo-ve/1/tu-choi", "QLC"),
     ("GET", "/huy-mon/cho-duyet", "QLC"), ("POST", "/huy-mon/1/duyet", "QLC"), ("POST", "/huy-mon/1/tu-choi", "QLC"),
     ("GET", "/bep/phieu", "MB MBAR"), ("POST", "/bep/dong/1/bat-dau", "MB MBAR"), ("POST", "/bep/dong/1/xong", "MB MBAR"),
     # dữ liệu cá nhân nhân viên (README 5.1)

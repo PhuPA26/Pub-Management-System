@@ -306,6 +306,8 @@ class ChuyenGop(Man):
             self.nut("Gộp bàn").click()
         self.o_ban("Bàn nguồn", nguon).click()
         self.o_ban("Bàn đích", dich).click()
+        if gop:
+            self.nut(f"Dồn hết sang {dich}").click()
         self.nut(f"Gộp {nguon} vào {dich}" if gop else f"Chuyển {nguon} sang {dich}").click()
 
 

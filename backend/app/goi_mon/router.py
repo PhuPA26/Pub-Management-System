@@ -33,6 +33,10 @@ class SoLuongLyDo(MoHinh):
     ly_do: str = Field(min_length=1)
 
 
+class KhachTraMon(SoLuongLyDo):
+    cach_xu_ly: Literal["Làm lại", "Bỏ khỏi hóa đơn"]
+
+
 class SoLuong(MoHinh):
     so_luong: int = Field(gt=0)
 
@@ -88,6 +92,13 @@ def de_nghi_huy(dong_id: int, body: SoLuongLyDo, conn=Depends(ket_noi), ng: Nguo
             "order": dv.chi_tiet_order(conn, _order_cua_dong(conn, dong_id))}
 
 
+@router.post("/order/dong/{dong_id}/khach-tra-mon", status_code=201)
+def khach_tra_mon(dong_id: int, body: KhachTraMon, conn=Depends(ket_noi), ng: NguoiGoi = Depends(PHUC_VU)):
+    """QT-BG-14: món đã bưng ra bị lỗi, khách trả lại."""
+    return {"huyMonId": dv.de_nghi_huy(conn, ng, dong_id, body.so_luong, body.ly_do, body.cach_xu_ly),
+            "order": dv.chi_tiet_order(conn, _order_cua_dong(conn, dong_id))}
+
+
 @router.post("/order/dong/{dong_id}/tra-lai")
 def tra_lai(dong_id: int, body: SoLuong, conn=Depends(ket_noi), ng: NguoiGoi = Depends(PHUC_VU)):
     dv.tra_lai(conn, ng, dong_id, body.so_luong)
@@ -132,7 +143,7 @@ def tu_choi_huy(huy_id: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = D
 @router.get("/bep/phieu")
 def phieu_che_bien(tram: Literal["Bếp", "Bar"] | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(BEP)):
     t = dv.tram_cua(ng, tram)
-    return {"tram": t, "phieu": dv.phieu_che_bien(conn, t), "mon": dv.mon_cua_tram(conn, t)}
+    return {"tram": t, "phieu": dv.phieu_che_bien(conn, t), "vuaHuy": dv.vua_huy(conn, t), "mon": dv.mon_cua_tram(conn, t)}
 
 
 @router.post("/bep/dong/{dong_id}/bat-dau")

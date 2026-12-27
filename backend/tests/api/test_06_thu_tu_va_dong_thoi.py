@@ -27,7 +27,7 @@ def test_ban_khong_co(may):
     loi(may.get(TN_BAN, "/ban/Z99"), 404)
     mo_ban(may)
     for viec in ("chuyen", "gop"):
-        loi(may.post(TN_BAN, f"/ban/B05/{viec}", {"banDich": "Z99"}), 404)
+        loi(may.post(TN_BAN, f"/ban/B05/{viec}", {"banDich": "Z99"} | ({"cach": "Dồn sang"} if viec == "gop" else {})), 404)
 
 
 def test_thao_tac_tren_ban_trong(may):
@@ -35,8 +35,8 @@ def test_thao_tac_tren_ban_trong(may):
     mo_ban(may, "B06")
     truoc = chup(may, *BAN)
     loi(may.post(TN_BAN, "/ban/B05/chuyen", {"banDich": "B07"}), 409)
-    loi(may.post(TN_BAN, "/ban/B05/gop", {"banDich": "B06"}), 409)
-    loi(may.post(TN_BAN, "/ban/B06/gop", {"banDich": "B05"}), 409)
+    loi(may.post(TN_BAN, "/ban/B05/gop", {"banDich": "B06", "cach": "Dồn sang"}), 409)
+    loi(may.post(TN_BAN, "/ban/B06/gop", {"banDich": "B05", "cach": "Dồn sang"}), 409)
     loi(may.post(TN_BAN, "/ban/B05/tach", {"banDich": "B07", "soKhach": 1, "dong": [{"dongOrderId": 1, "soLuong": 1}]}), 409)
     loi(may.post(NAM, "/ban/B05/yeu-cau-thanh-toan"), 409)
     loi(may.post(NAM, "/ban/B05/don-xong"), 409)
@@ -48,7 +48,7 @@ def test_chuyen_gop_vao_chinh_no_va_ban_dang_co_khach(may):
     mo_ban(may, "B06")
     truoc = chup(may, *BAN)
     for viec in ("chuyen", "gop"):
-        loi(may.post(TN_BAN, f"/ban/B05/{viec}", {"banDich": "B05"}), (409, 422))
+        loi(may.post(TN_BAN, f"/ban/B05/{viec}", {"banDich": "B05"} | ({"cach": "Dồn sang"} if viec == "gop" else {})), (409, 422))
     loi(may.post(TN_BAN, "/ban/B05/chuyen", {"banDich": "B06"}), 409)
     khong_doi(may, truoc)
 
@@ -101,7 +101,7 @@ def test_gop_ban_da_thanh_toan_mot_phan(may):
     h = ok(may.post(TN_TT, f"/order/{o}/hoa-don", {"tach": [[{"dongOrderId": d[BIA], "soLuong": 4}], [{"dongOrderId": d[GA], "soLuong": 1}]]}), 201)[0]
     ok(tra(may, h))
     mo_ban(may, "B06")
-    loi(may.post(TN_BAN, "/ban/B05/gop", {"banDich": "B06"}), 409)
+    loi(may.post(TN_BAN, "/ban/B05/gop", {"banDich": "B06", "cach": "Dồn sang"}), 409)
 
 
 def test_gop_ban_bao_toan_tien(may):
@@ -111,7 +111,7 @@ def test_gop_ban_bao_toan_tien(may):
     goi_mon(may, o6, {BIA: 3, GA: 1})
     cu = lap_hd(may, o6)
     giu = mot_gt(may, "SELECT luong_dang_giu FROM nguyen_lieu WHERE id = 1")
-    ok(may.post(TN_BAN, "/ban/B06/gop", {"banDich": "B05"}))
+    ok(may.post(TN_BAN, "/ban/B06/gop", {"banDich": "B05", "cach": "Dồn sang"}))
     assert lap_hd(may, o5)["tamTinh"] == 7 * 18000 + 180000
     assert mot_gt(may, "SELECT luong_dang_giu FROM nguyen_lieu WHERE id = 1") == giu == 7
     loi(tra(may, cu), 409)
@@ -128,7 +128,7 @@ def test_gop_ban_co_giam_gia_da_duyet(may):
     goi_mon(may, o6, {BIA: 10})
     g = ok(may.post(TN_TT, f"/order/{o6}/de-nghi-giam-gia", {"loaiGiam": "%", "mucGiam": 10, "nhomLyDo": "Sự cố", "lyDoChiTiet": "Đổ nước"}), 201)
     ok(may.post(QLC_B, f"/giam-gia/{g['id']}/duyet"))
-    r = may.post(TN_BAN, "/ban/B06/gop", {"banDich": "B05"})
+    r = may.post(TN_BAN, "/ban/B06/gop", {"banDich": "B05", "cach": "Dồn sang"})
     if r.status_code == 200:
         h = lap_hd(may, o5)
         assert h["tienGiamNgoaiCt"] <= 18000

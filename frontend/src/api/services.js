@@ -176,6 +176,14 @@ export const goiMonApi = {
   guiMon: (orderId, dong) => http.post(`/order/${orderId}/gui-mon`, { dong }),
   huyDong: (id, soLuong, lyDo) => http.post(`/order/dong/${id}/huy`, { soLuong, lyDo }),
   deNghiHuy: (id, soLuong, lyDo) => http.post(`/order/dong/${id}/de-nghi-huy`, { soLuong, lyDo }),
+  /* Món đã bưng ra bị lỗi (QT-BG-14); cachXuLy: "Làm lại" hoặc "Bỏ khỏi hóa đơn" */
+  khachTraMon: (id, soLuong, lyDo, cachXuLy) => http.post(`/order/dong/${id}/khach-tra-mon`, { soLuong, lyDo, cachXuLy }),
+  /* Khách đi mà không trả tiền (QT-HD-12): chưa gọi món thì đóng ngay, đã dùng món thì chờ quản lý ca duyệt */
+  khachDi: (ma, lyDo) => http.post(`/ban/${encodeURIComponent(ma)}/khach-di`, { lyDo }),
+  khachBoVe: (ma, lyDo) => http.post(`/ban/${encodeURIComponent(ma)}/khach-bo-ve`, { lyDo }),
+  boVeChoDuyet: () => http.get("/khach-bo-ve/cho-duyet"),
+  duyetBoVe: (id) => http.post(`/khach-bo-ve/${id}/duyet`),
+  tuChoiBoVe: (id, lyDo) => http.post(`/khach-bo-ve/${id}/tu-choi`, { lyDo }),
   traLai: (id, soLuong) => http.post(`/order/dong/${id}/tra-lai`, { soLuong }),
   xacNhanQr: (id) => http.post(`/order/dong/${id}/xac-nhan-qr`),
   tuChoiQr: (id) => http.post(`/order/dong/${id}/tu-choi-qr`, {}),

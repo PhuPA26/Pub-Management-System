@@ -222,6 +222,15 @@ def _order_cua_ban_chinh(conn, b: dict) -> dict:
     return o
 
 
+def _bao_doi_ban(conn, ng: NguoiGoi, loai: str, khu: set[int], noi_dung: str, order_id: int, hd_huy: list[str]) -> None:
+    """QT-BG-05, 13: phục vụ hai khu phải biết để bưng đúng bàn, thu ngân thanh toán phải biết để tính đúng bàn."""
+    thong_bao.gui(conn, phuc_vu_khu(conn, khu), loai, noi_dung, "don_goi_mon", order_id)
+    if hd_huy:
+        noi_dung += f"; hóa đơn tạm {', '.join(hd_huy)} đã hủy, lập lại khi khách trả tiền"
+    thong_bao.gui(conn, set(thu_ngan_trong_ca(conn, "Thanh toán", "Cả hai")) - {ng.nhan_vien_id}, loai, noi_dung,
+                  "don_goi_mon", order_id)
+
+
 def chuyen_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
     nguon, dich = lay_ban(conn, ma), lay_ban_dang_dung(conn, ma_dich)
     kiem_quyen_xep(conn, ng, nguon["loai_xep"], dich["loai_xep"])
@@ -231,19 +240,40 @@ def chuyen_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
             raise vi_pham("QT-BG-05", f"Bàn đích {dich['ma']} phải Trống")
         can_chuyen, bao_dat = _dat_can_chuyen(conn, dich)
         bay_gio = dong_ho.bay_gio(conn)
-        huy_hoa_don_tam(conn, [o["id"]], "Chuyển bàn")
+        hd_huy = huy_hoa_don_tam(conn, [o["id"]], "Chuyển bàn")
         for g in nhieu(conn, "SELECT ban_id FROM order_ban_ghep WHERE don_goi_mon_id = ? AND thoi_diem_bo IS NULL", (o["id"],)):
             conn.execute("UPDATE order_ban_ghep SET thoi_diem_bo = ? WHERE don_goi_mon_id = ? AND ban_id = ?",
                          (bay_gio, o["id"], g["ban_id"]))
         conn.execute("UPDATE don_goi_mon SET ban_id = ?, phien_ban = phien_ban + 1 WHERE id = ?", (dich["id"], o["id"]))
         _lich_su(conn, ng, o["id"], "Chuyển bàn", dich["id"], nguon["id"])
-        thong_bao.gui(conn, phuc_vu_khu(conn, {nguon["khu_vuc_id"], dich["khu_vuc_id"]}), "Chuyển bàn",
-                      f"Bàn {nguon['ma']} chuyển sang {dich['ma']}", "don_goi_mon", o["id"])
+        _bao_doi_ban(conn, ng, "Chuyển bàn", {nguon["khu_vuc_id"], dich["khu_vuc_id"]},
+                     f"Bàn {nguon['ma']} chuyển sang {dich['ma']}", o["id"], hd_huy)
         nhat_ky.ghi(conn, ng, "don_goi_mon", o["id"], "Chuyển bàn", {"ban": nguon["ma"]}, {"ban": dich["ma"]})
     return {**ban(conn, ban_id=dich["id"])[0], "datCanChuyen": can_chuyen, "canhBao": bao_dat}
 
 
-def gop_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
+def _ke_chung(conn, ng: NguoiGoi, order_dich: int, cac_ban: list[int], bay_gio: str) -> None:
+    """Các bàn của order bị gộp thành bàn ghép của order đích, khách vẫn ngồi ở đó. Mỗi bàn phải liền kề một bàn đã có."""
+    con = list(cac_ban)
+    while con:
+        da_co = {b["id"] for b in ban_cua_order(conn, order_dich)}
+        ke = next((b for b in con if gia_tri(
+            conn, f"SELECT 1 FROM v_ban_lien_ke WHERE ban_id = ? AND ban_lien_ke_id IN ({','.join('?' for _ in da_co)})",
+            (b, *da_co))), None)
+        ten = gia_tri(conn, "SELECT ma FROM ban WHERE id = ?", (ke or con[0],))
+        if ke is None:
+            raise vi_pham("QT-BG-05", f"Bàn {ten} không liền kề bàn nhận nên không kê chung được; chọn khách dồn sang")
+        if gia_tri(conn, "SELECT 1 FROM order_ban_ghep WHERE don_goi_mon_id = ? AND ban_id = ?", (order_dich, ke)):
+            raise vi_pham("QT-BG-05", f"Bàn {ten} từng ghép vào order này rồi bỏ ghép; chọn khách dồn sang")
+        them(conn, "order_ban_ghep", {"don_goi_mon_id": order_dich, "ban_id": ke, "thoi_diem_ghep": bay_gio,
+                                      "nguoi_thuc_hien_id": ng.nhan_vien_id})
+        _lich_su(conn, ng, order_dich, "Ghép bàn", ke)
+        con.remove(ke)
+
+
+def gop_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, cach: str) -> dict:
+    """QT-BG-05. `cach`: "Dồn sang" (khách ngồi hết sang bàn đích, bàn nguồn chờ dọn) hoặc "Kê chung" (hai bàn kê sát,
+    bàn nguồn thành bàn ghép của bàn đích, vẫn đang phục vụ)."""
     nguon, dich = lay_ban(conn, ma), lay_ban(conn, ma_dich)
     kiem_quyen_xep(conn, ng, nguon["loai_xep"], dich["loai_xep"])
     with giao_dich(conn):
@@ -253,7 +283,8 @@ def gop_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
         if gia_tri(conn, "SELECT 1 FROM hoa_don WHERE don_goi_mon_id = ? AND trang_thai = 'Đã thanh toán'", (o_n["id"],)):
             raise vi_pham("QT-BG-05", f"Order bàn {nguon['ma']} đã thanh toán một phần, không gộp được")
         bay_gio = dong_ho.bay_gio(conn)
-        huy_hoa_don_tam(conn, [o_n["id"], o_d["id"]], "Gộp bàn")
+        hd_huy = huy_hoa_don_tam(conn, [o_n["id"], o_d["id"]], "Gộp bàn")
+        ban_nguon = [b["id"] for b in ban_cua_order(conn, o_n["id"])]
         conn.execute("UPDATE de_nghi_giam_gia SET trang_thai = 'Đã hủy' WHERE don_goi_mon_id = ? AND trang_thai = 'Chờ duyệt'",
                      (o_n["id"],))
         conn.execute("UPDATE dong_order SET don_goi_mon_id = ? WHERE don_goi_mon_id = ?", (o_d["id"], o_n["id"]))
@@ -265,9 +296,12 @@ def gop_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str) -> dict:
         conn.execute("UPDATE don_goi_mon SET so_khach = so_khach + ?, phien_ban = phien_ban + 1 WHERE id = ?",
                      (o_n["so_khach"], o_d["id"]))
         _lich_su(conn, ng, o_d["id"], "Gộp bàn", dich["id"], nguon["id"], o_n["id"])
-        thong_bao.gui(conn, phuc_vu_khu(conn, {nguon["khu_vuc_id"], dich["khu_vuc_id"]}), "Gộp bàn",
-                      f"Bàn {nguon['ma']} gộp vào {dich['ma']}", "don_goi_mon", o_d["id"])
-        nhat_ky.ghi(conn, ng, "don_goi_mon", o_n["id"], "Gộp bàn", moi={"gopVaoOrder": o_d["so_order"]})
+        if cach == "Kê chung":
+            _ke_chung(conn, ng, o_d["id"], ban_nguon, bay_gio)
+        ve_dang_phuc_vu(conn, o_d["id"])
+        _bao_doi_ban(conn, ng, "Gộp bàn", {nguon["khu_vuc_id"], dich["khu_vuc_id"]}, f"Bàn {nguon['ma']} gộp vào {dich['ma']}"
+                     + (", kê chung hai bàn" if cach == "Kê chung" else ", khách dồn sang"), o_d["id"], hd_huy)
+        nhat_ky.ghi(conn, ng, "don_goi_mon", o_n["id"], "Gộp bàn", moi={"gopVaoOrder": o_d["so_order"], "cach": cach})
     return ban(conn, ban_id=dich["id"])[0]
 
 
@@ -309,7 +343,7 @@ def tach_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, so_khach: int, dong: lis
         can_chuyen, bao_dat = _dat_can_chuyen(conn, dich)
         if so_khach >= o["so_khach"]:
             raise vi_pham("QT-BG-13", "Số khách sang bàn mới phải ít hơn số khách của bàn cũ")
-        huy_hoa_don_tam(conn, [o["id"]], "Tách bàn")
+        hd_huy = huy_hoa_don_tam(conn, [o["id"]], "Tách bàn")
         moi = _mo_order(conn, ng, dich["id"], so_khach, tach_tu=o["id"])
         tinh = {r["id"]: r for r in nhieu(conn, "SELECT * FROM v_dong_order WHERE don_goi_mon_id = ?", (o["id"],))}
         for i, x in enumerate(dong):
@@ -333,8 +367,8 @@ def tach_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, so_khach: int, dong: lis
         conn.execute("UPDATE don_goi_mon SET so_khach = so_khach - ?, phien_ban = phien_ban + 1 WHERE id = ?",
                      (so_khach, o["id"]))
         _lich_su(conn, ng, moi, "Tách bàn", dich["id"], nguon["id"], o["id"])
-        thong_bao.gui(conn, phuc_vu_khu(conn, {nguon["khu_vuc_id"], dich["khu_vuc_id"]}), "Tách bàn",
-                      f"Tách {so_khach} khách từ bàn {nguon['ma']} sang {dich['ma']}", "don_goi_mon", moi)
+        _bao_doi_ban(conn, ng, "Tách bàn", {nguon["khu_vuc_id"], dich["khu_vuc_id"]},
+                     f"Tách {so_khach} khách từ bàn {nguon['ma']} sang {dich['ma']}", moi, hd_huy)
         nhat_ky.ghi(conn, ng, "don_goi_mon", moi, "Tách bàn", moi={"tuBan": nguon["ma"], "dong": dong})
     return {"banNguon": ban(conn, ban_id=nguon["id"])[0], "banDich": ban(conn, ban_id=dich["id"])[0],
             "datCanChuyen": can_chuyen, "canhBao": bao_dat}
