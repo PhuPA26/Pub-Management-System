@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from tests.api.tien_ich import (BIA, CHU_QUAN, GA, LAU, MAY_BAR, NAM, QLC_B, SDT_MAU, TN_BAN, TN_TT, ban_da_tra, chup, goi_mon, khong_doi,
-                                lap_hd, loi, mo_ban, mot_gt, ok, qr_khach, tra)
+                                lap_hd, loi, mo_ban, mot_gt, nhan_dau_ca, ok, qr_khach, tra)
 
 HOAN = ("phieu_hoan_tien", "dong_hoan", "giao_dich_kho", "nguyen_lieu", "giao_dich_diem", "tai_khoan_khach")
 
@@ -150,12 +150,13 @@ def test_tu_choi_hoan_tien_phai_co_ly_do(ngay15):
     assert mot_gt(ngay15, "SELECT trang_thai FROM phieu_hoan_tien WHERE id = ?", (p["id"],)) == "Chờ duyệt"
 
 
-def test_hoan_chuyen_khoan_can_ma_giao_dich_truoc_khi_duyet(ngay15):
+def test_hoan_chuyen_khoan_can_ma_giao_dich_luc_chi(ngay15):
     h = ban_da_tra(ngay15)
     p = ok(_hoan(ngay15, h, [_d(h)], pt=2), 201)
+    ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))
     for than in (None, {"maGiaoDich": ""}, {"maGiaoDich": "  "}):
-        loi(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet", than), (409, 422))
-    ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet", {"maGiaoDich": "FT-H"}))
+        loi(ngay15.post(TN_TT, f"/hoan-tien/{p['id']}/chi", than), (409, 422))
+    ok(ngay15.post(TN_TT, f"/hoan-tien/{p['id']}/chi", {"maGiaoDich": "FT-H"}))
 
 
 def test_hoan_qua_ngay_kinh_doanh_do_chu_quan_duyet(ngay15):
@@ -217,12 +218,13 @@ def test_hoan_tien_khong_tra_lai_voucher(ngay15):
 
 # =============================================================================================== chốt ca (QT-HD-07)
 def _dem(may, token=TN_TT, dau=2000000):
-    return {d["ma"]: d["soHeThong"] for d in ok(may.get(token, "/chot-ca/xem-truoc", params={"tienDauCa": dau}))["dong"]}
+    nhan_dau_ca(may, dau, token)
+    return {d["ma"]: d["soHeThong"] for d in ok(may.get(token, "/chot-ca/xem-truoc"))["dong"]}
 
 
 def _chot(may, them=0, ly_do="Thối nhầm", token=TN_TT, dau=2000000):
     dem = _dem(may, token, dau)
-    return may.post(token, "/chot-ca", {"tienDauCa": dau, "soThucTe": {**dem, "TM": dem["TM"] + them}, "lyDoChenhLech": ly_do})
+    return may.post(token, "/chot-ca", {"soThucTe": {**dem, "TM": dem["TM"] + them}, "lyDoChenhLech": ly_do})
 
 
 @pytest.mark.parametrize("lech,bao", [(-50000, False), (50000, False), (-50001, True), (50001, True), (0, False)])
@@ -244,12 +246,12 @@ def test_chot_ca_input_sai(ngay15):
     dem = _dem(ngay15)
     truoc = chup(ngay15, "phieu_chot_ca", "dong_chot_ca")
     truong_hop = {
-        "tien-dau-am": {"tienDauCa": -1, "soThucTe": dem},
-        "thieu-tien-mat": {"tienDauCa": 2000000, "soThucTe": {k: v for k, v in dem.items() if k != "TM"}},
-        "phuong-thuc-la": {"tienDauCa": 2000000, "soThucTe": {**dem, "XYZ": 1000}, "lyDoChenhLech": "x"},
-        "so-am": {"tienDauCa": 2000000, "soThucTe": {**dem, "TM": -5000}, "lyDoChenhLech": "x"},
-        "thieu-so-thuc-te": {"tienDauCa": 2000000},
-        "so-le": {"tienDauCa": 2000000, "soThucTe": {**dem, "TM": 1.5}, "lyDoChenhLech": "x"},
+        "tu-khai-tien-dau-ca": {"tienDauCa": 2000000, "soThucTe": dem},
+        "thieu-tien-mat": {"soThucTe": {k: v for k, v in dem.items() if k != "TM"}},
+        "phuong-thuc-la": {"soThucTe": {**dem, "XYZ": 1000}, "lyDoChenhLech": "x"},
+        "so-am": {"soThucTe": {**dem, "TM": -5000}, "lyDoChenhLech": "x"},
+        "thieu-so-thuc-te": {},
+        "so-le": {"soThucTe": {**dem, "TM": 1.5}, "lyDoChenhLech": "x"},
     }
     sai = {}
     for ten, than in truong_hop.items():
@@ -264,16 +266,18 @@ def test_chot_ca_input_sai(ngay15):
 def test_tien_mat_thuc_te_am_bi_chan(ngay15):
     """Đếm két không thể ra số âm."""
     dem = _dem(ngay15)
-    loi(ngay15.post(TN_TT, "/chot-ca", {"tienDauCa": 2000000, "soThucTe": {**dem, "TM": -5000}, "lyDoChenhLech": "x"}), (409, 422))
+    loi(ngay15.post(TN_TT, "/chot-ca", {"soThucTe": {**dem, "TM": -5000}, "lyDoChenhLech": "x"}), (409, 422))
 
 
 def test_so_he_thong_cong_du_thu_hoan_coc(ngay15):
-    """Tiền mặt hệ thống = đầu ca + thu hóa đơn + cọc tiền mặt − hoàn tiền mặt đã duyệt."""
+    """Tiền mặt hệ thống = đầu ca + thu hóa đơn + cọc tiền mặt − hoàn tiền mặt đã chi."""
     goc = _dem(ngay15)
     h = ban_da_tra(ngay15)                                                              # +180.000 TM
     p = ok(_hoan(ngay15, h, [_d(h, 0, 2)]), 201)
     assert _dem(ngay15)["TM"] == goc["TM"] + 180000                                    # chưa duyệt thì chưa trừ
     ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))
+    assert _dem(ngay15)["TM"] == goc["TM"] + 180000                                    # duyệt rồi nhưng chưa chi cũng chưa trừ
+    ok(ngay15.post(TN_TT, f"/hoan-tien/{p['id']}/chi"))
     y = ok(ngay15.post(QLC_B, "/dat-phong", {"kenh": "Điện thoại", "tenKhach": "Chị Hương", "sdtKhach": "0988777666", "soKhach": 8,
                                              "gioHen": "2026-11-18 19:00:00", "banId": 29, "goiDecorId": 1}), 201)["yeuCauDecor"]
     ok(ngay15.post(TN_TT, f"/yeu-cau-decor/{y['id']}/thu-coc", {"phuongThucTtId": 1}), 201)
@@ -291,26 +295,23 @@ def test_chot_ca_hai_lan_va_thu_chi_sau_chot(ngay15):
     cho = ok(_hoan(ngay15, h, [_d(h, 0, 2)]), 201)                                     # phiếu hoàn tiền mặt lập trước khi chốt
     ok(_chot(ngay15), 201)
     tam = lap_hd(ngay15, o)
+    ok(ngay15.post(QLC_B, f"/hoan-tien/{cho['id']}/duyet"))                            # duyệt được, để thu ngân ca khác chi
     truoc = chup(ngay15, "khoan_thanh_toan", "phieu_chot_ca", "dong_chot_ca", "phieu_thu_coc", "giao_dich_kho")
     loi(_chot(ngay15), 409)
     loi(tra(ngay15, tam), 409)
-    loi(ngay15.post(QLC_B, f"/hoan-tien/{cho['id']}/duyet"), 409)
-    r = _hoan(ngay15, h, [_d(h, 0, 1)])                                                # lập phiếu xin hoàn thì được, chi tiền thì không
-    if r.status_code == 201:
-        loi(ngay15.post(QLC_B, f"/hoan-tien/{r.json()['id']}/duyet"), 409)
+    loi(ngay15.post(TN_TT, f"/hoan-tien/{cho['id']}/chi"), 409)
     khong_doi(ngay15, truoc)
-    assert mot_gt(ngay15, "SELECT count(*) FROM phieu_hoan_tien WHERE hoa_don_id = ? AND trang_thai = 'Đã duyệt'", (h["id"],)) == 0
+    assert mot_gt(ngay15, "SELECT count(*) FROM phieu_hoan_tien WHERE hoa_don_id = ? AND thoi_diem_chi IS NOT NULL", (h["id"],)) == 0
 
 
 def test_hoan_chuyen_khoan_sau_khi_chot_ca(ngay15):
-    """QT-HD-07 và thiết kế F1.5.6 chỉ cấm hoàn bằng tiền mặt của ca đã chốt. Dù cho hoàn chuyển khoản, phiếu chốt không được đổi số."""
+    """QT-HD-07: ca đã chốt không chi hoàn thêm bằng phương thức nào, phiếu chốt không được đổi số."""
     h = ban_da_tra(ngay15, khoan=[{"ma": "CK", "soTien": 180000, "maGiaoDich": "F1"}])
     ok(_chot(ngay15), 201)
     truoc = chup(ngay15, "phieu_chot_ca", "dong_chot_ca")
-    r = _hoan(ngay15, h, [_d(h, 0, 2)], pt=2, maGiaoDich="F2")
-    if r.status_code == 201:
-        r = ngay15.post(QLC_B, f"/hoan-tien/{r.json()['id']}/duyet")
-    assert r.status_code in (200, 409), r.text[:300]
+    p = ok(_hoan(ngay15, h, [_d(h, 0, 2)], pt=2, maGiaoDich="F2"), 201)
+    ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))
+    loi(ngay15.post(TN_TT, f"/hoan-tien/{p['id']}/chi"), 409)
     khong_doi(ngay15, truoc)
 
 

@@ -77,7 +77,7 @@ function Huy({ u, y, lam, busy, onDong }) {
     <Hop tieuDe="Hủy đặt phòng" nut="Hủy đặt phòng" nguyHiem busy={busy} khoa={!f.lyDo.trim()} onDong={onDong} onOk={() => lam(() => http.post(u + "/huy", { benHuy: f.benHuy, lyDo: f.lyDo.trim() }), (r) => "Đã hủy đặt phòng" + (r.xuLyCoc ? ". Cọc: " + r.xuLyCoc : ""))}>
       <Truong nhan="Bên hủy"><Chon gt={f.benHuy} onDoi={dat("benHuy")} ds={[["Khách", "Khách báo hủy"], ["Nhân viên", "Quán hủy"]]} /></Truong>
       <Truong nhan="Lý do" bb><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong>
-      {y && y.phieuThuCoc && <Nhac loai="warning" icon="alert-triangle">Đã thu cọc {tien(y.cocDangGiu || y.phieuThuCoc.soTien)}. Hủy đủ sớm thì lập phiếu hoàn cọc; muộn hơn thì quán giữ cọc (QT-BG-11).</Nhac>}
+      {y && y.phieuThuCoc && <Nhac loai="warning" icon="alert-triangle">Đã thu cọc {tien(y.cocDangGiu || y.phieuThuCoc.soTien)}. {f.benHuy === "Khách" ? "Khách hủy đủ sớm thì lập phiếu hoàn cọc; muộn hơn thì quán giữ cọc (QT-BG-11)." : "Quán hủy thì hoàn đủ cọc cho khách, dù hủy lúc nào (QT-BG-11)."}</Nhac>}
     </Hop>
   );
 }
@@ -97,7 +97,7 @@ function Sua({ p, d, lam, busy, onDong }) {
       <div className="form-grid">
         <Truong nhan="Khách" c={6}><Chu gt={f.tenKhach} onDoi={dat("tenKhach")} /></Truong><Truong nhan="Số điện thoại" c={6}><Chu gt={f.sdtKhach} onDoi={dat("sdtKhach")} /></Truong>
         <Truong nhan="Phòng" c={6}><Chon gt={f.ban} onDoi={dat("ban")} ds={d.phong.map((b) => [b.ma, `${b.ma}, ${b.soCho} chỗ`])} /></Truong><Truong nhan="Số khách" c={6}><SoLuong gt={f.soKhach} onDoi={dat("soKhach")} /></Truong>
-        <Truong nhan="Ngày hẹn" c={6}><Chu type="date" gt={f.ngay} onDoi={dat("ngay")} /></Truong><Truong nhan="Giờ hẹn" c={6} goi={p.yeuCauDecor ? "Có decor: muốn đổi giờ phải hủy và đặt lại" : null}><Chu type="time" gt={f.gio} onDoi={dat("gio")} /></Truong>
+        <Truong nhan="Ngày hẹn" c={6}><Chu type="date" gt={f.ngay} onDoi={dat("ngay")} /></Truong><Truong nhan="Giờ hẹn" c={6} goi={p.yeuCauDecor ? "Có decor: tính lại giờ chuẩn bị, giữ nguyên gói và cọc" : null}><Chu type="time" gt={f.gio} onDoi={dat("gio")} /></Truong>
         <Truong nhan="Ghi chú" c={12}><Dai gt={f.ghiChu} onDoi={dat("ghiChu")} /></Truong>
       </div>
     </Hop>
@@ -118,7 +118,7 @@ function Decor({ y, d, p, lam, busy }) {
     <The tieuDe={"Yêu cầu decor, gói " + y.goi.ten} phu={`${y.soPhieu}, chuẩn bị từ ${gio(y.gioBatDauChuanBi)}, xong trước ${gio(y.gioPhaiXong)}`} tag={<Tag>{y.trangThai}</Tag>}
       chan={sua ? <><span className="grow" /><Nut loai="primary" disabled={busy} onClick={luu}>Lưu yêu cầu decor</Nut></> : null}>
       <div className="form-grid">
-        {sua && <Truong nhan="Gói decor" c={12} goi="Đổi gói thì tính lại phí và cọc 50%. Cọc chưa đủ thì thu bù; phần dư trừ vào hóa đơn"><Chon aria-label="Gói decor" gt={f.goiDecorId} onDoi={(v) => v && dat("goiDecorId")(v)} ds={[...d.goi, ...(d.goi.some((g) => g.id === y.goi.id) ? [] : [y.goi])].map((g) => [g.id, g.gia == null ? g.ten : `${g.ten}, ${tien(g.gia)}, trước ${g.datTruocToiThieuGio} giờ`])} /></Truong>}
+        {sua && <Truong nhan="Gói decor" c={12} goi="Đổi gói thì tính lại phí và cọc 50%. Cọc chưa đủ thì thu bù; phần dư trừ vào hóa đơn, vẫn còn dư thì trả lại khách"><Chon aria-label="Gói decor" gt={f.goiDecorId} onDoi={(v) => v && dat("goiDecorId")(v)} ds={[...d.goi, ...(d.goi.some((g) => g.id === y.goi.id) ? [] : [y.goi])].map((g) => [g.id, g.gia == null ? g.ten : `${g.ten}, ${tien(g.gia)}, trước ${g.datTruocToiThieuGio} giờ`])} /></Truong>}
         <Truong nhan="Dịp" c={6}><Chu disabled={!sua} gt={f.dip} onDoi={dat("dip")} /></Truong><Truong nhan="Màu chủ đạo" c={6}><Chu disabled={!sua} gt={f.mauChuDao} onDoi={dat("mauChuDao")} /></Truong>
         <Truong nhan="Chữ thể hiện" c={12}><Chu disabled={!sua} gt={f.chuTheHien} onDoi={dat("chuTheHien")} /></Truong><Truong nhan="Ghi chú" c={12}><Dai disabled={!sua} gt={f.ghiChu} onDoi={dat("ghiChu")} /></Truong>
       </div>

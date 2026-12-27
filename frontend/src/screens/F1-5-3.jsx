@@ -175,6 +175,7 @@ function ThanhToan({ id }) {
                 <div className="ln"><span>Phụ thu</span><span>{tien(h.phuThuPhongRieng + h.phuThuNgayLe)}</span></div>
                 {h.phiDecor > 0 && <div className="ln"><span>Phí decor (trừ cọc)</span><span>{tien(h.phiDecor)} − {tien(h.truCoc)}</span></div>}
                 <div className="ln big"><span>Phải trả</span><span>{tien(h.tongPhaiTra)}</span></div>
+                {h.cocDuTraKhach > 0 && <div className="ln"><span>Cọc dư trả lại khách bằng tiền mặt</span><b>{tien(h.cocDuTraKhach)}</b></div>}
                 {!daTT && (
                   <>
                     <div className="divider" />

@@ -41,6 +41,8 @@ def _canh_bao(conn, d: dict, b: dict | None) -> list[str]:
         kq.append(f"Giờ hẹn {d['gio_hen'][11:16]} ngoài giờ mở cửa {gio}")
     if d["gio_hen"] > dong_ho.cong_phut(d["thoi_diem_gui"], 365 * 24 * 60):
         kq.append("Giờ hẹn cách ngày đặt hơn một năm, kiểm tra lại ngày")
+    if d["qua_moc_hoan_coc"]:
+        kq.append("Khách dời giờ sau mốc hoàn cọc: khách hủy thì không hoàn cọc")
     return kq
 
 
@@ -129,7 +131,7 @@ def sua_dat_ban(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
     with giao_dich(conn):
         gt = {k: d[k] for k in ("so_khach", "ghi_chu", "ten_khach", "sdt_khach") if k in d}
         gio_hen = d.get("gio_hen", db["gio_hen"])
-        ban_id = db["ban_id"]
+        ban_id, doi_gio = db["ban_id"], None
         if "ban_id" in d and d["ban_id"] != db["ban_id"]:
             b = lay_ban_dang_dung(conn, d["ban_id"])
             if b["loai_xep"] != db["loai_ban"]:
@@ -140,13 +142,53 @@ def sua_dat_ban(conn, ng: NguoiGoi, id_: int, d: dict) -> None:
         if ("gio_hen" in d or "ban_id" in d) and db["loai"] == "Đặt trước":
             _kiem_gio_hen(conn, gio_hen)
             y = mot(conn, "SELECT * FROM yeu_cau_decor WHERE dat_ban_id = ? AND trang_thai <> 'Đã hủy'", (id_,))
-            if y and "gio_hen" in d and d["gio_hen"] != db["gio_hen"]:
-                raise vi_pham("QT-BG-10", "Đặt phòng có decor: đổi giờ hẹn thì hủy và đặt lại để tính lại giờ chuẩn bị")
-            tu, den = _khung(conn, gio_hen, y["gio_bat_dau_chuan_bi"] if y else None)
+            if y and gio_hen != db["gio_hen"]:
+                doi_gio = _gio_decor_moi(conn, y, db["gio_hen"], gio_hen)
+                if coc_dang_giu(conn, y["id"]) and _qua_moc_hoan_coc(conn, db["gio_hen"], dong_ho.bay_gio(conn)):
+                    gt["qua_moc_hoan_coc"] = 1
+            tu, den = _khung(conn, gio_hen, doi_gio["gio_bat_dau_chuan_bi"] if doi_gio else y["gio_bat_dau_chuan_bi"] if y else None)
             gt.update({"gio_hen": gio_hen, "chan_tu": tu, "chan_den": den})
         if gt:
             conn.execute("UPDATE dat_ban SET " + ", ".join(f"{k} = ?" for k in gt) + " WHERE id = ?", (*gt.values(), id_))
+        if doi_gio:
+            _ghi_gio_decor_moi(conn, ng, y, doi_gio, db["gio_hen"], gio_hen, ban_id)
         nhat_ky.ghi(conn, ng, "dat_ban", id_, "Sửa", {k: db.get(k) for k in gt}, gt)
+
+
+def _gio_decor_moi(conn, y: dict, gio_cu: str, gio_moi: str) -> dict:
+    """QT-BG-10, 11: dời giờ tiệc có decor thì tính lại giờ chuẩn bị, giữ gói, phí và cọc."""
+    bay_gio = dong_ho.bay_gio(conn)
+    if y["trang_thai"] not in ("Chờ cọc", "Đã xác nhận") or bay_gio >= y["gio_bat_dau_chuan_bi"]:
+        raise vi_pham("YC-BG-10", "Đã tới giờ chuẩn bị decor, không đổi giờ hẹn được")
+    g = mot(conn, "SELECT * FROM goi_decor WHERE id = ?", (y["goi_decor_id"],))      # gói có thể đã ngừng bán sau khi khách đặt
+    xong = dong_ho.cong_phut(gio_moi, -tham_so(conn, "PHUT_DECOR_XONG_TRUOC", 30))
+    bat_dau = dong_ho.cong_phut(xong, -g["thoi_gian_chuan_bi_phut"])
+    if gio_moi < gio_cu:                    # dời muộn hơn thì quán có thêm thời gian, không xét lại thời gian đặt trước tối thiểu
+        kiem_dat_truoc_goi(conn, g["id"], gio_moi, bay_gio)
+    if bat_dau <= bay_gio:
+        raise vi_pham("QT-BG-10", "Không còn đủ thời gian chuẩn bị decor trước giờ hẹn mới")
+    return {"gio_phai_xong": xong, "gio_bat_dau_chuan_bi": bat_dau, "han_coc": min(y["han_coc"], bat_dau)}
+
+
+def _ghi_gio_decor_moi(conn, ng: NguoiGoi, y: dict, gio: dict, gio_cu: str, gio_moi: str, ban_id: int) -> None:
+    conn.execute("UPDATE yeu_cau_decor SET gio_phai_xong = ?, gio_bat_dau_chuan_bi = ?, han_coc = ? WHERE id = ?",
+                 (gio["gio_phai_xong"], gio["gio_bat_dau_chuan_bi"], gio["han_coc"], y["id"]))
+    viet = lambda g: f"{g[11:16]} ngày {g[8:10]}/{g[5:7]}"
+    them(conn, "lich_su_doi_decor", {"yeu_cau_decor_id": y["id"], "thoi_diem": dong_ho.bay_gio(conn),
+                                     "noi_dung_doi": f"giờ hẹn: {viet(gio_cu)} → {viet(gio_moi)}", "phi_truoc": y["phi_decor"],
+                                     "phi_sau": y["phi_decor"], "nguoi_sua_id": ng.nhan_vien_id})
+    v = gia_tri(conn, "SELECT id FROM viec_decor WHERE yeu_cau_decor_id = ?", (y["id"],))
+    if v:
+        from app.ban.dich_vu_decor import tao_viec_decor
+        tao_viec_decor(conn, y["id"])                  # kiểm lại vật tư cho ngày mới, thiếu thì báo thủ kho
+        thong_bao.gui(conn, _nguoi_lam_decor(conn, y["id"]), "Việc decor",
+                      f"Decor {gia_tri(conn, 'SELECT ma FROM ban WHERE id = ?', (ban_id,))} dời lịch: chuẩn bị từ"
+                      f" {viet(gio['gio_bat_dau_chuan_bi'])}, xong trước {gio['gio_phai_xong'][11:16]}", "viec_decor", v)
+
+
+def _nguoi_lam_decor(conn, y_id: int) -> list[int]:
+    return [r["nhan_vien_id"] for r in nhieu(conn, "SELECT p.nhan_vien_id FROM phan_cong_decor p JOIN viec_decor v"
+                                                   " ON v.id = p.viec_decor_id WHERE v.yeu_cau_decor_id = ?", (y_id,))]
 
 
 def _bao_khach(conn, d: dict, noi_dung: str) -> None:
@@ -197,19 +239,26 @@ def tu_choi(conn, ng: NguoiGoi, id_: int, ly_do: str) -> None:
         nhat_ky.ghi(conn, ng, "dat_ban", id_, "Từ chối", ly_do=ly_do)
 
 
-def _xu_ly_coc_khi_huy(conn, y: dict, gio_hen: str, bay_gio: str, ben_huy: str) -> str | None:
-    """QT-BG-11: hủy từ 24 giờ trước giờ đến thì cọc chờ phiếu hoàn (F1.5.8); hủy muộn thì cọc chuyển doanh thu.
+def _qua_moc_hoan_coc(conn, gio_hen: str, bay_gio: str) -> bool:
+    """QT-BG-11: đúng mốc 24 giờ vẫn được hoàn, tính theo phút."""
+    return bay_gio[:16] > dong_ho.cong_phut(gio_hen, -tham_so(conn, "GIO_HUY_HOAN_COC", 24) * 60)[:16]
+
+
+def _xu_ly_coc_khi_huy(conn, y: dict, db: dict, bay_gio: str, ben_huy: str) -> str | None:
+    """QT-BG-11: quán hủy thì luôn hoàn cọc; khách hủy từ 24 giờ trước giờ đến thì cọc chờ phiếu hoàn (F1.5.8), hủy muộn
+    thì cọc chuyển doanh thu.
 
     Đổi gói sau khi cọc thì một yêu cầu có thể có hai phiếu thu cọc, mỗi phiếu hoàn theo phương thức của nó."""
     ds = nhieu(conn, "SELECT * FROM phieu_thu_coc WHERE yeu_cau_decor_id = ? AND trang_thai = 'Đang giữ' ORDER BY id", (y["id"],))
     if not ds:
         return None
-    moc = dong_ho.cong_phut(gio_hen, -tham_so(conn, "GIO_HUY_HOAN_COC", 24) * 60)
-    if ben_huy != "Hệ thống" and bay_gio[:16] <= moc[:16]:     # đúng mốc 24 giờ vẫn được hoàn, tính theo phút
+    khach_som = ben_huy == "Khách" and not db["qua_moc_hoan_coc"] and not _qua_moc_hoan_coc(conn, db["gio_hen"], bay_gio)
+    if ben_huy == "Nhân viên" or khach_som:
+        vi_sao = (f"Khách hủy {y['so_phieu']} trước {int(tham_so(conn, 'GIO_HUY_HOAN_COC', 24))} giờ" if khach_som
+                  else f"Quán hủy {y['so_phieu']}")
         for t in ds:
-            thong_bao.gui(conn, [t["thu_ngan_id"]] + quan_ly_ca_trong_ca(conn), "Hoàn cọc",
-                          f"Khách hủy {y['so_phieu']} trước {int(tham_so(conn, 'GIO_HUY_HOAN_COC', 24))} giờ: lập phiếu hoàn cọc"
-                          f" {t['so_phieu']}", "phieu_thu_coc", t["id"])
+            nhan = {t["thu_ngan_id"], *thu_ngan_trong_ca(conn, "Thanh toán", "Cả hai"), *quan_ly_ca_trong_ca(conn)}
+            thong_bao.gui(conn, nhan, "Hoàn cọc", f"{vi_sao}: lập phiếu hoàn cọc {t['so_phieu']}", "phieu_thu_coc", t["id"])
         return "Chờ hoàn cọc"
     conn.execute("UPDATE phieu_thu_coc SET trang_thai = 'Đã chuyển doanh thu', ngay_kd_ghi_doanh_thu = ?"
                  " WHERE yeu_cau_decor_id = ? AND trang_thai = 'Đang giữ'", (dong_ho.ngay_kd_cua(bay_gio), y["id"]))
@@ -233,10 +282,15 @@ def huy(conn, ng: NguoiGoi | None, id_: int, ly_do: str, ben_huy: str) -> dict:
         coc = None
         y = mot(conn, "SELECT * FROM yeu_cau_decor WHERE dat_ban_id = ? AND trang_thai <> 'Đã hủy'", (id_,))
         if y:
-            if y["trang_thai"] in ("Đang làm", "Hoàn tất"):
-                raise vi_pham("QT-BG-11", "Decor đã bắt đầu, không hủy đặt phòng")
+            da_lam = y["trang_thai"] in ("Đang làm", "Hoàn tất")
+            if da_lam and ben != "Nhân viên":
+                raise vi_pham("QT-BG-11", "Decor đã bắt đầu, khách không hủy đặt phòng được nữa; quán hủy thì chọn bên hủy là quán")
             conn.execute("UPDATE yeu_cau_decor SET trang_thai = 'Đã hủy' WHERE id = ?", (y["id"],))
-            coc = _xu_ly_coc_khi_huy(conn, y, db["gio_hen"], bay_gio, ben)
+            if y["trang_thai"] in ("Đã xác nhận", "Đang làm"):
+                ma = gia_tri(conn, "SELECT ma FROM ban WHERE id = ?", (db["ban_id"],))
+                thong_bao.gui(conn, _nguoi_lam_decor(conn, y["id"]), "Việc decor",
+                              f"Tiệc ở {ma} đã hủy, dừng decor {y['so_phieu']}", "yeu_cau_decor", y["id"])
+            coc = _xu_ly_coc_khi_huy(conn, y, db, bay_gio, ben)
         nhat_ky.ghi(conn, ng, "dat_ban", id_, "Hủy", ly_do=ly_do, moi={"benHuy": ben, "coc": coc})
         if ben != "Khách":
             _bao_khach(conn, db, f"Đặt bàn {db['so_phieu']} đã bị hủy: {ly_do}")
@@ -268,7 +322,7 @@ def khong_den(conn, ng: NguoiGoi, id_: int) -> dict:
         if y:
             if y["trang_thai"] != "Hoàn tất":
                 conn.execute("UPDATE yeu_cau_decor SET trang_thai = 'Đã hủy' WHERE id = ?", (y["id"],))
-            coc = _xu_ly_coc_khi_huy(conn, y, db["gio_hen"], bay_gio, "Hệ thống")
+            coc = _xu_ly_coc_khi_huy(conn, y, db, bay_gio, "Hệ thống")
         nhat_ky.ghi(conn, ng, "dat_ban", id_, "Không đến", moi={"coc": coc})
     return {"coc": coc}
 
@@ -329,7 +383,7 @@ def _doi_goi(conn, y: dict, goi_id: int) -> tuple[str, int, int]:
     """QT-BG-11: đổi gói trước giờ chuẩn bị. Phí mới = giá gói mới + phụ kiện đã có giá, cọc = 50% phí mới.
 
     Cọc đang giữ chưa đủ thì yêu cầu về Chờ cọc để thu ngân thu bù phần thiếu; đã đủ thì giữ xác nhận, phần dư trừ vào
-    hóa đơn của tiệc. Trả (nội dung đổi, phí cũ, phí mới).
+    hóa đơn của tiệc, nhiều hơn cả hóa đơn thì trả lại khách lúc thanh toán (tinh_tien.lap_hoa_don). Trả (nội dung đổi, phí cũ, phí mới).
     """
     db = lay_dat_ban(conn, y["dat_ban_id"])
     _, bat_dau, g = _gio_decor(conn, db["gio_hen"], goi_id)
@@ -340,9 +394,6 @@ def _doi_goi(conn, y: dict, goi_id: int) -> tuple[str, int, int]:
     phi = g["gia"] + gia_tri(conn, "SELECT coalesce(sum(gia_luc_dat * so_luong), 0) FROM yc_decor_phu_kien"
                                    " WHERE yeu_cau_decor_id = ? AND trang_thai_duyet IN ('Không cần duyệt', 'Đã duyệt')", (y["id"],))
     coc, giu = tien_coc(conn, phi), coc_dang_giu(conn, y["id"])
-    if giu > phi:
-        raise vi_pham("QT-BG-11", f"Cọc đang giữ {giu:,}đ lớn hơn phí decor của gói mới {phi:,}đ; hủy đặt phòng để hoàn cọc rồi"
-                                  " đặt lại".replace(",", "."))
     tt = "Đã xác nhận" if giu and giu >= coc else "Chờ cọc"
     # Thu bù thì hạn là giờ bắt đầu chuẩn bị: khách đã có cọc ở quán nên không tính lại hạn 24 giờ
     han = bat_dau if giu and tt == "Chờ cọc" else min(y["han_coc"], bat_dau)

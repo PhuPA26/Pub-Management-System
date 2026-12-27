@@ -135,6 +135,10 @@ class HoanTien(Man):
     def nut_duyet(self) -> Locator:
         return self.page.get_by_role("button", name=re.compile(r"^Duyệt hoàn"))
 
+    @property
+    def nut_chi(self) -> Locator:
+        return self.page.get_by_role("button", name=re.compile(r"^Chi .* cho khách$"))
+
     def hoan(self, mon: str, n: int, da_phuc_vu: bool = True) -> None:
         for _ in range(n):
             self.page.get_by_role("button", name="Thêm " + mon, exact=True).click()
@@ -163,11 +167,6 @@ class ChotCa(Man):
 
     def thuc_te(self, ten: str) -> Locator:
         return self.page.get_by_label("Thực tế " + ten)
-
-    def dau_ca(self, n: int) -> None:
-        """Nhập tiền đầu ca và chờ máy chủ tính lại số tiền mặt phải có."""
-        with self.page.expect_response(re.compile(rf"/chot-ca/xem-truoc\?tienDauCa={n}$")):
-            self.dien("Tiền đầu ca", n)
 
     def he_thong(self, chu: str) -> Locator:
         return self.dong(chu).locator("td").nth(1)

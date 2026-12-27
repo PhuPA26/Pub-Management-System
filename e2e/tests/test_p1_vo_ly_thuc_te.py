@@ -1,15 +1,21 @@
 """P1. Các tình huống thật ở quán mà trước đây hệ thống không xử lý được (docs/kiem-tra/bao-cao-loi-vo-ly-thuc-te.md)."""
 from __future__ import annotations
 
+import pytest
 from playwright.sync_api import expect
 
-from ho_tro.nghiep_vu import BEP, BIA, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN
+from ho_tro.nghiep_vu import BEP, BIA, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN, THU_NGAN_TT
 from pages.ban_hang import BanKhuVuc, ManBep, OrderBan
 from pages.co_so import Man
+from pages.thu_ngan import ChotCa
 
 
 class DuyetHuy(Man):
     ma, tieu_de = "F1.2.3", "Duyệt hủy món sau chế biến"
+
+
+class DatPhong(Man):
+    ma, tieu_de = "F1.1.5", "Đặt phòng VIP và yêu cầu decor"
 
 
 def _ngo_da_ra_ban(nv, so_luong: int = 2) -> tuple[int, int]:
@@ -96,3 +102,51 @@ def test_vl14_bao_het_mon_hien_ban_dang_cho(phien, nv):
     bep = ManBep(phien(BEP)).mo()
     bep.mon(TEN[NGO]).click()
     bep.bao("B05 × 2")
+
+
+@pytest.mark.parametrize("may", [{"gio": "2026-11-15 17:00:00", "ngay_vao_ca": "2026-11-15"}], indirect=True, ids=["15-11"])
+def test_vl07_quan_ly_giao_tien_dau_ca_thu_ngan_xac_nhan(phien, nv):
+    tn = ChotCa(phien(THU_NGAN_TT)).mo()
+    expect(tn.page.get_by_text("Quản lý ca chưa giao tiền đầu ca")).to_be_visible()
+    tn.thuc_te("Tiền mặt").fill("0")
+    expect(tn.nut_gui).to_be_disabled()
+    ql = ChotCa(phien(QUAN_LY_B)).mo()
+    the = ql.the("Tiền đầu ca")
+    ql.nut("Giao tiền", the).click()
+    ql.dien("Số tiền giao", 2_000_000, ql.hop())
+    ql.xac_nhan("Giao tiền")
+    ql.bao("Đã giao 2.000.000 đ")
+    expect(the).to_contain_text("Chờ xác nhận")
+    tn.mo()
+    tn.nut("Đã nhận đủ 2.000.000 đ").click()
+    tn.bao("Đã xác nhận tiền đầu ca")
+    expect(tn.he_thong("Tiền mặt phải có trong két")).to_have_text("2.000.000")
+    tn.thuc_te("Tiền mặt").fill("2000000")
+    tn.nut_gui.click()
+    tn.bao("chờ quản lý ca nhận")
+    ql.mo()
+    expect(the).to_contain_text("Đã xác nhận")
+
+
+def test_vl05_quan_huy_phong_thi_hoan_coc(phien, nv):
+    d = nv.dat_phong("P03", "2026-11-15 10:30:00")
+    nv.thu_coc(d)
+    m = DatPhong(phien(QUAN_LY_B)).mo(f"?id={d['id']}")
+    m.nut("Ghi nhận hủy").click()
+    m.dien("Bên hủy", "Quán hủy", m.hop())
+    expect(m.hop()).to_contain_text("Quán hủy thì hoàn đủ cọc")
+    m.hop().locator("textarea").fill("Phòng hỏng máy lạnh")
+    m.hop().get_by_role("button", name="Hủy đặt phòng").click()
+    m.bao("Cọc: Chờ hoàn cọc")
+
+
+def test_vl20_doi_gio_tiec_giu_nguyen_coc(phien, nv):
+    d = nv.dat_phong("P03", "2026-11-18 19:00:00")
+    nv.thu_coc(d)
+    m = DatPhong(phien(QUAN_LY_B)).mo(f"?id={d['id']}")
+    m.nut("Sửa đặt phòng").click()
+    m.dien("Giờ hẹn", "20:00", m.hop())
+    m.xac_nhan("Lưu")
+    m.bao("Đã lưu đặt phòng")
+    expect(m.page.get_by_text("chuẩn bị từ 18:30, xong trước 19:30")).to_be_visible()
+    expect(m.the("Yêu cầu decor")).to_contain_text("Đang giữ")

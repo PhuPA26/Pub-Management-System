@@ -5,7 +5,7 @@ from app.chung import dong_ho, mat_khau, nhat_ky
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import nguoi as kieu_nguoi
 from app.chung.loi import chua_dang_nhap, khong_hop_le, vi_pham, xung_dot
-from app.chung.xac_thuc import NguoiGoi, dung_nguoi_goi, kiem_con_lam, phan_ca_hien_tai, tao_token
+from app.chung.xac_thuc import NguoiGoi, con_han_chot_ca, dung_nguoi_goi, kiem_con_lam, phan_ca_hien_tai, tao_token
 
 _SAI = "Sai tên đăng nhập hoặc mật khẩu"
 
@@ -79,19 +79,22 @@ VIEC_THEO_MAY = {
 
 
 def nguoi_co_the_truc(conn, ng: NguoiGoi) -> list[dict]:
-    """7.18 bước 2: có lịch ca hiệu lực trong ngày ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán
+    """7.18 bước 2: có lịch ca hiệu lực trong ngày ở vị trí được nhận máy (thu ngân vừa hết ca còn hạn chốt ca), hoặc có tên trong danh sách đóng quán
     với việc làm trên máy này (VIEC_THEO_MAY)."""
     if ng.loai_tai_khoan != "Máy" or ng.loai_may == "Chấm công":
         raise vi_pham("QT-NV-07", "Chỉ máy nghiệp vụ mới có người trực")
     bay_gio = dong_ho.bay_gio(conn)
     ngay = dong_ho.ngay_kd_cua(bay_gio)
     viec = VIEC_THEO_MAY.get(ng.loai_may, ())
+    chot_tre = [r["nhan_vien_id"] for r in nhieu(conn, "SELECT DISTINCT nhan_vien_id FROM v_phan_ca_khung_gio WHERE ngay = ?", (ngay,))
+                if con_han_chot_ca(conn, r["nhan_vien_id"], bay_gio)] if ng.loai_may == "Thu ngân" else []
     theo_ca = nhieu(conn, "SELECT DISTINCT nv.id, nv.ho_ten, v.ten AS vi_tri, 'Lịch ca' AS can_cu,"
                           + _TEN_DN +
                           " FROM phan_ca p"
                           " JOIN vi_tri_nhan_may m ON m.vi_tri_id = p.vi_tri_id AND m.tai_khoan_id = ?"
                           " JOIN nhan_vien nv ON nv.id = p.nhan_vien_id JOIN vi_tri v ON v.id = p.vi_tri_id"
-                          " JOIN v_phan_ca_khung_gio k ON k.phan_ca_id = p.id AND k.ket_thuc > ?"      # ca đã hết: không nhận máy
+                          " JOIN v_phan_ca_khung_gio k ON k.phan_ca_id = p.id"
+                          f" AND (k.ket_thuc > ? OR nv.id IN ({','.join(map(str, chot_tre)) or 'NULL'}))"    # ca đã hết: không nhận máy
                           " WHERE (p.ngay = ? OR k.bat_dau <= ?) AND p.trang_thai = 'Hiệu lực' ORDER BY nv.ma",     # ca bắt đầu trước 06:00
                     (ng.tai_khoan_id, bay_gio, ngay, bay_gio))
     co = {r["id"] for r in theo_ca}

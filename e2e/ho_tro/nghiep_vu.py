@@ -96,6 +96,12 @@ class NghiepVu:
     def ban_da_tra(self, ma: str = "B05", mon: dict[int, int] | None = None, khoan=None, **than) -> dict:
         return self.tra(self.lap_hd(self.cho_thanh_toan(ma, mon), **than), khoan)
 
+    def nhan_dau_ca(self, so: int = 2_000_000) -> None:
+        """Quản lý ca giao tiền đầu ca cho thu ngân thanh toán, thu ngân xác nhận (QT-HD-07)."""
+        ca = self.goi(THU_NGAN_TT, "GET", "/chot-ca/xem-truoc")["phanCaId"]
+        self.goi(QUAN_LY_B, "PUT", f"/tien-dau-ca/{ca}", {"soTien": so})
+        self.goi(THU_NGAN_TT, "POST", f"/tien-dau-ca/{ca}/xac-nhan", {"soTien": so})
+
     # ------------------------------------------------------------------ phòng VIP, decor, cọc
     def dat_phong(self, ma: str = "P01", gio: str = "2026-11-16 19:00:00", goi: int | None = 1, **them) -> dict:
         """Quản lý ca nhận đặt phòng VIP. goi: 1 Cơ bản 300.000, 2 Sinh nhật 800.000, 3 Sự kiện 1.500.000."""

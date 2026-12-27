@@ -287,6 +287,8 @@ def lap_hoa_don(conn, ng: NguoiGoi, order_id: int, tach: list[list[dict]] | None
         pt_l = lam_tron(conn, sau_giam * pt_le["gia_tri"] / 100 if pt_le["cach_tinh"] == "%" else pt_le["gia_tri"]) \
             if pt_le else 0
         decor = y if (y and i == 0) else None
+        # QT-HD-09: hạ gói sau khi cọc thì cọc có thể nhiều hơn cả hóa đơn; phần dư trả lại khách lúc thanh toán
+        tru = min(tru_coc, sau_giam + pt_p + pt_l + decor["phi_decor"]) if decor else 0
         # phân bổ xuống dòng (báo cáo món bán chạy, hoàn tiền theo dòng)
         pb_giam = _phan_bo(giam, [d["tien"] if d in dong_giam else 0 for d in dong])
         pb_ngoai = _phan_bo(ngoai, [d["tien"] for d in dong])
@@ -295,10 +297,10 @@ def lap_hoa_don(conn, ng: NguoiGoi, order_id: int, tach: list[list[dict]] | None
             conn.execute("UPDATE dong_hoa_don SET thuoc_dien_giam = ?, giam_gia_phan_bo = ?, phu_thu_phan_bo = ? WHERE id = ?",
                          (int(d in dong_giam), min(g1 + g2, d["tien"]), p, d["dh_id"]))
         conn.execute("UPDATE hoa_don SET chuong_trinh_giam_gia_id = ?, tien_giam_uu_dai = ?, tien_giam_ngoai_ct = ?,"
-                     " phu_thu_phong_rieng = ?, phu_thu_ngay_le = ?, yeu_cau_decor_id = ?, phi_decor = ?, tru_coc = ?,"
+                     " phu_thu_phong_rieng = ?, phu_thu_ngay_le = ?, yeu_cau_decor_id = ?, phi_decor = ?, tru_coc = ?, coc_du_tra_khach = ?,"
                      " phien_ban = phien_ban + 1 WHERE id = ?",
                      (ct_id, giam, ngoai, pt_p, pt_l, decor["id"] if decor else None, decor["phi_decor"] if decor else 0,
-                      tru_coc if decor else 0, h_id))
+                      tru, tru_coc - tru if decor else 0, h_id))
         if v_tot:
             conn.execute("UPDATE voucher SET trang_thai = 'Đang dùng', hoa_don_id = ? WHERE id = ?", (h_id, v_tot["id"]))
         ids.append(h_id)
@@ -349,7 +351,7 @@ def chi_tiet(conn, h_id: int) -> dict:
         "voucher": {"id": h["voucher_id"], "ma": h["ma_voucher"]} if h["voucher_id"] else None,
         "tienGiamUuDai": h["tien_giam_uu_dai"], "tienGiamNgoaiCt": h["tien_giam_ngoai_ct"],
         "phuThuPhongRieng": h["phu_thu_phong_rieng"], "phuThuNgayLe": h["phu_thu_ngay_le"], "phiDecor": h["phi_decor"],
-        "truCoc": h["tru_coc"], "tongCong": h["tong_cong"], "tongPhaiTra": h["tong_phai_tra"],
+        "truCoc": h["tru_coc"], "cocDuTraKhach": h["coc_du_tra_khach"], "tongCong": h["tong_cong"], "tongPhaiTra": h["tong_phai_tra"],
         "khach": {"id": h["tai_khoan_khach_id"], "maThanhVien": h["ma_thanh_vien"], "hoTen": h["ten_khach"], "sdt": che_sdt(h["sdt_khach"]), "hang": h["hang"],
                   "diemHienCo": h["diem_hien_co"], "cachGan": h["cach_gan_tai_khoan"]} if h["tai_khoan_khach_id"] else None,
         "diemCong": h["diem_cong"], "nguoiLap": {"id": h["nguoi_lap_id"], "hoTen": h["ten_lap"]},

@@ -60,6 +60,7 @@ export function DongTien({ h }) {
         {h.phiDecor > 0 && <div className="ln"><span>Phí decor</span><span>{tien(h.phiDecor)}</span></div>}
         {h.truCoc > 0 && <div className="ln"><span>Trừ cọc</span><span>−{tien(h.truCoc)}</span></div>}
         <div className="ln sum"><span>Phải trả</span><span>{tien(h.tongPhaiTra)}</span></div>
+        {h.cocDuTraKhach > 0 && <div className="ln"><span>Cọc dư trả lại khách</span><span>{tien(h.cocDuTraKhach)}</span></div>}
       </div>
       <div className="totals">
         {h.khoan.map((k) => <div className="ln" key={k.id}><span>{k.phuongThuc.ten}{k.maGiaoDich ? ", " + k.maGiaoDich : ""}</span><span>{tien(k.soTien)}</span></div>)}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Chips, Chu, Dai, DanhSach, Hop, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useCham, useForm, useLam, useScreen } from "../shell";
+import { Chips, Chu, Dai, DanhSach, Hop, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useForm, useLam, useScreen } from "../shell";
 import { ngay, ngayGio, so, tien } from "../shell/tien";
 
 export const meta = { screen: "F1.5.9", api: true };
@@ -20,6 +20,7 @@ export default function ScreenF1_5_9() {
   const { lam, busy, tb } = useLam(q.reload);
   return (
     <Trang tieuDe="Phiếu chốt ca thu ngân" tb={tb} ctx="Thu ngân đếm tiền và gửi phiếu; quản lý ca đếm lại rồi xác nhận nhận bàn giao" toolbar={<><Chu type="date" aria-label="Ngày kinh doanh" gt={ngayKd} onDoi={(v) => { setNgay(v); setChon(null); }} style={{ width: 160 }} /><Chips gt={tt} onDoi={(v) => { setTt(v); setChon(null); }} ds={[["", "Tất cả"], ["Chờ nhận", "Chờ nhận"], ["Trả lại", "Trả lại"], ["Đã nhận", "Đã nhận"]]} /></>}>
+      {role !== "thungan" && <DauCa ngayKd={ngayKd} lam={lam} busy={busy} />}
       <Tai q={q}>{({ ds: tatCa, ca }) => {
         const ds = tatCa.filter((x) => !tt || x.trangThai === tt);
         const moi = ca && !ca.daChot;
@@ -33,6 +34,26 @@ export default function ScreenF1_5_9() {
         );
       }}</Tai>
     </Trang>
+  );
+}
+
+/* Quản lý ca giao tiền đầu ca, thu ngân xác nhận ở phiếu chốt ca (QT-HD-07) */
+function DauCa({ ngayKd, lam, busy }) {
+  const q = useApi(() => http.get("/tien-dau-ca", { ngayKd }), [ngayKd], 20);
+  const [hop, setHop] = useState(null);
+  const luu = async () => { const r = await lam(() => http.put(`/tien-dau-ca/${hop.phanCaId}`, { soTien: hop.so }), `Đã giao ${tien(hop.so)} cho ${hop.thuNgan.hoTen}, chờ xác nhận`); q.reload(); return r; };
+  return (
+    <The tieuDe="Tiền đầu ca" phu="Quản lý ca giao tiền lẻ, thu ngân đếm rồi xác nhận. Phiếu chốt ca lấy số này">
+      <Tai q={q}>{(ds) => ds.length ? <div className="stack">{ds.map((x) => (
+        <div className="row between wrap" key={x.phanCaId}><span><b>{x.thuNgan.hoTen}</b>, ca {x.ca}</span>
+          <span className="row">{x.soTien != null && <b>{tien(x.soTien)}</b>}
+            <Tag mau={x.thoiDiemXacNhan ? "s-success" : x.soTien != null ? "s-warning" : "s-neutral"}>{x.thoiDiemXacNhan ? "Đã xác nhận" : x.soTien != null ? "Chờ xác nhận" : "Chưa giao"}</Tag>
+            {!x.thoiDiemXacNhan && !x.daChot && <Nut nho disabled={busy} onClick={() => setHop({ ...x, so: x.soTien })}>{x.soTien != null ? "Sửa số" : "Giao tiền"}</Nut>}</span></div>
+      ))}</div> : <span className="muted">Không có ca thu ngân nào trong ngày.</span>}</Tai>
+      {hop && <Hop tieuDe={`Giao tiền đầu ca cho ${hop.thuNgan.hoTen}`} nut="Giao tiền" busy={busy} khoa={hop.so == null} onDong={() => setHop(null)} onOk={luu}>
+        <Truong nhan="Số tiền giao" bb goi="Két không có tiền lẻ thì nhập 0"><Tien gt={hop.so} onDoi={(v) => setHop({ ...hop, so: v })} /></Truong>
+      </Hop>}
+    </The>
   );
 }
 
@@ -78,22 +99,24 @@ function useDem(dong) {
 }
 
 function Chot({ lam, busy, onXong }) {
-  const [f, dat] = useForm({ dau: null, lyDo: "" });
-  const dau = useCham(f.dau || 0);
-  const q = useApi(() => http.get("/chot-ca/xem-truoc", { tienDauCa: dau }), [dau]);
+  const [f, dat] = useForm({ lyDo: "" });
+  const q = useApi(() => http.get("/chot-ca/xem-truoc"), []);
   const dong = q.data ? q.data.dong : [];
   const d = useDem(dong);
-  const gui = async () => { const r = await lam(() => http.post("/chot-ca", { tienDauCa: f.dau || 0, soThucTe: d.body(), lyDoChenhLech: f.lyDo.trim() || null }), (x) => `Đã gửi ${x.soPhieu}, chờ quản lý ca nhận`); if (r) onXong(r); };
+  const gui = async () => { const r = await lam(() => http.post("/chot-ca", { soThucTe: d.body(), lyDoChenhLech: f.lyDo.trim() || null }), (x) => `Đã gửi ${x.soPhieu}, chờ quản lý ca nhận`); if (r) onXong(r); };
   return (
-    <Tai q={q}>{(x) => (
-      <The tieuDe={"Chốt ca ngày kinh doanh " + ngay(x.ngayKd)} phu={`${x.soHoaDon} hóa đơn đã thanh toán`} chan={<><span className="grow" /><Nut loai="primary" icon="send" disabled={busy || f.dau == null || !d.du || (d.lech && !f.lyDo.trim())} onClick={gui}>Gửi phiếu chốt ca</Nut></>}>
-        <Truong nhan="Tiền đầu ca" bb goi="Số tiền lẻ nhận trong két khi vào ca"><Tien rong={180} gt={f.dau} onDoi={dat("dau")} /></Truong>
+    <Tai q={q}>{(x) => { const nhan = x.dauCa ? !!x.dauCa.thoiDiemXacNhan : !x.canTienDauCa; return (
+      <The tieuDe={"Chốt ca ngày kinh doanh " + ngay(x.ngayKd)} phu={`${x.soHoaDon} hóa đơn đã thanh toán`} chan={<><span className="grow" /><Nut loai="primary" icon="send" disabled={busy || !nhan || !d.du || (d.lech && !f.lyDo.trim())} onClick={gui}>Gửi phiếu chốt ca</Nut></>}>
+        {x.dauCa && !nhan && <div className="banner b-warning"><div className="grow">{x.dauCa.nguoiGiao.hoTen} giao tiền đầu ca {tien(x.dauCa.soTien)}, lúc {ngayGio(x.dauCa.thoiDiemGiao)}. Đếm đủ rồi mới xác nhận; thiếu thì báo quản lý ca sửa lại.</div>
+          <Nut nho loai="primary" icon="check" disabled={busy} onClick={async () => { await lam(() => http.post(`/tien-dau-ca/${x.phanCaId}/xac-nhan`, { soTien: x.dauCa.soTien }), "Đã xác nhận tiền đầu ca"); q.reload(); }}>Đã nhận đủ {tien(x.dauCa.soTien)}</Nut></div>}
+        {!x.dauCa && !nhan && <Nhac loai="warning" icon="alert-triangle">Quản lý ca chưa giao tiền đầu ca nên chưa chốt ca được. Két không có tiền lẻ thì quản lý ca giao số 0.</Nhac>}
+        {x.dauCa && nhan && <p className="sm muted">Tiền đầu ca {tien(x.dauCa.soTien)} do {x.dauCa.nguoiGiao.hoTen} giao, bạn xác nhận lúc {ngayGio(x.dauCa.thoiDiemXacNhan)}.</p>}
         <div className="mt-4"><Bang dong={x.dong} dauCa={x.tienDauCa} thuc={d.gt} nhap={d.nhap} /></div>
         <Nut nho loai="text" icon="calculator" onClick={() => d.setDem(true)}>Đếm tiền theo mệnh giá</Nut>
         {d.lech && <div className="mt-4"><Truong nhan="Lý do chênh lệch" bb><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong></div>}
         {d.dem && <DemTien onDong={() => d.setDem(false)} onOk={d.datTm} />}
       </The>
-    )}</Tai>
+    ); }}</Tai>
   );
 }
 

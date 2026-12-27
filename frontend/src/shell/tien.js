@@ -46,6 +46,7 @@ export function inHoaDon(h) {
   if (h.phiDecor) dong("Phí decor", so(h.phiDecor));
   if (h.truCoc) dong("Trừ cọc", "-" + so(h.truCoc));
   dong("TỔNG PHẢI TRẢ", so(h.tongPhaiTra), "dam tren");
+  if (h.cocDuTraKhach) dong("Cọc dư trả lại khách", so(h.cocDuTraKhach));
   h.khoan.forEach((k) => { dong(k.phuongThuc.ten, so(k.soTien)); if (k.tienThua) dong("Tiền thừa", so(k.tienThua)); });
   if (h.chuyenKhoan) dong(`CK: ${h.chuyenKhoan.nganHang} ${h.chuyenKhoan.soTaiKhoan}, nội dung ${h.chuyenKhoan.noiDung}`, "", "tren");
   if (h.diemCong) dong("Điểm cộng", so(h.diemCong));

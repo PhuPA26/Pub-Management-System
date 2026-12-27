@@ -76,6 +76,8 @@ QUYEN = [
     ("GET", "/thu-ngan/ban-cho-thanh-toan", "TNT TNB QLC CQ"),
     ("GET", "/giam-gia", "QLC CQ"), ("POST", "/giam-gia/1/duyet", "QLC CQ"), ("POST", "/giam-gia/1/tu-choi", "QLC CQ"),
     ("POST", "/hoan-tien/1/duyet", "QLC CQ"), ("POST", "/hoan-tien/1/tu-choi", "QLC CQ"),
+    ("POST", "/hoan-tien/1/chi", "TNT"),
+    ("GET", "/tien-dau-ca", "QLC CQ"), ("PUT", "/tien-dau-ca/1", "QLC CQ"), ("POST", "/tien-dau-ca/1/xac-nhan", "TNT TNB"),
     ("POST", "/hoan-coc/1/duyet", "QLC CQ"), ("POST", "/hoan-coc/1/tu-choi", "QLC CQ"),
     ("POST", "/chot-ca", "TNT TNB"), ("PUT", "/chot-ca/1", "TNT TNB"), ("GET", "/chot-ca/xem-truoc", "TNT TNB"),
     ("POST", "/chot-ca/1/nhan", "QLC CQ"), ("POST", "/chot-ca/1/tra-lai", "QLC CQ"),

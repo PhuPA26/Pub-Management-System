@@ -103,6 +103,14 @@ def tra(may, h: dict, khoan: list[dict] | None = None, token: str = TN_TT):
                     {"phienBan": h["phienBan"], "khoan": khoan or [{"ma": "TM", "soTien": h["tongPhaiTra"]}]})
 
 
+def nhan_dau_ca(may, so_tien: int = 2000000, token: str = TN_TT, quan_ly: str = QLC_B) -> None:
+    """Quản lý ca giao tiền đầu ca, thu ngân xác nhận (QT-HD-07). Đã nhận rồi thì thôi."""
+    x = ok(may.get(token, "/chot-ca/xem-truoc"))
+    if x["dauCa"] is None:
+        ok(may.put(quan_ly, f"/tien-dau-ca/{x['phanCaId']}", {"soTien": so_tien}))
+        ok(may.post(token, f"/tien-dau-ca/{x['phanCaId']}/xac-nhan", {"soTien": so_tien}))
+
+
 def ban_da_tra(may, ma: str = "B05", mon: dict[int, int] | None = None, than: dict | None = None,
                khoan: list[dict] | None = None) -> dict:
     """Mở bàn, gọi món, lập hóa đơn và thanh toán đủ. Trả hóa đơn đã thanh toán."""

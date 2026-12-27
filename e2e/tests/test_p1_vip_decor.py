@@ -121,13 +121,15 @@ def test_doi_goi_sau_khi_coc_phai_thu_bu(m, nv, phien):
 
 
 def test_doi_xuong_goi_re_hon_giu_nguyen_coc(m, nv):
-    """Gói Sinh nhật đã cọc 400.000, đổi xuống Cơ bản phí 300.000: cọc lớn hơn cả phí mới nên phải hủy để hoàn (QT-BG-11)."""
+    """Gói Sinh nhật đã cọc 400.000, đổi xuống Cơ bản phí 300.000: giữ xác nhận, phần cọc dư trừ vào hóa đơn (QT-BG-11)."""
     d = nv.dat_phong("P01", "2026-11-18 19:00:00", 2)
     nv.thu_coc(d)
     m.mo(f"?id={d['id']}")
     m.chon(m.page.get_by_label("Gói decor", exact=True), "Cơ bản")
     m.nut("Lưu yêu cầu decor").click()
-    m.bao_loi("lớn hơn phí decor của gói mới")
+    m.bao("Đã lưu yêu cầu decor")
+    y = nv.may.sql("SELECT phi_decor, trang_thai FROM yeu_cau_decor WHERE dat_ban_id = ?", (d["id"],))[0]
+    assert y == {"phi_decor": 300_000, "trang_thai": "Đã xác nhận"}
 
 
 @pytest.mark.parametrize("may", [{"gio": "2026-11-14 16:30:00"}], indirect=True, ids=["16h30"])

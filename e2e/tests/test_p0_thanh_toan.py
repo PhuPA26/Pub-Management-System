@@ -195,12 +195,11 @@ def test_mon_da_phuc_vu_khong_duoc_hoan_nhap_kho(phien, nv):
     if o_tich.is_enabled():
         o_tich.uncheck()
     m.dien("Lý do", "Khách khiếu nại")
-    m.dien("Phương thức hoàn", "Chuyển khoản")        # ca B ngày mẫu đã có phiếu chốt nên không hoàn tiền mặt
+    m.dien("Phương thức hoàn", "Chuyển khoản")
     m.nut_gui.click()
     m.bao("chờ quản lý ca duyệt")
     q = HoanTien(phien(QUAN_LY_B)).mo()
     q.nut_duyet.first.click()
-    q.dien("Mã giao dịch hoàn", "FT-HOAN-2", q.hop())
     q.xac_nhan("Duyệt")
     q.bao("Đã duyệt HT-")
     assert nv.may.gt("SELECT ton_so_sach FROM v_ton_kha_dung WHERE nguyen_lieu_id = 1") == ton, "Bia đã phục vụ lại được cộng vào tồn kho"
@@ -244,7 +243,7 @@ def test_sua_tien_hoan_lon_hon_tien_mon_bi_chan(phien, nv):
     assert nv.dem("phieu_hoan_tien", "hoa_don_id = ?", (h["id"],)) == 0
 
 
-def test_hoan_chuyen_khoan_phai_co_ma_truoc_khi_duyet(phien, nv):
+def test_hoan_chuyen_khoan_phai_co_ma_khi_chi(phien, nv):
     h = nv.ban_da_tra("B05", {COCA: 1})
     m = HoanTien(phien(THU_NGAN_TT)).lap_cho(h["id"])
     m.hoan(TEN[COCA], 1)
@@ -254,11 +253,18 @@ def test_hoan_chuyen_khoan_phai_co_ma_truoc_khi_duyet(phien, nv):
     m.bao("Đã gửi HT-")
     d = HoanTien(phien(QUAN_LY_B)).mo()
     d.nut_duyet.first.click()
-    duyet = d.hop().get_by_role("button", name="Duyệt", exact=True)
-    expect(duyet).to_be_disabled()
-    d.dien("Mã giao dịch hoàn", "FT-HOAN-1", d.hop())
-    duyet.click()
+    d.xac_nhan("Duyệt")
     d.bao("Đã duyệt HT-")
+    expect(d.page.get_by_text("Chờ thu ngân chi tiền cho khách.")).to_be_visible()
+    m.mo()
+    m.nut_chi.click()
+    chi = m.hop().get_by_role("button", name="Đã chi", exact=True)
+    expect(chi).to_be_disabled()
+    m.dien("Mã giao dịch hoàn", "FT-HOAN-1", m.hop())
+    chi.click()
+    m.bao("Đã chi HT-")
+    expect(m.nut_chi).to_have_count(0)
+    expect(m.page.locator(".kv")).to_contain_text("FT-HOAN-1")
 
 
 @pytest.mark.parametrize("may", [{"gio": "2026-11-15 20:00:00", "ngay_vao_ca": "2026-11-15"}], indirect=True, ids=["15-11"])

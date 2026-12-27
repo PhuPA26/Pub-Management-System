@@ -104,14 +104,12 @@ def test_doi_goi_decor_sau_khi_coc(may):
 
 
 def test_ha_goi_decor_sau_khi_coc(may):
-    """DEF-040: xuống gói rẻ hơn thì giữ xác nhận, phần cọc dư trừ vào hóa đơn; cọc vượt cả phí gói mới thì không cho đổi."""
+    """DEF-040, VL-20: xuống gói rẻ hơn thì giữ xác nhận, phần cọc dư trừ vào hóa đơn, kể cả khi cọc vượt phí gói mới."""
     _, y = _phong_da_coc(may, goi=2)                  # phí 900.000, cọc 450.000
     r = may.put(QLC_B, f"/yeu-cau-decor/{y['id']}", {"goiDecorId": 1})
-    assert r.status_code == 409 and "450.000đ" in r.json()["message"]      # gói Cơ bản và phụ kiện chỉ 400.000
-    r = may.put(QLC_B, f"/yeu-cau-decor/{y['id']}", {"goiDecorId": 1, "phuKienThem": [{"phuKienDecorId": 1, "soLuong": 2}]})
     assert r.status_code == 200, r.text
     z = r.json()
-    assert (z["phiDecor"], z["tienCoc"], z["cocDangGiu"], z["trangThai"]) == (600000, 300000, 450000, "Đã xác nhận")
+    assert (z["phiDecor"], z["tienCoc"], z["cocDangGiu"], z["trangThai"]) == (400000, 200000, 450000, "Đã xác nhận")
 
 
 def test_tu_choi_hoan_coc_khong_mat_coc(may):

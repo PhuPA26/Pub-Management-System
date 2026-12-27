@@ -48,6 +48,7 @@ INSERT INTO tham_so (ma, gia_tri, kieu, mo_ta) VALUES
 ('NGUONG_KK_GIA_TRI',          '200000', 'so',    'QT-KH-04, đồng giá vốn (giả định)'),
 ('NGUONG_CHOT_CA',             '50000',  'so',    'QT-HD-07'),
 ('GIO_KHOA_DONG_QUAN',         '02:00',  'gio',   'QT-NV-04'),
+('PHUT_CHOT_CA_SAU_GIO',       '30',     'so',    'QT-HD-07'),
 ('PHUT_DI_MUON',               '10',     'so',    'QT-NV-03 (giả định)'),
 ('TY_LE_CANH_BAO_VANG',        '80',     'so',    'QT-BG-09'),
 ('PHUT_CHO_XAC_NHAN_QR',       '5',      'so',    'QT-KQ-08 (giả định)'),

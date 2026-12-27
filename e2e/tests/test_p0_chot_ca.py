@@ -14,8 +14,8 @@ pytestmark = pytest.mark.parametrize("may", [{"gio": "2026-11-15 21:00:00", "nga
 def ca(phien, nv):
     """Ca đã thu 200.000 tiền mặt, tiền đầu ca 2.000.000: két phải có 2.200.000."""
     nv.ban_da_tra("B05", {COCA: 10})
+    nv.nhan_dau_ca(2_000_000)
     m = ChotCa(phien(THU_NGAN_TT)).mo()
-    m.dau_ca(2_000_000)
     expect(m.he_thong("Tiền mặt phải có trong két")).to_have_text("2.200.000")
     return m
 
@@ -86,7 +86,6 @@ def test_khong_chot_duoc_khi_con_hoa_don_tam(ca, nv):
 
 def test_hai_may_cung_chot_mot_ca(ca, phien, nv):
     b = ChotCa(phien(THU_NGAN_TT)).mo()
-    b.dau_ca(2_000_000)
     for m in (ca, b):
         m.thuc_te("Tiền mặt").fill("2200000")
     ca.nut_gui.click()
@@ -112,7 +111,8 @@ def test_tien_hoan_coc_va_hoan_tien_tru_vao_tien_mat_phai_co(phien, nv):
     h = nv.ban_da_tra("B05", {COCA: 10})                                                                    # +200.000
     p = nv.goi(THU_NGAN_TT, "POST", f"/hoa-don/{h['id']}/hoan-tien", {"phuongThucTtId": 1, "lyDo": "Tính thừa",
                "dong": [{"dongHoaDonId": h["dong"][0]["id"], "soLuong": 1, "daPhucVu": True}]})
-    nv.goi(QUAN_LY_B, "POST", f"/hoan-tien/{p['id']}/duyet", {})                                            # −20.000
+    nv.goi(QUAN_LY_B, "POST", f"/hoan-tien/{p['id']}/duyet")
+    nv.goi(THU_NGAN_TT, "POST", f"/hoan-tien/{p['id']}/chi")                                                # −20.000
     nv.thu_coc(nv.dat_phong("P01", "2026-11-17 19:00:00"))                                                  # +150.000
     d = nv.dat_phong("P02", "2026-11-17 19:00:00", 2)
     nv.thu_coc(d)                                                                                           # +400.000
@@ -120,8 +120,8 @@ def test_tien_hoan_coc_va_hoan_tien_tru_vao_tien_mat_phai_co(phien, nv):
     c = nv.goi(THU_NGAN_TT, "POST", f"/phieu-thu-coc/{nv.may.gt('SELECT max(id) FROM phieu_thu_coc')}/hoan-coc", {"phuongThucTtId": 1})
     nv.goi(QUAN_LY_B, "POST", f"/hoan-coc/{c['id']}/duyet", {})
     nv.goi(THU_NGAN_TT, "POST", f"/hoan-coc/{c['id']}/chi", {})                                             # −400.000
+    nv.nhan_dau_ca(1_000_000)
     m = ChotCa(phien(THU_NGAN_TT)).mo()
-    m.dau_ca(1_000_000)
     for chu, so in (("Tiền mặt thu theo hóa đơn", "200.000"), ("Tiền mặt hoàn cho khách", "−20.000"), ("Thu cọc decor bằng tiền mặt", "550.000"),
                     ("Hoàn cọc decor bằng tiền mặt", "−400.000"), ("Tiền mặt phải có trong két", "1.330.000")):
         expect(m.he_thong(chu)).to_have_text(so)
@@ -137,7 +137,8 @@ def test_chua_chot_ca_thi_chua_chot_duoc_bao_cao(phien, nv):
 
 def test_chot_bao_cao_ngay_roi_khoa_so_lieu(phien, nv):
     nv.ban_da_tra("B05", {COCA: 10})
-    nv.goi(THU_NGAN_TT, "POST", "/chot-ca", {"tienDauCa": 0, "soThucTe": {x["ma"]: x["soHeThong"] for x in nv.goi(THU_NGAN_TT, "GET", "/chot-ca/xem-truoc")["dong"]}})
+    nv.nhan_dau_ca(0)
+    nv.goi(THU_NGAN_TT, "POST", "/chot-ca", {"soThucTe": {x["ma"]: x["soHeThong"] for x in nv.goi(THU_NGAN_TT, "GET", "/chot-ca/xem-truoc")["dong"]}})
     for x in nv.may.sql("SELECT id FROM phieu_chot_ca WHERE ngay_kd = '2026-11-15'"):
         nv.goi(QUAN_LY_B, "POST", f"/chot-ca/{x['id']}/nhan")
     page = phien(QUAN_LY_B)

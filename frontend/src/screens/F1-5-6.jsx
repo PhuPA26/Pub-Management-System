@@ -39,21 +39,26 @@ export default function ScreenF1_5_6() {
 function Phieu({ x, role, lam, busy }) {
   const [hop, setHop] = useState(null);
   const duyet = x.trangThai === "Chờ duyệt" && (role === "chuquan" || (role === "quanly" && x.capDuyet === "Quản lý ca"));
+  const choChi = x.trangThai === "Đã duyệt" && !x.daChi;
   const [ma, setMa] = useState(x.maGiaoDich || "");
-  const lamGi = (viec, xong) => (lyDo) => lam(() => http.post(`/hoan-tien/${x.id}/${viec}`, viec === "tu-choi" ? { lyDo } : { maGiaoDich: ma.trim() || null }), xong);
+  const lamGi = (viec, xong, than) => lam(() => http.post(`/hoan-tien/${x.id}/${viec}`, than), xong);
   return (
-    <The tieuDe={x.soPhieu} phu={`Lập ${ngayGio(x.thoiDiemLap)} bởi ${x.nguoiDeNghi.hoTen}`} tag={<Tag>{x.trangThai}</Tag>}
-      chan={duyet ? <><Nut loai="danger-o" disabled={busy} onClick={() => setHop("tu-choi")}>Từ chối</Nut><span className="grow" /><Nut loai="primary" icon="check" disabled={busy} onClick={() => setHop("duyet")}>Duyệt hoàn {tien(x.soTienHoan)}</Nut></> : x.trangThai === "Chờ duyệt" ? <span className="sm muted">Chờ {x.capDuyet.toLowerCase()} duyệt. Người lập không tự duyệt.</span> : null}>
-      <Kv ds={[["Hóa đơn gốc", <Link key="h" to={screenPath("F1.5.5") + "?id=" + x.hoaDon.id}>{x.hoaDon.soHoaDon}</Link>], ["Phương thức hoàn", x.phuongThuc], ["Cấp duyệt", x.capDuyet], ["Mã giao dịch hoàn", x.maGiaoDich], ["Lý do", x.lyDo], ["Lý do từ chối", x.lyDoTuChoi], ["Điểm khách bị trừ", x.diemTru ? so(x.diemTru) : "Không"]]} />
+    <The tieuDe={x.soPhieu} phu={`Lập ${ngayGio(x.thoiDiemLap)} bởi ${x.nguoiDeNghi.hoTen}`} tag={choChi ? <Tag mau="s-warning">Đã duyệt, chờ chi</Tag> : <Tag>{x.trangThai}</Tag>}
+      chan={duyet ? <><Nut loai="danger-o" disabled={busy} onClick={() => setHop("tu-choi")}>Từ chối</Nut><span className="grow" /><Nut loai="primary" icon="check" disabled={busy} onClick={() => setHop("duyet")}>Duyệt hoàn {tien(x.soTienHoan)}</Nut></> : x.trangThai === "Chờ duyệt" ? <span className="sm muted">Chờ {x.capDuyet.toLowerCase()} duyệt. Người lập không tự duyệt.</span>
+        : choChi ? (role === "thungan" ? <><span className="grow" /><Nut loai="primary" icon="coins" disabled={busy} onClick={() => setHop("chi")}>Chi {tien(x.soTienHoan)} cho khách</Nut></> : <span className="sm muted">Chờ thu ngân chi tiền cho khách.</span>) : null}>
+      <Kv ds={[["Hóa đơn gốc", <Link key="h" to={screenPath("F1.5.5") + "?id=" + x.hoaDon.id}>{x.hoaDon.soHoaDon}</Link>], ["Phương thức hoàn", x.phuongThuc], ["Cấp duyệt", x.capDuyet], ["Mã giao dịch hoàn", x.maGiaoDich], ["Lý do", x.lyDo], ["Lý do từ chối", x.lyDoTuChoi], ["Điểm khách bị trừ", x.diemTru ? so(x.diemTru) : "Không"], ["Đã chi tiền", x.thoiDiemChi && `${ngayGio(x.thoiDiemChi)}, ${x.nguoiChi.hoTen}`]]} />
       <div className="mt-4"><Bang khoa="dongHoaDonId" ds={x.dong} cot={[
         { t: "Món hoàn", b: 1, r: (d) => d.mon }, { t: "SL", num: 1, r: (d) => d.soLuong }, { t: "Đã phục vụ?", r: (d) => <Tag mau="s-neutral">{d.daPhucVu ? "Đã phục vụ" : "Chưa phục vụ"}</Tag> },
         { t: "Kho", r: (d) => (d.hoanNhapKho ? "Hoàn nhập theo định mức" : "Không hoàn nhập") }, { t: "Số tiền hoàn", num: 1, b: 1, r: (d) => tien(d.soTien) },
       ]} chan={<tr><td colSpan="4">Tổng hoàn</td><td className="num">{tien(x.soTienHoan)}</td></tr>} /></div>
-      {hop === "duyet" && <Hop tieuDe={`Duyệt hoàn ${tien(x.soTienHoan)}`} nut="Duyệt" busy={busy} khoa={x.canMaGiaoDich && !ma.trim()} onDong={() => setHop(null)} onOk={() => lamGi("duyet", "Đã duyệt " + x.soPhieu)()}>
-        <p className="sm">Hoàn cho khách bằng {x.phuongThuc.toLowerCase()}, trừ vào số của ca đang mở.</p>
+      {hop === "duyet" && <Hop tieuDe={`Duyệt hoàn ${tien(x.soTienHoan)}`} nut="Duyệt" busy={busy} onDong={() => setHop(null)} onOk={() => lamGi("duyet", `Đã duyệt ${x.soPhieu}, chờ thu ngân chi`)}>
+        <p className="sm">Duyệt xong, thu ngân mới chi cho khách bằng {x.phuongThuc.toLowerCase()}.</p>
+      </Hop>}
+      {hop === "chi" && <Hop tieuDe={`Chi ${tien(x.soTienHoan)} cho khách`} nut="Đã chi" busy={busy} khoa={x.canMaGiaoDich && !ma.trim()} onDong={() => setHop(null)} onOk={() => lamGi("chi", "Đã chi " + x.soPhieu, { maGiaoDich: ma.trim() || null })}>
+        <p className="sm">Chi bằng {x.phuongThuc.toLowerCase()}, trừ vào số của ca bạn đang mở.</p>
         {x.canMaGiaoDich && <Truong nhan="Mã giao dịch hoàn" bb goi="Lấy từ lệnh chuyển hoặc phiếu POS, để đối chiếu sao kê"><Chu gt={ma} onDoi={setMa} /></Truong>}
       </Hop>}
-      {hop === "tu-choi" && <XacNhan tieuDe={"Từ chối " + x.soPhieu} moTa="Phiếu trả về thu ngân, không hoàn tiền." lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={lamGi("tu-choi", "Đã từ chối " + x.soPhieu)} />}
+      {hop === "tu-choi" && <XacNhan tieuDe={"Từ chối " + x.soPhieu} moTa="Phiếu trả về thu ngân, không hoàn tiền." lyDo nut="Từ chối" nguyHiem busy={busy} onDong={() => setHop(null)} onOk={(lyDo) => lamGi("tu-choi", "Đã từ chối " + x.soPhieu, { lyDo })} />}
     </The>
   );
 }
@@ -92,13 +97,13 @@ function Lap({ id, lam, busy, onXong }) {
             <div className="form-grid mt-4">
               <Truong nhan="Lý do" bb c={8}><Dai gt={f.lyDo} onDoi={dat("lyDo")} /></Truong>
               <Truong nhan="Phương thức hoàn" bb c={4}><Chon gt={f.pt} onDoi={dat("pt")} ds={pt.map((p) => [p.id, p.ten])} /></Truong>
-              {canMa && <Truong nhan="Mã giao dịch hoàn" c={12} goi="Có thể để trống, người duyệt điền trước khi duyệt"><Chu gt={f.ma} onDoi={dat("ma")} /></Truong>}
+              {canMa && <Truong nhan="Mã giao dịch hoàn" c={12} goi="Có thể để trống, nhập khi chi tiền"><Chu gt={f.ma} onDoi={dat("ma")} /></Truong>}
             </div>
           </The>
           <div className="stack">
             <Nhac icon="package">Món đã phục vụ thì <b>không</b> hoàn nhập kho. Món chưa phục vụ hoàn nhập theo định mức khi duyệt.</Nhac>
             <Nhac icon="star">{h.khach ? `Hóa đơn gắn tài khoản ${h.khach.hoTen}: điểm đã cộng bị trừ theo tỷ lệ tiền hoàn.` : "Hóa đơn không gắn tài khoản khách nên không trừ điểm."}</Nhac>
-            <Nhac icon="info">Hoàn tiền mặt không làm được khi ca của hóa đơn đã chốt và đã bàn giao tiền.</Nhac>
+            <Nhac icon="info">Phiếu được duyệt rồi thu ngân mới chi. Tiền trừ vào ca của người chi; ca đã chốt thì nhờ thu ngân ca đang mở.</Nhac>
           </div>
         </div>
       );

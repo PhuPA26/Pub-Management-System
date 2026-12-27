@@ -53,13 +53,27 @@ def _ca_hien_tai(conn, nhan_vien_id: int | None) -> dict:
                (nhan_vien_id, bay_gio, bay_gio)) or {}
 
 
+def con_han_chot_ca(conn, nhan_vien_id: int | None, bay_gio: str) -> bool:
+    """QT-HD-07: thu ngân hết ca còn PHUT_CHOT_CA_SAU_GIO phút để đếm két và gửi phiếu chốt ca. Phiếu bị trả lại để đếm lại
+    thì tính từ lúc trả lại."""
+    if nhan_vien_id is None:
+        return False
+    return bool(gia_tri(
+        conn, "SELECT 1 FROM v_phan_ca_khung_gio k JOIN vi_tri v ON v.id = k.vi_tri_id"
+              " LEFT JOIN phieu_chot_ca c ON c.phan_ca_id = k.phan_ca_id AND c.trang_thai = 'Trả lại'"
+              " WHERE k.nhan_vien_id = ? AND v.ma = 'THU_NGAN' AND k.da_cham_vao AND k.ngay = ? AND k.ket_thuc <= ?"
+              " AND ? <= datetime(max(k.ket_thuc, coalesce(c.thoi_diem_tra_lai, '')), '+' || coalesce("
+              "(SELECT gia_tri FROM tham_so WHERE ma = 'PHUT_CHOT_CA_SAU_GIO'), 30) || ' minutes')",
+        (nhan_vien_id, dong_ho.ngay_kd_cua(bay_gio), bay_gio, bay_gio[:16] + ":00")))       # đúng phút cuối vẫn được chốt
+
+
 def con_duoc_truc(conn, nhan_vien_id: int, bay_gio: str) -> bool:
     """QT-NV-07: ca trong ngày kinh doanh chưa kết thúc, ca đang chạy (kể cả ca bắt đầu trước 06:00, lúc ngày kinh doanh
-    còn là hôm trước), hoặc có tên trong danh sách đóng quán còn hiệu lực."""
+    còn là hôm trước), thu ngân vừa hết ca còn hạn chốt ca, hoặc có tên trong danh sách đóng quán còn hiệu lực."""
     from app.nhan_vien import dong_quan
     return bool(gia_tri(conn, "SELECT 1 FROM v_phan_ca_khung_gio WHERE nhan_vien_id = ? AND (ngay = ? OR bat_dau <= ?)"
                               " AND ket_thuc > ?", (nhan_vien_id, dong_ho.ngay_kd_cua(bay_gio), bay_gio, bay_gio))) \
-        or dong_quan.co_ten(conn, nhan_vien_id, bay_gio)
+        or con_han_chot_ca(conn, nhan_vien_id, bay_gio) or dong_quan.co_ten(conn, nhan_vien_id, bay_gio)
 
 
 def kiem_con_lam(conn, nhan_vien_id: int | None) -> None:
@@ -195,6 +209,8 @@ def co_quyen(conn, nguoi: NguoiGoi, ma: str) -> bool:
         p = phan_ca_hien_tai(conn, nguoi)
         return p is not None and (vi_tri is None or p["ma_vi_tri"] == vi_tri) \
             and (vai is None or p["vai_thu_ngan"] in vai)
+    if ma == "CHOT_CA_TRE":
+        return not ca_nhan and nguoi.loai_may == "Thu ngân" and con_han_chot_ca(conn, nguoi.nhan_vien_id, dong_ho.bay_gio(conn))
     if ma.startswith("DONG_QUAN:"):
         if nguoi.nhan_vien_id is None:
             return False

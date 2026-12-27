@@ -42,6 +42,10 @@ def ap_dung(conn) -> int:
 COT_MOI = [
     ("phieu_hoan_tien", "ma_giao_dich", "TEXT"),                  # hoàn bằng chuyển khoản, thẻ (QT-HD-05)
     ("phieu_hoan_tien", "ly_do_tu_choi", "TEXT"),
+    # S10: duyệt rồi thu ngân mới chi (QT-HD-05). cho_chi = 1: đã duyệt, chưa chi; phiếu có từ trước S10 (trống) là đã chi
+    ("phieu_hoan_tien", "cho_chi", "INTEGER CHECK (cho_chi IN (0, 1))"),
+    ("phieu_hoan_tien", "nguoi_chi_id", "INTEGER REFERENCES nhan_vien(id)"),
+    ("phieu_hoan_tien", "thoi_diem_chi", "TEXT CHECK (datetime(thoi_diem_chi) IS thoi_diem_chi)"),
     ("phieu_hoan_coc", "ly_do_tu_choi", "TEXT"),                  # phiếu bị từ chối thì lập lại được (QT-HD-11)
     ("mau_voucher", "nhom_mon_id",                                # phạm vi một nhóm món, ví dụ Lẩu (QT-KQ-05)
      "INTEGER REFERENCES nhom_mon(id) CHECK ((pham_vi = 'Nhóm món') = (nhom_mon_id IS NOT NULL))"),
@@ -49,7 +53,12 @@ COT_MOI = [
      "INTEGER REFERENCES nhom_mon(id) CHECK ((pham_vi = 'Nhóm món') = (nhom_mon_id IS NOT NULL))"),
     # S10: khách trả món đã bưng ra thì làm lại hoặc bỏ khỏi hóa đơn (QT-BG-14); trống: đề nghị hủy món thường
     ("huy_mon", "cach_xu_ly", "TEXT CHECK (cach_xu_ly IN ('Làm lại', 'Bỏ khỏi hóa đơn', 'Khách bỏ về'))"),
+    # S10: dời tiệc sau mốc 24 giờ thì giữ cọc cho tiệc mới, khách hủy sau đó không được hoàn (QT-BG-11)
+    ("dat_ban", "qua_moc_hoan_coc", "INTEGER NOT NULL DEFAULT 0 CHECK (qua_moc_hoan_coc IN (0, 1))"),
+    # S10: hạ gói decor nên cọc nhiều hơn tổng hóa đơn, phần dư trả lại khách bằng tiền mặt tại quầy (QT-HD-09)
+    ("hoa_don", "coc_du_tra_khach", "INTEGER NOT NULL DEFAULT 0 CHECK (coc_du_tra_khach >= 0)"),
 ]
+THAM_SO_MOI = [("PHUT_CHOT_CA_SAU_GIO", "30", "QT-HD-07")]          # thu ngân chốt ca được thêm bao lâu sau giờ kết thúc
 _PV_CU, _PV_MOI = "('Tất cả', 'Món ăn', 'Đồ uống')", "('Tất cả', 'Món ăn', 'Đồ uống', 'Nhóm món')"
 # (bảng, đoạn cũ, đoạn mới): mọi dòng hợp lệ theo đoạn cũ đều hợp lệ theo đoạn mới
 CHECK_NOI = [
@@ -95,7 +104,28 @@ TRIGGER_DOI = [
                WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
                                      (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);""")]),
     # QT-KQ-03: thanh toán 00:00–05:59 vẫn thuộc ngày kinh doanh trước nên điểm tính theo chính sách của ngày đó
-    ("trg_hoa_don_thanh_toan", [("c.hieu_luc_tu <= date(NEW.thoi_diem_thanh_toan)", "c.hieu_luc_tu <= NEW.ngay_kd")]),
+    # QT-HD-09: cọc trừ vào hóa đơn cộng phần dư trả lại khách phải bằng cọc đang giữ
+    ("trg_hoa_don_thanh_toan", [
+        ("c.hieu_luc_tu <= date(NEW.thoi_diem_thanh_toan)", "c.hieu_luc_tu <= NEW.ngay_kd"),
+        ("AND NEW.tru_coc <> (SELECT", "AND NEW.tru_coc + NEW.coc_du_tra_khach <> (SELECT")]),
+    # QT-HD-05: phiếu đã duyệt chỉ còn đổi một lần, lúc thu ngân chi tiền
+    ("trg_hoan_tien_khoa", [
+        ("WHEN OLD.trang_thai <> 'Chờ duyệt'\n",
+         "WHEN OLD.trang_thai <> 'Chờ duyệt'\n"
+         " AND NOT (OLD.trang_thai = 'Đã duyệt' AND NEW.trang_thai = 'Đã duyệt' AND OLD.cho_chi IS 1 AND NEW.cho_chi IS 0\n"
+         "          AND NEW.thoi_diem_chi IS NOT NULL AND NEW.nguoi_chi_id IS NOT NULL AND NEW.hoa_don_id = OLD.hoa_don_id\n"
+         "          AND NEW.so_tien_hoan = OLD.so_tien_hoan AND NEW.phuong_thuc_tt_id = OLD.phuong_thuc_tt_id\n"
+         "          AND NEW.ngay_kd = OLD.ngay_kd AND NEW.nguoi_duyet_id = OLD.nguoi_duyet_id AND NEW.diem_tru = OLD.diem_tru)\n")]),
+    # Duyệt chưa đụng tới két; ca đã chốt bị chặn lúc chi (trg_hoan_tien_chi trong s10.sql)
+    ("trg_hoan_tien_duyet", [("""
+    -- QT-HD-07: không chi tiền mặt từ ca đã chốt
+    SELECT RAISE(ABORT, 'QT-HD-07: ca đã chốt, không hoàn tiền mặt từ ca này')
+     WHERE NEW.trang_thai = 'Đã duyệt'
+       AND (SELECT la_tien_mat FROM phuong_thuc_tt WHERE id = NEW.phuong_thuc_tt_id) = 1
+       AND EXISTS (SELECT 1 FROM phieu_chot_ca WHERE phan_ca_id = NEW.phan_ca_id);""", "")]),
+    # QT-BG-11: quán hủy thì hoàn cọc bất kể còn bao lâu tới giờ hẹn (NULL ở vế phải: không chặn)
+    *[(ten, [("JOIN dat_ban d ON d.id = y.dat_ban_id\n", "JOIN dat_ban d ON d.id = y.dat_ban_id AND d.ben_huy IS NOT 'Nhân viên'\n")])
+      for ten in ("trg_hoan_coc_them", "trg_hoan_coc_sua")],
     # QT-BG-11: đổi gói sau khi đã cọc thì thu bù cho đủ 50% phí mới
     ("trg_thu_coc_them", [
         ("phải bằng tiền cọc của yêu cầu decor", "phải bằng tiền cọc còn thiếu của yêu cầu decor"),
@@ -154,6 +184,8 @@ def _doi_tuong_s10() -> dict[str, str]:
 def con_thieu(conn) -> list[str]:
     """Các cột, ràng buộc, trigger S8, S9, S10 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
     cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
+    cot += [ma for ma, _, _ in THAM_SO_MOI if conn.execute(
+        "SELECT (SELECT count(*) FROM tham_so) > 0 AND NOT EXISTS (SELECT 1 FROM tham_so WHERE ma = ?)", (ma,)).fetchone()[0]]
     cot += [bang for bang, cu, moi in CHECK_NOI if _doi_doan(bang, sql := _dinh_nghia(conn, bang), [(cu, moi)]) != sql]
     co = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
     cot += [ten for ten in _doi_tuong_s10() if ten not in co]
@@ -179,6 +211,11 @@ def nang_cap(conn) -> list[str]:
             if cot not in {r[1] for r in conn.execute(f"PRAGMA table_info({bang})")}:
                 conn.execute(f"ALTER TABLE {bang} ADD COLUMN {cot} {kieu}")
                 da_doi.append(f"thêm cột {bang}.{cot}")
+        for ma, gia_tri, mo_ta in THAM_SO_MOI:           # CSDL tạo mới: bảng còn trống, dữ liệu mẫu nạp sau
+            if conn.execute("SELECT (SELECT count(*) FROM tham_so) > 0 AND NOT EXISTS (SELECT 1 FROM tham_so WHERE ma = ?)",
+                            (ma,)).fetchone()[0]:
+                conn.execute("INSERT INTO tham_so (ma, gia_tri, kieu, mo_ta) VALUES (?, ?, 'so', ?)", (ma, gia_tri, mo_ta))
+                da_doi.append(f"thêm tham số {ma}")
         s7 = (cau_hinh.THU_MUC_BACKEND / "sql" / "bo-sung.sql").read_text(encoding="utf-8")
         for ten in ("trg_order_khong_mo_lai", "trg_yeu_cau_decor_da_huy"):      # CSDL tạo trước khi có S7
             if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (ten,)).fetchone():

@@ -1,6 +1,7 @@
 """Ca thử F1.5 Hóa đơn và thanh toán (thiết kế backend 19), kèm tách bàn (F1.1.4) và decor (F1.1.6–F1.1.8)."""
 import io
 
+from tests.api.tien_ich import nhan_dau_ca
 from tests.conftest import CHU_QUAN, QLC_B
 
 TN_BAN, TN_TT = "may-thu-ngan@TB01#nv005", "may-thu-ngan@TB09#nv006"
@@ -85,8 +86,9 @@ def test_giam_gia_ngoai_chuong_trinh_va_hoan_tien(may):
     # dòng bia gánh 18.000 của 110.000 giảm ngoài chương trình: khách đã trả 162.000 cho 10 chai, 16.200 làm tròn (QT-HD-04)
     assert p["soTienHoan"] == 16000 and p["dong"][0]["hoanNhapKho"] and p["capDuyet"] == "Quản lý ca"
     ton = may.sql("SELECT ton_so_sach FROM nguyen_lieu WHERE id = 1")[0]["ton_so_sach"]
-    assert may.post(QLC_B, f"/hoan-tien/{p['id']}/duyet").status_code == 409              # chuyển khoản chưa có mã giao dịch
-    r = may.post(QLC_B, f"/hoan-tien/{p['id']}/duyet", {"maGiaoDich": "FT-HOAN-1"}).json()
+    assert may.post(QLC_B, f"/hoan-tien/{p['id']}/duyet").status_code == 200
+    assert may.post(TN_TT, f"/hoan-tien/{p['id']}/chi").status_code == 409                # chuyển khoản chưa có mã giao dịch
+    r = may.post(TN_TT, f"/hoan-tien/{p['id']}/chi", {"maGiaoDich": "FT-HOAN-1"}).json()
     assert (r["trangThai"], r["maGiaoDich"]) == ("Đã duyệt", "FT-HOAN-1")
     assert may.sql("SELECT ton_so_sach FROM nguyen_lieu WHERE id = 1")[0]["ton_so_sach"] == ton + 1
     assert may.sql("SELECT loai, so_luong FROM giao_dich_kho ORDER BY id DESC LIMIT 1")[0] == {"loai": "Hoàn nhập", "so_luong": 1.0}
@@ -158,15 +160,16 @@ def test_chot_ca(may):
     o = may.post(TN_BAN, "/ban/B01/xep", {"soKhach": 2}).json()["order"]["id"]
     may.post(NAM, f"/order/{o}/gui-mon", {"dong": [{"monId": 8, "soLuong": 2}]})
     h = may.post(TN_TT, f"/order/{o}/hoa-don").json()[0]
-    truoc = may.get(TN_TT, "/chot-ca/xem-truoc", params={"tienDauCa": 2000000}).json()   # dữ liệu mẫu có hóa đơn tối 15/11
+    nhan_dau_ca(may)
+    truoc = may.get(TN_TT, "/chot-ca/xem-truoc").json()   # dữ liệu mẫu có hóa đơn tối 15/11
     tm0 = next(d for d in truoc["dong"] if d["ma"] == "TM")["soHeThong"]
     _tra(may, h, [{"ma": "TM", "soTien": 36000, "tienKhachDua": 50000}])
-    xt = may.get(TN_TT, "/chot-ca/xem-truoc", params={"tienDauCa": 2000000}).json()
+    xt = may.get(TN_TT, "/chot-ca/xem-truoc").json()
     tm = next(d for d in xt["dong"] if d["ma"] == "TM")["soHeThong"]
     assert xt["soHoaDon"] == truoc["soHoaDon"] + 1 and tm == tm0 + 36000
     dem = {d["ma"]: d["soHeThong"] for d in xt["dong"]}
-    assert may.post(TN_TT, "/chot-ca", {"tienDauCa": 2000000, "soThucTe": {**dem, "TM": tm - 20000}}).status_code == 409
-    r = may.post(TN_TT, "/chot-ca", {"tienDauCa": 2000000, "soThucTe": {**dem, "TM": tm - 20000}, "lyDoChenhLech": "Thối nhầm"})
+    assert may.post(TN_TT, "/chot-ca", {"soThucTe": {**dem, "TM": tm - 20000}}).status_code == 409
+    r = may.post(TN_TT, "/chot-ca", {"soThucTe": {**dem, "TM": tm - 20000}, "lyDoChenhLech": "Thối nhầm"})
     assert r.status_code == 201, r.text
     c = r.json()
     assert c["chenhLech"] == -20000 and c["trangThai"] == "Chờ nhận" and not c["daBaoChuQuan"]

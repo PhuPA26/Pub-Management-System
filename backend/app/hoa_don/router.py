@@ -18,9 +18,9 @@ THU_NGAN_TT = yeu_cau_quyen("THU_NGAN_TT", "DONG_QUAN:Thanh toán bàn cuối")
 THU_NGAN = yeu_cau_quyen("THU_NGAN", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Thanh toán bàn cuối")
 DUYET = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN")
 # Sau nửa đêm quản lý ca hết ca nhưng có tên trong danh sách đóng quán vẫn nhận chốt ca để chốt báo cáo (QT-NV-04)
-XEM_CHOT_CA = yeu_cau_quyen("THU_NGAN", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Chốt ca", "DONG_QUAN:Duyệt và chốt báo cáo")
+XEM_CHOT_CA = yeu_cau_quyen("THU_NGAN", "CHOT_CA_TRE", "QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Chốt ca", "DONG_QUAN:Duyệt và chốt báo cáo")
 NHAN_CHOT_CA = yeu_cau_quyen("QUAN_LY_CA", "CHU_QUAN", "DONG_QUAN:Duyệt và chốt báo cáo")
-CHOT_CA = yeu_cau_quyen("THU_NGAN", "DONG_QUAN:Chốt ca")
+CHOT_CA = yeu_cau_quyen("THU_NGAN", "CHOT_CA_TRE", "DONG_QUAN:Chốt ca")        # hết ca còn 30 phút để chốt (QT-HD-07)
 CHU_QUAN = yeu_cau_quyen("CHU_QUAN")
 DA_DANG_NHAP = yeu_cau_quyen("DA_DANG_NHAP")
 
@@ -158,7 +158,7 @@ class DongHoan(MoHinh):
 class HoanTien(MoHinh):
     phuong_thuc_tt_id: int
     ly_do: str = Field(min_length=1)
-    ma_giao_dich: str | None = Field(None, description="Bắt buộc trước khi duyệt nếu hoàn bằng chuyển khoản, thẻ")
+    ma_giao_dich: str | None = Field(None, description="Có thể để trống, nhập lúc chi")
     dong: list[DongHoan] = Field(min_length=1)
 
 
@@ -173,13 +173,19 @@ def ds_hoan_tien(trang_thai: str | None = Query(None, alias="trangThai"), conn=D
     return dv.hoan_tien(conn, trang_thai)
 
 
-class DuyetHoan(MoHinh):
-    ma_giao_dich: str | None = None
-
-
 @router.post("/hoan-tien/{id_}/duyet")
-def duyet_hoan(id_: int, body: DuyetHoan | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
-    dv.duyet_hoan_tien(conn, ng, id_, True, ma_giao_dich=body.ma_giao_dich if body else None)
+def duyet_hoan(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(DUYET)):
+    dv.duyet_hoan_tien(conn, ng, id_, True)
+    return dv.chi_tiet_hoan_tien(conn, id_)
+
+
+class ChiHoan(MoHinh):
+    ma_giao_dich: str | None = Field(None, description="Bắt buộc nếu hoàn bằng chuyển khoản, thẻ")
+
+
+@router.post("/hoan-tien/{id_}/chi")
+def chi_hoan(id_: int, body: ChiHoan | None = None, conn=Depends(ket_noi), ng: NguoiGoi = Depends(THU_NGAN_TT)):
+    dv.chi_hoan_tien(conn, ng, id_, body.ma_giao_dich if body else None)
     return dv.chi_tiet_hoan_tien(conn, id_)
 
 
@@ -233,8 +239,28 @@ def xu_ly_hoan_coc(id_: int, hanh_dong: Literal["duyet", "tu-choi", "chi"], body
 
 
 # --------------------------------------------------------------------------- F1.5.9 chốt ca
+class TienDauCa(MoHinh):
+    so_tien: int = Field(ge=0, le=1_000_000_000)
+
+
+@router.get("/tien-dau-ca")
+def ds_tien_dau_ca(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), conn=Depends(ket_noi), _=Depends(NHAN_CHOT_CA)):
+    return dv.ds_tien_dau_ca(conn, ngay_kd or dong_ho.ngay_kd(conn))
+
+
+@router.put("/tien-dau-ca/{phan_ca_id}")
+def giao_tien_dau_ca(phan_ca_id: int, body: TienDauCa, conn=Depends(ket_noi), ng: NguoiGoi = Depends(NHAN_CHOT_CA)):
+    dv.giao_tien_dau_ca(conn, ng, phan_ca_id, body.so_tien)
+    return {"phanCaId": phan_ca_id, "soTien": body.so_tien}
+
+
+@router.post("/tien-dau-ca/{phan_ca_id}/xac-nhan")
+def xac_nhan_tien_dau_ca(phan_ca_id: int, body: TienDauCa, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHOT_CA)):
+    dv.xac_nhan_tien_dau_ca(conn, ng, phan_ca_id, body.so_tien)
+    return {"phanCaId": phan_ca_id, "soTien": body.so_tien}
+
+
 class ChotCa(MoHinh):
-    tien_dau_ca: int = Field(ge=0)
     so_thuc_te: dict[str, int] = Field(description="Theo mã phương thức, ví dụ {\"TM\": 5230000}")
     ly_do_chenh_lech: str | None = None
 
@@ -245,13 +271,13 @@ class GuiLaiChotCa(MoHinh):
 
 
 @router.get("/chot-ca/xem-truoc")
-def xem_truoc(tien_dau_ca: int = Query(0, alias="tienDauCa", ge=0), conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHOT_CA)):
-    return dv.xem_truoc_chot_ca(conn, ng, tien_dau_ca)
+def xem_truoc(conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHOT_CA)):
+    return dv.xem_truoc_chot_ca(conn, ng)
 
 
 @router.post("/chot-ca", status_code=201)
 def chot_ca(body: ChotCa, conn=Depends(ket_noi), ng: NguoiGoi = Depends(CHOT_CA)):
-    return dv.chi_tiet_chot_ca(conn, dv.chot_ca(conn, ng, body.tien_dau_ca, body.so_thuc_te, body.ly_do_chenh_lech))
+    return dv.chi_tiet_chot_ca(conn, dv.chot_ca(conn, ng, body.so_thuc_te, body.ly_do_chenh_lech))
 
 
 @router.get("/chot-ca")

@@ -235,3 +235,282 @@ def test_vl14_bao_het_mon_noi_ro_ban_dang_cho(may):
     assert len(nam) == 1 and "B05" in nam[0] and "S01" not in nam[0], nam
     mai = [t for t in _tin(may, 10, moc) if "đang chờ" in t]
     assert len(mai) == 1 and "S01" in mai[0] and "B05" not in mai[0], mai
+
+# ================================================================================ VL-05 quán hủy phòng thì hoàn cọc
+def _phong_decor(may, gio: str = "2026-11-18 19:00:00", goi: int = 1, coc: bool = True, **kw) -> tuple[int, dict]:
+    """P03 có decor, đã thu cọc bằng tiền mặt. Trả (id đặt phòng, yêu cầu decor)."""
+    d = ok(may.post(QLC_B, "/dat-phong", {"kenh": "Điện thoại", "tenKhach": "Chị Hương", "sdtKhach": "0988777666", "soKhach": 8,
+                                          "gioHen": gio, "banId": 29, "goiDecorId": goi, **kw}), 201)
+    y = d["yeuCauDecor"]
+    if coc:
+        y = ok(may.post(TN_TT, f"/yeu-cau-decor/{y['id']}/thu-coc", {"phuongThucTtId": 1}), 201)
+    return d["id"], y
+
+
+def test_vl05_quan_huy_sat_gio_van_hoan_coc(may):
+    d, y = _phong_decor(may, "2026-11-15 19:00:00")
+    may.dat_gio("2026-11-15 17:00:00")                      # còn 2 giờ, quá mốc 24 giờ
+    may.vao_ca("2026-11-15")
+    r = ok(may.post(QLC_B, f"/dat-ban/{d}/huy", {"lyDo": "Phòng hỏng máy lạnh", "benHuy": "Nhân viên"}))
+    assert r["xuLyCoc"] == "Chờ hoàn cọc"
+    t = y["phieuThuCoc"]["id"]
+    assert [c["phieuThuCoc"]["id"] for c in ok(may.get(TN_TT, "/hoan-coc"))["canHoan"]] == [t]
+    h = ok(may.post(TN_TT, f"/phieu-thu-coc/{t}/hoan-coc", {"phuongThucTtId": 1}), 201)["id"]
+    ok(may.post(QLC_B, f"/hoan-coc/{h}/duyet"))
+    ok(may.post(TN_TT, f"/hoan-coc/{h}/chi"))
+    assert mot_gt(may, "SELECT trang_thai FROM phieu_thu_coc WHERE id = ?", (t,)) == "Đã hoàn"
+
+
+def test_vl05_quan_huy_khi_dang_trang_tri(may):
+    d, y = _phong_decor(may, "2026-11-15 19:00:00")
+    ok(may.put(QLC_B, f"/decor/viec/{y['viecDecorId']}/phan-cong", {"nhanVienIds": [NAM_ID]}))
+    may.dat_gio("2026-11-15 17:40:00")
+    may.vao_ca("2026-11-15")
+    ok(may.post(NAM, f"/decor/viec/{y['viecDecorId']}/bat-dau"))
+    loi(may.post(QLC_B, f"/dat-ban/{d}/huy", {"lyDo": "Khách bận", "benHuy": "Khách"}), 409)
+    moc = _moc_tin(may)
+    assert ok(may.post(QLC_B, f"/dat-ban/{d}/huy", {"lyDo": "Mất điện", "benHuy": "Nhân viên"}))["xuLyCoc"] == "Chờ hoàn cọc"
+    assert any("P03" in t and "dừng" in t for t in _tin(may, NAM_ID, moc)), "người đang trang trí phải được báo dừng"
+
+
+def test_vl05_khach_huy_muon_van_mat_coc(may):
+    d, _ = _phong_decor(may, "2026-11-15 19:00:00")
+    may.dat_gio("2026-11-15 17:00:00")
+    may.vao_ca("2026-11-15")
+    assert ok(may.post(QLC_B, f"/dat-ban/{d}/huy", {"lyDo": "Khách bận", "benHuy": "Khách"}))["xuLyCoc"] == "Chuyển doanh thu"
+
+
+# ================================================================================ VL-20 đổi giờ, đổi gói mà giữ cọc
+def test_vl20_doi_gio_giu_coc(may):
+    d, y = _phong_decor(may)
+    ok(may.put(QLC_B, f"/decor/viec/{y['viecDecorId']}/phan-cong", {"nhanVienIds": [NAM_ID]}))
+    moc = _moc_tin(may)
+    r = ok(may.patch(QLC_B, f"/dat-ban/{d}", {"gioHen": "2026-11-18 20:00:00"}))
+    z = r["yeuCauDecor"]
+    assert (r["gioHen"], r["chanTu"], r["chanDen"]) == ("2026-11-18 20:00:00", "2026-11-18 18:30:00", "2026-11-18 22:00:00")
+    assert (z["gioPhaiXong"], z["gioBatDauChuanBi"]) == ("2026-11-18 19:30:00", "2026-11-18 18:30:00")
+    assert (z["trangThai"], z["cocDangGiu"], z["phiDecor"]) == ("Đã xác nhận", 150000, 300000)
+    assert "19:00" in z["lichSuDoi"][-1]["noiDung"] and "20:00" in z["lichSuDoi"][-1]["noiDung"]
+    assert any("P03" in t and "18:30" in t for t in _tin(may, NAM_ID, moc))
+
+
+def test_vl20_doi_gio_van_kiem_trung_phong_va_gio_chuan_bi(may):
+    d, _ = _phong_decor(may)
+    ok(may.post(QLC_B, "/dat-phong", {"kenh": "Zalo", "tenKhach": "Anh Tú", "sdtKhach": "0988777555", "soKhach": 8,
+                                      "gioHen": "2026-11-19 19:00:00", "banId": 29}), 201)
+    loi(may.patch(QLC_B, f"/dat-ban/{d}", {"gioHen": "2026-11-19 18:00:00"}), 409)          # trùng tiệc khác
+    loi(may.patch(QLC_B, f"/dat-ban/{d}", {"gioHen": "2026-11-14 21:00:00"}), 409)          # không kịp chuẩn bị
+    r = ok(may.get(QLC_B, f"/dat-ban/{d}"))
+    assert (r["gioHen"], r["yeuCauDecor"]["gioPhaiXong"]) == ("2026-11-18 19:00:00", "2026-11-18 18:30:00")
+
+
+def test_vl20_doi_gio_sat_ngay_khong_mo_lai_moc_hoan_coc(may):
+    """Quá mốc 24 giờ rồi mới dời tiệc: giữ cọc cho tiệc mới, nhưng khách hủy thì không được hoàn."""
+    d, _ = _phong_decor(may, "2026-11-15 19:00:00")
+    may.dat_gio("2026-11-15 16:30:00")
+    may.vao_ca("2026-11-15")
+    r = ok(may.patch(QLC_B, f"/dat-ban/{d}", {"gioHen": "2026-11-20 19:00:00"}))
+    assert r["yeuCauDecor"]["cocDangGiu"] == 150000 and any("không hoàn cọc" in c for c in r["canhBao"])
+    assert ok(may.post(QLC_B, f"/dat-ban/{d}/huy", {"lyDo": "Khách bận", "benHuy": "Khách"}))["xuLyCoc"] == "Chuyển doanh thu"
+
+
+def test_vl20_ha_goi_coc_du_tru_vao_hoa_don(may):
+    """Gói Sự kiện 1.500.000 cọc 750.000, hạ xuống Cơ bản 300.000: phần dư trừ vào tiền món."""
+    d, y = _phong_decor(may, "2026-11-17 19:00:00", 3)
+    z = ok(may.put(QLC_B, f"/yeu-cau-decor/{y['id']}", {"goiDecorId": 1}))
+    assert (z["trangThai"], z["phiDecor"], z["cocDangGiu"]) == ("Đã xác nhận", 300000, 750000)
+
+
+@pytest.mark.parametrize("so_bia,phai_tra,tra_lai", [(40, 342000, 0), (10, 0, 252000)], ids=["con-phai-tra", "coc-lon-hon-hoa-don"])
+def test_vl20_coc_lon_hon_hoa_don_thi_tra_lai_khach(may, so_bia, phai_tra, tra_lai):
+    d, y = _phong_decor(may, "2026-11-17 19:00:00", 3)
+    ok(may.put(QLC_B, f"/yeu-cau-decor/{y['id']}", {"goiDecorId": 1}))
+    may.sql("UPDATE dat_ban SET gio_hen = '2026-11-14 20:30:00', chan_tu = '2026-11-14 19:00:00', chan_den = '2026-11-14 22:30:00' WHERE id = ?", (d,))
+    may.dat_gio("2026-11-14 20:30:00")
+    o = ok(may.post(QLC_B, "/ban/P03/xep", {"soKhach": 8, "nhanDatTruoc": True, "datBanId": d}))["order"]["id"]
+    goi_mon(may, o, {BIA: so_bia}, QLC_B)
+    truoc = _tien_mat(may)
+    h = lap_hd(may, o)                                       # bia + phụ thu phòng 10% + decor 300.000 − cọc 750.000
+    assert (h["tongPhaiTra"], h["cocDuTraKhach"], h["truCoc"] + h["cocDuTraKhach"]) == (phai_tra, tra_lai, 750000)
+    r = ok(may.post(TN_TT, f"/hoa-don/{h['id']}/thanh-toan", {"phienBan": h["phienBan"],
+                                                              "khoan": [{"ma": "TM", "soTien": phai_tra}] if phai_tra else []}))
+    assert r["trangThai"] == "Đã thanh toán"
+    assert _tien_mat(may) - truoc == phai_tra - tra_lai, "tiền trả lại khách phải trừ vào két của ca"
+
+
+def _tien_mat(may) -> int:
+    from app.chung.ket_noi import mo_ket_noi
+    from app.hoa_don.dich_vu import tong_hop_ca
+    conn = mo_ket_noi(may.duong_dan)
+    try:
+        return next(x["soHeThong"] for x in tong_hop_ca(conn, 12, 0) if x["ma"] == "TM")
+    finally:
+        conn.close()
+
+# ================================================================================ VL-07 tiền đầu ca do quản lý ca giao
+TN_A = "may-thu-ngan@TB01#nv004"        # Vũ Thị Ngân, thu ngân ca A
+CA_HOA_15 = 18                          # ca B 15/11 của Lê Thị Hoa (thanh toán)
+
+
+@pytest.fixture
+def ngay15(may):
+    """Ngày 15/11 17:00: ca chưa chốt (ngày 14/11 mẫu đã chốt)."""
+    may.dat_gio("2026-11-15 17:00:00")
+    may.vao_ca("2026-11-15")
+    return may
+
+
+def _dem(may, token: str = TN_TT, them: int = 0) -> dict:
+    d = {x["ma"]: x["soHeThong"] for x in ok(may.get(token, "/chot-ca/xem-truoc"))["dong"]}
+    return {**d, "TM": d["TM"] + them}
+
+
+def test_vl07_quan_ly_giao_thu_ngan_xac_nhan_roi_moi_chot(ngay15):
+    may, u = ngay15, f"/tien-dau-ca/{CA_HOA_15}"
+    goc = _dem(may)
+    loi(may.post(TN_TT, "/chot-ca", {"soThucTe": goc}), 409)                    # chưa ai giao tiền đầu ca
+    loi(may.put(TN_TT, u, {"soTien": 1}), 403)                                  # thu ngân không tự khai
+    loi(may.post(TN_TT, "/chot-ca", {"tienDauCa": 0, "soThucTe": goc}), 422)
+    moc = _moc_tin(may)
+    ok(may.put(QLC_B, u, {"soTien": 2000000}))
+    assert any("2.000.000" in t for t in _tin(may, HOA_ID, moc))
+    x = next(c for c in ok(may.get(QLC_B, "/tien-dau-ca")) if c["phanCaId"] == CA_HOA_15)
+    assert (x["soTien"], x["thuNgan"]["id"], x["thoiDiemXacNhan"]) == (2000000, HOA_ID, None)
+    loi(may.post(TN_TT, "/chot-ca", {"soThucTe": _dem(may)}), 409)              # đã giao nhưng chưa xác nhận
+    ok(may.put(QLC_B, u, {"soTien": 1950000}))                                  # đếm lại thấy khác: sửa được khi chưa xác nhận
+    loi(may.post(TN_TT, f"{u}/xac-nhan", {"soTien": 2000000}), 409)             # xác nhận số cũ thì phải xem lại
+    loi(may.post(TN_BAN, f"{u}/xac-nhan", {"soTien": 1950000}), 403)            # ca của người khác
+    ok(may.post(TN_TT, f"{u}/xac-nhan", {"soTien": 1950000}))
+    loi(may.put(QLC_B, u, {"soTien": 1}), 409)
+    assert _dem(may)["TM"] == goc["TM"] + 1950000
+    c = ok(may.post(TN_TT, "/chot-ca", {"soThucTe": _dem(may)}), 201)
+    assert (c["tienDauCa"], c["chenhLech"]) == (1950000, 0)
+
+
+def test_vl07_khong_co_tien_dau_ca_thi_giao_so_0(ngay15):
+    may, u = ngay15, f"/tien-dau-ca/{CA_HOA_15}"
+    loi(may.put(QLC_B, u, {"soTien": -1}), 422)
+    loi(may.put(QLC_B, "/tien-dau-ca/19", {"soTien": 0}), 409)                  # ca của quản lý ca
+    loi(may.put(QLC_B, "/tien-dau-ca/999999", {"soTien": 0}), 404)
+    ok(may.put(QLC_B, u, {"soTien": 0}))
+    ok(may.post(TN_TT, f"{u}/xac-nhan", {"soTien": 0}))
+    ok(may.post(TN_TT, "/chot-ca", {"soThucTe": _dem(may)}), 201)
+    loi(may.put(QLC_B, u, {"soTien": 5}), 409)
+
+
+def test_vl07_thu_ngan_phu_trach_ban_khong_cam_ket(ngay15):
+    ok(ngay15.post(TN_BAN, "/chot-ca", {"soThucTe": {"TM": 0}}), 201)
+
+
+# ================================================================================ VL-16 chốt ca trong 30 phút sau giờ kết thúc
+@pytest.fixture
+def ca_a(may):
+    """Ca A 15/11 của Ngân, chưa chốt; tiền đầu ca đã nhận."""
+    may.sql("INSERT INTO phan_ca (id, nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id, vai_thu_ngan)"
+            " SELECT 900, 4, '2026-11-15', 1, vi_tri_id, 'Cả hai' FROM nhan_vien WHERE id = 4")
+    may.dat_gio("2026-11-15 15:30:00")
+    may.vao_ca("2026-11-15")
+    may.sql("INSERT INTO tien_dau_ca (phan_ca_id, so_tien, nguoi_giao_id, thoi_diem_giao, thoi_diem_xac_nhan)"
+            " VALUES (900, 2000000, 2, '2026-11-15 10:00:00', '2026-11-15 10:05:00')")
+    return may
+
+
+@pytest.mark.parametrize("gio,duoc", [("2026-11-15 16:10:00", True), ("2026-11-15 16:30:00", True), ("2026-11-15 16:31:00", False)])
+def test_vl16_chot_ca_sau_gio_ket_thuc(ca_a, gio, duoc):
+    ca_a.dat_gio(gio)
+    if not duoc:
+        loi(ca_a.get(TN_A, "/chot-ca/xem-truoc"), 403)
+        return
+    x = ok(ca_a.get(TN_A, "/chot-ca/xem-truoc"))
+    assert (x["phanCaId"], x["tienDauCa"]) == (900, 2000000)
+    c = ok(ca_a.post(TN_A, "/chot-ca", {"soThucTe": _dem(ca_a, TN_A)}), 201)
+    assert [p["id"] for p in ok(ca_a.get(TN_A, "/chot-ca"))] == [c["id"]]
+
+
+def test_vl16_het_ca_chi_duoc_chot_khong_thu_tien(ca_a):
+    o = mo_ban(ca_a, "B05", token=TN_A)
+    ca_a.dat_gio("2026-11-15 16:10:00")
+    goi_mon(ca_a, o, {BIA: 2})
+    h = lap_hd(ca_a, o)
+    loi(tra(ca_a, h, token=TN_A), 403)
+    loi(ca_a.post(TN_A, "/ban/B07/xep", {"soKhach": 2}), 403)
+
+
+def test_vl16_quan_ly_tra_lai_thi_van_dem_lai_duoc(ca_a):
+    ca_a.dat_gio("2026-11-15 16:20:00")
+    c = ok(ca_a.post(TN_A, "/chot-ca", {"soThucTe": _dem(ca_a, TN_A, -10000), "lyDoChenhLech": "Thối nhầm"}), 201)
+    ca_a.dat_gio("2026-11-15 16:40:00")
+    ok(ca_a.post(QLC_B, f"/chot-ca/{c['id']}/tra-lai", {"lyDo": "Đếm lại"}))
+    ca_a.dat_gio("2026-11-15 16:50:00")
+    so = {d["ma"]: d["soHeThong"] for d in c["dong"]}
+    ok(ca_a.put(TN_A, f"/chot-ca/{c['id']}", {"soThucTe": so}))
+
+
+def test_vl16_nhan_lai_may_de_chot(may_that):
+    """Máy đã giao cho ca B: thu ngân ca A vẫn nhận máy lại được trong 30 phút."""
+    from app.chung.ket_noi import mo_ket_noi
+    from app.chung.xac_thuc import dung_nguoi_goi
+    from app.quan_tri.dich_vu_dang_nhap import nguoi_co_the_truc
+    conn = mo_ket_noi(may_that.duong_dan)
+    from app.chung import dong_ho
+    ten = lambda: {r["nhanVien"]["id"] for r in nguoi_co_the_truc(conn, dung_nguoi_goi(conn, 101, 1))}
+    dong_ho.dat_moc(conn, "2026-11-14 16:20:00")
+    assert 4 in ten()
+    dong_ho.dat_moc(conn, "2026-11-14 16:31:00")
+    assert 4 not in ten()
+    conn.close()
+
+
+# ================================================================================ VL-19 duyệt hoàn tiền, rồi thu ngân mới chi
+def _phieu_hoan(may, pt: int = 1, **kw) -> dict:
+    from tests.api.tien_ich import ban_da_tra
+    h = ban_da_tra(may)
+    return ok(may.post(TN_TT, f"/hoa-don/{h['id']}/hoan-tien", {
+        "phuongThucTtId": pt, "lyDo": "Tính thừa", "dong": [{"dongHoaDonId": h["dong"][0]["id"], "soLuong": 2, "daPhucVu": True}], **kw}), 201)
+
+
+def test_vl19_duyet_truoc_chi_sau_va_nhap_ma_luc_chi(ngay15):
+    may = ngay15
+    p = _phieu_hoan(may, 2)
+    u = f"/hoan-tien/{p['id']}"
+    loi(may.post(TN_TT, f"{u}/chi", {"maGiaoDich": "FT1"}), 409)                # chưa duyệt không chi
+    r = ok(may.post(QLC_B, f"{u}/duyet"))                                       # chưa chuyển tiền nên chưa thể có mã
+    assert (r["trangThai"], r["daChi"], r["maGiaoDich"]) == ("Đã duyệt", False, None)
+    truoc = _dem(may).get("CK", 0)
+    loi(may.post(QLC_B, f"{u}/chi", {"maGiaoDich": "FT1"}), 403)                # người duyệt không cầm tiền
+    loi(may.post(TN_TT, f"{u}/chi"), 409)                                       # chuyển khoản phải có mã
+    r = ok(may.post(TN_TT, f"{u}/chi", {"maGiaoDich": "FT1"}))
+    assert (r["daChi"], r["maGiaoDich"], r["nguoiChi"]["id"], r["thoiDiemChi"][:16]) == (True, "FT1", HOA_ID, "2026-11-15 17:00")
+    assert _dem(may)["CK"] == truoc - 36000, "tiền chỉ trừ vào ca lúc chi"
+    loi(may.post(TN_TT, f"{u}/chi", {"maGiaoDich": "FT2"}), 409)
+
+
+def test_vl19_ca_chi_tien_la_ca_bi_tru(ca_a):
+    """Lập ở ca A, ca B mới chi: tiền trừ vào két ca B."""
+    may = ca_a
+    o = mo_ban(may, "B05", token=TN_A)
+    may.sql("INSERT INTO phan_ca (id, nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id, khu_vuc_id)"
+            " SELECT 901, 9, '2026-11-15', 1, vi_tri_id, 1 FROM nhan_vien WHERE id = 9")
+    may.vao_ca("2026-11-15")
+    goi_mon(may, o, {BIA: 5}, "may-phuc-vu@TB02#nv009")
+    h = ok(may.post(TN_A, f"/order/{o}/hoa-don"), 201)[0]
+    h = ok(tra(may, h, token=TN_A))
+    p = ok(may.post(TN_A, f"/hoa-don/{h['id']}/hoan-tien", {"phuongThucTtId": 1, "lyDo": "Tính thừa",
+           "dong": [{"dongHoaDonId": h["dong"][0]["id"], "soLuong": 1, "daPhucVu": True}]}), 201)
+    ok(may.post(TN_A, "/chot-ca", {"soThucTe": _dem(may, TN_A)}), 201)
+    may.dat_gio("2026-11-15 17:00:00")
+    ok(may.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))
+    truoc = _dem(may)["TM"]
+    ok(may.post(TN_TT, f"/hoan-tien/{p['id']}/chi"))
+    assert _dem(may)["TM"] == truoc - 18000
+
+
+def test_vl19_phieu_da_chi_khong_sua(ngay15):
+    import sqlite3
+    p = _phieu_hoan(ngay15)
+    ok(ngay15.post(QLC_B, f"/hoan-tien/{p['id']}/duyet"))
+    with pytest.raises(sqlite3.IntegrityError):
+        ngay15.sql("UPDATE phieu_hoan_tien SET so_tien_hoan = 1 WHERE id = ?", (p["id"],))
+    ok(ngay15.post(TN_TT, f"/hoan-tien/{p['id']}/chi"))
+    with pytest.raises(sqlite3.IntegrityError):
+        ngay15.sql("UPDATE phieu_hoan_tien SET phan_ca_id = 12 WHERE id = ?", (p["id"],))

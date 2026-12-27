@@ -66,3 +66,34 @@ WHEN NEW.trang_thai = 'Đã đóng' AND OLD.trang_thai = 'Đang mở'
 BEGIN
     UPDATE phieu_khach_bo_ve SET trang_thai = 'Đã hủy' WHERE don_goi_mon_id = NEW.id AND trang_thai = 'Chờ duyệt';
 END;
+
+-- VL-07: tiền đầu ca do quản lý ca giao, thu ngân đếm rồi xác nhận; phiếu chốt ca lấy số này (QT-HD-07)
+CREATE TABLE tien_dau_ca (
+    id                  INTEGER PRIMARY KEY,
+    phan_ca_id          INTEGER NOT NULL UNIQUE REFERENCES phan_ca(id),
+    so_tien             INTEGER NOT NULL CHECK (so_tien >= 0),
+    nguoi_giao_id       INTEGER NOT NULL REFERENCES nhan_vien(id),
+    thoi_diem_giao      TEXT NOT NULL,
+    thoi_diem_xac_nhan  TEXT,                                  -- thu ngân của ca xác nhận đã đếm đủ
+    CHECK (datetime(thoi_diem_giao) IS thoi_diem_giao),
+    CHECK (datetime(thoi_diem_xac_nhan) IS thoi_diem_xac_nhan)
+) STRICT;
+
+CREATE TRIGGER trg_tien_dau_ca_khoa BEFORE UPDATE ON tien_dau_ca
+WHEN OLD.thoi_diem_xac_nhan IS NOT NULL
+BEGIN
+    SELECT RAISE(ABORT, 'QT-HD-07: thu ngân đã xác nhận tiền đầu ca, không sửa');
+END;
+
+CREATE TRIGGER trg_xoa_tien_dau_ca BEFORE DELETE ON tien_dau_ca
+BEGIN
+    SELECT RAISE(ABORT, 'NFR-03: không xóa tiền đầu ca đã giao');
+END;
+
+-- VL-19: duyệt xong thu ngân mới chi. Chi từ ca nào thì trừ vào ca đó, nên ca đó phải chưa chốt (QT-HD-05, 07)
+CREATE TRIGGER trg_hoan_tien_chi BEFORE UPDATE OF thoi_diem_chi ON phieu_hoan_tien
+WHEN NEW.thoi_diem_chi IS NOT NULL AND EXISTS (SELECT 1 FROM phieu_chot_ca WHERE phan_ca_id = NEW.phan_ca_id
+                                                       AND thoi_diem_chot <= NEW.thoi_diem_chi)
+BEGIN
+    SELECT RAISE(ABORT, 'QT-HD-07: ca đã chốt, không hoàn tiền từ ca này');
+END;

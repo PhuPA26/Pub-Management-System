@@ -173,6 +173,7 @@ export default function ScreenF1_5_1() {
                           {h.phiDecor ? <span>{tien(h.phiDecor)} − {tien(h.truCoc)}</span> : <span className="muted">Không có</span>}
                         </div>
                         <div className="ln big"><span>Tổng phải trả</span><span>{tien(h.tongPhaiTra)}</span></div>
+                        {h.cocDuTraKhach > 0 && <div className="ln"><span>Cọc dư trả lại khách</span><b>{tien(h.cocDuTraKhach)}</b></div>}
                         <div className="ln muted cap"><span>Giá đã gồm thuế</span><span /></div>
                       </div>
                     ) : (
