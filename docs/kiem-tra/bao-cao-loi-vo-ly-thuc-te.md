@@ -1,6 +1,6 @@
 # Báo cáo lỗi vô lý so với thực tế
 
-**Kết luận: có 51 lỗi, gồm 20 nặng, 25 vừa, 6 nhẹ. Chưa lỗi nào được sửa.** Nên sửa 20 lỗi nặng trước khi báo cáo.
+**Kết luận: có 51 lỗi, gồm 20 nặng, 25 vừa, 6 nhẹ. 20 lỗi nặng và 6 lỗi nhẹ đã sửa ngày 28–29/12/2026, còn 25 lỗi vừa chưa sửa.** Sau khi sửa đã chạy lại cả bộ kiểm thử: 2.638 ca backend và 696 ca E2E đều đạt.
 
 "Vô lý" ở đây là chỗ khảo sát, thiết kế hoặc phần mềm làm khác cách một quán nhậu ngoài đời vận hành. Ví dụ: khách xin đổi bàn mà hệ thống chỉ báo bếp, không báo phục vụ và thu ngân.
 
@@ -20,26 +20,26 @@
 
 | Mã | Lỗi | Mức độ | Nhóm |
 | --- | --- | --- | --- |
-| VL-01 | Chuyển, gộp, tách bàn không báo đủ người | Nặng | Bàn |
-| VL-02 | Hủy món, bếp không được báo | Nặng | Gọi món |
-| VL-03 | Bếp đặt hàng thẳng nhà cung cấp | Nặng | Kho |
-| VL-04 | Sơ đồ thanh toán không có thu ngân | Nặng | Hóa đơn |
-| VL-05 | Quán hủy tiệc mà vẫn giữ cọc của khách | Nặng | Phòng VIP |
-| VL-06 | Từ chối phiếu hoàn cọc thì cọc thành doanh thu | Nặng | Phòng VIP |
-| VL-07 | Thu ngân tự nhập tiền đầu ca lúc chốt ca | Nặng | Hóa đơn |
-| VL-08 | Khách bỏ về thì không đóng được order | Nặng | Bàn |
-| VL-09 | Không bỏ được món lỗi đã bưng ra khỏi hóa đơn | Nặng | Gọi món |
-| VL-10 | Bếp trưởng nhận hàng khi chưa vào ca | Nặng | Nhân sự |
-| VL-11 | Buổi trưa bếp chỉ có 1 phụ bếp | Nặng | Nhân sự |
-| VL-12 | Không đủ người để nghỉ tuần | Nặng | Nhân sự |
-| VL-13 | Gộp bàn thì bàn bị gộp thành trống | Nặng | Bàn |
-| VL-14 | Bếp báo hết món nhưng món đã gọi vẫn treo | Nặng | Gọi món |
-| VL-15 | Sau 24:00 phục vụ, bếp, quản lý ca mất quyền | Nặng | Nhân sự |
-| VL-16 | Ca A không chốt ca được sau 16:00 | Nặng | Hóa đơn |
-| VL-17 | Nhân viên ốm đột xuất, không thay được người | Nặng | Nhân sự |
-| VL-18 | Người phải gọi khách không thấy số điện thoại | Nặng | Đặt bàn |
-| VL-19 | Hoàn chuyển khoản phải chuyển tiền trước khi duyệt | Nặng | Hóa đơn |
-| VL-20 | Đổi giờ hoặc đổi gói tiệc phải hủy rồi đặt lại | Nặng | Phòng VIP |
+| VL-01 | Chuyển, gộp, tách bàn không báo đủ người | Nặng, **đã sửa** | Bàn |
+| VL-02 | Hủy món, bếp không được báo | Nặng, **đã sửa** | Gọi món |
+| VL-03 | Bếp đặt hàng thẳng nhà cung cấp | Nặng, **đã sửa** | Kho |
+| VL-04 | Sơ đồ thanh toán không có thu ngân | Nặng, **đã sửa** | Hóa đơn |
+| VL-05 | Quán hủy tiệc mà vẫn giữ cọc của khách | Nặng, **đã sửa** | Phòng VIP |
+| VL-06 | Từ chối phiếu hoàn cọc thì cọc thành doanh thu | Nặng, **đã sửa** | Phòng VIP |
+| VL-07 | Thu ngân tự nhập tiền đầu ca lúc chốt ca | Nặng, **đã sửa** | Hóa đơn |
+| VL-08 | Khách bỏ về thì không đóng được order | Nặng, **đã sửa** | Bàn |
+| VL-09 | Không bỏ được món lỗi đã bưng ra khỏi hóa đơn | Nặng, **đã sửa** | Gọi món |
+| VL-10 | Bếp trưởng nhận hàng khi chưa vào ca | Nặng, **đã sửa** | Nhân sự |
+| VL-11 | Buổi trưa bếp chỉ có 1 phụ bếp | Nặng, **đã sửa** | Nhân sự |
+| VL-12 | Không đủ người để nghỉ tuần | Nặng, **đã sửa** | Nhân sự |
+| VL-13 | Gộp bàn thì bàn bị gộp thành trống | Nặng, **đã sửa** | Bàn |
+| VL-14 | Bếp báo hết món nhưng món đã gọi vẫn treo | Nặng, **đã sửa** | Gọi món |
+| VL-15 | Sau 24:00 phục vụ, bếp, quản lý ca mất quyền | Nặng, **đã sửa** | Nhân sự |
+| VL-16 | Ca A không chốt ca được sau 16:00 | Nặng, **đã sửa** | Hóa đơn |
+| VL-17 | Nhân viên ốm đột xuất, không thay được người | Nặng, **đã sửa** | Nhân sự |
+| VL-18 | Người phải gọi khách không thấy số điện thoại | Nặng, **đã sửa** | Đặt bàn |
+| VL-19 | Hoàn chuyển khoản phải chuyển tiền trước khi duyệt | Nặng, **đã sửa** | Hóa đơn |
+| VL-20 | Đổi giờ hoặc đổi gói tiệc phải hủy rồi đặt lại | Nặng, **đã sửa** | Phòng VIP |
 | VL-21 | Thanh toán thiếu bước kiểm đồ uống và hóa đơn | Vừa | Hóa đơn |
 | VL-22 | Nhập kho thiếu kiểm chất lượng | Vừa | Kho |
 | VL-23 | Sơ đồ kiểm kê chỉ có thủ kho đếm | Vừa | Kho |
@@ -65,16 +65,18 @@
 | VL-43 | Trời mưa chỉ điều người, không chuyển khách | Vừa | Bàn |
 | VL-44 | Tạo tài khoản cho khách mà không hỏi đồng ý | Vừa | Khách hàng |
 | VL-45 | Use case sai hoặc thiếu người tham gia | Vừa | Sơ đồ |
-| VL-46 | Hàng bị khóa ngay trong ngày hết hạn | Nhẹ | Kho |
-| VL-47 | Báo cáo mẫu giảm giá lý do "khách quen" | Nhẹ | Hóa đơn |
-| VL-48 | Quản lý ca thiếu chức năng tách bàn | Nhẹ | Bàn |
-| VL-49 | Tra cứu đặt bàn: khảo sát và thiết kế khác nhau | Nhẹ | Đặt bàn |
-| VL-50 | Quy tắc mở bán lại món thiếu ngoại lệ | Nhẹ | Gọi món |
-| VL-51 | Vài chỗ tài liệu tự mâu thuẫn | Nhẹ | Tài liệu |
+| VL-46 | Hàng bị khóa ngay trong ngày hết hạn | Nhẹ, **đã sửa** | Kho |
+| VL-47 | Báo cáo mẫu giảm giá lý do "khách quen" | Nhẹ, **đã sửa** | Hóa đơn |
+| VL-48 | Quản lý ca thiếu chức năng tách bàn | Nhẹ, **đã sửa** | Bàn |
+| VL-49 | Tra cứu đặt bàn: khảo sát và thiết kế khác nhau | Nhẹ, **đã sửa** | Đặt bàn |
+| VL-50 | Quy tắc mở bán lại món thiếu ngoại lệ | Nhẹ, **đã sửa** | Gọi món |
+| VL-51 | Vài chỗ tài liệu tự mâu thuẫn | Nhẹ, **đã sửa** | Tài liệu |
 
 VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lại là lỗi đợt 2.
 
 ## 2. Lỗi nặng
+
+Phần "Hiện tại" mô tả lúc phát hiện lỗi; dòng "Đã sửa" là trạng thái bây giờ, kèm commit sửa phần mềm. Tài liệu của cả 20 lỗi sửa trong cùng một đợt.
 
 ### VL-01. Chuyển, gộp, tách bàn không báo đủ người
 
@@ -82,6 +84,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** khách nói với phục vụ, phục vụ báo thu ngân. Phục vụ hai khu phải biết để bưng món đúng bàn, thu ngân phải biết để tính tiền đúng bàn. Bếp chỉ cần thấy số bàn mới trên phiếu.
 - **Vị trí:** [hd-03-chuyen-gop-tach.puml:16, 44](../design/uml/hd-03-chuyen-gop-tach.puml), [chuong4.tex:120](../bao-cao/chuong/chuong4.tex), [01:226, 234](../survey/01-quan-ly-ban-va-goi-mon.md), [dich_vu_ban.py:240, 268, 336](../../backend/app/ban/dich_vu_ban.py)
 - **Cách sửa:** thêm phục vụ vào sơ đồ, thêm bước báo phục vụ hai khu và thu ngân thanh toán. Kiểm bàn đích trước, hủy hóa đơn tạm sau.
+- **Đã sửa (`058864d`):** Báo thêm thu ngân thanh toán; kiểm bàn đích trước, hủy hóa đơn tạm sau. Sơ đồ UC-03 có thêm phục vụ.
 
 ### VL-02. Hủy món, bếp không được báo
 
@@ -89,6 +92,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** hủy món thì việc đầu tiên là báo bếp dừng tay. Quy trình giấy hiện tại cũng ghi "gạch phiếu, báo bếp".
 - **Vị trí:** [hd-04-huy-mon.puml:20](../design/uml/hd-04-huy-mon.puml), [chuong4.tex:133](../bao-cao/chuong/chuong4.tex), [01:45](../survey/01-quan-ly-ban-va-goi-mon.md), [goi_mon/dich_vu.py:189, 236, 303](../../backend/app/goi_mon/dich_vu.py)
 - **Cách sửa:** báo màn hình bếp hoặc bar ngay khi có đề nghị hủy (dòng hiện "chờ hủy, tạm dừng"), và báo lại khi đã duyệt hoặc từ chối.
+- **Đã sửa (`058864d`):** Bếp hoặc bar được báo khi hủy, khi có đề nghị hủy (dòng hiện tạm dừng) và khi duyệt hoặc từ chối.
 
 ### VL-03. Bếp đặt hàng thẳng nhà cung cấp
 
@@ -96,6 +100,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** bếp báo thiếu gì, thủ kho kiểm tồn rồi mới gọi nhà cung cấp.
 - **Vị trí:** `hinh.pdf` trang 9. Sơ đồ hoạt động [hd-06-nhap-kho.puml:16](../design/uml/hd-06-nhap-kho.puml) vẽ đúng.
 - **Cách sửa:** vẽ lại luồng: bếp → thủ kho → nhà cung cấp.
+- **Đã sửa (chỉ tài liệu):** Vẽ lại sơ đồ luồng dữ liệu 1.4: bếp → thủ kho → nhà cung cấp. Sơ đồ ngữ cảnh sửa theo.
 
 ### VL-04. Sơ đồ thanh toán không có thu ngân
 
@@ -103,6 +108,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** khách trả tiền cho thu ngân, thu ngân mới ghi vào máy. Phục vụ phải nhận được thông báo bàn mới và món đã xong.
 - **Vị trí:** `hinh.pdf` trang 8 (hóa đơn) và trang 6 (mức đỉnh)
 - **Cách sửa:** thêm thu ngân vào sơ đồ hóa đơn, nối ô cọc với thu ngân và quản lý ca, thêm luồng trả về cho phục vụ.
+- **Đã sửa (chỉ tài liệu):** Vẽ lại sơ đồ 1.5: khách trả tiền cho thu ngân, ô cọc nối với thu ngân và quản lý ca. Mức đỉnh có luồng trả về cho phục vụ.
 
 ### VL-05. Quán hủy tiệc mà vẫn giữ cọc của khách
 
@@ -110,6 +116,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** quán hủy thì phải trả đủ cọc, bất kể còn bao lâu.
 - **Vị trí:** [dich_vu_dat_ban.py:208](../../backend/app/ban/dich_vu_dat_ban.py), [thiet-ke-backend.md:2227](../design/thiet-ke-backend.md), [01:232](../survey/01-quan-ly-ban-va-goi-mon.md)
 - **Cách sửa:** bổ sung vào QT-BG-11: quán hủy thì luôn hoàn đủ cọc. Sửa code theo.
+- **Đã sửa (`b5114af`):** Quán hủy thì luôn hoàn đủ cọc (QT-BG-11).
 
 ### VL-06. Từ chối phiếu hoàn cọc thì cọc thành doanh thu
 
@@ -117,6 +124,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** từ chối thường vì phiếu ghi sai. Khách đủ điều kiện thì quán vẫn nợ khách tiền cọc, như QT-HD-11 đã ghi.
 - **Vị trí:** [hd-14b-huy-phong-vip.puml:30](../design/uml/hd-14b-huy-phong-vip.puml), [thiet-ke-backend.md:2131](../design/thiet-ke-backend.md), [03:108](../survey/03-quan-ly-hoa-don-va-thanh-toan.md)
 - **Cách sửa:** sửa sơ đồ và O-20: từ chối thì cọc vẫn chờ hoàn, thu ngân lập lại phiếu.
+- **Đã sửa (chỉ tài liệu):** Sửa sơ đồ hủy phòng VIP và O-20: từ chối thì cọc vẫn `Đang giữ`, thu ngân sửa phiếu gửi lại. Phần mềm vốn đã đúng.
 
 ### VL-07. Thu ngân tự nhập tiền đầu ca lúc chốt ca
 
@@ -124,6 +132,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** thu ngân thiếu két chỉ cần khai tiền đầu ca thấp xuống là khớp. Vì vậy số này phải được ghi và ký nhận lúc giao két.
 - **Vị trí:** [hd-10-chot-ca.puml:12](../design/uml/hd-10-chot-ca.puml), [thiet-ke-backend.md:2286](../design/thiet-ke-backend.md)
 - **Cách sửa:** thêm bước mở ca: quản lý ca giao tiền, thu ngân xác nhận. Lúc chốt chỉ hiện, không cho sửa.
+- **Đã sửa (`b5114af`):** Quản lý ca giao tiền đầu ca, thu ngân xác nhận; lúc chốt ca chỉ hiện, không khai được.
 
 ### VL-08. Khách bỏ về thì không đóng được order
 
@@ -131,6 +140,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** cả hai trường hợp đều hay gặp. Quán vẫn phải trả bàn và ghi khoản mất.
 - **Vị trí:** [dich_vu_ban.py:187](../../backend/app/ban/dich_vu_ban.py), [03:54](../survey/03-quan-ly-hoa-don-va-thanh-toan.md) (mới là câu hỏi phỏng vấn), cột `ly_do_dong` ở [thiet-ke-co-so-du-lieu.md:1286](../design/thiet-ke-co-so-du-lieu.md)
 - **Cách sửa:** thêm hai lý do đóng: "Khách đi, chưa gọi món" và "Khách bỏ về không trả tiền". Trường hợp sau phải có quản lý ca duyệt, trừ kho và ghi vào báo cáo thất thoát.
+- **Đã sửa (`058864d`):** Hai lý do đóng order mới; khách bỏ về cần quản lý ca duyệt, trừ kho, vào báo cáo thất thoát (QT-HD-12).
 
 ### VL-09. Không bỏ được món lỗi đã bưng ra khỏi hóa đơn
 
@@ -138,6 +148,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** món mặn, có tóc hay làm nhầm thì khách trả lại ngay tại bàn, quán đổi món hoặc bỏ món đó khỏi hóa đơn.
 - **Vị trí:** [chuong4.tex:134](../bao-cao/chuong/chuong4.tex)
 - **Cách sửa:** thêm luồng "khách trả món": phục vụ báo, quản lý ca duyệt, chọn làm lại hoặc bỏ khỏi hóa đơn, ghi hao hụt.
+- **Đã sửa (`058864d`):** Thêm luồng khách trả món: làm lại hoặc bỏ khỏi hóa đơn, quản lý ca duyệt (QT-BG-14).
 
 ### VL-10. Bếp trưởng nhận hàng khi chưa vào ca
 
@@ -145,6 +156,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** không ai kiểm được hàng khi chưa đi làm.
 - **Vị trí:** [00:63 và 00:90](../survey/00-tong-quan-quan-nhau.md)
 - **Cách sửa:** để thủ kho nhận một mình theo danh sách bếp trưởng dặn từ tối trước, hoặc cho một phụ bếp vào sớm.
+- **Đã sửa (chỉ tài liệu):** Thủ kho nhận hàng một mình theo danh sách bếp trưởng dặn từ tối trước *(giả định)*.
 
 ### VL-11. Buổi trưa bếp chỉ có 1 phụ bếp
 
@@ -152,6 +164,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** một phụ bếp không thể tự nấu cả thực đơn cho khách trưa.
 - **Vị trí:** [00:63, 64](../survey/00-tong-quan-quan-nhau.md)
 - **Cách sửa:** thêm một bếp chính ca A, hoặc ghi rõ buổi trưa chỉ bán thực đơn rút gọn.
+- **Đã sửa (chỉ tài liệu):** Trước 14:00 chỉ bán thực đơn rút gọn *(giả định)*. Phần mềm chưa tự đổi thực đơn theo giờ.
 
 ### VL-12. Không đủ người để nghỉ tuần
 
@@ -159,6 +172,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** nhân viên phải có ngày nghỉ tuần, và luôn có người ốm hoặc bận.
 - **Vị trí:** [00:60–65](../survey/00-tong-quan-quan-nhau.md)
 - **Cách sửa:** thêm người, hoặc ghi rõ ai làm thay ngày nghỉ của từng vị trí. Tổng 23 người và 3 thu ngân dùng chung trong các biểu mẫu, đổi thì phải sửa đồng bộ.
+- **Đã sửa (chỉ tài liệu):** Ghi rõ người làm thay ngày nghỉ của từng vị trí *(giả định)*, giữ nguyên 23 người.
 
 ### VL-13. Gộp bàn thì bàn bị gộp thành trống (đã chạy thử)
 
@@ -166,6 +180,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** gộp bàn thường là kê hai bàn sát nhau. Khách vẫn ngồi ở B06, không thể xếp nhóm khác vào.
 - **Vị trí:** [01:226](../survey/01-quan-ly-ban-va-goi-mon.md) (QT-BG-05), [README khảo sát:103](../survey/README.md), [dich_vu_ban.py:246](../../backend/app/ban/dich_vu_ban.py)
 - **Cách sửa:** khi gộp, hỏi "khách dồn sang" hay "kê chung bàn". Kê chung thì B06 thành bàn ghép của B05 và vẫn `Đang phục vụ`.
+- **Đã sửa (`058864d`):** Khi gộp phải chọn dồn sang hay kê chung; kê chung thì bàn kia vẫn `Đang phục vụ`.
 
 ### VL-14. Bếp báo hết món nhưng món đã gọi vẫn treo (đã chạy thử)
 
@@ -173,6 +188,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** hết nguyên liệu thì việc gấp nhất là báo các bàn đang chờ để khách đổi món.
 - **Vị trí:** [01:131](../survey/01-quan-ly-ban-va-goi-mon.md), [bfd-phan-ra-chuc-nang.md:139](../survey/bfd-phan-ra-chuc-nang.md), [goi_mon/dich_vu.py:491](../../backend/app/goi_mon/dich_vu.py)
 - **Cách sửa:** báo phục vụ kèm danh sách bàn đang chờ món. Phục vụ hỏi khách rồi đổi hoặc hủy món.
+- **Đã sửa (`058864d`):** Báo hết món thì phục vụ từng khu nhận danh sách bàn đang chờ món đó.
 
 ### VL-15. Sau 24:00 phục vụ, bếp, quản lý ca mất quyền (đã chạy thử)
 
@@ -180,6 +196,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** theo mẫu 04, các bàn cuối thanh toán xong lúc 00:40. Đến lúc đó vẫn phải có người phục vụ, nhận trả bia và duyệt giảm giá.
 - **Vị trí:** [04:135](../survey/04-quan-ly-nhan-vien-va-bao-cao.md) (QT-NV-04), [dong_quan.py:9](../../backend/app/nhan_vien/dong_quan.py), [xac_thuc.py:175](../../backend/app/chung/xac_thuc.py), [chuong5.tex:204](../bao-cao/chuong/chuong5.tex), [mẫu 04:37, 40](../survey/forms/mau-04-phan-ca-cham-cong.md)
 - **Cách sửa:** thêm việc "Phục vụ bàn cuối" vào danh sách đóng quán, và cho quản lý ca B duyệt đến khi chốt báo cáo ngày.
+- **Đã sửa (`5c7ddd8`):** Thêm việc `Phục vụ bàn cuối`; quản lý ca B giữ quyền đến khi chốt báo cáo hoặc 02:00.
 
 ### VL-16. Ca A không chốt ca được sau 16:00 (đã chạy thử)
 
@@ -187,6 +204,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** giờ giao ca ghi trong khảo sát là 15:45–16:15. Dữ liệu mẫu cũng chốt ca A lúc 16:05, nhận lúc 16:10.
 - **Vị trí:** [00:93](../survey/00-tong-quan-quan-nhau.md), [03:29](../survey/03-quan-ly-hoa-don-va-thanh-toan.md), [04:135](../survey/04-quan-ly-nhan-vien-va-bao-cao.md), [hoa_don/router.py:23](../../backend/app/hoa_don/router.py), [seed.sql:2272](../../db/seed.sql)
 - **Cách sửa:** cho thu ngân ca A thêm khoảng 30 phút sau giờ kết thúc, chỉ để chốt ca.
+- **Đã sửa (`b5114af`):** Thu ngân chốt ca được thêm 30 phút sau giờ kết thúc ca.
 
 ### VL-17. Nhân viên ốm đột xuất, không thay được người (đã chạy thử)
 
@@ -194,6 +212,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** nhân viên gọi điện báo ốm trước giờ làm, quản lý ca gọi ngay người khác vào.
 - **Vị trí:** [04:79](../survey/04-quan-ly-nhan-vien-va-bao-cao.md) (mới là câu hỏi), [04:136](../survey/04-quan-ly-nhan-vien-va-bao-cao.md) (QT-NV-05), [dich_vu_lich_ca.py:210, 587](../../backend/app/nhan_vien/dich_vu_lich_ca.py)
 - **Cách sửa:** thêm việc "báo nghỉ và xếp người thay" cho quản lý ca, có lý do và lưu lịch sử.
+- **Đã sửa (`5c7ddd8`):** Quản lý ca hoặc chủ quán xếp thẳng người thay, có lý do, lưu lịch sử.
 
 ### VL-18. Người phải gọi khách không thấy số điện thoại (đã chạy thử)
 
@@ -201,6 +220,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** không có số thì không gọi được.
 - **Vị trí:** [05:168](../survey/05-quan-ly-khach-hang-than-thiet.md) (QT-KQ-07), [README khảo sát:467](../survey/README.md) (NFR-10), [chuong5.tex:233](../bao-cao/chuong/chuong5.tex), [ban/router.py:34](../../backend/app/ban/router.py)
 - **Cách sửa:** hiện đủ số cho người có quyền xử lý đặt bàn đó, chỗ khác vẫn che.
+- **Đã sửa (`5c7ddd8`):** Người có quyền xử lý đặt bàn đó thấy đủ số điện thoại, chỗ khác vẫn che.
 
 ### VL-19. Hoàn chuyển khoản phải chuyển tiền trước khi duyệt (đã chạy thử)
 
@@ -208,6 +228,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** duyệt trước, chi tiền sau. Nếu bị từ chối thì tiền đã đi mất.
 - **Vị trí:** [03:102](../survey/03-quan-ly-hoa-don-va-thanh-toan.md) (QT-HD-05), [chuong4.tex:198](../bao-cao/chuong/chuong4.tex), [hoa_don/dich_vu.py:433](../../backend/app/hoa_don/dich_vu.py). Sơ đồ [hd-09-hoan-tien.puml:44](../design/uml/hd-09-hoan-tien.puml) vẽ chi tiền sau khi duyệt.
 - **Cách sửa:** tách thành hai bước như hoàn cọc: duyệt, rồi chi tiền và nhập mã giao dịch.
+- **Đã sửa (`b5114af`):** Duyệt trước; thu ngân chi tiền và nhập mã giao dịch sau.
 
 ### VL-20. Đổi giờ hoặc đổi gói tiệc phải hủy rồi đặt lại
 
@@ -215,6 +236,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** khách xin lùi tiệc 30 phút thì quán chỉ sửa giờ, không ai bắt hủy và mất cọc.
 - **Vị trí:** [01:232](../survey/01-quan-ly-ban-va-goi-mon.md) (QT-BG-11), [dich_vu_dat_ban.py:143, 343](../../backend/app/ban/dich_vu_dat_ban.py)
 - **Cách sửa:** cho quản lý ca đổi giờ (hệ thống kiểm lại phòng và giờ chuẩn bị) và đổi gói, giữ nguyên cọc. Phần cọc dư trừ vào hóa đơn hoặc hoàn lại.
+- **Đã sửa (`b5114af`):** Đổi được giờ và đổi sang gói rẻ hơn mà giữ cọc; cọc dư trừ vào hóa đơn hoặc trả lại khách.
 
 ## 3. Lỗi vừa
 
@@ -406,18 +428,21 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** hạn 14/11 nghĩa là dùng được hết ngày 14/11.
 - **Vị trí:** [02:171](../survey/02-quan-ly-thuc-don-va-kho.md) (QT-KH-10), [thiet-ke-co-so-du-lieu.md:2508](../design/thiet-ke-co-so-du-lieu.md), [chuong5.tex:490](../bao-cao/chuong/chuong5.tex), [ton_kho.py:25](../../backend/app/kho/ton_kho.py)
 - **Cách sửa:** khóa từ ngày hôm sau.
+- **Đã sửa:** Hạn sử dụng là ngày cuối còn dùng được, lô khóa từ ngày kinh doanh hôm sau (QT-KH-10). Sửa cả lúc bán, thanh toán, hủy món và phiếu hủy. CSDL cũ phải chạy `python tao_csdl.py --nang-cap`.
 
 ### VL-47. Báo cáo mẫu giảm giá lý do "khách quen"
 
 - **Hiện tại:** mẫu 05 có 2 hóa đơn giảm giá với lý do "khách quen". Nhóm đã chốt khách quen chỉ được ưu đãi qua voucher.
 - **Vị trí:** [mẫu 05:84](../survey/forms/mau-05-bao-cao-ngay.md)
 - **Cách sửa:** đổi lý do, giữ nguyên số tiền để các mẫu vẫn khớp.
+- **Đã sửa:** Đổi lý do hai hóa đơn thành "món mang nhầm bàn", giữ nguyên số tiền; dữ liệu mẫu và các chỗ dẫn mẫu 05 sửa theo.
 
 ### VL-48. Quản lý ca thiếu chức năng tách bàn
 
 - **Hiện tại:** bảng phân quyền cho quản lý ca chuyển và gộp bàn (F1.1.3) nhưng không có tách bàn (F1.1.4). QT-BG-13 cho quản lý ca tách sang phòng VIP.
 - **Vị trí:** [bfd-phan-ra-chuc-nang.md:56](../survey/bfd-phan-ra-chuc-nang.md), [chuong5.tex:213](../bao-cao/chuong/chuong5.tex)
 - **Cách sửa:** thêm F1.1.4 vào dòng Quản lý ca.
+- **Đã sửa:** Thêm F1.1.4 cho quản lý ca trong tài liệu và phần mềm. Sửa thêm một lỗi mã: trước đây không ai tách được từ phòng VIP sang bàn thường.
 
 ### VL-49. Tra cứu đặt bàn: khảo sát và thiết kế khác nhau
 
@@ -425,12 +450,14 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - **Ngoài đời:** chỉ cần số điện thoại thì ai biết số cũng xem được lịch của khách, nên cách của thiết kế đúng hơn.
 - **Vị trí:** [05:168](../survey/05-quan-ly-khach-hang-than-thiet.md) (QT-KQ-07), [chuong4.tex:23, 290](../bao-cao/chuong/chuong4.tex)
 - **Cách sửa:** sửa khảo sát theo thiết kế.
+- **Đã sửa:** Khảo sát ghi như thiết kế: tra cứu và hủy đều cần mã xác nhận gửi về số điện thoại.
 
 ### VL-50. Quy tắc mở bán lại món thiếu ngoại lệ
 
 - **Hiện tại:** quy tắc ghi món tạm ngưng tự mở lại khi có phiếu nhập. Thiếu ngoại lệ: món do bếp báo hết phải mở bằng tay. Code làm đúng.
 - **Vị trí:** [02:161](../survey/02-quan-ly-thuc-don-va-kho.md) (QT-TD-03), [chuong4.tex:395](../bao-cao/chuong/chuong4.tex)
 - **Cách sửa:** thêm ngoại lệ vào quy tắc.
+- **Đã sửa:** QT-TD-03 có ngoại lệ: món báo hết hoặc tạm ngưng tay phải mở bán lại bằng tay.
 
 ### VL-51. Vài chỗ tài liệu tự mâu thuẫn
 
@@ -438,6 +465,7 @@ VL-01 đến VL-12 và VL-21 đến VL-32 là lỗi đợt 1. Các mã còn lạ
 - README ghi khách phải có tài khoản mới dùng hệ thống ([README khảo sát:212, 439](../survey/README.md)), trái QT-KQ-07 cho đặt bàn không cần tài khoản.
 - Báo cáo ghi ba nghiệp vụ "do ba thành viên phụ trách" ([chuong3.tex:235](../bao-cao/chuong/chuong3.tex)), trong khi khảo sát chia việc cho 2 người.
 - **Cách sửa:** sửa từng câu cho khớp với quy tắc.
+- **Đã sửa:** Sửa cả ba chỗ. Câu ở chương 3 chỉ nêu ba nghiệp vụ, không nêu số người, vì bảng phân công trong báo cáo ghi 5 thành viên còn khảo sát ghi 2.
 
 ## 5. Điểm dễ bị hỏi khi bảo vệ
 

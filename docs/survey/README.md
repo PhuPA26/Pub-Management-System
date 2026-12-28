@@ -104,11 +104,11 @@ Gom các trạng thái đã dùng trong NV01–NV05 và biểu mẫu. Tên có n
 | Đặt bàn, đặt phòng VIP | `Chờ xác nhận` *(tên đề xuất)*, `Bị từ chối` *(tên đề xuất)*, `Chờ đến` *(tên đề xuất)*, `Đã nhận bàn` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Không đến` | Đặt online: `Chờ xác nhận` → `Chờ đến` khi người có quyền xếp chọn bàn, → `Bị từ chối` khi từ chối có lý do (QT-KQ-07). `Chờ đến` → `Đã nhận bàn` khi khách tới và được xếp; → `Đã hủy` khi khách hủy hoặc quá hạn cọc decor; → `Không đến` khi quá giờ hẹn + 15 phút (phòng VIP có cọc: quản lý ca xác nhận sau giờ hẹn + 60 phút). | QT-BG-02, 11, QT-KQ-07 |
 | Order | `Đang mở` *(tên đề xuất)*, `Đã đóng` | `Đang mở` → `Đã đóng` khi hóa đơn thanh toán đủ, trong cùng giao dịch thanh toán. Order bị gộp vào order khác, khách đi mà chưa gọi món, khách bỏ về đã được quản lý ca duyệt cũng đóng. | QT-BG-01, 05, QT-HD-06, 12 |
 | Dòng order | `Chờ xác nhận` *(tên đề xuất)*, `Chờ làm`, `Đang làm`, `Đã xong`, `Đã phục vụ`, `Đã hủy` *(tên đề xuất)*, `Hủy sau chế biến` | Dòng khách gọi qua QR bắt đầu ở `Chờ xác nhận`, → `Chờ làm` khi phục vụ xác nhận, → `Đã hủy` khi khách tự hủy hoặc phục vụ từ chối, trả tồn giữ (QT-KQ-08). `Chờ làm` → `Đang làm` → `Đã xong` → `Đã phục vụ`. `Chờ làm` → `Đã hủy` do phục vụ tự hủy, trả tồn giữ. `Đang làm` hoặc `Đã xong` → `Hủy sau chế biến` khi quản lý ca duyệt, ghi hao hụt; `Đã phục vụ` → `Hủy sau chế biến` khi khách trả món và quản lý ca duyệt. Trả lại đồ uống chỉ giảm số lượng, không đổi trạng thái. | QT-BG-04, 06, 09, 14, QT-KQ-08 |
-| Món | `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` *(tên đề xuất)* | `Đang bán` ⇄ `Tạm ngưng`: tự động khi số phần còn bán về 0 hoặc bếp `Báo hết`, mở lại khi có nhập hoặc tồn giữ được trả; quản lý ca tạm ngưng trong ca có lý do; bếp hoặc quản lý ca mở bán lại món đã báo hết hoặc tạm ngưng tay. Chủ quán cho ngừng kinh doanh: món ẩn khỏi thực đơn, không xóa. | QT-BG-03, QT-TD-03 |
+| Món | `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` *(tên đề xuất)* | `Đang bán` ⇄ `Tạm ngưng`: tự động khi số phần còn bán về 0 hoặc bếp `Báo hết`, món hết tồn tự mở lại khi có nhập hoặc tồn giữ được trả; quản lý ca tạm ngưng trong ca có lý do; món đã báo hết hoặc tạm ngưng tay thì bếp hoặc quản lý ca phải mở bán lại bằng tay. Chủ quán cho ngừng kinh doanh: món ẩn khỏi thực đơn, không xóa. | QT-BG-03, QT-TD-03 |
 | Yêu cầu decor | `Chờ cọc`, `Đã xác nhận`, `Đang làm`, `Hoàn tất`, `Đã hủy` *(tên đề xuất)* | `Chờ cọc` → `Đã xác nhận` khi có phiếu thu cọc; → `Đang làm` ở giờ bắt đầu chuẩn bị (xuất vật tư); → `Hoàn tất` khi quản lý ca xác nhận, chậm nhất 30 phút trước giờ khách đến. `Chờ cọc` → `Đã hủy` khi quá hạn cọc; `Đã xác nhận` → `Đã hủy` khi khách hủy; quán hủy thì được cả khi `Đang làm`, `Hoàn tất`. | QT-BG-10, 11, 12, QT-KH-12 |
 | Phiếu cọc decor | `Đang giữ`, `Đã trừ vào hóa đơn`, `Đã hoàn`, `Đã chuyển doanh thu` *(tên đề xuất)* | `Đang giữ` → `Đã trừ vào hóa đơn` khi tiệc thanh toán; → `Đã hoàn` khi hủy đủ sớm và phiếu hoàn cọc được duyệt; → `Đã chuyển doanh thu` khi hủy muộn hoặc khách không đến. | QT-HD-09, 11 |
 | Hóa đơn | `Tạm` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Đã thanh toán` | `Tạm` khi in hóa đơn tạm; → `Đã hủy` khi order thay đổi, chuyển, gộp hoặc tách bàn; → `Đã thanh toán` khi tổng các khoản thanh toán khớp tổng phải trả. Hóa đơn đã thanh toán không sửa, chỉ điều chỉnh bằng phiếu hoàn tiền. | QT-HD-01, 04, 05, 06, QT-BG-07 |
-| Lô hàng | `Bình thường`, `Cận hạn`, `Hết hạn` | `Bình thường` → `Cận hạn` khi số ngày còn lại ≤ ngưỡng cảnh báo; → `Hết hạn` từ ngày hết hạn, lô bị khóa và chờ phiếu hủy. | QT-KH-09, 10 |
+| Lô hàng | `Bình thường`, `Cận hạn`, `Hết hạn` | `Bình thường` → `Cận hạn` khi số ngày còn lại ≤ ngưỡng cảnh báo; → `Hết hạn` từ ngày kinh doanh sau ngày ghi trên hạn sử dụng, lô bị khóa và chờ phiếu hủy. | QT-KH-09, 10 |
 | Chênh lệch kiểm kê | `Chờ duyệt`, `Đã duyệt` *(tên đề xuất)* | `Chờ duyệt` → `Đã duyệt` khi quản lý ca (trong ngưỡng) hoặc chủ quán (vượt ngưỡng) duyệt, lập phiếu điều chỉnh. Chưa duyệt thì không trừ vào tồn. | QT-KH-04, QT-BC-03 |
 | Tài khoản khách | `Chưa kích hoạt` *(tên đề xuất)*, `Hoạt động` *(tên đề xuất)*, `Đã khóa` *(tên đề xuất)* | `Chưa kích hoạt` (thu ngân tạo nhanh) → `Hoạt động` khi khách tự đăng ký đúng số đó (xác nhận SMS, đặt mật khẩu); tự đăng ký thì vào thẳng `Hoạt động`. → `Đã khóa` khi chủ quán khóa. Khách xóa tài khoản thì bỏ liên kết số điện thoại khỏi hóa đơn cũ. | QT-KQ-01 |
 | Voucher | `Còn hiệu lực` *(tên đề xuất)*, `Đang dùng` *(tên đề xuất)*, `Đã dùng` *(tên đề xuất)*, `Hết hạn` *(tên đề xuất)* | `Còn hiệu lực` → `Đang dùng` khi in hóa đơn tạm có voucher; → `Đã dùng` khi hóa đơn thanh toán; về `Còn hiệu lực` khi hóa đơn tạm bị hủy. `Còn hiệu lực` → `Hết hạn` qua hạn dùng. | QT-KQ-05, 06 |
@@ -209,7 +209,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 
 ### 5.7. Đối tượng ngoài hệ thống
 
-Nhà cung cấp **không dùng hệ thống**. Khách hàng dùng hệ thống con Khách hàng nếu có tài khoản; khách không có tài khoản hoặc không dùng app vẫn được phục vụ như trước, thông tin do nhân viên nhập.
+Nhà cung cấp **không dùng hệ thống**. Khách hàng dùng hệ thống con Khách hàng để đặt bàn và gọi món qua QR mà không cần tài khoản; tài khoản thành viên chỉ cần khi muốn tích điểm và dùng voucher (QT-KQ-01, 07, 08). Khách không dùng web vẫn được phục vụ như trước, thông tin do nhân viên nhập.
 
 | Thông tin | Kênh | Ai nhập vào hệ thống |
 | --- | --- | --- |
@@ -438,7 +438,7 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 | --- | --- |
 | Đơn vị sử dụng | Một quán, một cơ sở, dữ liệu theo ngày kinh doanh |
 | Nghiệp vụ | 5 nghiệp vụ ở mục 2 (01–05), cùng quản trị tài khoản và danh mục (F1.0) |
-| Người dùng | Nhân viên quán qua 5 hệ thống con nhân viên ở mục 5. Một người kiêm nhiều vai trò được cấp nhiều vai trò. Khách hàng có tài khoản dùng hệ thống con Khách hàng (§5.6). |
+| Người dùng | Nhân viên quán qua 5 hệ thống con nhân viên ở mục 5. Một người kiêm nhiều vai trò được cấp nhiều vai trò. Khách hàng dùng hệ thống con Khách hàng, có hoặc không có tài khoản (§5.6). |
 | Đầu ra cho khách | Hóa đơn tạm và hóa đơn thanh toán in tại quán; app web của khách: điểm, hạng, voucher, lịch sử hóa đơn, đặt bàn, gọi món qua QR |
 
 **Ngoài phạm vi**

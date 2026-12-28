@@ -81,7 +81,7 @@ Theo doanh thu, lẩu thái hải sản đứng đầu với 6.160.000 đồng.
 | Hủy hàng tươi cuối ngày | 1 phiếu | 56.000 (giá vốn) | HC-20261114-01, 0,4 kg thịt ba chỉ |
 | Hủy món sau chế biến | 6 | 410.000 (theo giá bán) | Gồm 1 ngô chiên bơ bàn B05, đều do quản lý ca Đỗ Minh Tuấn duyệt |
 | Giảm giá theo chương trình | 19 hóa đơn | 820.000 | KM-11 |
-| Giảm giá ngoài chương trình | 3 hóa đơn | 420.000 | Quản lý ca duyệt, lý do: khách quen 2, khiếu nại món chậm 1 |
+| Giảm giá ngoài chương trình | 3 hóa đơn | 420.000 | Quản lý ca duyệt, lý do: món mang nhầm bàn 2, khiếu nại món chậm 1 |
 | Hoàn tiền | 1 | 150.000 | HT-20261114-01, bàn S07 |
 | Chênh lệch chốt ca | 1 | −20.000 | Ca B |
 | Chênh lệch kiểm kê | 2 | −252.444 (giá vốn) | Bia −2 chai đã duyệt, tôm sú −0,6 kg chờ duyệt |

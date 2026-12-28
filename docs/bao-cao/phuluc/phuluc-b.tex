@@ -40,12 +40,14 @@ Bộ \maurl{pytest} cũ của backend, cùng lượt hồi quy & 92 & 92 & 0\\\h
 Toàn bộ ca của backend sau khi sửa tiếp lỗi giao diện & 2.514 & 2.514 & 0\\\hline
 E2E, lượt tìm lỗi 22/12/2026 & 667 & 638 & 29\\\hline
 E2E, chạy lại trước khi sửa giao diện 23/12/2026 & 667 & 644 & 23\\\hline
-E2E, hồi quy cả bộ 23/12/2026 & 678 & 677 & 1\\*
+E2E, hồi quy cả bộ 23/12/2026 & 678 & 677 & 1\\\hline
+Backend, cả bộ 29/12/2026 sau khi sửa 26 lỗi vô lý so với thực tế & 2.638 & 2.638 & 0\\\hline
+E2E, cả bộ, cùng đợt & 696 & 696 & 0\\*
 \bottomrule\nopagebreak
 \caption{Kết quả các lượt kiểm thử}\label{tab:kiem-thu}
 \end{longtable}
 
-Ca E2E còn lại ở lượt cuối là lỗi của ca thử: nó tìm một dòng chữ chỉ hiện tới lúc danh sách tải lại. Ca này đã được viết lại, chạy lặp 20 lần đều đạt và cả tệp 17 ca chứa nó đạt; sau đó nhóm không chạy lại cả bộ. Mã ứng dụng không đổi.
+Ca E2E không đạt ở lượt 23/12 là lỗi của ca thử: nó tìm một dòng chữ chỉ hiện tới lúc danh sách tải lại. Ca này đã được viết lại và đạt ở lượt cuối.
 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.077\linewidth}|>{\raggedright\arraybackslash}p{0.540\linewidth}|>{\raggedleft\arraybackslash}p{0.096\linewidth}|>{\raggedleft\arraybackslash}p{0.096\linewidth}|>{\raggedleft\arraybackslash}p{0.096\linewidth}|}
 \toprule \textbf{Mức} & \textbf{Phạm vi} & \textbf{Số ca} & \textbf{Đạt} & \textbf{Fail}\\\midrule\endfirsthead

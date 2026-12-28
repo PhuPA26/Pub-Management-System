@@ -290,7 +290,7 @@ Hủy món, giảm giá, hoàn tiền & Không thống kê.\\*
 \end{longtable}
 
 \subsection{Khách hàng quen}
-Khách quen được nhận ra nhờ trí nhớ và danh bạ cá nhân của quản lý ca hoặc chủ quán. Trong ca minh họa ngày 14/11 có hai hóa đơn giảm ngoài chương trình với lý do ``khách quen'' mà chủ quán không kiểm tra được.
+Khách quen được nhận ra nhờ trí nhớ và danh bạ cá nhân của quản lý ca hoặc chủ quán. Sổ bàn giao có các khoản giảm ngoài chương trình chỉ ghi lý do ``khách quen'' mà chủ quán không kiểm tra được.
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.147\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|}
 \toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endfirsthead
 \toprule \textbf{Bước} & \textbf{Ai, ở đâu và khi nào} & \textbf{Công việc và cách thực hiện} & \textbf{Kết quả}\\\midrule\endhead
@@ -353,7 +353,7 @@ Chuyển, gộp và tách bàn cũng do người xếp loại bàn đó làm khi
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.128\linewidth}|>{\raggedright\arraybackslash}p{0.167\linewidth}|>{\raggedright\arraybackslash}p{0.452\linewidth}|>{\raggedright\arraybackslash}p{0.177\linewidth}|}
 \toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endfirsthead
 \toprule \textbf{Bước} & \textbf{Ai} & \textbf{Công việc trên hệ thống} & \textbf{Kết quả}\\\midrule\endhead
-1. Chọn bàn & Phục vụ trên app & App chỉ hiện các bàn \textit{Đang phục vụ} thuộc khu vực của mình. & Order của bàn.\\\hline
+1. Chọn bàn & Phục vụ trên app & App hiện các bàn thuộc khu vực của mình; gọi món được ở bàn \textit{Đang phục vụ} hoặc \textit{Chờ thanh toán}. Gọi thêm khi bàn \textit{Chờ thanh toán} thì hóa đơn tạm bị hủy (QT-BG-07). & Order của bàn.\\\hline
 2. Chọn món & Phục vụ & Chọn món theo nhóm hoặc tìm theo tên, nhập số lượng và ghi chú. Bên cạnh mỗi món, app hiện \textbf{số phần còn có thể bán} tính từ tồn kho khả dụng và định mức. Món không còn đủ nguyên liệu hiện màu xám, không chọn được. & Danh sách món chờ gửi.\\\hline
 3. Kiểm tra tồn & Hệ thống, khi phục vụ bấm gửi & Với mỗi dòng: tồn khả dụng của từng nguyên liệu phải $\ge$ số lượng $\times$ định mức. Nếu đủ, hệ thống \textbf{giữ tồn} cho dòng đó. Nếu không đủ, dòng bị chặn kèm số phần còn lại để phục vụ tư vấn khách giảm số lượng hoặc đổi món ngay tại bàn. & Dòng được nhận hoặc bị chặn có lý do.\\\hline
 4. Gửi bếp và bar & Hệ thống & Các dòng được nhận \textbf{lên thẳng màn hình bếp} (món ăn) hoặc \textbf{bar} (đồ uống) cùng giờ gọi và hạn ra món. Không còn phiếu giấy. & Phiếu chế biến điện tử.\\\hline

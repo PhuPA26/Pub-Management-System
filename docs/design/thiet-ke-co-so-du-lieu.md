@@ -2536,7 +2536,7 @@ Ví dụ: bếp trưởng đề xuất Gà rang muối từ 20 lên 22 phút lú
 | Báo thu ngân phụ trách bàn khi có bàn trống cho danh sách chờ | Khi bàn chuyển `Trống` | Nếu còn `dat_ban` loại `Danh sách chờ` ở `Chờ đến` hợp số chỗ: `thong_bao` cho thu ngân phụ trách bàn của ca | QT-BG-02, YC-BG-02 |
 | Báo thủ kho hàng dưới mức tối thiểu | Sau mỗi giao dịch kho | Hàng có hạn sử dụng hoặc vật tư có `ton_so_sach` < `ton_toi_thieu`: `thong_bao` cho thủ kho, mỗi nguyên liệu một lần mỗi ngày | QT-KH-05 |
 | Báo dòng QR chờ lâu | Mỗi phút | Dòng `Chờ xác nhận` quá 5 phút: `thong_bao` cho quản lý ca | QT-KQ-08 |
-| Đánh dấu lô cận hạn, khóa lô hết hạn | Đầu ngày kinh doanh | `han_su_dung` ≤ hôm nay → `Hết hạn`. Số ngày còn lại ≤ ngưỡng cảnh báo → `Cận hạn`. Món dùng nguyên liệu không còn tồn khả dụng → `Tạm ngưng`, lý do `Lô hết hạn` | QT-KH-09, 10 |
+| Đánh dấu lô cận hạn, khóa lô hết hạn | Đầu ngày kinh doanh | `han_su_dung` < hôm nay → `Hết hạn` (ngày ghi trên hạn vẫn dùng được). Số ngày còn lại ≤ ngưỡng cảnh báo → `Cận hạn`. Món dùng nguyên liệu không còn tồn khả dụng → `Tạm ngưng`, lý do `Lô hết hạn` | QT-KH-09, 10 |
 | Khóa quyền danh sách đóng quán | 02:00 | Nếu `thoi_diem_khoa` còn trống thì ghi 02:00 | QT-NV-04 |
 | Hết hạn điểm | Hằng ngày | Dòng `Tích` có `han_diem` < hôm nay và `diem_con_lai` > 0: thêm dòng `Hết hạn` với số âm, đưa `diem_con_lai` về 0 | QT-KQ-03 |
 | Hết hạn voucher | Hằng ngày | `Còn hiệu lực` có `han_dung` < hôm nay → `Hết hạn` | QT-KQ-05 |

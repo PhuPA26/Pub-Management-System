@@ -210,7 +210,7 @@ Sau ba lớp này, dịch vụ còn kiểm tra điều kiện riêng của từn
 \toprule \textbf{Loại} & \textbf{Tài khoản} & \textbf{Ai dùng} & \textbf{Form}\\\midrule\endfirsthead
 \toprule \textbf{Loại} & \textbf{Tài khoản} & \textbf{Ai dùng} & \textbf{Form}\\\midrule\endhead
 Cá nhân & Chủ quán & Chủ quán & F1.0.2--F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1--F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20\%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.5, F1.6.9, F1.7.1--F1.7.6, F1.8.6--F1.8.10\\\hline
-Cá nhân & Quản lý ca & Hai quản lý ca & F1.1.1 (phòng VIP), F1.1.3, F1.1.5, F1.1.7, F1.2.3, F1.2.5, F1.3.1, F1.3.2, F1.3.5, F1.4.6--F1.4.11, F1.4.13, F1.5.4, F1.5.5, F1.5.6, F1.5.8, F1.5.9 (xác nhận), F1.6.2--F1.6.5, F1.6.7--F1.6.10, F1.7.1, F1.7.2, F1.7.5, F1.7.6, F1.8.6\\\hline
+Cá nhân & Quản lý ca & Hai quản lý ca & F1.1.1 (phòng VIP), F1.1.3--F1.1.5, F1.1.7, F1.2.3, F1.2.5, F1.3.1, F1.3.2, F1.3.5, F1.4.6--F1.4.11, F1.4.13, F1.5.4, F1.5.5, F1.5.6, F1.5.8, F1.5.9 (xác nhận), F1.6.2--F1.6.5, F1.6.7--F1.6.10, F1.7.1, F1.7.2, F1.7.5, F1.7.6, F1.8.6\\\hline
 Cá nhân & Bếp trưởng & Bếp trưởng & F1.3.2 (đề xuất thời gian chuẩn), F1.3.4 (lập định mức), F1.3.5, F1.4.3, F1.4.8, F1.7.5; cùng các form của nhân viên ở dòng dưới\\\hline
 Cá nhân & Nhân viên & Mỗi nhân viên một tài khoản & F1.6.5 (đề nghị), F1.6.8, F1.6.10; chấm công F1.6.6 bằng tài khoản này\\\hline
 Máy & Máy thu ngân & Thu ngân trực quầy & F1.1.1--F1.1.4, F1.5.1--F1.5.3, F1.5.5--F1.5.9\\\hline
@@ -493,7 +493,7 @@ Báo món trễ hạn & Mỗi phút & Dòng \textit{Chờ làm} hoặc \textit{�
 Báo thu ngân phụ trách bàn khi có bàn trống cho danh sách chờ & Khi bàn chuyển \textit{Trống} & Nếu còn \maurl{dat_ban} loại \textit{Danh sách chờ} ở \textit{Chờ đến} hợp số chỗ: \maurl{thong_bao} cho thu ngân phụ trách bàn của ca & QT-BG-02\\\hline
 Báo thủ kho hàng dưới mức tối thiểu & Sau mỗi giao dịch kho & Hàng có hạn sử dụng hoặc vật tư có \maurl{ton_so_sach} $<$ \maurl{ton_toi_thieu}: \maurl{thong_bao} cho thủ kho, mỗi nguyên liệu một lần mỗi ngày & QT-KH-05\\\hline
 Báo dòng QR chờ lâu & Mỗi phút & Dòng \textit{Chờ xác nhận} quá 5 phút: \maurl{thong_bao} cho quản lý ca & QT-KQ-08\\\hline
-Đánh dấu lô cận hạn, khóa lô hết hạn & Đầu ngày kinh doanh & \maurl{han_su_dung} $\le$ hôm nay $\to$ \textit{Hết hạn}. Số ngày còn lại $\le$ ngưỡng cảnh báo $\to$ \textit{Cận hạn}. Món dùng nguyên liệu không còn tồn khả dụng $\to$ \textit{Tạm ngưng}, lý do \textit{Lô hết hạn} & QT-KH-09, 10\\\hline
+Đánh dấu lô cận hạn, khóa lô hết hạn & Đầu ngày kinh doanh & \maurl{han_su_dung} $<$ hôm nay $\to$ \textit{Hết hạn} (ngày ghi trên hạn vẫn dùng được). Số ngày còn lại $\le$ ngưỡng cảnh báo $\to$ \textit{Cận hạn}. Món dùng nguyên liệu không còn tồn khả dụng $\to$ \textit{Tạm ngưng}, lý do \textit{Lô hết hạn} & QT-KH-09, 10\\\hline
 Khóa quyền danh sách đóng quán & 02:00 & Nếu \maurl{thoi_diem_khoa} còn trống thì ghi 02:00 & QT-NV-04\\\hline
 Hết hạn điểm & Hằng ngày & Dòng \textit{Tích} có \maurl{han_diem} $<$ hôm nay và \maurl{diem_con_lai} $>$ 0: thêm dòng \textit{Hết hạn} với số âm, đưa \maurl{diem_con_lai} về 0 & QT-KQ-03\\\hline
 Hết hạn voucher & Hằng ngày & \textit{Còn hiệu lực} có \maurl{han_dung} $<$ hôm nay $\to$ \textit{Hết hạn} & QT-KQ-05\\\hline
