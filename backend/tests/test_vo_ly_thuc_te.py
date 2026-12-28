@@ -1,4 +1,4 @@
-"""Ca tái hiện 20 lỗi nặng của docs/kiem-tra/bao-cao-loi-vo-ly-thuc-te.md (VL-01 đến VL-20).
+"""Ca tái hiện lỗi nặng (VL-01 đến VL-20) và lỗi nhẹ có sửa mã (VL-46, VL-48) của docs/kiem-tra/bao-cao-loi-vo-ly-thuc-te.md.
 
 Mỗi ca mang mã lỗi trong tên. Kết quả mong đợi lấy từ cột "Ngoài đời" và "Cách sửa" của báo cáo.
 """
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.api.tien_ich import (BIA, GA, LAU, MAI, MAY_BAR, MAY_BEP, NAM, QLC_B, TN_BAN, TN_TT, goi_mon, lap_hd, loi, mo_ban,
+from tests.api.tien_ich import (BIA, GA, LAU, MAI, MAY_BAR, MAY_BEP, MAY_KHO, NAM, QLC_B, TN_BAN, TN_TT, goi_mon, lap_hd, loi, mo_ban,
                                 mot_gt, ok, tra)
 
 CHU_QUAN = "nv001"
@@ -677,3 +677,39 @@ def test_vl18_nguoi_xu_ly_dat_ban_thay_du_so(may):
     assert (so(QLC_B, thuong), so(TN_BAN, vip), so(TN_TT, thuong)) == ("0912***111", "0988***666", "0912***111")
     ds = {x["id"]: x["sdtKhach"] for x in ok(may.get(QLC_B, "/dat-ban", params={"tuNgay": "2026-11-14", "soDong": 200}))["duLieu"]}
     assert (ds[thuong], ds[vip]) == ("0912***111", "0988777666")
+
+
+# ================================================================================ VL-46 hàng dùng được hết ngày hạn
+def _danh_dau_lo(may, gio: str) -> str:
+    may.dat_gio(gio)
+    ok(may.post(CHU_QUAN, "/he-thong/viec-tu-dong/kho.danh_dau_lo/chay", {"chayLai": True}))
+    return mot_gt(may, "SELECT group_concat(DISTINCT trang_thai) FROM lo_hang WHERE nguyen_lieu_id = 1 AND ton_lo > 0")
+
+
+def test_vl46_hang_ban_duoc_het_ngay_han(may):
+    may.sql("UPDATE lo_hang SET han_su_dung = '2026-11-14' WHERE nguyen_lieu_id = 1")
+    assert _danh_dau_lo(may, "2026-11-14 20:00:00") == "Cận hạn"
+    o = mo_ban(may)
+    goi_mon(may, o, {BIA: 2})
+    assert _danh_dau_lo(may, "2026-11-15 02:00:00") == "Cận hạn"        # 02:00 vẫn là ngày kinh doanh 14/11
+    assert _danh_dau_lo(may, "2026-11-15 06:30:00") == "Hết hạn"
+    assert mot_gt(may, "SELECT ton_kha_dung FROM v_ton_kha_dung WHERE nguyen_lieu_id = 1") <= 0
+
+
+def test_vl46_chua_huy_duoc_lo_trong_ngay_han(may):
+    lo = may.sql("SELECT ma_lo FROM lo_hang WHERE nguyen_lieu_id = 1 AND ton_lo > 0 LIMIT 1")[0]["ma_lo"]
+    may.sql("UPDATE lo_hang SET han_su_dung = '2026-11-14', trang_thai = 'Hết hạn' WHERE nguyen_lieu_id = 1")
+    r = loi(may.post(MAY_KHO, "/kho/phieu-xuat", {"loai": "Hủy hết hạn", "dong": [{"nguyenLieuId": 1, "maLo": lo}]}), 409)
+    assert "chưa hết hạn" in r["chiTiet"][0]["message"]
+
+
+# ================================================================================ VL-48 quản lý ca tách bàn với phòng VIP
+@pytest.mark.parametrize("nguon,dich", [("B05", "P02"), ("P01", "P02"), ("P01", "B05")])
+def test_vl48_quan_ly_ca_tach_ban_co_phong_vip(may, nguon, dich):
+    """QT-BG-05, 13: tách giữa bàn thường và phòng VIP do quản lý ca làm, cả hai chiều."""
+    o = mo_ban(may, nguon, token=QLC_B if nguon[0] == "P" else TN_BAN)
+    d = goi_mon(may, o, {BIA: 6}, token="may-phuc-vu@TB04#nv008" if nguon[0] == "P" else NAM)[BIA]
+    than = {"banDich": dich, "soKhach": 2, "dong": [{"dongOrderId": d, "soLuong": 2}]}
+    loi(may.post(TN_BAN, f"/ban/{nguon}/tach", than), 403)
+    ok(may.post(QLC_B, f"/ban/{nguon}/tach", than))
+    assert _ban(may, dich)["trangThai"] == "Đang phục vụ"

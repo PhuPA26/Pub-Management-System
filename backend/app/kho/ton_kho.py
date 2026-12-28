@@ -20,9 +20,9 @@ def phai_nguyen(dvt: str, so: float | None) -> bool:
 
 
 def trang_thai_lo(han_su_dung: str, nguong_ngay: int | None, ngay: str) -> str:
-    """QT-KH-09, 10: trạng thái của lô vào ngày `ngay`."""
+    """QT-KH-09, 10: trạng thái của lô vào ngày `ngay`. Hạn sử dụng là ngày cuối còn dùng được."""
     con = (dong_ho.doc(han_su_dung + " 00:00:00") - dong_ho.doc(ngay + " 00:00:00")).days
-    return "Hết hạn" if con <= 0 else "Cận hạn" if nguong_ngay and con <= nguong_ngay else "Bình thường"
+    return "Hết hạn" if con < 0 else "Cận hạn" if nguong_ngay and con <= nguong_ngay else "Bình thường"
 
 
 NGUYEN_NHAN = ("Nhập hàng", "Xuất kho", "Trả tồn giữ", "Giữ tồn", "Lô hết hạn", "Điều chỉnh", "Định mức mới")
@@ -136,7 +136,7 @@ def phan_lo_fefo(conn, nguyen_lieu_id: int, so_luong: float, ngay_goi: str | Non
     nhưng lấy sau các lô còn hạn, như trg_hoa_don_sau_thanh_toan."""
     con_lai, kq = round(so_luong, 3), []
     for lo in nhieu(conn, "SELECT ma_lo, ton_lo FROM lo_hang WHERE nguyen_lieu_id = ? AND ton_lo > 0"
-                          " AND (trang_thai <> 'Hết hạn' OR han_su_dung > ?) ORDER BY trang_thai = 'Hết hạn', han_su_dung, ma_lo",
+                          " AND (trang_thai <> 'Hết hạn' OR han_su_dung >= ?) ORDER BY trang_thai = 'Hết hạn', han_su_dung, ma_lo",
                      (nguyen_lieu_id, ngay_goi or "9999-12-31")):
         co = round(lo["ton_lo"] - (da_dung or {}).get(lo["ma_lo"], 0), 3)
         if co <= 0 or con_lai <= 0:

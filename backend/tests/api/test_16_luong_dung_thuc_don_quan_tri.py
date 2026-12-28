@@ -114,8 +114,9 @@ def test_gia_ban_boi_so_1000(may, gia, ma):
     assert mot_gt(may, "SELECT count(*) FROM phieu_ban_hanh_gia") == (2 if ma == 201 else 1)
 
 
-@pytest.mark.parametrize("gio,gia", [("2026-11-17 05:59:59", 180000), ("2026-11-17 06:00:00", 190000), ("2026-11-17 06:00:01", 190000)])
+@pytest.mark.parametrize("gio,gia", [("2026-11-17 05:59:30", 180000), ("2026-11-17 06:00:00", 190000), ("2026-11-17 06:00:01", 190000)])
 def test_gia_moi_tu_dung_moc_hieu_luc(may, gio, gia):
+    # Đồng hồ giả lập vẫn chạy theo giờ thật, nên mốc trước giờ hiệu lực phải chừa 30 giây cho máy chạy chậm
     p = ok(may.post(CHU_QUAN, "/thuc-don/phieu-ban-hanh-gia", {"hieuLucTu": "2026-11-17 06:00:00", "dong": [{"monId": GA, "gia": 190000}]}), 201)["id"]
     ok(may.post(CHU_QUAN, f"/thuc-don/phieu-ban-hanh-gia/{p}/ban-hanh", {"lyDo": "Giá nhập tăng"}))
     may.dat_gio(gio)

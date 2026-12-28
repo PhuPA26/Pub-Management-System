@@ -1261,7 +1261,7 @@ INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
 INSERT INTO gui_mon VALUES (1425, 1432);
 -- 19:37 S05: HD-20261114-0023, 792.000 đồng
 INSERT INTO de_nghi_giam_gia (id, don_goi_mon_id, loai_giam, muc_giam, so_tien_giam, ty_le_tren_tam_tinh, nhom_ly_do, ly_do_chi_tiet, nguoi_de_nghi_id, thoi_diem_de_nghi, cap_duyet) VALUES
-(1, 1024, 'Số tiền', 150000, 150000, 15.92, 'Khác', 'Khách quen của quán, quản lý ca giảm thêm', 6, '2026-11-14 19:29:59', 'Quản lý ca');
+(1, 1024, 'Số tiền', 150000, 150000, 15.92, 'Sự cố', 'Món mang nhầm bàn, khách phải chờ làm lại', 6, '2026-11-14 19:29:59', 'Quản lý ca');
 UPDATE de_nghi_giam_gia SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-14 19:31:59' WHERE id = 1;
 INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_id, nguoi_lap_id, thoi_diem_lap) VALUES
 (1023, 'HD-20261114-0023', 1024, '2026-11-14', 3, 10, 6, '2026-11-14 19:33:59');
@@ -1309,7 +1309,7 @@ INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
 INSERT INTO gui_mon VALUES (1461, 1462);
 -- 19:47 B11: HD-20261114-0025, 741.000 đồng
 INSERT INTO de_nghi_giam_gia (id, don_goi_mon_id, loai_giam, muc_giam, so_tien_giam, ty_le_tren_tam_tinh, nhom_ly_do, ly_do_chi_tiet, nguoi_de_nghi_id, thoi_diem_de_nghi, cap_duyet) VALUES
-(2, 1027, 'Số tiền', 150000, 150000, 16.84, 'Khác', 'Khách quen của quán, quản lý ca giảm thêm', 6, '2026-11-14 19:40:42', 'Quản lý ca');
+(2, 1027, 'Số tiền', 150000, 150000, 16.84, 'Sự cố', 'Món mang nhầm bàn, khách phải chờ làm lại', 6, '2026-11-14 19:40:42', 'Quản lý ca');
 UPDATE de_nghi_giam_gia SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-14 19:42:42' WHERE id = 2;
 INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_id, nguoi_lap_id, thoi_diem_lap) VALUES
 (1025, 'HD-20261114-0025', 1027, '2026-11-14', 3, 7, 6, '2026-11-14 19:44:42');

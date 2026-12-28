@@ -52,7 +52,7 @@ export const BFD = [
     a: "Nhả đặt bàn quá giờ hẹn + 15 phút (QT-BG-02); Báo khách kết quả xác nhận đặt online (QT-KQ-07); Báo thu ngân khi danh sách chờ còn khách và có bàn Trống" },
   { c: "F1.1.3", n: "Chuyển và gộp bàn", t: "Thao tác", u: "Người có quyền xếp loại bàn đó; quản lý ca khi chuyển giữa bàn thường và phòng VIP", d: "desktop", p: "tnBan", r: "QT-BG-05, YC-BG-08",
     a: "Chuyển dòng order, đổi số bàn trên màn hình bếp, hủy hóa đơn tạm (QT-BG-05)" },
-  { c: "F1.1.4", n: "Tách bàn", t: "Thao tác", u: "Người có quyền xếp loại bàn đích", d: "desktop", p: "tnBan", r: "QT-BG-13, YC-BG-08",
+  { c: "F1.1.4", n: "Tách bàn", t: "Thao tác", u: "Người có quyền xếp loại bàn đó; có phòng VIP thì quản lý ca", d: "desktop", p: "tnBan", r: "QT-BG-13, YC-BG-08",
     a: "Chuyển dòng order, đổi số bàn trên màn hình bếp, hủy hóa đơn tạm (QT-BG-13)" },
   { c: "F1.1.5", n: "Phiếu đặt phòng VIP và yêu cầu decor", t: "Chứng từ MD", u: "Quản lý ca", d: "desktop", p: "qlB", r: "QT-BG-02, 10, 11, QT-KQ-07, YC-BG-10",
     a: "Hủy đặt phòng và yêu cầu decor quá hạn cọc (QT-BG-11); Chuyển cọc thành doanh thu decor khi hủy muộn hoặc Không đến (QT-HD-09); Báo quản lý ca phòng VIP có cọc sau giờ hẹn + 60 phút" },
@@ -191,7 +191,7 @@ export const ROLES = {
     leaves: ["F1.0.2","F1.0.3","F1.0.4","F1.0.5","F1.0.6","F1.1.6","F1.1.9","F1.1.10","F1.3.1","F1.3.2","F1.3.3","F1.3.4","F1.4.10","F1.5.4","F1.5.6","F1.5.10","F1.5.11","F1.6.1","F1.6.2","F1.6.5","F1.6.9","F1.7.1","F1.7.2","F1.7.3","F1.7.4","F1.7.5","F1.7.6","F1.8.6","F1.8.7","F1.8.8","F1.8.9","F1.8.10"],
     notes: ["Chênh lệch kiểm kê tôm sú −0,6 kg chờ duyệt", "Lịch ca tuần 23–29/11 chờ duyệt", "Báo cáo ngày 14/11 đã chốt lúc 00:55"] },
   quanly: { kind: "personal", label: "Quản lý ca", icon: "clipboard-check", who: { name: "Đỗ Minh Tuấn", shift: "Ca B, 16:00–24:00" }, home: "F1.1.1", user: "tuan.dm",
-    leaves: ["F1.1.1","F1.1.3","F1.1.5","F1.1.7","F1.2.3","F1.2.5","F1.3.1","F1.3.2","F1.3.5","F1.4.6","F1.4.7","F1.4.8","F1.4.9","F1.4.10","F1.4.11","F1.4.13","F1.5.4","F1.5.5","F1.5.6","F1.5.8","F1.5.9","F1.6.2","F1.6.3","F1.6.4","F1.6.7","F1.6.9","F1.7.1","F1.7.2","F1.7.5","F1.7.6","F1.8.6"].concat(STAFF),
+    leaves: ["F1.1.1","F1.1.3","F1.1.4","F1.1.5","F1.1.7","F1.2.3","F1.2.5","F1.3.1","F1.3.2","F1.3.5","F1.4.6","F1.4.7","F1.4.8","F1.4.9","F1.4.10","F1.4.11","F1.4.13","F1.5.4","F1.5.5","F1.5.6","F1.5.8","F1.5.9","F1.6.2","F1.6.3","F1.6.4","F1.6.7","F1.6.9","F1.7.1","F1.7.2","F1.7.5","F1.7.6","F1.8.6"].concat(STAFF),
     notes: ["S08 đề nghị giảm 150.000 đ chờ duyệt", "Hủy món Gà rang muối bàn S03 chờ duyệt", "P03 chưa xong decor, khách đến 19:00", "Yêu cầu phòng VIP online 28/11 chờ xác nhận"] },
   /* Bếp trưởng: việc quản lý bếp làm trên tài khoản cá nhân; khi đứng bếp thì trực máy bếp (QT-NV-01, 07) */
   beptruong: { kind: "personal", label: "Bếp trưởng", icon: "chef-hat", who: { name: "Hoàng Văn Bình", shift: "Ca bếp trưởng, 14:00–23:30" }, home: "F1.3.5", user: "binh.hv",

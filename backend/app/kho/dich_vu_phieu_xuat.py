@@ -71,7 +71,7 @@ def _chuan_bi_dong(conn, loai: str, dong: list[dict]) -> list[dict]:
                 if lo is None:
                     loi.append({"truong": f"dong[{i}].maLo", "message": f"Không có lô {d['ma_lo']}"})
                     continue
-                if loai == "Hủy hết hạn" and (lo["trang_thai"] != "Hết hạn" or lo["han_su_dung"] > dong_ho.ngay_kd(conn)):
+                if loai == "Hủy hết hạn" and (lo["trang_thai"] != "Hết hạn" or lo["han_su_dung"] >= dong_ho.ngay_kd(conn)):
                     loi.append({"truong": f"dong[{i}].maLo", "message": f"Lô {d['ma_lo']} chưa hết hạn"})
                     continue
                 if loai == "Hủy hết hạn":

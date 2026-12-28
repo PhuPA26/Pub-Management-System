@@ -181,12 +181,12 @@ def test_lo_het_han_tu_truoc_khi_goi_thi_khong_xuat(may):
     """DEF-244: lô đã hết hạn từ trước lúc gọi món thì không được xuất bán hay ghi hao hụt, kể cả khi trạng thái lô cập nhật trễ."""
     from tests.test_hoa_don import NAM
     o, dong = _order_b05(may)
-    may.sql("UPDATE lo_hang SET trang_thai = 'Hết hạn', han_su_dung = '2026-11-14' WHERE nguyen_lieu_id = 1")
+    may.sql("UPDATE lo_hang SET trang_thai = 'Hết hạn', han_su_dung = '2026-11-13' WHERE nguyen_lieu_id = 1")
     h = may.post(TN_TT, f"/order/{o}/hoa-don").json()[0]
     r = _tra(may, h, [{"ma": "TM", "soTien": h["tongPhaiTra"]}])
     assert r.status_code == 409 and r.json()["quyTac"] == "QT-KH-08"
     assert may.get(TN_TT, f"/hoa-don/{h['id']}").json()["trangThai"] == "Tạm"
-    may.sql("UPDATE lo_hang SET han_su_dung = '2026-11-15' WHERE nguyen_lieu_id = 1")      # còn hạn vào ngày 14/11 lúc gọi
+    may.sql("UPDATE lo_hang SET han_su_dung = '2026-11-14' WHERE nguyen_lieu_id = 1")      # ngày 14/11 lúc gọi là ngày cuối còn hạn
     assert _tra(may, h, [{"ma": "TM", "soTien": h["tongPhaiTra"]}]).status_code == 200
 
 
@@ -198,7 +198,7 @@ def test_mon_goi_sau_nhan_lo_con_han(may):
     o = may.post(TN_BAN, "/ban/B05/xep", {"soKhach": 6}).json()["order"]["id"]
     d1, d2 = [may.post(NAM, f"/order/{o}/gui-mon", {"dong": [{"monId": 8, "soLuong": 4}]}).json()["daGui"][0]["dongOrderId"] for _ in range(2)]
     conn = mo_ket_noi(may.duong_dan)
-    conn.execute("UPDATE lo_hang SET trang_thai = 'Hết hạn', han_su_dung = '2026-11-14' WHERE nguyen_lieu_id = 1")
+    conn.execute("UPDATE lo_hang SET trang_thai = 'Hết hạn', han_su_dung = '2026-11-13' WHERE nguyen_lieu_id = 1")
     conn.execute("INSERT INTO lo_hang (nguyen_lieu_id, ma_lo, han_su_dung, so_luong_nhap, trang_thai) VALUES (1, 'MOI', '2027-11-10', 4, 'Bình thường')")
     conn.execute("INSERT INTO giao_dich_kho (thoi_diem, ngay_kd, nguyen_lieu_id, ma_lo, loai, so_luong, gia_von)"
                  " VALUES ('2026-11-14 06:00:00', '2026-11-14', 1, 'MOI', 'Tồn đầu kỳ', 4, 12000)")
@@ -275,3 +275,25 @@ def test_nang_cap_csdl_cu(tmp_path):
     c.close(), m.close()
     assert nang_cap(cu) == ([], None)                 # chạy lại không đổi gì, không để lại file sao lưu thừa
     assert sao_luu.exists()                           # và không xóa bản sao lưu của lần trước
+
+
+def test_nang_cap_trigger_han_su_dung_ban_truoc(tmp_path):
+    """VL-46: CSDL đã nâng cấp trước ngày 28/12/2026 còn so hạn bằng dấu >; nâng cấp lại phải ra đúng CSDL tạo mới."""
+    import sqlite3
+    from app.chung import bo_sung_csdl
+    from tao_csdl import nang_cap, tao
+    f = tao(tmp_path / "quan.db")
+    dn = lambda k: {t: s for t, s in k.execute("SELECT name, sql FROM sqlite_master WHERE name IN ('trg_hoa_don_sau_thanh_toan', 'trg_gdk_lo')")}
+    c = sqlite3.connect(f)
+    moi = dn(c)
+    for ten, mau in (("trg_hoa_don_sau_thanh_toan", bo_sung_csdl._LO_CON_HAN), ("trg_gdk_lo", bo_sung_csdl._GOI_KHI_CON_HAN)):
+        assert mau.format(ss=">=") in moi[ten]
+        c.execute(f"DROP TRIGGER {ten}")
+        c.execute(moi[ten].replace(mau.format(ss=">="), mau.format(ss=">")))
+    c.commit()
+    assert set(bo_sung_csdl.con_thieu(c)) == set(moi) and dn(c) != moi
+    c.close()
+    nang_cap(f)
+    c = sqlite3.connect(f)
+    assert dn(c) == moi and not bo_sung_csdl.con_thieu(c)
+    c.close()

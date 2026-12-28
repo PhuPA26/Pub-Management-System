@@ -443,3 +443,14 @@ def test_so_do_ban_sau_khi_tach_hien_hai_ban_dang_phuc_vu(tach):
     for ma in ("B05", "B06"):
         expect(s.trang_thai(ma)).to_have_text("Đang phục vụ")
 
+
+@pytest.mark.parametrize("nguon,dich", [("B05", "P02"), ("P01", "B06")])
+def test_quan_ly_ca_tach_ban_co_phong_vip(phien, nv, nguon, dich):
+    """VL-48: mở từ nút Tách bàn này của màn chuyển, gộp; tách giữa bàn thường và phòng VIP được cả hai chiều."""
+    nv.ban_co_mon(nguon, {BIA: 6}, 4)
+    m = ChuyenGop(phien(QUAN_LY_B)).mo()
+    m.o_ban("Bàn nguồn", nguon).click()
+    m.page.get_by_role("link", name="Tách bàn này").click()
+    _chon_tach(m, 2, dich=dich).click()
+    expect(m.page).to_have_url(re.compile("F1-1-1$"))
+    assert nv.trang_thai_ban(dich) == "Đang phục vụ"

@@ -326,9 +326,7 @@ def tach_dong_order(conn, dong: dict, so_luong: int, order_dich: int) -> int:
 
 def tach_ban(conn, ng: NguoiGoi, ma: str, ma_dich: str, so_khach: int, dong: list[dict]) -> dict:
     nguon, dich = lay_ban(conn, ma), lay_ban_dang_dung(conn, ma_dich)
-    kiem_quyen_xep(conn, ng, dich["loai_xep"])
-    if nguon["loai_xep"] != dich["loai_xep"]:
-        kiem_quyen_xep(conn, ng, "VIP")
+    kiem_quyen_xep(conn, ng, nguon["loai_xep"], dich["loai_xep"])
     if not dong:
         raise khong_hop_le("Chọn dòng order cần chuyển")
     # Một dòng gửi hai lần thì cộng lại, để kiểm và tách theo tổng

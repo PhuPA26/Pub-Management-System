@@ -85,6 +85,14 @@ _HOAN_MOI = """WHERE NEW.so_tien > (
             SELECT 1.0 * NEW.so_luong * {da_tra}
                    / (SELECT so_luong FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id) AS tra,
                    max(coalesce((SELECT CAST(gia_tri AS REAL) FROM tham_so WHERE ma = 'DON_VI_LAM_TRON'), 1000), 1) AS dv) x);"""
+# Hạn sử dụng là ngày cuối còn dùng được nên so bằng >=. Dạng ">" là bản cũ, giữ lại để nâng cấp được CSDL đã đổi từ trước.
+_LO_CON_HAN = """WHERE l.nguyen_lieu_id IN (SELECT nl FROM can)
+           AND (l.trang_thai <> 'Hết hạn' OR l.han_su_dung {ss} (SELECT min(kd) FROM can WHERE nl = l.nguyen_lieu_id))"""
+_GOI_KHI_CON_HAN = """AND ma_lo = NEW.ma_lo) = 'Hết hạn'
+       AND NOT coalesce((SELECT han_su_dung FROM lo_hang WHERE nguyen_lieu_id = NEW.nguyen_lieu_id AND ma_lo = NEW.ma_lo)
+           {ss} (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o
+               WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
+                                     (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);"""
 TRIGGER_DOI = [
     # QT-KH-10: lô hết hạn chỉ xuất cho món gọi khi lô còn hạn (so theo ngày kinh doanh lúc gọi), sau khi dùng hết lô còn hạn.
     # Món gọi sau nhận lô còn hạn trước, vì chỉ món gọi trước mới dùng được lô đã hết hạn.
@@ -95,18 +103,13 @@ TRIGGER_DOI = [
         ("(PARTITION BY nl ORDER BY dhd_id)", "(PARTITION BY nl ORDER BY kd DESC, dhd_id)"),
         ("SELECT l.nguyen_lieu_id AS nl, l.ma_lo, l.han_su_dung,",
          "SELECT l.nguyen_lieu_id AS nl, l.ma_lo, l.han_su_dung, (l.trang_thai = 'Hết hạn') AS het,"),
-        ("WHERE l.trang_thai <> 'Hết hạn' AND l.nguyen_lieu_id IN (SELECT nl FROM can)",
-         "WHERE l.nguyen_lieu_id IN (SELECT nl FROM can)\n"
-         "           AND (l.trang_thai <> 'Hết hạn' OR l.han_su_dung > (SELECT min(kd) FROM can WHERE nl = l.nguyen_lieu_id))"),
+        (("WHERE l.trang_thai <> 'Hết hạn' AND l.nguyen_lieu_id IN (SELECT nl FROM can)", _LO_CON_HAN.format(ss=">")),
+         _LO_CON_HAN.format(ss=">=")),
         ("(PARTITION BY nl ORDER BY han_su_dung, ma_lo)",
          "(PARTITION BY nl ORDER BY het, CASE WHEN het THEN -julianday(han_su_dung) ELSE julianday(han_su_dung) END, ma_lo)")]),
     ("trg_gdk_lo", [
         ("xuất hao hụt, xuất decor (chỉ được hủy)", "xuất hao hụt, xuất decor, trừ món gọi khi lô còn hạn"),
-        ("AND ma_lo = NEW.ma_lo) = 'Hết hạn';", """AND ma_lo = NEW.ma_lo) = 'Hết hạn'
-       AND NOT coalesce((SELECT han_su_dung FROM lo_hang WHERE nguyen_lieu_id = NEW.nguyen_lieu_id AND ma_lo = NEW.ma_lo)
-           > (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o
-               WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
-                                     (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);""")]),
+        (("AND ma_lo = NEW.ma_lo) = 'Hết hạn';", _GOI_KHI_CON_HAN.format(ss=">")), _GOI_KHI_CON_HAN.format(ss=">="))]),
     # QT-KQ-03: thanh toán 00:00–05:59 vẫn thuộc ngày kinh doanh trước nên điểm tính theo chính sách của ngày đó
     # QT-HD-09: cọc trừ vào hóa đơn cộng phần dư trả lại khách phải bằng cọc đang giữ
     ("trg_hoa_don_thanh_toan", [
@@ -162,13 +165,16 @@ def _dinh_nghia(conn, ten: str) -> str:
     return r[0]
 
 
-def _doi_doan(ten: str, sql: str, doan: list[tuple[str, str]]) -> str:
+def _doi_doan(ten: str, sql: str, doan: list[tuple]) -> str:
+    """Mỗi đoạn là (cũ, mới); cũ là một bộ khi các bản CSDL trước ghi khác nhau."""
     for cu, moi in doan:
-        if moi and moi in sql or not moi and cu not in sql:
+        cac_cu = cu if isinstance(cu, tuple) else (cu,)
+        co = next((x for x in cac_cu if x in sql), None)
+        if moi and moi in sql or not moi and co is None:
             continue                                     # đã đổi từ lần trước
-        if cu not in sql:
-            raise RuntimeError(f"S8: không thấy đoạn cần đổi trong {ten}: {cu[:60]}")
-        sql = sql.replace(cu, moi)
+        if co is None:
+            raise RuntimeError(f"S8: không thấy đoạn cần đổi trong {ten}: {cac_cu[0][:60]}")
+        sql = sql.replace(co, moi)
     return sql
 
 

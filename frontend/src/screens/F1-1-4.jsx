@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
-import { Bang, Chon, Kv, Nut, SoLuong, Tag, Tai, The, Trang, Truong, useLam } from "../shell";
+import { Bang, Chon, Kv, Nut, SoLuong, Tag, Tai, The, Trang, Truong, useLam, useScreen } from "../shell";
 import { gio, tien } from "../shell/tien";
 
 /* /man-hinh/F1-1-4?ban=B06 */
@@ -11,6 +11,7 @@ export const meta = { screen: "F1.1.4", api: true };
 
 export default function ScreenF1_1_4() {
   const navigate = useNavigate();
+  const { role } = useScreen();
   const [qs, setQs] = useSearchParams();
   const ma = qs.get("ban");
   const q = useApi(async () => {
@@ -26,13 +27,14 @@ export default function ScreenF1_1_4() {
   return (
     <Trang tieuDe={ma ? "Tách bàn " + ma : "Tách bàn"} tb={tb} ctx="Một phần khách chuyển sang bàn khác và tính riêng">
       <Tai q={q}>{({ ban, n, o }) => {
-        const mo = ban.filter((b) => b.order && b.order.vaiBan !== "Bàn ghép" && b.trangThai === "Đang phục vụ");
+        const mo = ban.filter((b) => b.order && b.order.vaiBan !== "Bàn ghép" && b.trangThai === "Đang phục vụ" && (role === "quanly" || b.khuVuc.loaiXep !== "VIP"));
         if (!n) return <The tieuDe="Chọn bàn cần tách"><Chon gt={null} onDoi={(v) => v && setQs({ ban: v })} trong={mo.length ? "Bàn đang phục vụ" : "Không có bàn nào đang phục vụ"} ds={mo.map((b) => [b.ma, `${b.ma}, ${b.order.soKhach} khách`])} /></The>;
         const dong = o.dong.filter((d) => d.soLuongTinh > 0 && d.trangThai !== "Chờ xác nhận");
         const chuyen = dong.filter((d) => sl[d.id] > 0);
         const tienChuyen = chuyen.reduce((s, d) => s + sl[d.id] * d.gia, 0);
         const hetDong = chuyen.length > 0 && dong.every((d) => (sl[d.id] || 0) >= d.soLuongTinh);
-        const trongDs = ban.filter((b) => b.trangThai === "Trống" && b.khuVuc.loaiXep === n.khuVuc.loaiXep);
+        /* Có phòng VIP ở một đầu thì quản lý ca tách, hai bàn thường thì thu ngân phụ trách bàn (QT-BG-05, 13) */
+        const trongDs = ban.filter((b) => b.trangThai === "Trống" && (n.khuVuc.loaiXep === "VIP" || b.khuVuc.loaiXep === "VIP") === (role === "quanly"));
         const tach = async () => {
           if (await lam(() => http.post(`/ban/${ma}/tach`, { banDich: dich, soKhach: khach, dong: chuyen.map((d) => ({ dongOrderId: d.id, soLuong: sl[d.id] })) }))) navigate(screenPath("F1.1.1"));
         };

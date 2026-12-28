@@ -259,7 +259,7 @@ def test_tam_ngung_va_mo_ban_lai_trong_ca(phien, nv, qr):
     k.page.locator(".chip").filter(has_text="Món chính").click()
     mon = k.page.locator(".dish").filter(has_text=TEN[GA])
     expect(mon).to_contain_text("Hết món")
-    expect(mon.get_by_role("button")).to_be_disabled()
+    expect(mon.get_by_role("button", name="Chọn " + TEN[GA])).to_be_disabled()
     o = nv.may.gt("SELECT max(id) FROM don_goi_mon")
     r = nv.goi(PHUC_VU_T1, "POST", f"/order/{o}/gui-mon", {"dong": [{"monId": GA, "soLuong": 1}]})
     assert r["biChan"] and nv.dem("dong_order", "don_goi_mon_id = ?", (o,)) == 0

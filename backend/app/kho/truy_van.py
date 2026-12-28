@@ -132,7 +132,7 @@ def kiem_tra_phieu_nhap(conn, phieu_id: int) -> list[dict]:
                 loi.append({"truong": f"dong[{i}].hanSuDung",
                             "message": f"Dòng {d['ten']} thiếu mã lô hoặc hạn sử dụng. Hàng có hạn sử dụng phải có mã lô và hạn dùng."})
             elif d["han_su_dung"] <= ngay:
-                loi.append({"truong": f"dong[{i}].hanSuDung", "message": f"Dòng {d['ten']}: hạn sử dụng đã qua"})
+                loi.append({"truong": f"dong[{i}].hanSuDung", "message": f"Dòng {d['ten']}: hạn sử dụng phải sau hôm nay"})
     if not gia_tri(conn, "SELECT count(*) FROM dong_nhap WHERE phieu_nhap_id = ?", (phieu_id,)):
         loi.append({"truong": "dong", "message": "Phiếu chưa có dòng nào"})
     return loi

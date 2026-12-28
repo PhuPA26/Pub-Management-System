@@ -346,9 +346,10 @@ def test_xac_nhan_huy_lam_het_ton_thi_mon_tam_ngung(phien, nv):
 
 @pytest.mark.parametrize("may", [SANG_15], indirect=True, ids=["sang-15-11"])
 def test_huy_lo_het_han(phien, nv, may):
-    """QT-KH-10: từ ngày hết hạn lô bị khóa, không bán được; thủ kho chỉ chọn được lô Hết hạn để hủy."""
+    """QT-KH-10: dùng được hết ngày hạn, từ hôm sau lô bị khóa, không bán được; thủ kho chỉ chọn được lô Hết hạn để hủy."""
     may.dat_gio("2026-11-14 14:00:00")
-    _nhap(nv, NL_NGO, 2, 40_000, "kg", "NGO-NGAN", "2026-11-15", ncc=3)
+    _nhap(nv, NL_NGO, 2, 40_000, "kg", "NGO-NGAN", "2026-11-15", ncc=3)          # hàng nhập phải có hạn sau hôm nay
+    nv.may.sql("UPDATE lo_hang SET han_su_dung = '2026-11-14' WHERE ma_lo = 'NGO-NGAN'")
     may.dat_gio("2026-11-15 08:00:00")
     for ma in nv.may.goi("GET", "/he-thong/viec-tu-dong", token=nv.token(CHU_QUAN)):
         nv.may.goi("POST", f"/he-thong/viec-tu-dong/{ma['ma']}/chay", token=nv.token(CHU_QUAN))
