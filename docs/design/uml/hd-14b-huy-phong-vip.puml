@@ -25,8 +25,10 @@ trước giờ đến từ 24 giờ?) then (có)
     :Lập hoặc sửa phiếu hoàn cọc,
     cọc vẫn Đang giữ chờ hoàn;
     |Quản lý ca|
-    :Kiểm tra phiếu;
-  repeat while (Duyệt?) is (từ chối, ghi lý do) not (đồng ý)
+    :Kiểm tra phiếu, duyệt hoặc
+    từ chối kèm lý do;
+    |Hệ thống|
+  repeat while (Phiếu được duyệt?) is (không) not (có)
   |Thu ngân thanh toán|
   :Chi tiền hoàn cọc;
   |Hệ thống|

@@ -19,13 +19,14 @@ repeat
     người, vai, khu vực từng ca;
     |Hệ thống|
     :So với định biên, cảnh báo ca thiếu người;
-  repeat while (Ca A, B đủ thu ngân phụ trách bàn và thu ngân thanh toán?) is (chưa đủ) not (đủ)
+  repeat while (Ca A, B đủ thu ngân phụ trách\nbàn và thanh toán?) is (thiếu) not (đủ)
   |Quản lý ca|
   :Gửi chủ quán duyệt;
   |Chủ quán|
-  :Xem lịch ca;
-repeat while (Duyệt và công bố?) is (trả lại) not (duyệt)
-|Hệ thống|
+  :Xem lịch ca, duyệt
+  hoặc trả lại;
+  |Hệ thống|
+repeat while (Chủ quán duyệt?) is (trả lại) not (duyệt)
 :Công bố lịch, nhân viên xem lịch của mình;
 if (Có người báo nghỉ đột xuất?) then (có)
   |Quản lý ca|

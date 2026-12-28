@@ -12,14 +12,16 @@ start
 :Nhận yêu cầu của khách,
 báo thu ngân phụ trách bàn;
 |Thu ngân phụ trách bàn|
-:Chọn bàn nguồn và thao tác;
+:Chọn bàn nguồn, thao tác, bàn đích;
+:Gộp: chọn khách dồn sang hay kê chung.
+Tách: chọn dòng và số lượng mang sang;
 |Hệ thống|
-:Kiểm tra quyền xếp loại bàn đích
+:Kiểm tra quyền xếp loại bàn đó
 (giữa bàn thường và phòng VIP cần quản lý ca);
 :Khóa các bàn liên quan;
 switch (Thao tác?)
-case (Chuyển bàn)
-  if (Bàn đích Trống?) then (không)
+case ( )
+  if (Chuyển bàn:\nbàn đích Trống?) then (không)
     :Từ chối;
     stop
   endif
@@ -27,13 +29,8 @@ case (Chuyển bàn)
   dòng order giữ giờ gọi;
   :Bàn nguồn Chờ dọn,
   bàn đích Đang phục vụ;
-case (Gộp bàn)
-  |Thu ngân phụ trách bàn|
-  :Chọn khách dồn sang
-  hay kê chung hai bàn;
-  |Hệ thống|
-  if (Hai bàn đang phục vụ,
-  kê chung thì liền kề?) then (không)
+case ( )
+  if (Gộp bàn: hai bàn đang phục vụ,\nkê chung thì liền kề?) then (không)
     :Từ chối;
     stop
   endif
@@ -43,12 +40,8 @@ case (Gộp bàn)
   :Dồn sang: bàn nguồn Chờ dọn.
   Kê chung: bàn nguồn thành bàn ghép,
   vẫn Đang phục vụ;
-case (Tách bàn)
-  |Thu ngân phụ trách bàn|
-  :Chọn dòng và số lượng mang sang;
-  |Hệ thống|
-  if (Bàn đích Trống và order nguồn
-  còn dòng chưa hủy?) then (không)
+case ( )
+  if (Tách bàn: bàn đích Trống,\norder nguồn còn dòng chưa hủy?) then (không)
     :Từ chối;
     stop
   endif
