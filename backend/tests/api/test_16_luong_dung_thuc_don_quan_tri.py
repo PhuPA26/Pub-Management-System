@@ -292,7 +292,7 @@ def test_phuong_thuc_thanh_toan_them_sua(may):
 
 def test_tham_so_luu_nhieu_dong(may):
     ds = {t["ma"]: t for t in ok(may.get(CHU_QUAN, "/quan-tri/tham-so"))}
-    assert len(ds) == 21 and ds["DON_VI_LAM_TRON"]["giaTri"] == "1000"
+    assert len(ds) == 22 and ds["DON_VI_LAM_TRON"]["giaTri"] == "1000"
     ok(may.put(CHU_QUAN, "/quan-tri/tham-so", {"dong": [{"ma": "PHUT_DI_MUON", "giaTri": "15"}, {"ma": "GIO_MO_CUA", "giaTri": "09:30"}]}))
     ds = {t["ma"]: t for t in ok(may.get(CHU_QUAN, "/quan-tri/tham-so"))}
     assert (ds["PHUT_DI_MUON"]["giaTri"], ds["GIO_MO_CUA"]["giaTri"], ds["PHUT_DI_MUON"]["nguoiSua"]["id"]) == ("15", "09:30", 1)

@@ -6,6 +6,7 @@ from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import nguoi as kieu_nguoi
 from app.chung.loi import chua_dang_nhap, khong_hop_le, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi, con_han_chot_ca, dung_nguoi_goi, kiem_con_lam, phan_ca_hien_tai, tao_token
+from app.nhan_vien.dong_quan import PHUC_VU_BAN_CUOI
 
 _SAI = "Sai tên đăng nhập hoặc mật khẩu"
 
@@ -74,7 +75,9 @@ def mo_may(conn, ten_may: str, ma_dinh_danh: str, mk: str) -> tuple[str, NguoiGo
 VIEC_THEO_MAY = {
     "Thu ngân": ("Thanh toán bàn cuối", "Chốt ca"),
     "Kho": ("Kiểm kê",),
-    "Quầy bar": ("Kiểm kê",),
+    "Quầy bar": ("Kiểm kê", PHUC_VU_BAN_CUOI),
+    "Phục vụ": (PHUC_VU_BAN_CUOI,),
+    "Bếp": (PHUC_VU_BAN_CUOI,),
 }
 
 
@@ -104,8 +107,11 @@ def nguoi_co_the_truc(conn, ng: NguoiGoi) -> list[dict]:
                             " JOIN nhan_vien nv ON nv.id = x.nhan_vien_id JOIN vi_tri v ON v.id = nv.vi_tri_id"
                             " WHERE d.ngay_kd = ? AND (d.thoi_diem_khoa IS NULL OR d.thoi_diem_khoa > ?)"
                             " AND ? < datetime(d.ngay_kd, '+1 day', '+2 hours')"
-                            f" AND x.viec_duoc_giao IN ({','.join('?' for _ in viec) or 'NULL'})",
-                      (ngay, bay_gio, bay_gio, *viec))
+                            f" AND x.viec_duoc_giao IN ({','.join('?' for _ in viec) or 'NULL'})"
+                            # phục vụ bàn cuối: ở máy nào cũng phải đúng vị trí được nhận máy đó
+                            " AND (x.viec_duoc_giao <> ? OR EXISTS (SELECT 1 FROM vi_tri_nhan_may m"
+                            " WHERE m.vi_tri_id = nv.vi_tri_id AND m.tai_khoan_id = ?))",
+                      (ngay, bay_gio, bay_gio, *viec, PHUC_VU_BAN_CUOI, ng.tai_khoan_id))
     dang_truc = ng.nhan_vien_id
     return [{"nhanVien": kieu_nguoi(r["id"], r["ho_ten"]), "tenDangNhap": r["ten_dang_nhap"], "viTri": r["vi_tri"],
              "canCu": r["can_cu"], "dangTruc": r["id"] == dang_truc} for r in theo_ca + [r for r in dong_quan if r["id"] not in co]]

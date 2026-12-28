@@ -47,10 +47,8 @@ class NguoiGoi:
 def _ca_hien_tai(conn, nhan_vien_id: int | None) -> dict:
     if nhan_vien_id is None:
         return {}
-    bay_gio = dong_ho.bay_gio(conn)
-    return mot(conn, "SELECT phan_ca_id, da_cham_vao FROM v_phan_ca_khung_gio WHERE nhan_vien_id = ?"
-                     " AND ? >= bat_dau AND ? < ket_thuc ORDER BY bat_dau DESC LIMIT 1",
-               (nhan_vien_id, bay_gio, bay_gio)) or {}
+    from app.nhan_vien import dong_quan
+    return next(iter(dong_quan.ca_dang_lam(conn, dong_ho.bay_gio(conn), nhan_vien_id)), {})
 
 
 def con_han_chot_ca(conn, nhan_vien_id: int | None, bay_gio: str) -> bool:

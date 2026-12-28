@@ -11,7 +11,7 @@ from app.chung.kieu import nguoi
 from app.chung.loi import khong_du_quyen, khong_hop_le, khong_tim_thay, tu_loi_sqlite, vi_pham, xung_dot
 from app.chung.xac_thuc import NguoiGoi, co_mot_quyen
 from app.chung.xac_thuc import tu_choi as tu_choi_quyen
-from app.nhan_vien.dong_quan import VIEC_DONG_QUAN
+from app.nhan_vien.dong_quan import PHUC_VU_BAN_CUOI, VIEC_DONG_QUAN
 
 
 def _ngay_tuan(tuan: str) -> list[str]:
@@ -398,8 +398,9 @@ def dieu_chuyen(conn, ng: NguoiGoi, d: dict) -> list[str]:
 
 
 # --------------------------------------------------------------------------- 10.5 danh sách đóng quán
-VIEC_THEO_VI_TRI = {"THU_NGAN": ("Thanh toán bàn cuối", "Chốt ca"), "PHA_CHE": ("Kiểm kê",), "THU_KHO": ("Kiểm kê",),
-                    "BEP_TRUONG": ("Hủy hàng tươi cuối ngày",), "QUAN_LY_CA": ("Duyệt và chốt báo cáo", "Kiểm kê")}
+VIEC_THEO_VI_TRI = {"THU_NGAN": ("Thanh toán bàn cuối", "Chốt ca"), "PHA_CHE": ("Kiểm kê", PHUC_VU_BAN_CUOI), "THU_KHO": ("Kiểm kê",),
+                    "PHUC_VU": (PHUC_VU_BAN_CUOI,), "PHU_BEP": (PHUC_VU_BAN_CUOI,),
+                    "BEP_TRUONG": ("Hủy hàng tươi cuối ngày", PHUC_VU_BAN_CUOI), "QUAN_LY_CA": ("Duyệt và chốt báo cáo", "Kiểm kê")}
 
 
 def danh_sach_dong_quan(conn, ngay_kd: str) -> dict:
@@ -533,10 +534,11 @@ def _duoc_duyet_doi_ca(conn, ng: NguoiGoi, *nguoi_trong_phieu: int) -> bool:
 
 
 def phieu_doi_ca(conn, pid: int, ng: NguoiGoi | None = None) -> dict | None:
-    r = mot(conn, "SELECT p.*, a.ho_ten AS ten_nhan, b.ho_ten AS ten_duyet FROM phieu_doi_ca p"
+    r = mot(conn, "SELECT p.*, a.ho_ten AS ten_nhan, b.ho_ten AS ten_duyet, x.ho_ten AS ten_xep FROM phieu_doi_ca p"
                   " LEFT JOIN phan_ca pn ON pn.id = p.phan_ca_nhan_id"
                   " LEFT JOIN nhan_vien a ON a.id = coalesce(p.nguoi_nhan_id, pn.nhan_vien_id)"
-                  " LEFT JOIN nhan_vien b ON b.id = p.nguoi_duyet_id WHERE p.id = ?", (pid,))
+                  " LEFT JOIN nhan_vien b ON b.id = p.nguoi_duyet_id"
+                  " LEFT JOIN nhan_vien x ON x.id = p.quan_ly_xep_id WHERE p.id = ?", (pid,))
     if r is None:
         return None
     xin = _ca(conn, r["phan_ca_xin_id"])
@@ -564,6 +566,7 @@ def phieu_doi_ca(conn, pid: int, ng: NguoiGoi | None = None) -> dict | None:
             "thoiDiemLap": r["thoi_diem_lap"], "thoiDiemDongY": r["thoi_diem_dong_y"],
             "nguoiDuyet": nguoi(r["nguoi_duyet_id"], r["ten_duyet"]), "thoiDiemDuyet": r["thoi_diem_duyet"],
             "lyDoTuChoi": r["ly_do_tu_choi"], "thoiDiemRut": r["thoi_diem_rut"],
+            "quanLyXep": nguoi(r["quan_ly_xep_id"], r["ten_xep"]),      # có: báo nghỉ đột xuất, quản lý ca xếp người thay
             "kiemTra": {"cungViTri": cung_vi_tri, "trungCa": trung}, "thaoTacDuocPhep": thao_tac}
 
 
@@ -623,6 +626,77 @@ def lap_doi_ca(conn, ng: NguoiGoi, d: dict) -> int:
     return id_
 
 
+def _chuyen_ca(conn, doi: list[tuple[dict, int]]) -> None:
+    """Chuyển từng dòng ca cho người mới, giữ nguyên vai và khu vực."""
+    for ca, _ in doi:
+        conn.execute("UPDATE phan_ca SET trang_thai = 'Đã đổi' WHERE id = ?", (ca["id"],))
+    for ca, cho in doi:
+        them(conn, "phan_ca", {"nhan_vien_id": cho, "ngay": ca["ngay"], "ca_lam_viec_id": ca["ca_lam_viec_id"],
+                               "vi_tri_id": ca["vi_tri_id"], "vai_thu_ngan": ca["vai_thu_ngan"], "khu_vuc_id": ca["khu_vuc_id"]})
+
+
+_CAN_THAY = ("SELECT k.phan_ca_id AS id, k.nhan_vien_id, k.ngay, k.bat_dau, k.ket_thuc, k.vi_tri_id FROM v_phan_ca_khung_gio k"
+             " JOIN v_phan_ca l ON l.id = k.phan_ca_id LEFT JOIN cham_cong c ON c.phan_ca_id = k.phan_ca_id"
+             " WHERE l.trang_thai_lich = 'Đã duyệt' AND k.ket_thuc > ? AND (c.gio_vao IS NULL OR c.gio_vao > ?)")
+
+
+def ca_can_thay(conn, ng: NguoiGoi, ngay: str) -> list[dict]:
+    """Ca trong ngày còn báo nghỉ được (chưa hết giờ, người làm chưa chấm công vào), kèm người cùng vị trí đang rảnh."""
+    bay_gio, kq = dong_ho.bay_gio(conn), []
+    for p in nhieu(conn, _CAN_THAY + " AND k.ngay = ? ORDER BY k.bat_dau, k.vi_tri_id, k.phan_ca_id", (bay_gio, bay_gio, ngay)):
+        if not _duoc_duyet_doi_ca(conn, ng, p["nhan_vien_id"]):
+            continue
+        ranh = [nguoi(nv["id"], nv["ho_ten"]) for nv in nhieu(
+            conn, "SELECT id, ho_ten FROM nhan_vien WHERE vi_tri_id = ? AND trang_thai = 'Đang làm' AND id <> ? ORDER BY ma",
+            (p["vi_tri_id"], p["nhan_vien_id"])) if nv["id"] != ng.nhan_vien_id and not _da_nghi(conn, nv["id"], ngay)
+            and not _trung_gio(conn, nv["id"], p["id"])]
+        kq.append({"ca": _ca(conn, p["id"]), "batDau": p["bat_dau"], "ketThuc": p["ket_thuc"], "nguoiRanh": ranh})
+    return kq
+
+
+def xep_nguoi_thay(conn, ng: NguoiGoi, d: dict) -> int:
+    """QT-NV-05: nhân viên báo nghỉ đột xuất, quản lý ca gọi được người thay thì ghi phiếu đã duyệt và đổi lịch ngay,
+    kể cả khi ca đã bắt đầu. Phiếu giữ lý do, người xếp và giờ xếp."""
+    with giao_dich(conn):
+        bay_gio, thay = dong_ho.bay_gio(conn), d["nguoi_thay_id"]
+        ca = mot(conn, "SELECT p.*, nv.ho_ten FROM phan_ca p JOIN nhan_vien nv ON nv.id = p.nhan_vien_id WHERE p.id = ?", (d["phan_ca_id"],))
+        nv = mot(conn, "SELECT * FROM nhan_vien WHERE id = ?", (thay,))
+        if ca is None or nv is None:
+            raise khong_tim_thay("dòng lịch ca" if ca is None else "nhân viên")
+        if not _duoc_duyet_doi_ca(conn, ng, ca["nhan_vien_id"], thay):
+            raise khong_du_quyen("Không tự xếp người thay ca có tên mình; quản lý ca khác hoặc chủ quán xếp (QT-NV-05)")
+        if mot(conn, _CAN_THAY + " AND k.phan_ca_id = ?", (bay_gio, bay_gio, ca["id"])) is None:
+            raise vi_pham("QT-NV-05", "Chỉ xếp người thay cho ca trong lịch đã công bố, chưa hết giờ và người làm chưa chấm công vào")
+        if thay == ca["nhan_vien_id"]:
+            raise vi_pham("QT-NV-05", "Chọn người khác vào thay")
+        if nv["vi_tri_id"] != ca["vi_tri_id"]:
+            raise vi_pham("QT-NV-05", "Người thay phải cùng vị trí")
+        if nv["trang_thai"] != "Đang làm" or _da_nghi(conn, thay, ca["ngay"]):
+            raise vi_pham("QT-NV-01", f"{nv['ho_ten']} đã nghỉ việc")
+        if _trung_gio(conn, thay, ca["id"]):
+            raise vi_pham("QT-NV-02", f"{nv['ho_ten']} đã có ca trùng giờ")
+        for r in nhieu(conn, "SELECT id, so_phieu FROM phieu_doi_ca WHERE ? IN (phan_ca_xin_id, phan_ca_nhan_id)"
+                             " AND trang_thai IN ('Nháp', 'Chờ người nhận', 'Chờ duyệt')", (ca["id"],)):
+            conn.execute("UPDATE phieu_doi_ca SET trang_thai = 'Đã rút', thoi_diem_rut = ? WHERE id = ?", (bay_gio, r["id"]))
+            nhat_ky.ghi(conn, ng, "phieu_doi_ca", r["id"], "Đổi trạng thái", moi={"trang_thai": "Đã rút"},
+                        ly_do="Quản lý ca đã xếp người thay ca này")
+        id_ = them(conn, "phieu_doi_ca", {
+            "so_phieu": so_chung_tu.cap_so(conn, "DOICA", ca["ngay"], "phieu_doi_ca"), "phan_ca_xin_id": ca["id"],
+            "nguoi_nhan_id": thay, "ly_do": d["ly_do"], "trang_thai": "Chờ người nhận", "thoi_diem_lap": bay_gio,
+            "quan_ly_xep_id": ng.nhan_vien_id})
+        # người thay đã nhận lời với quản lý ca qua điện thoại, nên phiếu đi thẳng hai bước còn lại
+        conn.execute("UPDATE phieu_doi_ca SET trang_thai = 'Chờ duyệt', thoi_diem_dong_y = ? WHERE id = ?", (bay_gio, id_))
+        _chuyen_ca(conn, [(ca, thay)])
+        conn.execute("UPDATE phieu_doi_ca SET trang_thai = 'Đã duyệt', nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
+                     (ng.nhan_vien_id, bay_gio, id_))
+        ten_ca = gia_tri(conn, "SELECT ten FROM ca_lam_viec WHERE id = ?", (ca["ca_lam_viec_id"],))
+        thong_bao.gui(conn, [thay], "Đổi ca", f"Bạn vào thay {ca['ho_ten']} {ten_ca} ngày {ca['ngay']}", "phieu_doi_ca", id_)
+        thong_bao.gui(conn, [ca["nhan_vien_id"]], "Đổi ca",
+                      f"Đã ghi bạn nghỉ {ten_ca} ngày {ca['ngay']}, {nv['ho_ten']} làm thay", "phieu_doi_ca", id_)
+        nhat_ky.ghi(conn, ng, "phieu_doi_ca", id_, "Thêm", moi=d, ly_do=d["ly_do"])
+    return id_
+
+
 def doi_trang_thai_doi_ca(conn, ng: NguoiGoi, pid: int, hanh_dong: str, ly_do: str | None = None) -> None:
     with giao_dich(conn):
         r = mot(conn, "SELECT * FROM phieu_doi_ca WHERE id = ?", (pid,))
@@ -670,12 +744,7 @@ def doi_trang_thai_doi_ca(conn, ng: NguoiGoi, pid: int, hanh_dong: str, ly_do: s
             if gia_tri(conn, "SELECT vi_tri_id FROM nhan_vien WHERE id = ?", (nguoi_nhan,)) != xin["vi_tri_id"]:
                 raise vi_pham("QT-NV-05", "Người nhận phải cùng vị trí")
             doi = [(xin, nguoi_nhan)] + ([(nhan_lai, xin["nhan_vien_id"])] if nhan_lai else [])
-            for ca, _ in doi:
-                conn.execute("UPDATE phan_ca SET trang_thai = 'Đã đổi' WHERE id = ?", (ca["id"],))
-            for ca, cho in doi:
-                them(conn, "phan_ca", {"nhan_vien_id": cho, "ngay": ca["ngay"], "ca_lam_viec_id": ca["ca_lam_viec_id"],
-                                       "vi_tri_id": ca["vi_tri_id"], "vai_thu_ngan": ca["vai_thu_ngan"],
-                                       "khu_vuc_id": ca["khu_vuc_id"]})
+            _chuyen_ca(conn, doi)
             conn.execute("UPDATE phieu_doi_ca SET trang_thai = 'Đã duyệt', nguoi_duyet_id = ?, thoi_diem_duyet = ? WHERE id = ?",
                          (ng.nhan_vien_id, bay_gio, pid))
             thong_bao.gui(conn, [xin["nhan_vien_id"], nguoi_nhan], "Đổi ca", f"Phiếu đổi ca {r['so_phieu']} đã duyệt",

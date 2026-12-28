@@ -9,6 +9,7 @@ import pytest
 from tests.api.tien_ich import (BIA, GA, LAU, MAI, MAY_BAR, MAY_BEP, NAM, QLC_B, TN_BAN, TN_TT, goi_mon, lap_hd, loi, mo_ban,
                                 mot_gt, ok, tra)
 
+CHU_QUAN = "nv001"
 NGO = 3                                 # ngô chiên bơ 50.000, có định mức
 BEP_TRUONG_ID, PHA_CHE_ID, NAM_ID, HANG_ID, HOA_ID = 11, 12, 7, 5, 6
 
@@ -514,3 +515,165 @@ def test_vl19_phieu_da_chi_khong_sua(ngay15):
     ok(ngay15.post(TN_TT, f"/hoan-tien/{p['id']}/chi"))
     with pytest.raises(sqlite3.IntegrityError):
         ngay15.sql("UPDATE phieu_hoan_tien SET phan_ca_id = 12 WHERE id = ?", (p["id"],))
+
+
+# ================================================================================ VL-15 phục vụ bàn cuối sau 24:00
+CUOI = "Phục vụ bàn cuối"
+
+
+@pytest.fixture
+def dem15(may):
+    """Đêm 15/11: B05 của Nam còn khách, bếp trưởng và pha chế cũng có ca. Trả (may, order, {món: dòng})."""
+    may.sql("INSERT INTO phan_ca (id, nhan_vien_id, ngay, ca_lam_viec_id, vi_tri_id) VALUES (910, 11, '2026-11-15', 4, 5), (911, 12, '2026-11-15', 2, 7)")
+    may.dat_gio("2026-11-15 23:00:00")
+    may.vao_ca("2026-11-15")
+    o = mo_ban(may, "B05")
+    return may, o, goi_mon(may, o, {NGO: 1, BIA: 2})
+
+
+def _dong_quan(may, *nv: int) -> None:
+    ok(may.put(QLC_B, "/nhan-vien/dong-quan", {"ngayKd": "2026-11-15", "dong": [{"nhanVienId": i, "viec": [CUOI]} for i in nv]
+                                               + [{"nhanVienId": 6, "viec": ["Thanh toán bàn cuối", "Chốt ca"]}]}))
+
+
+def test_vl15_ban_cuoi_van_duoc_phuc_vu_sau_nua_dem(dem15):
+    may, o, d = dem15
+    _dong_quan(may, NAM_ID, BEP_TRUONG_ID, PHA_CHE_ID)
+    may.dat_gio("2026-11-16 00:10:00")
+    ngo, bia = d[NGO], d[BIA]
+    for viec in ("bat-dau", "xong"):
+        ok(may.post(MAY_BEP, f"/bep/dong/{ngo}/{viec}"))
+        ok(may.post(MAY_BAR, f"/bep/dong/{bia}/{viec}"))
+    assert any("B05" in t for t in _tin(may, NAM_ID)), "phục vụ ở lại phải nhận tin món xong"
+    ok(may.post(NAM, f"/order/dong/{ngo}/da-phuc-vu"))
+    ok(may.post(NAM, f"/order/dong/{bia}/da-phuc-vu"))
+    moc = _moc_tin(may)
+    ok(may.post(NAM, "/ban/B05/yeu-cau-thanh-toan"))
+    assert any("B05" in t for t in _tin(may, HOA_ID, moc)), "thu ngân ở lại phải nhận tin chờ thanh toán"
+    g = ok(may.post(TN_TT, f"/order/{o}/de-nghi-giam-gia", {"loaiGiam": "%", "mucGiam": 10, "nhomLyDo": "Phục vụ chậm", "lyDoChiTiet": "Trễ"}), 201)
+    assert any("giảm" in t.lower() for t in _tin(may, 2, moc)), "quản lý ca phải nhận tin chờ duyệt"
+    ok(may.post(QLC_B, f"/giam-gia/{g['id']}/duyet"))
+    ok(tra(may, lap_hd(may, o)))
+
+
+def test_vl15_khong_co_ten_hoac_qua_2_gio_thi_het_quyen(dem15):
+    may, o, _ = dem15
+    _dong_quan(may, NAM_ID)
+    mai = mo_ban(may, "S03")
+    may.dat_gio("2026-11-16 00:10:00")
+    loi(may.post(MAI, "/ban/S03/yeu-cau-thanh-toan"), 403)
+    loi(may.post(MAY_BEP, "/bep/dong/1/bat-dau"), 403)
+    ok(may.get(NAM, f"/order/{o}"))
+    may.dat_gio("2026-11-16 02:00:00")
+    loi(may.post(NAM, "/ban/B05/yeu-cau-thanh-toan"), 403)
+    loi(may.get(QLC_B, "/nhan-vien/dieu-chuyen/ca-hien-tai"), 403)
+    assert mai
+
+
+def test_vl15_quan_ly_ca_b_con_quyen_den_khi_chot_bao_cao(dem15):
+    """Quên lập danh sách trước 24:00 thì quản lý ca B vẫn lập bù được; chốt báo cáo xong thì hết quyền."""
+    may, _, _ = dem15
+    may.dat_gio("2026-11-16 00:10:00")
+    _dong_quan(may, NAM_ID)
+    ok(may.post(NAM, "/ban/B05/yeu-cau-thanh-toan"))
+    may.sql("UPDATE danh_sach_dong_quan SET thoi_diem_khoa = '2026-11-16 00:30:00' WHERE ngay_kd = '2026-11-15'")   # lúc chốt báo cáo
+    may.dat_gio("2026-11-16 00:31:00")
+    loi(may.get(QLC_B, "/nhan-vien/dieu-chuyen/ca-hien-tai"), 403)
+
+
+def test_vl15_viec_phuc_vu_ban_cuoi_dung_vi_tri(dem15):
+    may, _, _ = dem15
+    loi(may.put(QLC_B, "/nhan-vien/dong-quan", {"ngayKd": "2026-11-15", "dong": [{"nhanVienId": 6, "viec": [CUOI]}]}), 409)
+
+
+def test_vl15_nhan_may_dung_vi_tri(dem15):
+    from app.chung.ket_noi import mo_ket_noi
+    from app.chung.xac_thuc import dung_nguoi_goi
+    from app.quan_tri.dich_vu_dang_nhap import nguoi_co_the_truc
+    may, _, _ = dem15
+    _dong_quan(may, NAM_ID, BEP_TRUONG_ID)
+    may.dat_gio("2026-11-16 00:10:00")
+    conn = mo_ket_noi(may.duong_dan)
+    truc = {tk: {r["nhanVien"]["id"] for r in nguoi_co_the_truc(conn, dung_nguoi_goi(conn, tk))} for tk in (102, 103, 104)}
+    conn.close()
+    assert truc == {102: {NAM_ID}, 103: {BEP_TRUONG_ID}, 104: set()}
+
+
+# ================================================================================ VL-17 báo nghỉ đột xuất, xếp người thay
+LONG_ID, TRANG_ID, MAI_ID = 9, 8, 10
+CA_NAM_15 = 22
+
+
+def test_vl17_quan_ly_xep_nguoi_thay_truoc_gio_lam(may):
+    """14/11 tối, Nam gọi báo ốm ca B 15/11: quản lý ca xếp Long vào thay."""
+    ds = {x["ca"]["phanCaId"]: x for x in ok(may.get(QLC_B, "/nhan-vien/thay-ca", params={"ngay": "2026-11-15"}))}
+    ranh = {n["id"] for n in ds[CA_NAM_15]["nguoiRanh"]}
+    assert LONG_ID in ranh and not {MAI_ID, TRANG_ID, 6} & ranh          # đã có ca B, hoặc khác vị trí
+    moc = _moc_tin(may)
+    p = ok(may.post(QLC_B, "/nhan-vien/thay-ca", {"phanCaId": CA_NAM_15, "nguoiThayId": LONG_ID, "lyDo": "Nam sốt, gọi báo lúc 20 giờ"}), 201)
+    assert (p["trangThai"], p["lyDo"], p["quanLyXep"]["id"]) == ("Đã duyệt", "Nam sốt, gọi báo lúc 20 giờ", 2)
+    assert _tin(may, NAM_ID, moc) and _tin(may, LONG_ID, moc)
+    moi = may.sql("SELECT * FROM phan_ca WHERE nhan_vien_id = 9 AND ngay = '2026-11-15' AND trang_thai = 'Hiệu lực'")[0]
+    assert (moi["ca_lam_viec_id"], moi["khu_vuc_id"]) == (2, 1)
+    assert mot_gt(may, "SELECT trang_thai FROM phan_ca WHERE id = ?", (CA_NAM_15,)) == "Đã đổi"
+    may.dat_gio("2026-11-15 17:00:00")
+    may.vao_ca("2026-11-15")
+    o = mo_ban(may, "B05")
+    goi_mon(may, o, {BIA: 1}, "may-phuc-vu@TB02#nv009")                      # người thay làm được việc của ca
+    loi(may.post(NAM, f"/order/{o}/gui-mon", {"dong": [{"monId": BIA, "soLuong": 1}]}), 403)
+
+
+def test_vl17_xep_nguoi_thay_khi_ca_da_bat_dau(may):
+    may.dat_gio("2026-11-15 16:20:00")
+    may.vao_ca("2026-11-15", bo_qua=(5,))
+    r = ok(may.post(QLC_B, "/nhan-vien/thay-ca", {"phanCaId": 103, "nguoiThayId": 4, "lyDo": "Hằng không đến, gọi báo ốm"}), 201)
+    assert r["caXin"]["vaiThuNgan"] == "Phụ trách bàn"
+    assert mot_gt(may, "SELECT vai_thu_ngan FROM phan_ca WHERE nhan_vien_id = 4 AND ngay = '2026-11-15'") == "Phụ trách bàn"
+    # đã chấm công vào thì không phải báo nghỉ
+    loi(may.post(QLC_B, "/nhan-vien/thay-ca", {"phanCaId": CA_NAM_15, "nguoiThayId": LONG_ID, "lyDo": "x"}), 409)
+
+
+def test_vl17_goi_vao_thay_sau_gio_bat_dau_khong_tinh_di_muon(may):
+    from tests.api.tien_ich import pin_mau
+    may.dat_gio("2026-11-15 16:20:00")
+    may.vao_ca("2026-11-15", bo_qua=(7,))
+    ok(may.post(QLC_B, "/nhan-vien/thay-ca", {"phanCaId": CA_NAM_15, "nguoiThayId": LONG_ID, "lyDo": "Nam ốm"}), 201)
+    may.dat_gio("2026-11-15 17:00:00")
+    ten = mot_gt(may, "SELECT ten_dang_nhap FROM tai_khoan WHERE nhan_vien_id = 9")
+    r = ok(may.post("may-cham-cong", "/nhan-vien/cham-cong", {"tenDangNhap": ten, "maPin": pin_mau(), "kieu": "vao"}))
+    assert (r["diMuonPhut"], r["gio"]) == (0, "17:00")
+
+
+def test_vl17_sai_dieu_kien_thi_chan(may):
+    def thu(phan_ca, thay, ma, token=QLC_B, ly_do="Ốm"):
+        return loi(may.post(token, "/nhan-vien/thay-ca", {"phanCaId": phan_ca, "nguoiThayId": thay, "lyDo": ly_do}), ma)
+    truoc = may.sql("SELECT count(*) AS n FROM phan_ca")
+    thu(CA_NAM_15, MAI_ID, 409)                 # Mai đã có ca B hôm đó
+    thu(CA_NAM_15, 6, 409)                      # khác vị trí
+    thu(CA_NAM_15, NAM_ID, 409)                 # thay chính mình
+    thu(CA_NAM_15, LONG_ID, 422, ly_do="")
+    thu(999999, LONG_ID, 404)
+    thu(CA_NAM_15, 999999, 404)
+    thu(5, LONG_ID, 409)                        # ca A 14/11 đã hết
+    thu(CA_NAM_15, LONG_ID, 403, "nv007")       # nhân viên không tự xếp
+    thu(19, 3, 403)                             # quản lý ca không tự xếp người thay mình
+    ok(may.post(CHU_QUAN, "/nhan-vien/thay-ca", {"phanCaId": 19, "nguoiThayId": 3, "lyDo": "Tuấn ốm"}), 201)
+    assert may.sql("SELECT count(*) AS n FROM phan_ca")[0]["n"] == truoc[0]["n"] + 1
+
+
+def test_vl17_phieu_doi_ca_dang_mo_thi_rut(may):
+    p = ok(may.post("nv007", "/nhan-vien/doi-ca", {"phanCaXinId": CA_NAM_15, "nguoiNhanId": LONG_ID, "lyDo": "Việc nhà"}), 201)
+    ok(may.post(QLC_B, "/nhan-vien/thay-ca", {"phanCaId": CA_NAM_15, "nguoiThayId": LONG_ID, "lyDo": "Nam nghỉ hẳn"}), 201)
+    assert mot_gt(may, "SELECT trang_thai FROM phieu_doi_ca WHERE id = ?", (p["id"],)) == "Đã rút"
+
+
+# ================================================================================ VL-18 người gọi khách thấy đủ số điện thoại
+def test_vl18_nguoi_xu_ly_dat_ban_thay_du_so(may):
+    thuong = ok(may.post(TN_BAN, "/dat-ban", {"loai": "Đặt trước", "kenh": "Điện thoại", "tenKhach": "Anh Tư", "sdtKhach": "0912000111",
+                                              "soKhach": 4, "gioHen": "2026-11-15 19:00:00", "banId": 5}), 201)["id"]
+    vip, _ = _phong_decor(may, coc=False)
+    so = lambda token, i: ok(may.get(token, f"/dat-ban/{i}"))["sdtKhach"]
+    assert (so(TN_BAN, thuong), so(QLC_B, vip), so(CHU_QUAN, vip)) == ("0912000111", "0988777666", "0988777666")
+    assert (so(QLC_B, thuong), so(TN_BAN, vip), so(TN_TT, thuong)) == ("0912***111", "0988***666", "0912***111")
+    ds = {x["id"]: x["sdtKhach"] for x in ok(may.get(QLC_B, "/dat-ban", params={"tuNgay": "2026-11-14", "soDong": 200}))["duLieu"]}
+    assert (ds[thuong], ds[vip]) == ("0912***111", "0988777666")

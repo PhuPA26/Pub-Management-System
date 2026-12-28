@@ -135,7 +135,7 @@ export const BFD = [
   { c: "F1.6.3", n: "Điều chuyển vai và khu vực trong ca", t: "Thao tác", u: "Quản lý ca", d: "desktop", p: "qlB", r: "QT-NV-06, YC-NV-06" },
   { c: "F1.6.4", n: "Danh sách đóng quán", t: "Chứng từ MD", u: "Quản lý ca B", d: "desktop", p: "qlB", r: "QT-NV-04, YC-NV-06",
     a: "Khóa quyền tạm của danh sách đóng quán khi chốt báo cáo ngày (F1.7.6) hoặc 02:00 (QT-NV-04)" },
-  { c: "F1.6.5", n: "Phiếu đổi ca", t: "Chứng từ", u: "Nhân viên đề nghị, quản lý ca duyệt", d: "desktop", p: "qlB", r: "QT-NV-05, YC-NV-04",
+  { c: "F1.6.5", n: "Phiếu đổi ca", t: "Chứng từ", u: "Nhân viên đề nghị, quản lý ca duyệt; quản lý ca xếp người thay khi có người báo nghỉ", d: "desktop", p: "qlB", r: "QT-NV-05, YC-NV-04",
     a: "Duyệt: chuyển ca, vai trong ca và khu vực của người xin sang người nhận trên lịch ca (QT-NV-05, 06)" },
   { c: "F1.6.6", n: "Chấm công", t: "Thao tác", u: "Mọi nhân viên (máy chấm công tại quầy)", d: "tablet", p: "nv", r: "QT-NV-03, YC-NV-03" },
   { c: "F1.6.7", n: "Bổ sung chấm công và xác nhận làm thêm", t: "Thao tác", u: "Quản lý ca", d: "desktop", p: "qlB", r: "QT-NV-03, YC-NV-03" },
@@ -188,7 +188,7 @@ const STAFF = ["F1.6.8", "F1.6.10", "F1.6.5"];
 export const ROLES = {
   /* ----- Tài khoản cá nhân ----- */
   chuquan: { kind: "personal", label: "Chủ quán", icon: "crown", who: { name: "Phạm Quốc Hưng", shift: "Toàn thời gian" }, home: "F1.7.1", user: "hung.pq",
-    leaves: ["F1.0.2","F1.0.3","F1.0.4","F1.0.5","F1.0.6","F1.1.6","F1.1.9","F1.1.10","F1.3.1","F1.3.2","F1.3.3","F1.3.4","F1.4.10","F1.5.4","F1.5.6","F1.5.10","F1.5.11","F1.6.1","F1.6.2","F1.6.9","F1.7.1","F1.7.2","F1.7.3","F1.7.4","F1.7.5","F1.7.6","F1.8.6","F1.8.7","F1.8.8","F1.8.9","F1.8.10"],
+    leaves: ["F1.0.2","F1.0.3","F1.0.4","F1.0.5","F1.0.6","F1.1.6","F1.1.9","F1.1.10","F1.3.1","F1.3.2","F1.3.3","F1.3.4","F1.4.10","F1.5.4","F1.5.6","F1.5.10","F1.5.11","F1.6.1","F1.6.2","F1.6.5","F1.6.9","F1.7.1","F1.7.2","F1.7.3","F1.7.4","F1.7.5","F1.7.6","F1.8.6","F1.8.7","F1.8.8","F1.8.9","F1.8.10"],
     notes: ["Chênh lệch kiểm kê tôm sú −0,6 kg chờ duyệt", "Lịch ca tuần 23–29/11 chờ duyệt", "Báo cáo ngày 14/11 đã chốt lúc 00:55"] },
   quanly: { kind: "personal", label: "Quản lý ca", icon: "clipboard-check", who: { name: "Đỗ Minh Tuấn", shift: "Ca B, 16:00–24:00" }, home: "F1.1.1", user: "tuan.dm",
     leaves: ["F1.1.1","F1.1.3","F1.1.5","F1.1.7","F1.2.3","F1.2.5","F1.3.1","F1.3.2","F1.3.5","F1.4.6","F1.4.7","F1.4.8","F1.4.9","F1.4.10","F1.4.11","F1.4.13","F1.5.4","F1.5.5","F1.5.6","F1.5.8","F1.5.9","F1.6.2","F1.6.3","F1.6.4","F1.6.7","F1.6.9","F1.7.1","F1.7.2","F1.7.5","F1.7.6","F1.8.6"].concat(STAFF),

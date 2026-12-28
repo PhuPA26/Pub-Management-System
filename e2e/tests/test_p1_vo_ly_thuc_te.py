@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from playwright.sync_api import expect
 
-from ho_tro.nghiep_vu import BEP, BIA, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN, THU_NGAN_TT
+from ho_tro.nghiep_vu import BEP, BIA, CHU_QUAN, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN, THU_NGAN_TT
 from pages.ban_hang import BanKhuVuc, ManBep, OrderBan
 from pages.co_so import Man
 from pages.thu_ngan import ChotCa
@@ -150,3 +150,62 @@ def test_vl20_doi_gio_tiec_giu_nguyen_coc(phien, nv):
     m.bao("Đã lưu đặt phòng")
     expect(m.page.get_by_text("chuẩn bị từ 18:30, xong trước 19:30")).to_be_visible()
     expect(m.the("Yêu cầu decor")).to_contain_text("Đang giữ")
+
+
+# ------------------------------------------------------------------ ca làm và số điện thoại khách
+@pytest.mark.parametrize("may", [{"gio": "2026-11-15 23:00:00", "ngay_vao_ca": "2026-11-15"}], indirect=True, ids=["15-11"])
+def test_vl15_phuc_vu_ban_cuoi_sau_nua_dem(phien, nv, may):
+    o = nv.mo_ban("B05")
+    nv.goi_mon(o, {BIA: 2})
+    m = Man(phien(QUAN_LY_B))
+    m.ma = "F1.6.4"
+    m.mo()
+    m.chon(m.page.get_by_label("Thêm nhân viên ở lại"), "Trần Văn Nam")
+    expect(m.dong("Trần Văn Nam")).to_contain_text("Phục vụ bàn cuối")
+    m.nut("Lưu danh sách").click()
+    m.bao("Đã lưu danh sách đóng quán")
+    may.dat_gio("2026-11-16 00:20:00")
+    pv = OrderBan(phien(PHUC_VU_T1)).mo_ban("B05")
+    expect(pv.dong(TEN[BIA])).to_be_visible()
+    pv.dong(TEN[BIA]).get_by_role("button", name="Hủy").click()
+    pv.hop_huy("Khách đổi ý", "Hủy món").click()
+    expect(pv.dong(TEN[BIA])).to_contain_text("Đã hủy")
+
+
+def test_vl17_xep_nguoi_thay_khi_bao_nghi(phien, nv):
+    m = Man(phien(QUAN_LY_B))
+    m.ma = "F1.6.5"
+    m.mo()
+    m.nut("Xếp người thay").click()
+    m.page.get_by_label("Ngày nghỉ").fill("2026-11-15")
+    m.chon(m.page.get_by_label("Người báo nghỉ"), "Trần Văn Nam")
+    thay = m.page.get_by_label("Người vào thay")
+    expect(thay.locator("option").filter(has_text="Nguyễn Thị Mai")).to_have_count(0)       # đã có ca B hôm đó
+    m.chon(thay, "Hoàng Đức Long")
+    luu = m.nut("Lưu và đổi lịch")
+    expect(luu).to_be_disabled()
+    m.dien("Lý do nghỉ", "Sốt, gọi báo lúc 20 giờ")
+    luu.click()
+    m.bao("Đã đổi lịch: Hoàng Đức Long làm thay Trần Văn Nam")
+    expect(m.page.get_by_text("Trần Văn Nam báo nghỉ, Đỗ Minh Tuấn xếp người thay")).to_be_visible()
+    assert nv.dem("phan_ca", "nhan_vien_id = 9 AND ngay = '2026-11-15' AND khu_vuc_id = 1 AND trang_thai = 'Hiệu lực'") == 1
+
+
+def test_vl17_chu_quan_xep_nguoi_thay_quan_ly_ca(phien, nv):
+    m = Man(phien(CHU_QUAN))
+    m.ma = "F1.6.5"
+    m.mo()
+    expect(m.nut("Xin đổi ca")).to_have_count(0)
+    m.nut("Xếp người thay").click()
+    m.page.get_by_label("Ngày nghỉ").fill("2026-11-15")
+    m.chon(m.page.get_by_label("Người báo nghỉ"), "Đỗ Minh Tuấn")
+    m.chon(m.page.get_by_label("Người vào thay"), "Bùi Thanh Sơn")
+    m.dien("Lý do nghỉ", "Ốm")
+    m.nut("Lưu và đổi lịch").click()
+    m.bao("Đã đổi lịch: Bùi Thanh Sơn làm thay Đỗ Minh Tuấn")
+
+
+def test_vl18_quan_ly_ca_thay_du_so_dien_thoai_dat_phong(phien, nv):
+    d = nv.dat_phong("P03", "2026-11-18 19:00:00")
+    m = DatPhong(phien(QUAN_LY_B)).mo(f"?id={d['id']}")
+    expect(m.page.get_by_text("0977000111")).to_be_visible()

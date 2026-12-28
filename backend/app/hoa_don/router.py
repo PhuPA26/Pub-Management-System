@@ -240,7 +240,7 @@ def xu_ly_hoan_coc(id_: int, hanh_dong: Literal["duyet", "tu-choi", "chi"], body
 
 # --------------------------------------------------------------------------- F1.5.9 chốt ca
 class TienDauCa(MoHinh):
-    so_tien: int = Field(ge=0, le=1_000_000_000)
+    so_tien: int = Field(ge=0, le=100_000_000)      # chặn gõ thừa số 0
 
 
 @router.get("/tien-dau-ca")

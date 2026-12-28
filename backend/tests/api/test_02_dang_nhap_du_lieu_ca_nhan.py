@@ -425,10 +425,10 @@ def co_dat_phong(may):
 
 
 @pytest.mark.parametrize("token,duong", [
-    (TN_BAN, "/dat-ban"), (TN_TT, "/dat-ban"), (QLC_B, "/dat-ban"), (TN_BAN, "/dat-ban?ngay=2026-11-15"), (TN_BAN, "/ban"), (NAM, "/ban/P03"),
+    (TN_BAN, "/dat-ban"), (TN_TT, "/dat-ban"), (TN_BAN, "/dat-ban?ngay=2026-11-15"), (TN_BAN, "/ban"), (NAM, "/ban/P03"),
     (TN_TT, "/coc/cho-thu"), (QLC_B, "/decor/lich"), (QLC_B, "/decor/lich?ngay=2026-11-15"), (QLC_B, "/khach-hang"), (QLC_B, "/hoan-coc")])
 def test_nhan_vien_chi_thay_sdt_da_che(co_dat_phong, token, duong):
-    """NFR-10: nhân viên chỉ thấy số điện thoại khách đã che một phần, trừ chủ quán."""
+    """NFR-10: nhân viên chỉ thấy số điện thoại khách đã che một phần, trừ chủ quán và người xử lý đặt bàn đó."""
     r = co_dat_phong.get(token, duong)
     ok(r)
     assert SDT_KIN not in r.text and SDT_MAU not in r.text
@@ -436,17 +436,20 @@ def test_nhan_vien_chi_thay_sdt_da_che(co_dat_phong, token, duong):
 
 def test_chi_tiet_dat_ban_che_sdt(co_dat_phong):
     did = mot_gt(co_dat_phong, "SELECT id FROM dat_ban WHERE sdt_khach = ?", (SDT_KIN,))
-    for token in (TN_BAN, TN_TT, QLC_B):
+    for token in (TN_BAN, TN_TT):
         r = co_dat_phong.get(token, f"/dat-ban/{did}")
         ok(r)
         assert SDT_KIN not in r.text
-    assert SDT_KIN in co_dat_phong.get(CHU_QUAN, f"/dat-ban/{did}").text
+    for token in (CHU_QUAN, QLC_B):                                 # quản lý ca xử lý phòng VIP nên gọi được cho khách
+        assert SDT_KIN in co_dat_phong.get(token, f"/dat-ban/{did}").text
 
 
-def test_phan_hoi_lap_va_sua_dat_ban_cung_che_sdt(may):
+def test_thu_ngan_phu_trach_ban_thay_du_sdt_dat_ban_thuong(may):
     r = may.post(TN_BAN, "/dat-ban", {"kenh": "Zalo", "tenKhach": "Anh Tùng", "sdtKhach": "0912000111", "soKhach": 4,
                                       "gioHen": "2026-11-14 22:00:00", "banId": 10})
-    assert "0912000111" not in may.patch(TN_BAN, f"/dat-ban/{ok(r, 201)['id']}", {"soKhach": 3}).text
+    did = ok(r, 201)["id"]
+    assert "0912000111" in may.patch(TN_BAN, f"/dat-ban/{did}", {"soKhach": 3}).text
+    assert "0912000111" not in may.get(TN_TT, f"/dat-ban/{did}").text and "0912000111" not in may.get(QLC_B, f"/dat-ban/{did}").text
 
 
 def test_hoa_don_gan_khach_khong_lo_sdt(may):

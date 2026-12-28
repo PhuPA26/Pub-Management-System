@@ -102,6 +102,7 @@ QUYEN = [
     ("GET", "/nhan-vien/bang-cong", "QLC CQ"), ("GET", "/nhan-vien/bang-cong/7", "QLC CQ"),
     ("GET", "/nhan-vien/dang-ky-ca", "QLC CQ"), ("GET", "/nhan-vien/lich-ca", "QLC CQ"),
     ("POST", "/nhan-vien/lich-ca", "QLC"), ("POST", "/nhan-vien/lich-ca/1/duyet", "CQ"), ("POST", "/nhan-vien/lich-ca/1/tra-lai", "CQ"),
+    ("GET", "/nhan-vien/thay-ca", "QLC CQ"), ("POST", "/nhan-vien/thay-ca", "QLC CQ"),
     ("POST", "/nhan-vien/dieu-chuyen", "QLC"), ("POST", "/nhan-vien/cham-cong/1/bo-sung", "QLC"),
     ("POST", "/nhan-vien/cham-cong", "MCC"), ("PUT", "/nhan-vien/dong-quan", "QLC"),
     # khách hàng (NFR-10)

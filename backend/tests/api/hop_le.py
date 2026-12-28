@@ -190,6 +190,7 @@ THAN: list[tuple[str, str, str | None, dict]] = [
     ("POST", "/nhan-vien/dieu-chuyen", QLC_B, {"phanCaId": 8, "vaiMoi": None, "khuVucMoiId": 2, **LY_DO}),
     ("PUT", "/nhan-vien/dong-quan", QLC_B, {"ngayKd": "2026-11-14", "dong": [{"nhanVienId": 6, "viec": ["Chốt ca"]}]}),
     ("POST", "/nhan-vien/dong-quan/{ds_id}/xong-viec", QLC_B, {"nhanVienId": 6, "viec": "Chốt ca"}),
+    ("POST", "/nhan-vien/thay-ca", QLC_B, {"phanCaId": 22, "nguoiThayId": 9, **LY_DO}),
     ("POST", "/nhan-vien/doi-ca", PHUC_VU, {"phanCaXinId": 22, "nguoiNhanId": 9, "phanCaNhanId": None, **LY_DO, "gui": True}),
     *[("POST", f"/nhan-vien/doi-ca/{{pid}}/{v}", QLC_B if v in ("duyet", "tu-choi") else PHUC_VU, LY_DO)
       for v in ("gui", "rut-lai", "dong-y", "tu-choi-nhan", "duyet", "tu-choi")],

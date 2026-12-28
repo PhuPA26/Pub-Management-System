@@ -5,6 +5,7 @@ from app.chung import dong_ho, nhat_ky, thong_bao
 from app.chung.ket_noi import gia_tri, mot, nhieu
 from app.chung.loi import khong_du_quyen, khong_tim_thay, vi_pham
 from app.chung.xac_thuc import NguoiGoi, co_mot_quyen
+from app.nhan_vien import dong_quan
 
 
 def tham_so(conn, ma: str, mac_dinh: float) -> float:
@@ -58,22 +59,14 @@ def ban_cua_order(conn, order_id: int) -> list[dict]:
 
 def phuc_vu_khu(conn, khu_vuc_ids) -> list[int]:
     """Phục vụ đang trong ca được phân khu (phan_ca.khu_vuc_id) – nhận thông báo của bàn (QT-BG-08)."""
-    ids = list(khu_vuc_ids)
-    if not ids:
-        return []
-    bay_gio = dong_ho.bay_gio(conn)
-    dau = ",".join("?" for _ in ids)
-    return [r["nhan_vien_id"] for r in nhieu(
-        conn, f"SELECT DISTINCT k.nhan_vien_id FROM v_phan_ca_khung_gio k WHERE k.khu_vuc_id IN ({dau})"
-              " AND ? >= k.bat_dau AND ? < k.ket_thuc", (*ids, bay_gio, bay_gio))]
+    ids = set(khu_vuc_ids)
+    return sorted({r["nhan_vien_id"] for r in dong_quan.ca_dang_lam(conn, dong_ho.bay_gio(conn)) if r["khu_vuc_id"] in ids})
 
 
 def thu_ngan_trong_ca(conn, *vai: str) -> list[int]:
-    bay_gio = dong_ho.bay_gio(conn)
-    dau = ",".join("?" for _ in vai)
-    return [r["nhan_vien_id"] for r in nhieu(
-        conn, f"SELECT DISTINCT nhan_vien_id FROM v_phan_ca_khung_gio WHERE vai_thu_ngan IN ({dau})"
-              " AND ? >= bat_dau AND ? < ket_thuc", (*vai, bay_gio, bay_gio))]
+    """Thu ngân đang giữ một trong các vai; hết ca thì người ở lại thanh toán bàn cuối nhận thay mọi vai (QT-NV-04)."""
+    return sorted({r["nhan_vien_id"] for r in dong_quan.ca_dang_lam(conn, dong_ho.bay_gio(conn), None, "Thanh toán bàn cuối")
+                   if r["ma_vi_tri"] == "THU_NGAN" and (r["o_lai"] or r["vai_thu_ngan"] in vai)})
 
 
 def nha_ban(conn, ng: NguoiGoi | None, ban_id: int | None, ly_do: str) -> None:

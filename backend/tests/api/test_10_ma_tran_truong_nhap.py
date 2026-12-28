@@ -105,6 +105,9 @@ def _dung_canh(may, m, p, tk, than):
         u = duong_dan(p, id_=2)
     elif p == "/nhan-vien/cham-cong/{phan_ca_id}/bo-sung":
         u = duong_dan(p, phan_ca_id=9)
+    elif p == "/tien-dau-ca/{phan_ca_id}/xac-nhan":       # ca chưa chốt của chính thu ngân đang gọi, quản lý ca đã giao tiền
+        ok(may.put(QLC_B, "/tien-dau-ca/18", than))
+        u = duong_dan(p, phan_ca_id=18)
     elif p == "/order/{order_id}/gui-mon":
         u = duong_dan(p, order_id=mo_ban(may))
     elif p == "/app-khach/toi":

@@ -31,11 +31,8 @@ def nguoi_theo_vi_tri(conn, *ma_vi_tri: str, chi_trong_ca: bool = False) -> list
         return [r["id"] for r in nhieu(
             conn, f"SELECT nv.id FROM nhan_vien nv JOIN vi_tri v ON v.id = nv.vi_tri_id"
                   f" WHERE v.ma IN ({dau_hoi}) AND nv.trang_thai = 'Đang làm'", ma_vi_tri)]
-    bay_gio = dong_ho.bay_gio(conn)
-    return [r["nhan_vien_id"] for r in nhieu(
-        conn, f"SELECT DISTINCT k.nhan_vien_id FROM v_phan_ca_khung_gio k JOIN vi_tri v ON v.id = k.vi_tri_id"
-              f" WHERE v.ma IN ({dau_hoi}) AND ? >= k.bat_dau AND ? < k.ket_thuc",
-        (*ma_vi_tri, bay_gio, bay_gio))]
+    from app.nhan_vien import dong_quan
+    return sorted({r["nhan_vien_id"] for r in dong_quan.ca_dang_lam(conn, dong_ho.bay_gio(conn)) if r["ma_vi_tri"] in ma_vi_tri})
 
 
 def nguoi_co_vai_tro(conn, *ma_vai_tro: str) -> list[int]:

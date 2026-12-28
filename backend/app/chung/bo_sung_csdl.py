@@ -55,6 +55,8 @@ COT_MOI = [
     ("huy_mon", "cach_xu_ly", "TEXT CHECK (cach_xu_ly IN ('Làm lại', 'Bỏ khỏi hóa đơn', 'Khách bỏ về'))"),
     # S10: dời tiệc sau mốc 24 giờ thì giữ cọc cho tiệc mới, khách hủy sau đó không được hoàn (QT-BG-11)
     ("dat_ban", "qua_moc_hoan_coc", "INTEGER NOT NULL DEFAULT 0 CHECK (qua_moc_hoan_coc IN (0, 1))"),
+    # S10: nhân viên báo nghỉ đột xuất, quản lý ca xếp người thay ngay trên phiếu; trống: nhân viên tự xin đổi (QT-NV-05)
+    ("phieu_doi_ca", "quan_ly_xep_id", "INTEGER REFERENCES nhan_vien(id)"),
     # S10: hạ gói decor nên cọc nhiều hơn tổng hóa đơn, phần dư trả lại khách bằng tiền mặt tại quầy (QT-HD-09)
     ("hoa_don", "coc_du_tra_khach", "INTEGER NOT NULL DEFAULT 0 CHECK (coc_du_tra_khach >= 0)"),
 ]
@@ -70,6 +72,8 @@ CHECK_NOI = [
     ("ma_xac_nhan_sms", "('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn')", "('Đăng ký', 'Quên mật khẩu', 'Hủy đặt bàn', 'Tra cứu đặt bàn')"),
     # S10: khách đi mà không trả tiền thì order vẫn đóng được, có lý do riêng (QT-HD-12)
     ("don_goi_mon", "('Thanh toán', 'Gộp bàn')", "('Thanh toán', 'Gộp bàn', 'Khách đi, chưa gọi món', 'Khách bỏ về không trả tiền')"),
+    # S10: phục vụ, bếp, bar ở lại sau giờ kết thúc ca để làm nốt các bàn cuối (QT-NV-04)
+    ("dong_dong_quan", "'Hủy hàng tươi cuối ngày', 'Duyệt và chốt báo cáo')", "'Hủy hàng tươi cuối ngày', 'Duyệt và chốt báo cáo', 'Phục vụ bàn cuối')"),
 ]
 _COC_GIU = ("(SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc"
             " WHERE yeu_cau_decor_id = NEW.yeu_cau_decor_id AND trang_thai = 'Đang giữ')")

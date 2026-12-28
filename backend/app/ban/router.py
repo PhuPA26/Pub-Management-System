@@ -8,11 +8,12 @@ from fastapi.responses import FileResponse
 from pydantic import Field
 
 from app.ban import dich_vu_ban as dvb, dich_vu_dat_ban as dvd, dich_vu_decor as dvc, khach_bo_ve as dvk
+from app.ban.chung import quyen_xep
 from app.chung import cau_hinh, dong_ho
 from app.chung.ket_noi import ket_noi
 from app.chung.kieu import ChuoiCo, MoHinh, Ngay, NgayGio, Sdt, SoDong, Trang, che_sdt, danh_sach, dem_theo
 from app.chung.loi import khong_tim_thay
-from app.chung.xac_thuc import NguoiGoi, yeu_cau_quyen
+from app.chung.xac_thuc import NguoiGoi, co_mot_quyen, yeu_cau_quyen
 
 router = APIRouter(tags=["F1.1 Bàn, đặt bàn, decor"])
 DA_DANG_NHAP = yeu_cau_quyen("DA_DANG_NHAP")
@@ -29,9 +30,10 @@ PHUC_VU = yeu_cau_quyen("PHUC_VU", "QUAN_LY_CA")
 DON_BAN = yeu_cau_quyen("PHUC_VU", "THU_NGAN_BAN", "QUAN_LY_CA")
 
 
-def _dat(ng: NguoiGoi, d: dict) -> dict:
-    """Đặt bàn trả cho nhân viên: che số điện thoại khách, trừ chủ quán (NFR-10)."""
-    return d if "CHU_QUAN" in ng.vai_tro else {**d, "sdtKhach": che_sdt(d["sdtKhach"])}
+def _dat(conn, ng: NguoiGoi, d: dict) -> dict:
+    """Đặt bàn trả cho nhân viên: người xử lý đặt bàn đó phải gọi được cho khách nên thấy đủ số điện thoại (QT-BG-01),
+    chủ quán cũng vậy; người khác thấy số đã che (NFR-10)."""
+    return d if co_mot_quyen(conn, ng, "CHU_QUAN", *quyen_xep(d["loaiBan"])) else {**d, "sdtKhach": che_sdt(d["sdtKhach"])}
 # --------------------------------------------------------------------------- F1.1.1 sơ đồ bàn, xếp bàn
 class XepBan(MoHinh):
     so_khach: int = Field(gt=0)
@@ -226,52 +228,52 @@ def ds_dat_ban(ngay: Ngay | None = None, trang_thai: str | None = Query(None, al
                conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_DAT)):
     """Theo một ngày kinh doanh (mặc định hôm nay), hoặc tuNgay: mọi đặt bàn từ ngày đó trở đi (F1.1.5)."""
     ds = dvd.danh_sach(conn, None if tu_ngay else ngay or dong_ho.ngay_kd(conn), trang_thai, loai_ban, loai, tu_ngay)
-    return danh_sach([_dat(ng, d) for d in ds], trang, so_dong, demTheo=dem_theo(ds, "trangThai"))
+    return danh_sach([_dat(conn, ng, d) for d in ds], trang, so_dong, demTheo=dem_theo(ds, "trangThai"))
 
 
 @router.get("/dat-ban/{id_}")
 def xem_dat_ban(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEM_DAT)):
-    return _dat(ng, dvd.chi_tiet(conn, id_))
+    return _dat(conn, ng, dvd.chi_tiet(conn, id_))
 
 
 @router.post("/dat-ban", status_code=201)
 def dat_ban(body: DatBanMoi, conn=Depends(ket_noi), ng: NguoiGoi = Depends(yeu_cau_quyen("THU_NGAN_BAN"))):
-    return _dat(ng, dvd.chi_tiet(conn, dvd.dat_ban(conn, ng, body.model_dump())))
+    return _dat(conn, ng, dvd.chi_tiet(conn, dvd.dat_ban(conn, ng, body.model_dump())))
 
 
 @router.patch("/dat-ban/{id_}")
 def sua_dat_ban(id_: int, body: DatBanSua, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
     dvd.sua_dat_ban(conn, ng, id_, body.model_dump(exclude_unset=True))
-    return _dat(ng, dvd.chi_tiet(conn, id_))
+    return _dat(conn, ng, dvd.chi_tiet(conn, id_))
 
 
 @router.post("/dat-ban/{id_}/xac-nhan")
 def xac_nhan_dat(id_: int, body: XacNhanDat, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
     dvd.xac_nhan(conn, ng, id_, body.ban_id, body.decor.model_dump() if body.decor else None)
-    return _dat(ng, dvd.chi_tiet(conn, id_))
+    return _dat(conn, ng, dvd.chi_tiet(conn, id_))
 
 
 @router.post("/dat-ban/{id_}/tu-choi")
 def tu_choi_dat(id_: int, body: LyDo, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
     dvd.tu_choi(conn, ng, id_, body.ly_do)
-    return _dat(ng, dvd.chi_tiet(conn, id_))
+    return _dat(conn, ng, dvd.chi_tiet(conn, id_))
 
 
 @router.post("/dat-ban/{id_}/huy")
 def huy_dat(id_: int, body: HuyDat, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
     kq = dvd.huy(conn, ng, id_, body.ly_do, body.ben_huy)
-    return {**_dat(ng, dvd.chi_tiet(conn, id_)), "xuLyCoc": kq["coc"]}
+    return {**_dat(conn, ng, dvd.chi_tiet(conn, id_)), "xuLyCoc": kq["coc"]}
 
 
 @router.post("/dat-ban/{id_}/khong-den")
 def khong_den(id_: int, conn=Depends(ket_noi), ng: NguoiGoi = Depends(XEP)):
     kq = dvd.khong_den(conn, ng, id_)
-    return {**_dat(ng, dvd.chi_tiet(conn, id_)), "xuLyCoc": kq["coc"]}
+    return {**_dat(conn, ng, dvd.chi_tiet(conn, id_)), "xuLyCoc": kq["coc"]}
 
 
 @router.post("/dat-phong", status_code=201)
 def dat_phong(body: DatPhong, conn=Depends(ket_noi), ng: NguoiGoi = Depends(QLC)):
-    return _dat(ng, dvd.chi_tiet(conn, dvd.dat_phong(conn, ng, body.model_dump())))
+    return _dat(conn, ng, dvd.chi_tiet(conn, dvd.dat_phong(conn, ng, body.model_dump())))
 
 
 @router.get("/yeu-cau-decor/{id_}")

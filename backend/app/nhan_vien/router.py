@@ -198,7 +198,7 @@ def dieu_chuyen(body: DieuChuyen, conn=Depends(ket_noi), nguoi: NguoiGoi = Depen
 # ============================================================ 10.5 đóng quán
 class DongDongQuan(MoHinh):
     nhan_vien_id: int
-    viec: list[Literal["Thanh toán bàn cuối", "Chốt ca", "Kiểm kê", "Hủy hàng tươi cuối ngày", "Duyệt và chốt báo cáo"]]
+    viec: list[Literal["Phục vụ bàn cuối", "Thanh toán bàn cuối", "Chốt ca", "Kiểm kê", "Hủy hàng tươi cuối ngày", "Duyệt và chốt báo cáo"]]
 
 
 class DongQuan(MoHinh):
@@ -237,7 +237,23 @@ def xong_viec(ds_id: int, body: XongViec, conn=Depends(ket_noi), nguoi: NguoiGoi
     return lc.danh_sach_dong_quan(conn, ngay)
 
 
-# ============================================================ 10.6 đổi ca
+# ============================================================ 10.6 đổi ca, xếp người thay khi báo nghỉ đột xuất
+class ThayCa(MoHinh):
+    phan_ca_id: int
+    nguoi_thay_id: int
+    ly_do: str = Field(min_length=1)
+
+
+@router.get("/nhan-vien/thay-ca")
+def ca_can_thay(ngay: Ngay | None = None, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC_CQ)):
+    return lc.ca_can_thay(conn, nguoi, ngay or dong_ho.ngay_kd(conn))
+
+
+@router.post("/nhan-vien/thay-ca", status_code=201)
+def xep_nguoi_thay(body: ThayCa, conn=Depends(ket_noi), nguoi: NguoiGoi = Depends(QLC_CQ)):
+    return _pdc(conn, lc.xep_nguoi_thay(conn, nguoi, body.model_dump()), nguoi)
+
+
 class DoiCaMoi(MoHinh):
     phan_ca_xin_id: int
     nguoi_nhan_id: int | None = None
