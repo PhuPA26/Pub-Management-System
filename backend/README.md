@@ -37,7 +37,7 @@ uvicorn app.main:app --port 8080 --reload
 
 ### CSDL tạo từ bản trước
 
-Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8, S9. `chay.bat` tự nâng cấp trước khi bật máy chủ. Bật tay thì tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
+Máy chủ báo lỗi lúc khởi động nếu `quan_nhau.db` chưa có thay đổi S8, S9, S10. `chay.bat` tự nâng cấp trước khi bật máy chủ. Bật tay thì tắt máy chủ rồi nâng cấp, dữ liệu giữ nguyên:
 
 ```powershell
 python tao_csdl.py --nang-cap
@@ -86,7 +86,7 @@ Trong ca thử, fixture `may` dùng token viết tắt (`nv002`, `may-kho@TB07#n
 
 ## Thay đổi schema
 
-`db/schema.sql` là thiết kế CSDL gốc, dùng chung với các bộ ca thử kiểm toán. Những thay đổi backend cần thêm nằm ở `sql/bo-sung.sql` (S1–S7) và `app/chung/bo_sung_csdl.py` (S8, S9, cùng phần đổi giờ của S1), theo tài liệu thiết kế mục 7. `tao_csdl.py` áp ngay sau `db/schema.sql`:
+`db/schema.sql` là thiết kế CSDL gốc, dùng chung với các bộ ca thử kiểm toán. Những thay đổi backend cần thêm nằm ở `sql/bo-sung.sql` (S1–S7), `sql/s10.sql` (bảng, trigger S10) và `app/chung/bo_sung_csdl.py` (S8, S9, cột S10, cùng phần đổi giờ của S1), theo tài liệu thiết kế mục 7. `tao_csdl.py` áp ngay sau `db/schema.sql`:
 
 | # | Thay đổi |
 | --- | --- |
@@ -99,5 +99,6 @@ Trong ca thử, fixture `may` dùng token viết tắt (`nv002`, `may-kho@TB07#n
 | S7 | Trigger không cho mở lại order đã đóng, không dùng lại yêu cầu decor đã hủy |
 | S8 | Cột mới, CHECK nới thêm và trigger đổi để sửa các lỗi kiểm thử |
 | S9 | Mã OTP mục đích `Tra cứu đặt bàn` |
+| S10 | Bảng `phieu_khach_bo_ve`, `tien_dau_ca`, cột và trigger sửa lỗi vô lý so với thực tế |
 
 Giữ tách khỏi `db/schema.sql` để bản thiết kế gốc và kết quả kiểm toán CSDL không đổi; CSDL backend dùng luôn là gốc cộng bổ sung.

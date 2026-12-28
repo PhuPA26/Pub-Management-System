@@ -114,11 +114,11 @@ Quy tắc & QT-BG-01, QT-BG-02, NFR-05 \\*
 \subsection{UC-03 -- Chuyển, gộp, tách bàn}
 \hinhtai{24}{Sơ đồ hoạt động UC-03 Chuyển, gộp, tách bàn}
 \begin{dacta}{Đặc tả use case UC-03 Chuyển, gộp, tách bàn}
-Tác nhân & Thu ngân phụ trách bàn; quản lý ca \\\hline
+Tác nhân & Thu ngân phụ trách bàn; quản lý ca; phục vụ (báo yêu cầu của khách, nhận thông báo) \\\hline
 Mô tả & Chuyển order sang bàn khác, gộp order của hai bàn, hoặc tách một phần món sang bàn mới. \\\hline
 Tiền điều kiện & Bàn nguồn có order Đang mở; người làm có quyền xếp loại bàn đích. \\\hline
-Luồng chính & 1. Thu ngân chọn bàn nguồn và thao tác (chuyển, gộp hoặc tách).\newline 2. Chọn bàn đích; với tách bàn, chọn dòng và số lượng mang sang.\newline 3. Hệ thống khóa các bàn theo thứ tự, hủy hóa đơn tạm của các order liên quan.\newline 4. Chuyển: đổi bàn của order, giữ nguyên giờ gọi. Gộp: dòng order nguồn sang order đích, order nguồn đóng với lý do Gộp bàn. Tách: mở order mới, dòng tách một phần được ghi nguồn gốc.\newline 5. Bàn nguồn chuyển Chờ dọn; màn hình bếp tự hiện số bàn mới. \\\hline
-Luồng thay thế & -- Bàn đích không Trống khi chuyển hoặc tách: từ chối.\newline -- Bàn đích sắp có đặt trước: cảnh báo kèm phiếu đặt cần chuyển.\newline -- Chuyển giữa bàn thường và phòng VIP: cần quản lý ca. \\\hline
+Luồng chính & 1. Khách nói với phục vụ, phục vụ báo thu ngân phụ trách bàn.\newline 2. Thu ngân chọn bàn nguồn, thao tác (chuyển, gộp hoặc tách) và bàn đích; gộp thì chọn khách dồn sang hay kê chung hai bàn; tách thì chọn dòng và số lượng mang sang.\newline 3. Hệ thống khóa các bàn theo thứ tự, kiểm tra quyền và bàn đích, sau đó mới hủy hóa đơn tạm của các order liên quan.\newline 4. Chuyển: đổi bàn của order, giữ nguyên giờ gọi. Gộp: dòng order nguồn sang order đích, order nguồn đóng với lý do Gộp bàn. Tách: mở order mới, dòng tách một phần được ghi nguồn gốc.\newline 5. Bàn nguồn chuyển Chờ dọn khi chuyển bàn hoặc khách dồn sang; kê chung thì bàn nguồn thành bàn ghép, vẫn Đang phục vụ.\newline 6. Màn hình bếp tự hiện số bàn mới; hệ thống báo phục vụ khu cũ, phục vụ khu mới và thu ngân thanh toán. \\\hline
+Luồng thay thế & -- Bàn đích không Trống khi chuyển hoặc tách: từ chối.\newline -- Bàn đích sắp có đặt trước: cảnh báo kèm phiếu đặt cần chuyển.\newline -- Chuyển giữa bàn thường và phòng VIP: cần quản lý ca.\newline -- Kê chung hai bàn không liền kề: từ chối, chọn khách dồn sang. \\\hline
 Hậu điều kiện & Mỗi dòng order thuộc đúng một order đang mở; lịch sử bàn của order được lưu; hóa đơn đã thanh toán trước khi chuyển vẫn ghi tên bàn cũ. \\\hline
 Quy tắc & QT-BG-05, QT-BG-13 \\*
 \end{dacta}
@@ -127,13 +127,13 @@ Quy tắc & QT-BG-05, QT-BG-13 \\*
 \subsection{UC-04 -- Hủy món và duyệt hủy}
 \hinhtai{25}{Sơ đồ hoạt động UC-04 Hủy món và duyệt hủy}
 \begin{dacta}{Đặc tả use case UC-04 Hủy món và duyệt hủy}
-Tác nhân & Phục vụ; quản lý ca \\\hline
-Mô tả & Hủy món khách không lấy nữa; món đã chế biến phải được quản lý ca duyệt và ghi hao hụt. \\\hline
+Tác nhân & Phục vụ; quản lý ca; bếp và bar (nhận thông báo) \\\hline
+Mô tả & Hủy món khách không lấy nữa, hoặc khách trả món lỗi đã bưng ra; món đã chế biến phải được quản lý ca duyệt và ghi hao hụt. \\\hline
 Tiền điều kiện & Dòng order thuộc order Đang mở. \\\hline
-Luồng chính & 1. Phục vụ chọn dòng order, nhập số lượng và lý do hủy.\newline 2. Nếu dòng còn Chờ làm: hệ thống ghi hủy món, giảm số lượng tính tiền, trả tồn giữ.\newline 3. Nếu dòng Đang làm hoặc Đã xong: tạo đề nghị hủy Chờ duyệt, báo quản lý ca.\newline 4. Quản lý ca duyệt: dòng chuyển Hủy sau chế biến, kho ghi xuất hao hụt theo định mức, lưu giá trị hao hụt. \\\hline
-Luồng thay thế & -- Món đã phục vụ: không nhận đề nghị hủy.\newline -- Món đã nằm trong hóa đơn tách đã trả tiền: hướng sang phiếu hoàn tiền.\newline -- Quản lý ca từ chối: món vẫn tính tiền.\newline -- Bàn đang có hóa đơn tạm: hóa đơn tạm bị hủy vì order đã thay đổi. \\\hline
+Luồng chính & 1. Phục vụ chọn dòng order, nhập số lượng và lý do hủy.\newline 2. Nếu dòng còn Chờ làm: hệ thống ghi hủy món, giảm số lượng tính tiền, trả tồn giữ, báo bếp hoặc bar bỏ món.\newline 3. Nếu dòng Đang làm hoặc Đã xong: tạo đề nghị hủy Chờ duyệt, báo quản lý ca, đồng thời báo bếp hoặc bar tạm dừng món đang làm.\newline 4. Quản lý ca duyệt: dòng chuyển Hủy sau chế biến, bếp được báo dừng hẳn, kho ghi xuất hao hụt theo định mức, lưu giá trị hao hụt. \\\hline
+Luồng thay thế & -- Món đã phục vụ mà khách trả lại (mặn, có dị vật, nhầm món): phục vụ báo khách trả món, chọn làm lại hoặc bỏ khỏi hóa đơn; quản lý ca duyệt thì ghi hao hụt, làm lại thì bếp nhận dòng mới.\newline -- Món đã nằm trong hóa đơn tách đã trả tiền: hướng sang phiếu hoàn tiền.\newline -- Quản lý ca từ chối: món vẫn tính tiền, bếp được báo làm tiếp.\newline -- Bàn đang có hóa đơn tạm: hóa đơn tạm bị hủy vì order đã thay đổi. \\\hline
 Hậu điều kiện & Món đã hủy không vào hóa đơn; hao hụt vào báo cáo thất thoát. \\\hline
-Quy tắc & QT-BG-04, QT-HD-01 \\*
+Quy tắc & QT-BG-04, QT-BG-14, QT-HD-01 \\*
 \end{dacta}
 
 \Needspace{9\baselineskip}
@@ -195,8 +195,8 @@ Quy tắc & QT-HD-01, QT-HD-04, QT-HD-06, QT-KH-10, NFR-04 \\*
 Tác nhân & Thu ngân; quản lý ca, chủ quán \\\hline
 Mô tả & Hoàn một phần tiền cho hóa đơn đã thanh toán bằng phiếu hoàn riêng. \\\hline
 Tiền điều kiện & Hóa đơn Đã thanh toán. \\\hline
-Luồng chính & 1. Thu ngân tra cứu hóa đơn, lập phiếu hoàn tiền: dòng hoàn, số tiền (gợi ý theo phần khách đã trả, làm tròn 1.000 đồng), lý do, món đã phục vụ hay chưa; hoàn bằng chuyển khoản hoặc thẻ thì nhập mã giao dịch.\newline 2. Người duyệt khác người đề nghị duyệt phiếu.\newline 3. Hệ thống ghi hoàn nhập kho cho món chưa phục vụ, trừ điểm của khách nếu hóa đơn gắn tài khoản. \\\hline
-Luồng thay thế & -- Quá ngày kinh doanh của hóa đơn: chủ quán mới được duyệt.\newline -- Chưa có mã giao dịch khi hoàn bằng chuyển khoản, thẻ: chưa duyệt được.\newline -- Từ chối: lưu lý do trên phiếu.\newline -- Hoàn tiền mặt vào ca đã chốt: chặn. \\\hline
+Luồng chính & 1. Thu ngân tra cứu hóa đơn, lập phiếu hoàn tiền: dòng hoàn, số tiền (gợi ý theo phần khách đã trả, làm tròn 1.000 đồng), lý do, món đã phục vụ hay chưa.\newline 2. Người duyệt khác người đề nghị duyệt phiếu.\newline 3. Hệ thống ghi hoàn nhập kho cho món chưa phục vụ, trừ điểm của khách nếu hóa đơn gắn tài khoản.\newline 4. Thu ngân chi tiền cho khách; hoàn bằng chuyển khoản hoặc thẻ thì nhập mã giao dịch lúc chi. Tiền trừ vào ca của người chi. \\\hline
+Luồng thay thế & -- Quá ngày kinh doanh của hóa đơn: chủ quán mới được duyệt.\newline -- Chưa có mã giao dịch khi hoàn bằng chuyển khoản, thẻ: chưa ghi đã chi được.\newline -- Từ chối: lưu lý do trên phiếu, không chi tiền.\newline -- Ca của người chi đã chốt: không chi được từ ca đó. \\\hline
 Hậu điều kiện & Hóa đơn gốc giữ nguyên; báo cáo doanh thu trừ phần hoàn vào ngày hoàn, báo cáo đã chốt có thêm ghi chú tham chiếu. \\\hline
 Quy tắc & QT-HD-05, QT-KQ-06 \\*
 \end{dacta}
@@ -206,10 +206,10 @@ Quy tắc & QT-HD-05, QT-KQ-06 \\*
 \hinhtai{31}{Sơ đồ hoạt động UC-10 Chốt ca thu ngân}
 \begin{dacta}{Đặc tả use case UC-10 Chốt ca thu ngân}
 Tác nhân & Thu ngân; quản lý ca \\\hline
-Mô tả & Đối chiếu tiền mặt và các phương thức điện tử cuối ca, bàn giao cho quản lý ca. \\\hline
-Tiền điều kiện & Thu ngân có ca đang hiệu lực hoặc có tên trong danh sách đóng quán với việc chốt ca. \\\hline
-Luồng chính & 1. Hệ thống tổng hợp theo phương thức: thu hóa đơn, hoàn tiền, thu cọc, hoàn cọc của ca.\newline 2. Thu ngân nhập số thực tế của từng phương thức có phát sinh, kể cả chuyển khoản và thẻ.\newline 3. Hệ thống tính chênh lệch; lệch khác 0 phải ghi lý do.\newline 4. Quản lý ca nhận bàn giao, phiếu chuyển Đã nhận. \\\hline
-Luồng thay thế & -- Còn hóa đơn tạm chưa xử lý: chặn, liệt kê số hóa đơn và bàn.\newline -- Lệch trên 50.000 đồng: báo chủ quán.\newline -- Bàn giao sau nửa đêm: quản lý ca có tên trong danh sách đóng quán vẫn nhận được phiếu.\newline -- Quản lý ca trả lại phiếu: thu ngân sửa và gửi lại. \\\hline
+Mô tả & Giao tiền đầu ca, đối chiếu tiền mặt và các phương thức điện tử cuối ca, bàn giao cho quản lý ca. \\\hline
+Tiền điều kiện & Thu ngân có ca đang hiệu lực, hết ca chưa quá 30 phút, hoặc có tên trong danh sách đóng quán với việc chốt ca. \\\hline
+Luồng chính & 1. Đầu ca quản lý ca ghi số tiền giao; thu ngân đếm két rồi xác nhận, từ đó không sửa được.\newline 2. Cuối ca hệ thống tổng hợp theo phương thức: tiền đầu ca, thu hóa đơn, hoàn tiền đã chi, thu cọc, hoàn cọc của ca.\newline 3. Thu ngân nhập số thực tế của từng phương thức có phát sinh, kể cả chuyển khoản và thẻ.\newline 4. Hệ thống tính chênh lệch; lệch khác 0 phải ghi lý do.\newline 5. Quản lý ca nhận bàn giao, phiếu chuyển Đã nhận. \\\hline
+Luồng thay thế & -- Tiền đầu ca chưa giao hoặc chưa xác nhận: chặn chốt ca.\newline -- Còn hóa đơn tạm chưa xử lý: chặn, liệt kê số hóa đơn và bàn.\newline -- Lệch trên 50.000 đồng: báo chủ quán.\newline -- Bàn giao sau nửa đêm: quản lý ca có tên trong danh sách đóng quán vẫn nhận được phiếu.\newline -- Quản lý ca trả lại phiếu: thu ngân sửa và gửi lại. \\\hline
 Hậu điều kiện & Ca đã chốt không ghi thêm khoản thu, chi nào. \\\hline
 Quy tắc & QT-HD-07 \\*
 \end{dacta}
@@ -222,7 +222,7 @@ Tác nhân & Quản lý ca, chủ quán, mọi nhân viên \\\hline
 Mô tả & Lập lịch ca tuần theo đăng ký của nhân viên, chấm công vào ra. \\\hline
 Tiền điều kiện & Có danh mục ca và định biên tối thiểu. \\\hline
 Luồng chính & 1. Nhân viên gửi phiếu đăng ký ca mong muốn trước thứ Năm.\newline 2. Quản lý ca lập lịch tuần, gán vị trí, vai thu ngân và khu vực; hệ thống cảnh báo ca thiếu người.\newline 3. Chủ quán duyệt lịch trước 20:00 thứ Sáu; nhân viên có ca nhận thông báo.\newline 4. Nhân viên chấm công vào, ra bằng tên đăng nhập và PIN; hệ thống tính đi muộn, về sớm, làm thêm. \\\hline
-Luồng thay thế & -- Ca A, B chưa đúng một người phụ trách bàn, một người thanh toán: không gửi được lịch.\newline -- Thu ngân chưa được chọn vai: hệ thống gán vai còn trống của ca và hiện trên lịch.\newline -- Các ca nối nhau quá 12 giờ: cảnh báo, vẫn cho xếp.\newline -- Quên chấm: quản lý ca bổ sung giờ, bắt buộc lý do, không nhận giờ ở tương lai.\newline -- Đổi ca: người nhận đồng ý, quản lý ca duyệt; quản lý ca không tự duyệt phiếu có tên mình. \\\hline
+Luồng thay thế & -- Ca A, B chưa đúng một người phụ trách bàn, một người thanh toán: không gửi được lịch.\newline -- Thu ngân chưa được chọn vai: hệ thống gán vai còn trống của ca và hiện trên lịch.\newline -- Các ca nối nhau quá 12 giờ: cảnh báo, vẫn cho xếp.\newline -- Quên chấm: quản lý ca bổ sung giờ, bắt buộc lý do, không nhận giờ ở tương lai.\newline -- Đổi ca: người nhận đồng ý, quản lý ca duyệt; quản lý ca không tự duyệt phiếu có tên mình.\newline -- Nhân viên báo nghỉ đột xuất: quản lý ca xếp thẳng người cùng vị trí vào ca đó, ghi lý do; người vào thay có quyền thao tác ngay. \\\hline
 Hậu điều kiện & Lịch ca quyết định ai được thao tác gì trong ca (QT-NV-04, 06). \\\hline
 Quy tắc & QT-NV-02, QT-NV-03, QT-NV-05 \\*
 \end{dacta}
@@ -261,7 +261,7 @@ Tác nhân & Quản lý ca; thu ngân thanh toán; phục vụ \\\hline
 Mô tả & Nhận đặt phòng VIP với gói decor, thu cọc, giao và thực hiện việc decor. \\\hline
 Tiền điều kiện & Phòng trống trong khung giờ; gói decor đang dùng; đặt trước đủ thời gian tối thiểu. \\\hline
 Luồng chính & 1. Quản lý ca lập đặt phòng và yêu cầu decor: gói, chữ, màu, phụ kiện; hệ thống tính phí, tiền cọc 50\% và hạn cọc.\newline 2. Thu ngân lập phiếu thu cọc; yêu cầu chuyển Đã xác nhận, hệ thống tạo việc decor và hạng mục.\newline 3. Đến giờ chuẩn bị, phục vụ có ca hôm đó bắt đầu việc decor; hệ thống lập phiếu xuất vật tư của gói và phụ kiện, quản lý ca xác nhận số thực xuất (vật tư không dùng ghi 0).\newline 4. Phục vụ đánh dấu hạng mục, tải ảnh; quản lý ca xác nhận Hoàn tất chậm nhất 30 phút trước giờ khách đến.\newline 5. Khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn. \\\hline
-Luồng thay thế & -- Không đủ thời gian đặt trước: chặn, nêu số giờ cần và gói còn kịp.\newline -- Phụ kiện ngoài bảng giá: chủ quán duyệt, duyệt xong mới thu cọc.\newline -- Đổi gói sau khi cọc: tính lại phí và cọc 50\% theo gói mới; thiếu thì thu bù, dư thì trừ vào hóa đơn.\newline -- Quá hạn cọc: hệ thống hủy đặt phòng.\newline -- Khách hủy từ 24 giờ trước: lập phiếu hoàn cọc đúng phương thức đã cọc, hạn 3 ngày từ lúc hủy; quản lý ca từ chối thì phiếu trả về thu ngân kèm lý do để sửa và gửi lại, cọc vẫn Đang giữ.\newline -- Hủy muộn hoặc không đến: cọc chuyển doanh thu. \\\hline
+Luồng thay thế & -- Không đủ thời gian đặt trước: chặn, nêu số giờ cần và gói còn kịp.\newline -- Phụ kiện ngoài bảng giá: chủ quán duyệt, duyệt xong mới thu cọc.\newline -- Đổi gói sau khi cọc: tính lại phí và cọc 50\% theo gói mới; thiếu thì thu bù, dư thì trừ vào hóa đơn, dư nữa thì trả lại khách lúc thanh toán.\newline -- Đổi giờ hẹn trước giờ chuẩn bị: tính lại giờ chuẩn bị, giữ gói và cọc.\newline -- Quá hạn cọc: hệ thống hủy đặt phòng.\newline -- Khách hủy từ 24 giờ trước: lập phiếu hoàn cọc đúng phương thức đã cọc, hạn 3 ngày từ lúc hủy; quản lý ca từ chối thì phiếu trả về thu ngân kèm lý do để sửa và gửi lại, cọc vẫn Đang giữ.\newline -- Quán hủy: luôn hoàn đủ cọc, bất kể còn bao lâu.\newline -- Khách hủy muộn hoặc không đến: cọc chuyển doanh thu. \\\hline
 Hậu điều kiện & Phòng trang trí đúng yêu cầu; cọc được trừ hoặc xử lý theo quy tắc. \\\hline
 Quy tắc & QT-BG-10, QT-BG-11, QT-BG-12, QT-HD-09, QT-HD-11 \\*
 \end{dacta}

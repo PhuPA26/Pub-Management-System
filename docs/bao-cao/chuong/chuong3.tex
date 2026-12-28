@@ -67,9 +67,9 @@ Nhánh có nhiều màn thao tác nhất vì công việc chủ yếu là đổi
 \toprule \textbf{Mã} & \textbf{Form} & \textbf{Người dùng} & \textbf{Nội dung chính} & \textbf{Quy tắc}\\\midrule\endhead
 F1.1.1 & Sơ đồ bàn và xếp bàn & Thu ngân phụ trách bàn (bàn thường), quản lý ca (phòng VIP) & Sơ đồ theo khu vực, màu theo trạng thái, đếm bàn trống theo số chỗ, lọc bàn hợp số khách, xếp khách một chạm và mở order, ghép hai bàn liền kề ghép được (theo F1.0.3) khi nhóm khách đông hơn số chỗ của một bàn, cảnh báo bàn có đặt trước trong 60 phút. Yêu cầu phòng VIP chuyển cho quản lý ca. & QT-BG-01, 02\\\hline
 F1.1.2 & Phiếu đặt bàn và danh sách chờ & Thu ngân phụ trách bàn & Đặt bàn thường cho khách gọi điện, Zalo hoặc đến quầy: giờ hẹn, số khách, bàn giữ; hủy đặt; danh sách chờ khi hết bàn; chặn đặt trùng bàn trong khung 2 giờ. Yêu cầu đặt bàn online \textit{Chờ xác nhận} hiện trong cùng danh sách để chọn bàn hoặc từ chối. Yêu cầu phòng VIP từ app xác nhận trên F1.1.5. & QT-BG-02, QT-KQ-07\\\hline
-F1.1.3 & Chuyển và gộp bàn & Người có quyền xếp loại bàn đó; quản lý ca khi chuyển giữa bàn thường và phòng VIP & Chọn bàn nguồn, bàn đích \textit{Trống} (chuyển) hoặc bàn đang phục vụ (gộp), xác nhận một lần. & QT-BG-05\\\hline
+F1.1.3 & Chuyển và gộp bàn & Người có quyền xếp loại bàn đó; quản lý ca khi chuyển giữa bàn thường và phòng VIP & Chọn bàn nguồn, bàn đích \textit{Trống} (chuyển) hoặc bàn đang phục vụ (gộp, chọn khách dồn sang hay kê chung hai bàn liền kề), xác nhận một lần. & QT-BG-05\\\hline
 F1.1.4 & Tách bàn & Người có quyền xếp loại bàn đích & Chọn bàn đích \textit{Trống}, chọn dòng order hoặc một phần số lượng của dòng để chuyển, kiểm tra order nguồn còn ít nhất một dòng. & QT-BG-13\\\hline
-F1.1.5 & Phiếu đặt phòng VIP và yêu cầu decor & Quản lý ca & Đặt phòng P01--P04 (giờ hẹn, số khách) kèm yêu cầu decor tùy chọn: gói, chữ, màu, ghi chú -- các phụ kiện đã chọn. Tự tính phí decor, tiền cọc 50\%, hạn cọc, kiểm tra thời gian đặt trước tối thiểu của gói, chặn đặt trùng phòng từ giờ bắt đầu chuẩn bị decor đến giờ hẹn + 2 giờ, lưu lịch sử thay đổi. Ghi nhận khách hủy. Xác nhận \textit{Không đến} cho đặt phòng có cọc đã quá giờ hẹn + 60 phút, sau khi liên hệ khách. Xác nhận yêu cầu phòng VIP gửi từ app và hoàn thiện yêu cầu decor. & QT-BG-02, 10, 11, QT-KQ-07\\\hline
+F1.1.5 & Phiếu đặt phòng VIP và yêu cầu decor & Quản lý ca & Đặt phòng P01--P04 (giờ hẹn, số khách) kèm yêu cầu decor tùy chọn: gói, chữ, màu, ghi chú -- các phụ kiện đã chọn. Tự tính phí decor, tiền cọc 50\%, hạn cọc, kiểm tra thời gian đặt trước tối thiểu của gói, chặn đặt trùng phòng từ giờ bắt đầu chuẩn bị decor đến giờ hẹn + 2 giờ, lưu lịch sử thay đổi. Đổi giờ hẹn, đổi gói mà giữ cọc. Ghi nhận khách hủy hoặc quán hủy. Xác nhận \textit{Không đến} cho đặt phòng có cọc đã quá giờ hẹn + 60 phút, sau khi liên hệ khách. Xác nhận yêu cầu phòng VIP gửi từ app và hoàn thiện yêu cầu decor. & QT-BG-02, 10, 11, QT-KQ-07\\\hline
 F1.1.6 & Duyệt phụ kiện decor ngoài bảng giá & Chủ quán & Hàng chờ các phụ kiện ngoài bảng giá trên yêu cầu decor: nhập giá, duyệt hoặc từ chối. Yêu cầu decor chỉ xác nhận được khi không còn dòng chờ duyệt. & QT-BG-10, QT-NV-01\\\hline
 F1.1.7 & Lịch decor và giao việc decor & Quản lý ca & Lịch decor theo ngày, giao việc cho phục vụ, theo dõi tiến độ, báo đỏ khi chưa xong trước giờ khách đến 30 phút, xác nhận \textit{Hoàn tất} theo danh sách hạng mục và ảnh. & QT-BG-12\\\hline
 F1.1.8 & Thực hiện việc decor & Phục vụ (app) & Việc decor được giao: đánh dấu bắt đầu, đánh dấu từng hạng mục, tải ảnh phòng. & QT-BG-12\\\hline
@@ -83,10 +83,10 @@ Năm form của nhánh này chạy trên ba loại thiết bị khác nhau và c
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.070\linewidth}|>{\raggedright\arraybackslash}p{0.149\linewidth}|>{\raggedright\arraybackslash}p{0.130\linewidth}|>{\raggedright\arraybackslash}p{0.418\linewidth}|>{\raggedright\arraybackslash}p{0.139\linewidth}|}
 \toprule \textbf{Mã} & \textbf{Form} & \textbf{Người dùng} & \textbf{Nội dung chính} & \textbf{Quy tắc}\\\midrule\endfirsthead
 \toprule \textbf{Mã} & \textbf{Form} & \textbf{Người dùng} & \textbf{Nội dung chính} & \textbf{Quy tắc}\\\midrule\endhead
-F1.2.1 & Bàn trong khu vực & Phục vụ (app) & Các bàn thuộc khu vực của mình trong ca, thông báo bàn mới được xếp, món đã xong, dòng gọi qua QR chờ xác nhận và khách bấm gọi thanh toán, yêu cầu thanh toán (bàn sang \textit{Chờ thanh toán}), xác nhận dọn xong (bàn về \textit{Trống}). & QT-BG-07, 08\\\hline
-F1.2.2 & Order của bàn & Phục vụ (app) & Order -- các dòng order. Chọn món theo nhóm (có nhóm lọc Bán chạy, QT-KQ-09) hoặc tìm kiếm, xem số phần còn bán, ghi chú, gửi nhiều món một lần; hủy dòng \textit{Chờ làm}; đề nghị hủy dòng đã chế biến kèm lý do; trả lại đồ uống chưa mở; xác nhận hoặc từ chối các dòng khách gọi qua QR đang \textit{Chờ xác nhận}; xác nhận \textit{Đã phục vụ} cho dòng \textit{Đã xong} khi bưng món ra (mở từ thông báo món đã xong trên F1.2.1). Không hiện giá vốn. & QT-BG-03, 04, 06, 07, QT-KQ-08, 09\\\hline
-F1.2.3 & Duyệt hủy món sau chế biến & Quản lý ca & Hàng chờ các đề nghị hủy dòng \textit{Đang làm}, \textit{Đã xong}: bàn, món, số lượng, lý do, người đề nghị; duyệt hoặc từ chối. & QT-BG-04\\\hline
-F1.2.4 & Màn hình chế biến bếp và bar & Bếp và bar & Phiếu chế biến theo trạm (bếp hoặc bar), xếp theo giờ gọi, hạn ra món, màu vàng và đỏ, chuyển \textit{Đang làm}, \textit{Đã xong} một chạm, báo hết món và mở bán lại món mình đã báo hết. Không hiện giá bán. & QT-BG-09, QT-TD-03\\\hline
+F1.2.1 & Bàn trong khu vực & Phục vụ (app) & Các bàn thuộc khu vực của mình trong ca, thông báo bàn mới được xếp, món đã xong, dòng gọi qua QR chờ xác nhận và khách bấm gọi thanh toán, yêu cầu thanh toán (bàn sang \textit{Chờ thanh toán}), xác nhận dọn xong (bàn về \textit{Trống}); đóng bàn khi khách đi mà chưa gọi món; báo khách bỏ về không trả tiền. & QT-BG-07, 08, QT-HD-12\\\hline
+F1.2.2 & Order của bàn & Phục vụ (app) & Order -- các dòng order. Chọn món theo nhóm (có nhóm lọc Bán chạy, QT-KQ-09) hoặc tìm kiếm, xem số phần còn bán, ghi chú, gửi nhiều món một lần; hủy dòng \textit{Chờ làm}; đề nghị hủy dòng đã chế biến kèm lý do; báo khách trả món đã bưng ra (làm lại hoặc bỏ khỏi hóa đơn); trả lại đồ uống chưa mở; xác nhận hoặc từ chối các dòng khách gọi qua QR đang \textit{Chờ xác nhận}; xác nhận \textit{Đã phục vụ} cho dòng \textit{Đã xong} khi bưng món ra (mở từ thông báo món đã xong trên F1.2.1). Không hiện giá vốn. & QT-BG-03, 04, 06, 07, 14, QT-KQ-08, 09\\\hline
+F1.2.3 & Duyệt hủy món sau chế biến & Quản lý ca & Hàng chờ các đề nghị hủy dòng \textit{Đang làm}, \textit{Đã xong}, khách trả món đã bưng ra và khách bỏ về không trả tiền: bàn, món, số lượng hoặc số tiền, lý do, người đề nghị; duyệt hoặc từ chối. & QT-BG-04, 14, QT-HD-12\\\hline
+F1.2.4 & Màn hình chế biến bếp và bar & Bếp và bar & Phiếu chế biến theo trạm (bếp hoặc bar), xếp theo giờ gọi, hạn ra món, màu vàng và đỏ, chuyển \textit{Đang làm}, \textit{Đã xong} một chạm, dòng đang chờ duyệt hủy hiện tạm dừng, báo hết món (kèm báo phục vụ các bàn đang chờ món) và mở bán lại món mình đã báo hết. Không hiện giá bán. & QT-BG-09, QT-TD-03\\\hline
 F1.2.5 & Theo dõi ra món trong ca & Quản lý ca & Các dòng đỏ (quá hạn ra món) và vàng của mọi bàn, dòng gọi qua QR chờ xác nhận quá 5 phút, món đang bị chặn do hết tồn, để điều phối bếp và báo khách. & QT-BG-09, QT-KQ-08\\*
 \bottomrule\nopagebreak
 \caption{Các form của nhánh F1.2 Gọi món và chế biến}
@@ -137,10 +137,10 @@ F1.5.2 & Tách hóa đơn & Thu ngân thanh toán & Chia dòng order hoặc số
 F1.5.3 & Thanh toán hóa đơn & Thu ngân thanh toán & Hóa đơn -- các khoản thanh toán: phương thức, số tiền, tiền khách đưa và tiền thừa, mã giao dịch, QR chuyển khoản theo số hóa đơn. Xác nhận khi tổng khoản bằng tổng phải trả; in hóa đơn thanh toán khổ 80 mm. & QT-HD-04, 06\\\hline
 F1.5.4 & Duyệt giảm giá ngoài chương trình & Quản lý ca (đến 20\%), chủ quán (trên 20\%) & Hàng chờ đề nghị giảm giá: hóa đơn, mức giảm, lý do, người đề nghị; duyệt hoặc từ chối. & QT-HD-02, QT-NV-01\\\hline
 F1.5.5 & Tra cứu và in lại hóa đơn & Thu ngân, quản lý ca & Tìm hóa đơn theo số, bàn, ngày kinh doanh, ca; xem chi tiết và khoản thanh toán; in lại; mở phiếu hoàn tiền từ hóa đơn gốc. & QT-HD-05\\\hline
-F1.5.6 & Phiếu hoàn tiền & Thu ngân lập; quản lý ca duyệt, chủ quán nếu quá ngày kinh doanh & Phiếu hoàn tham chiếu hóa đơn gốc -- các dòng hoàn (món, số lượng, số tiền, món đã phục vụ hay chưa), lý do, phương thức hoàn. & QT-HD-05, 06\\\hline
+F1.5.6 & Phiếu hoàn tiền & Thu ngân lập và chi tiền; quản lý ca duyệt, chủ quán nếu quá ngày kinh doanh & Phiếu hoàn tham chiếu hóa đơn gốc -- các dòng hoàn (món, số lượng, số tiền, món đã phục vụ hay chưa), lý do, phương thức hoàn. Duyệt xong mới chi tiền, nhập mã giao dịch lúc chi. & QT-HD-05, 06\\\hline
 F1.5.7 & Phiếu thu cọc decor & Thu ngân thanh toán & Phiếu thu gắn đặt phòng VIP: số tiền cọc, phương thức, mã giao dịch, hạn cọc. & QT-BG-11, QT-HD-09\\\hline
 F1.5.8 & Phiếu hoàn cọc decor & Thu ngân thanh toán lập, quản lý ca duyệt & Phiếu hoàn tham chiếu phiếu thu cọc, giờ khách hủy, kết quả kiểm tra điều kiện hoàn 24 giờ, phương thức hoàn. & QT-BG-11, QT-HD-11\\\hline
-F1.5.9 & Phiếu chốt ca thu ngân & Thu ngân lập, quản lý ca xác nhận & Phiếu chốt ca -- tổng theo từng phương thức (hệ thống tính, gồm cọc thu và hoàn), tiền đầu ca, số đếm tiền mặt, chênh lệch và lý do. & QT-HD-07\\\hline
+F1.5.9 & Phiếu chốt ca thu ngân & Thu ngân lập, quản lý ca xác nhận & Phiếu chốt ca -- tổng theo từng phương thức (hệ thống tính, gồm cọc thu và hoàn), tiền đầu ca, số đếm tiền mặt, chênh lệch và lý do. Đầu ca quản lý ca giao tiền, thu ngân xác nhận trên cùng form; lúc chốt chỉ hiện, không sửa. & QT-HD-07\\\hline
 F1.5.10 & Chương trình giảm giá & Chủ quán & Điều kiện, mức giảm, phạm vi món, thời gian hiệu lực. & QT-HD-02\\\hline
 F1.5.11 & Phụ thu và ngày lễ & Chủ quán & Phụ thu phòng riêng, danh sách ngày lễ và mức phụ thu. & QT-HD-03\\*
 \bottomrule\nopagebreak
@@ -154,8 +154,8 @@ Nhánh nhân viên quyết định quyền thao tác của các nhánh khác: l�
 F1.6.1 & Hồ sơ nhân viên & Chủ quán & Họ tên, vị trí, hình thức (chính thức, bán thời gian), ngày vào làm, ngày nghỉ việc, liên hệ, số CCCD (chỉ chủ quán xem). & QT-NV-01\\\hline
 F1.6.2 & Lịch ca tuần & Quản lý ca lập, chủ quán duyệt và công bố & Lịch tuần -- dòng phân ca: ngày, ca, nhân viên, vị trí, vai trong ca của thu ngân, khu vực của phục vụ. Xem các ca nhân viên đã đăng ký (F1.6.10) khi xếp. Cảnh báo thiếu định biên và trùng ca. & QT-NV-02, 06\\\hline
 F1.6.3 & Điều chuyển vai và khu vực trong ca & Quản lý ca & Đổi vai của thu ngân hoặc khu vực của phục vụ trong ca đang diễn ra, ghi giờ và lý do. & QT-NV-06\\\hline
-F1.6.4 & Danh sách đóng quán & Quản lý ca B & Ngày kinh doanh -- các nhân viên ở lại và việc được giao (thanh toán bàn cuối, chốt ca, kiểm kê, hủy hàng tươi), giờ xong việc. & QT-NV-04\\\hline
-F1.6.5 & Phiếu đổi ca & Nhân viên đề nghị, quản lý ca duyệt & Ca xin đổi, người nhận cùng vị trí, kiểm tra trùng ca, lý do. & QT-NV-05\\\hline
+F1.6.4 & Danh sách đóng quán & Quản lý ca B & Ngày kinh doanh -- các nhân viên ở lại và việc được giao (thanh toán bàn cuối, phục vụ bàn cuối, chốt ca, kiểm kê, hủy hàng tươi), giờ xong việc. & QT-NV-04\\\hline
+F1.6.5 & Phiếu đổi ca & Nhân viên đề nghị, quản lý ca duyệt; quản lý ca hoặc chủ quán xếp người thay & Ca xin đổi, người nhận cùng vị trí, kiểm tra trùng ca, lý do. Có người báo nghỉ thì quản lý ca chọn ca đó, chọn người thay, ghi lý do và xếp luôn. & QT-NV-05\\\hline
 F1.6.6 & Chấm công & Mọi nhân viên (máy chấm công tại quầy) & Chấm vào, chấm ra bằng tài khoản cá nhân theo giờ hệ thống, tự ghi \textit{Đi muộn}. & QT-NV-03\\\hline
 F1.6.7 & Bổ sung chấm công và xác nhận làm thêm & Quản lý ca & Bổ sung giờ vào, ra khi nhân viên quên chấm, có lý do; xác nhận giờ làm thêm sau ca. & QT-NV-03\\\hline
 F1.6.8 & Lịch ca và công của tôi & Nhân viên, quản lý ca (tài khoản cá nhân) & Trang cá nhân: ca tiếp theo; lịch ca đã công bố, vai và khu vực của mình; các lần chấm công và giờ công; lỗi đang ghi nhận (đi muộn, về sớm, quên chấm, hủy món sau chế biến do mình đề nghị). & QT-NV-08\\\hline
@@ -220,10 +220,10 @@ D4 & Thực đơn, giá, định mức & \maurl{nhom_mon}, \maurl{mon}, \maurl{g
 D5 & Nguyên liệu, lô, sổ cái kho & \maurl{nguyen_lieu}, \maurl{lo_hang}, \maurl{giu_ton}, \maurl{giao_dich_kho} \\\hline
 D6 & Đặt bàn, decor & \maurl{dat_ban}, \maurl{yeu_cau_decor}, \maurl{viec_decor} \\\hline
 D7 & Order, dòng order & \maurl{don_goi_mon}, \maurl{dong_order} \\\hline
-D8 & Hóa đơn, thanh toán & \maurl{hoa_don}, \maurl{dong_hoa_don}, \maurl{khoan_thanh_toan}, \maurl{phieu_hoan_tien}, \maurl{phieu_chot_ca} \\\hline
+D8 & Hóa đơn, thanh toán & \maurl{hoa_don}, \maurl{dong_hoa_don}, \maurl{khoan_thanh_toan}, \maurl{phieu_hoan_tien}, \maurl{tien_dau_ca}, \maurl{phieu_chot_ca} \\\hline
 D9 & Tài khoản khách, điểm, voucher & \maurl{tai_khoan_khach}, \maurl{giao_dich_diem}, \maurl{voucher} \\\hline
 D10 & Báo cáo ngày & \maurl{bao_cao_ngay}, \maurl{ds_ban_chay} \\\hline
-D11 & Nhật ký hủy món, gọi bị chặn & \maurl{huy_mon}, \maurl{nhat_ky_goi_bi_chan} \\\hline
+D11 & Nhật ký hủy món, gọi bị chặn & \maurl{huy_mon}, \maurl{phieu_khach_bo_ve}, \maurl{nhat_ky_goi_bi_chan} \\\hline
 D12 & Chương trình giảm giá, phụ thu & \maurl{chuong_trinh_giam_gia}, \maurl{phu_thu}, \maurl{ngay_le} \\\hline
 D13 & Phiếu kho & \maurl{phieu_nhap}, \maurl{phieu_xuat}, \maurl{bien_ban_kiem_ke}, \maurl{phieu_dieu_chinh} \\\hline
 D14 & Nhà cung cấp & \maurl{nha_cung_cap}, \maurl{ncc_nguyen_lieu} \\*
@@ -234,7 +234,7 @@ D14 & Nhà cung cấp & \maurl{nha_cung_cap}, \maurl{ncc_nguyen_lieu} \\*
 
 Điểm đáng chú ý ở mức đỉnh là ba tiến trình cùng đọc và ghi kho D5: gọi món (1.2) giữ tồn khi gửi món, thanh toán (1.5) xuất bán theo định mức, còn kho (1.4) nhập, xuất và kiểm kê. Đây là chỗ nối công việc của ba nghiệp vụ do ba thành viên phụ trách, và cũng là lý do chương 5 thiết kế một giao diện dùng chung cho mọi thay đổi tồn.
 
-\Needspace{10\baselineskip}
+\newpage
 Các luồng dữ liệu chính giữa chín tiến trình được liệt kê ở Bảng~\ref{tab:luong}. Hầu hết luồng đi qua kho dữ liệu chung chứ không gửi thẳng từ tiến trình này sang tiến trình khác, nên một tiến trình ngừng hoạt động thì tiến trình khác vẫn đọc được dữ liệu đã ghi.
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.1\linewidth}|>{\raggedright\arraybackslash}p{0.41\linewidth}|}
 \toprule \textbf{Từ} & \textbf{Đến} & \textbf{Qua kho} & \textbf{Dữ liệu} \\ \midrule\endfirsthead
@@ -258,14 +258,14 @@ Các luồng dữ liệu chính giữa chín tiến trình được liệt kê �
 Nhóm phân rã tiếp ba tiến trình có nhiều luồng dữ liệu nhất. Ở tiến trình gọi món, dòng order chỉ được tạo khi đủ tồn; dòng thiếu tồn không vào order mà được ghi vào nhật ký gọi bị chặn để báo cáo sau.
 \hinh{7}{Sơ đồ luồng dữ liệu mức dưới đỉnh của tiến trình 1.2 Gọi món và chế biến}
 
-Ở tiến trình hóa đơn và thanh toán, một lần thanh toán ghi cùng lúc vào bốn kho: hóa đơn chuyển Đã thanh toán, sổ cái kho bị trừ theo định mức, điểm và voucher của khách được cập nhật, order được đóng.
+Ở tiến trình hóa đơn và thanh toán, một lần thanh toán ghi cùng lúc vào bốn kho: hóa đơn chuyển Đã thanh toán, sổ cái kho bị trừ theo định mức, điểm và voucher của khách được cập nhật, order được đóng. Khách trả tiền cho thu ngân, thu ngân mới ghi vào hệ thống; mũi tên nét đứt trong hai sơ đồ dưới đây là trao đổi giữa người với người, không đi qua hệ thống. Tác nhân Quản lý ca vẽ hai lần để bớt đường cắt nhau.
 {\renewcommand{\caohinh}{0.44\textheight}\hinh{8}{Sơ đồ luồng dữ liệu mức dưới đỉnh của tiến trình 1.5 Hóa đơn và thanh toán}}
 
-Ở tiến trình kho, chứng từ đã ghi sổ không được sửa trực tiếp; sai thì lập phiếu điều chỉnh tham chiếu chứng từ gốc (tiến trình 1.4.15).
+Ở tiến trình kho, bếp gửi nhu cầu, thủ kho nhận đề nghị đã gom rồi đặt hàng với nhà cung cấp và là người nhập số lượng, lô, hạn dùng khi hàng về. Chứng từ đã ghi sổ không được sửa trực tiếp; sai thì lập phiếu điều chỉnh tham chiếu chứng từ gốc (tiến trình 1.4.15).
 {\renewcommand{\caohinh}{0.42\textheight}\hinh{9}{Sơ đồ luồng dữ liệu mức dưới đỉnh của tiến trình 1.4 Quản lý kho}}
 
 \section{Mô hình thực thể liên kết mức logic}\label{sec:erd}
-Cơ sở dữ liệu có 103 bảng nghiệp vụ chia thành chín nhóm và hai bảng hệ thống của backend (đồng hồ giả lập, lần chạy việc tự động). Hình~\ref{fig:erd-tq} chỉ vẽ các thực thể trung tâm của mỗi nhóm để thấy cách các nghiệp vụ nối với nhau: order nằm giữa bàn, món và hóa đơn; dòng order vừa giữ tồn nguyên liệu vừa được tính vào dòng hóa đơn; tài khoản khách gắn với hóa đơn để tích điểm và sở hữu voucher. Trong các hình, mỗi thực thể ghi khóa chính (PK), khóa ngoại (FK) tới thực thể có trên hình và một vài thuộc tính tiêu biểu; ký hiệu ở hai đầu đường nối theo kiểu chân chim.
+Cơ sở dữ liệu có 105 bảng nghiệp vụ chia thành chín nhóm và hai bảng hệ thống của backend (đồng hồ giả lập, lần chạy việc tự động). Hình~\ref{fig:erd-tq} chỉ vẽ các thực thể trung tâm của mỗi nhóm để thấy cách các nghiệp vụ nối với nhau: order nằm giữa bàn, món và hóa đơn; dòng order vừa giữ tồn nguyên liệu vừa được tính vào dòng hóa đơn; tài khoản khách gắn với hóa đơn để tích điểm và sở hữu voucher. Trong các hình, mỗi thực thể ghi khóa chính (PK), khóa ngoại (FK) tới thực thể có trên hình và một vài thuộc tính tiêu biểu; ký hiệu ở hai đầu đường nối theo kiểu chân chim.
 \renewcommand{\caohinh}{0.32\textheight}\hinhtai{10}{Mô hình thực thể liên kết tổng quát giữa các nhóm\label{fig:erd-tq}}
 
 \subsection{Từ khảo sát đến thực thể}

@@ -103,7 +103,7 @@ Mỗi use case một sơ đồ; UC-14 có thêm sơ đồ nhánh hủy vì luồ
 
 ### 3.11. UC-11 Phân ca và chấm công
 
-![UC-11 Phân ca và chấm công (F1.6.10, F1.6.2, F1.6.6, F1.6.7, mục 7.16 thiết kế CSDL)](uml/svg/hd-11-phan-ca.svg)
+![UC-11 Phân ca và chấm công (F1.6.10, F1.6.2, F1.6.5, F1.6.6, F1.6.7, mục 7.16 thiết kế CSDL)](uml/svg/hd-11-phan-ca.svg)
 
 ### 3.12. UC-12 Lập báo cáo và chốt báo cáo ngày
 

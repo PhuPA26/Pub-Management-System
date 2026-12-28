@@ -10,25 +10,27 @@ title UC-14 (nhánh hủy) Hủy đặt phòng VIP và xử lý cọc (F1.5.8, Q
 |Khách hàng|
 |Khách hàng|
 start
-:Báo hủy đặt phòng;
+:Báo hủy đặt phòng
+(quán hủy thì quản lý ca gọi báo khách);
 |Quản lý ca|
-:Ghi nhận hủy trên phiếu đặt phòng;
+:Ghi nhận hủy trên phiếu đặt phòng,
+bên hủy là khách hay quán;
 |Hệ thống|
 :Đặt phòng và yêu cầu decor Đã hủy,
 ghi thời điểm hủy;
-if (Hủy trước giờ đến từ 24 giờ?) then (có)
-  |Thu ngân thanh toán|
-  :Lập phiếu hoàn cọc;
-  |Quản lý ca|
-  if (Duyệt?) then (đồng ý)
+if (Quán hủy, hoặc khách hủy
+trước giờ đến từ 24 giờ?) then (có)
+  repeat
     |Thu ngân thanh toán|
-    :Chi tiền hoàn cọc;
-    |Hệ thống|
-    :Phiếu thu cọc Đã hoàn;
-  else (từ chối)
-    |Hệ thống|
-    :Cọc chuyển doanh thu;
-  endif
+    :Lập hoặc sửa phiếu hoàn cọc,
+    cọc vẫn Đang giữ chờ hoàn;
+    |Quản lý ca|
+    :Kiểm tra phiếu;
+  repeat while (Duyệt?) is (từ chối, ghi lý do) not (đồng ý)
+  |Thu ngân thanh toán|
+  :Chi tiền hoàn cọc;
+  |Hệ thống|
+  :Phiếu thu cọc Đã hoàn;
 else (không)
   |Hệ thống|
   :Phiếu thu cọc Đã chuyển doanh thu

@@ -85,23 +85,23 @@ Backend có 10 module nghiệp vụ và một thư mục dùng chung \maurl{chun
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|r|r|}
 \toprule \textbf{Module} & \textbf{Phạm vi} & \textbf{Nghiệp vụ} & \textbf{Số route} & \textbf{Số dòng}\\\midrule\endfirsthead
 \toprule \textbf{Module} & \textbf{Phạm vi} & \textbf{Nghiệp vụ} & \textbf{Số route} & \textbf{Số dòng}\\\midrule\endhead
-\maurl{ban} & F1.1 Bàn, đặt phòng VIP & NV01 & 42 & 1.841\\\hline
-\maurl{goi_mon} & F1.2 Gọi món, chế biến & NV01 & 20 & 709\\\hline
-\maurl{thuc_don} & F1.3 Thực đơn & NV02 & 34 & 1.041\\\hline
-\maurl{kho} & F1.4 Kho & NV02 & 49 & 2.938\\\hline
-\maurl{hoa_don} & F1.5 Hóa đơn, thanh toán & NV03 & 37 & 1.651\\\hline
-\maurl{nhan_vien} & F1.6 Nhân viên & NV04 & 36 & 1.692\\\hline
-\maurl{bao_cao} & F1.7 Báo cáo & NV04 & 9 & 805\\\hline
-\maurl{khach_hang} & F1.8 Khách hàng thân thiết & NV05 & 39 & 1.245\\\hline
-\maurl{quan_tri} & F1.0 Quản trị hệ thống & Dùng chung & 39 & 1.117\\\hline
-\maurl{he_thong} & Đồng hồ, việc tự động & Dùng chung & 7 & 84\\\hline
-\maurl{chung} & Kết nối, xác thực, nhật ký, tệp ảnh & Dùng chung & -- & 1.457\\\midrule
-\multicolumn{3}{|l|}{\textbf{Tổng}} & \textbf{312} & \textbf{14.580}\\*
+\maurl{ban} & F1.1 Bàn, đặt phòng VIP & NV01 & 47 & 2.102\\\hline
+\maurl{goi_mon} & F1.2 Gọi món, chế biến & NV01 & 21 & 813\\\hline
+\maurl{thuc_don} & F1.3 Thực đơn & NV02 & 34 & 1.036\\\hline
+\maurl{kho} & F1.4 Kho & NV02 & 49 & 2.921\\\hline
+\maurl{hoa_don} & F1.5 Hóa đơn, thanh toán & NV03 & 41 & 1.769\\\hline
+\maurl{nhan_vien} & F1.6 Nhân viên & NV04 & 38 & 1.796\\\hline
+\maurl{bao_cao} & F1.7 Báo cáo & NV04 & 9 & 814\\\hline
+\maurl{khach_hang} & F1.8 Khách hàng thân thiết & NV05 & 39 & 1.250\\\hline
+\maurl{quan_tri} & F1.0 Quản trị hệ thống & Dùng chung & 39 & 1.122\\\hline
+\maurl{he_thong} & Đồng hồ, việc tự động & Dùng chung & 7 & 82\\\hline
+\maurl{chung} & Kết nối, xác thực, nhật ký, tệp ảnh & Dùng chung & -- & 1.518\\\midrule
+\multicolumn{3}{|l|}{\textbf{Tổng}} & \textbf{324} & \textbf{15.223}\\*
 \bottomrule\nopagebreak
 \caption{Các module backend}\label{tab:module}
 \end{longtable}
 
-Số route ở Bảng~\ref{tab:module} đếm theo khai báo trong mã nguồn. Một khai báo có thể phục vụ nhiều đường dẫn, nên tài liệu OpenAPI do FastAPI sinh ra liệt kê 324 thao tác trên 275 đường dẫn: 122 GET, 155 POST, 21 PUT, 20 PATCH và 6 DELETE. POST chiếm gần một nửa vì mỗi lần đổi trạng thái chứng từ là một thao tác riêng.
+Số route ở Bảng~\ref{tab:module} đếm theo khai báo trong mã nguồn. Một khai báo có thể phục vụ nhiều đường dẫn, nên tài liệu OpenAPI do FastAPI sinh ra liệt kê 336 thao tác trên 286 đường dẫn: 125 GET, 163 POST, 22 PUT, 20 PATCH và 6 DELETE. POST chiếm gần một nửa vì mỗi lần đổi trạng thái chứng từ là một thao tác riêng.
 
 \subsection{Giao diện kết nối giữa các module}
 
@@ -201,7 +201,7 @@ Một thao tác nghiệp vụ chỉ được thực hiện khi qua đủ ba câu
 \begin{enumerate}
 \item \textbf{Xác thực.} Token ký bằng HMAC-SHA256, có hạn 12 giờ. Đổi mật khẩu, khóa tài khoản hoặc cho nghỉ việc làm token cũ mất hiệu lực.
 \item \textbf{Vai trò.} Mỗi route khai báo mã quyền cần có. Tài khoản máy lấy vai trò của người đang trực, giới hạn thêm bởi chức năng của máy đó.
-\item \textbf{Ca làm việc.} Người thao tác phải thỏa một trong ba điều kiện: là chủ quán; hoặc đang trong giờ của ca được phân \emph{và} đã chấm công vào; hoặc có tên trong danh sách đóng quán với đúng việc đang làm, danh sách chưa khóa và chưa quá 02:00.
+\item \textbf{Ca làm việc.} Người thao tác phải thỏa một trong ba điều kiện: là chủ quán; hoặc đang trong giờ của ca được phân \emph{và} đã chấm công vào; hoặc có tên trong danh sách đóng quán với đúng việc đang làm, danh sách chưa khóa và chưa quá 02:00. Người được giao việc \emph{Phục vụ bàn cuối} (phục vụ, bếp, bar) và quản lý ca B giữ quyền thường ngày của mình trong khoảng đó. Thu ngân còn được chốt ca trong 30 phút sau giờ kết thúc ca.
 \end{enumerate}
 Sau ba lớp này, dịch vụ còn kiểm tra điều kiện riêng của từng việc: xếp bàn thường cần vai Phụ trách bàn, xếp phòng VIP cần quản lý ca, gọi món cần đúng khu vực được phân. Một số thao tác không kiểm tra ca vì nhân viên cần làm ngoài giờ: đăng nhập, chấm công, đăng ký ca, xin đổi ca, xem lịch của mình.
 
@@ -209,7 +209,7 @@ Sau ba lớp này, dịch vụ còn kiểm tra điều kiện riêng của từn
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.157\linewidth}|>{\raggedright\arraybackslash}p{0.236\linewidth}|>{\raggedright\arraybackslash}p{0.432\linewidth}|}
 \toprule \textbf{Loại} & \textbf{Tài khoản} & \textbf{Ai dùng} & \textbf{Form}\\\midrule\endfirsthead
 \toprule \textbf{Loại} & \textbf{Tài khoản} & \textbf{Ai dùng} & \textbf{Form}\\\midrule\endhead
-Cá nhân & Chủ quán & Chủ quán & F1.0.2--F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1--F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20\%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.9, F1.7.1--F1.7.6, F1.8.6--F1.8.10\\\hline
+Cá nhân & Chủ quán & Chủ quán & F1.0.2--F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1--F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20\%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.5, F1.6.9, F1.7.1--F1.7.6, F1.8.6--F1.8.10\\\hline
 Cá nhân & Quản lý ca & Hai quản lý ca & F1.1.1 (phòng VIP), F1.1.3, F1.1.5, F1.1.7, F1.2.3, F1.2.5, F1.3.1, F1.3.2, F1.3.5, F1.4.6--F1.4.11, F1.4.13, F1.5.4, F1.5.5, F1.5.6, F1.5.8, F1.5.9 (xác nhận), F1.6.2--F1.6.5, F1.6.7--F1.6.10, F1.7.1, F1.7.2, F1.7.5, F1.7.6, F1.8.6\\\hline
 Cá nhân & Bếp trưởng & Bếp trưởng & F1.3.2 (đề xuất thời gian chuẩn), F1.3.4 (lập định mức), F1.3.5, F1.4.3, F1.4.8, F1.7.5; cùng các form của nhân viên ở dòng dưới\\\hline
 Cá nhân & Nhân viên & Mỗi nhân viên một tài khoản & F1.6.5 (đề nghị), F1.6.8, F1.6.10; chấm công F1.6.6 bằng tài khoản này\\\hline
@@ -230,7 +230,7 @@ Khách & Thành viên & Khách muốn tích điểm & F1.8.1--F1.8.3; đặt bà
 \item \textbf{Mật khẩu và PIN} lưu dạng băm PBKDF2-SHA256 với 120.000 vòng lặp và muối riêng cho từng tài khoản.
 \item \textbf{Mã OTP} gồm 6 chữ số, có hiệu lực 5 phút, nhập sai tối đa 5 lần, mỗi số điện thoại xin tối đa 3 mã trong 10 phút. Khi demo có thể bật biến \maurl{HIEN_MA_OTP} để máy chủ trả mã trong phản hồi; mặc định biến này tắt.
 \item \textbf{Mã QR.} Mỗi bàn có một mã QR cố định, in ra dán tại bàn, có thể đổi mã khi bị lộ. Mã chỉ mở được thực đơn khi bàn đang có order; phiên gọi món gắn với order đó nên khách của lượt trước không gửi món vào lượt sau được. Mã QR thành viên có chữ ký, thu ngân không thể dùng voucher của khách khi chỉ biết số điện thoại.
-\item \textbf{Dữ liệu cá nhân.} Số điện thoại khách được che ở máy chủ trước khi trả về, trừ khi người xem là chủ quán. Số CCCD chỉ chủ quán xem. Khách xóa tài khoản thì thông tin cá nhân bị gỡ khỏi hóa đơn cũ, còn số tiền vẫn giữ để báo cáo đúng.
+\item \textbf{Dữ liệu cá nhân.} Số điện thoại khách được che ở máy chủ trước khi trả về, trừ khi người xem là chủ quán hoặc là người có quyền xử lý đặt bàn đó và phải gọi báo khách. Số CCCD chỉ chủ quán xem. Khách xóa tài khoản thì thông tin cá nhân bị gỡ khỏi hóa đơn cũ, còn số tiền vẫn giữ để báo cáo đúng.
 \item \textbf{Tệp tải lên} được kiểm tra theo nội dung thật, tên tệp do máy chủ đặt lại để không ghi ra ngoài thư mục ảnh.
 \item \textbf{Nhật ký thao tác} ghi mọi thay đổi kèm dữ liệu trước và sau, không ai sửa hoặc xóa được, kể cả chủ quán.
 \end{itemize}
@@ -249,7 +249,7 @@ Khách & Thành viên & Khách muốn tích điểm & F1.8.1--F1.8.3; đặt bà
 
 \subsection{Danh sách bảng}
 
-CSDL đang chạy gồm 105 bảng, 39 view, 340 trigger và 130 chỉ mục khai báo, tổng cộng 1.004 cột và 281 khóa ngoại. Trong đó 103 bảng nghiệp vụ chia thành chín nhóm, hai bảng còn lại phục vụ đồng hồ giả lập và việc tự động (Bảng~\ref{tab:nhom-bang}). Cột, kiểu và ràng buộc của các bảng chính ở Phụ lục~\ref{pl:tu-dien}; sơ đồ quan hệ ở mục~\ref{sec:erd}.
+CSDL đang chạy gồm 107 bảng, 39 view, 348 trigger và 131 chỉ mục khai báo, tổng cộng 1.027 cột và 288 khóa ngoại. Trong đó 105 bảng nghiệp vụ chia thành chín nhóm, hai bảng còn lại phục vụ đồng hồ giả lập và việc tự động (Bảng~\ref{tab:nhom-bang}). Cột, kiểu và ràng buộc của các bảng chính ở Phụ lục~\ref{pl:tu-dien}; sơ đồ quan hệ ở mục~\ref{sec:erd}.
 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.62\linewidth}|r|}
 \toprule
@@ -261,8 +261,8 @@ Nhân viên & \maurl{nhan_vien}, \maurl{tai_khoan}, \maurl{vai_tro}, \maurl{phan
 Thực đơn & \maurl{nhom_mon}, \maurl{mon}, \maurl{phieu_ban_hanh_gia}, \maurl{gia_ban}, \maurl{dinh_muc}, \maurl{nhat_ky_trang_thai_mon}, \maurl{de_xuat_thoi_gian_chuan} & 7\\\hline
 Kho & \maurl{nguyen_lieu}, \maurl{quy_doi_dvt}, \maurl{nha_cung_cap}, \maurl{ncc_nguyen_lieu}, \maurl{lo_hang}, \maurl{phieu_de_nghi_nhap}, \maurl{dong_de_nghi_nhap}, \maurl{phieu_nhap}, \maurl{dong_nhap}, \maurl{phieu_xuat}, \maurl{dong_xuat}, \maurl{bien_ban_kiem_ke}, \maurl{dong_kiem_ke}, \maurl{phieu_dieu_chinh}, \maurl{dong_dieu_chinh}, \maurl{giu_ton}, \maurl{giao_dich_kho}, \maurl{nhat_ky_het_ton} & 18\\\hline
 Bàn, đặt bàn, decor & \maurl{dat_ban}, \maurl{goi_decor}, \maurl{vat_tu_goi}, \maurl{hang_muc_goi_decor}, \maurl{phu_kien_decor}, \maurl{yeu_cau_decor}, \maurl{yc_decor_phu_kien}, \maurl{lich_su_doi_decor}, \maurl{viec_decor}, \maurl{phan_cong_decor}, \maurl{hang_muc_decor}, \maurl{anh_xac_nhan_decor} & 12\\\hline
-Gọi món & \maurl{don_goi_mon}, \maurl{order_ban_ghep}, \maurl{lich_su_ban_order}, \maurl{dong_order}, \maurl{dong_order_tach}, \maurl{huy_mon}, \maurl{tra_lai_do_uong}, \maurl{nhat_ky_goi_bi_chan} & 8\\\hline
-Hóa đơn, thanh toán & \maurl{chuong_trinh_giam_gia}, \maurl{ctgg_nhom_mon}, \maurl{ctgg_mon}, \maurl{phu_thu}, \maurl{phu_thu_khu_vuc}, \maurl{ngay_le}, \maurl{hoa_don}, \maurl{dong_hoa_don}, \maurl{khoan_thanh_toan}, \maurl{de_nghi_giam_gia}, \maurl{phieu_hoan_tien}, \maurl{dong_hoan}, \maurl{phieu_thu_coc}, \maurl{phieu_hoan_coc}, \maurl{phieu_chot_ca}, \maurl{dong_chot_ca} & 16\\\hline
+Gọi món & \maurl{don_goi_mon}, \maurl{order_ban_ghep}, \maurl{lich_su_ban_order}, \maurl{dong_order}, \maurl{dong_order_tach}, \maurl{huy_mon}, \maurl{tra_lai_do_uong}, \maurl{phieu_khach_bo_ve}, \maurl{nhat_ky_goi_bi_chan} & 9\\\hline
+Hóa đơn, thanh toán & \maurl{chuong_trinh_giam_gia}, \maurl{ctgg_nhom_mon}, \maurl{ctgg_mon}, \maurl{phu_thu}, \maurl{phu_thu_khu_vuc}, \maurl{ngay_le}, \maurl{hoa_don}, \maurl{dong_hoa_don}, \maurl{khoan_thanh_toan}, \maurl{de_nghi_giam_gia}, \maurl{phieu_hoan_tien}, \maurl{dong_hoan}, \maurl{phieu_thu_coc}, \maurl{phieu_hoan_coc}, \maurl{tien_dau_ca}, \maurl{phieu_chot_ca}, \maurl{dong_chot_ca} & 17\\\hline
 Khách hàng thân thiết & \maurl{tai_khoan_khach}, \maurl{chinh_sach_diem}, \maurl{hang_thanh_vien}, \maurl{nguong_hang}, \maurl{lich_su_hang}, \maurl{giao_dich_diem}, \maurl{mau_voucher}, \maurl{voucher}, \maurl{dot_phat_voucher}, \maurl{dong_dot_phat}, \maurl{ma_xac_nhan_sms} & 11\\\hline
 Báo cáo & \maurl{bao_cao_ngay}, \maurl{bao_cao_ngay_pttt}, \maurl{ghi_chu_bao_cao}, \maurl{ds_ban_chay}, \maurl{dong_ds_ban_chay} & 5\\\hline
 Bảng hệ thống của backend & \maurl{dong_ho_he_thong}, \maurl{lan_chay_viec} & 2\\\midrule
@@ -358,7 +358,7 @@ Tồn kho, tạm tính, số điểm đều có thể tính lại từ dữ li�
 
 \subsection{Thay đổi cơ sở dữ liệu sau kiểm thử}
 
-Một số lỗi tìm được khi kiểm thử không sửa được chỉ bằng mã backend mà phải bổ sung ở tầng CSDL (Bảng~\ref{tab:csdl-sau-kt}). Các thay đổi chỉ thêm cột cho phép trống, nới ràng buộc và sửa trigger; không bảng, cột hay dòng dữ liệu nào bị xóa.
+Một số lỗi tìm được khi kiểm thử không sửa được chỉ bằng mã backend mà phải bổ sung ở tầng CSDL (Bảng~\ref{tab:csdl-sau-kt}). Lần rà soát các điểm vô lý so với thực tế thêm hai bảng \maurl{phieu_khach_bo_ve} và \maurl{tien_dau_ca}. Các thay đổi còn lại chỉ thêm cột, nới ràng buộc và sửa trigger; không bảng, cột hay dòng dữ liệu nào bị xóa.
 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|>{\raggedright\arraybackslash}p{0.16\linewidth}|}
 \toprule
@@ -373,7 +373,13 @@ Một số lỗi tìm được khi kiểm thử không sửa được chỉ bằ
 \maurl{trg_hoa_don_sau_thanh_toan}, \maurl{trg_gdk_lo} & Xuất được lô vừa hết hạn nếu lúc gọi món lô còn hạn, sau khi dùng hết lô còn hạn & QT-KH-10\\\hline
 \maurl{trg_thu_coc_them}, \maurl{trg_yeu_cau_decor_coc_sua}, \maurl{trg_xoa_hang_muc_decor} & Đổi gói decor sau khi đã cọc, thu bù phần cọc còn thiếu & QT-BG-11\\\hline
 \maurl{trg_order_khong_mo_lai} & Order đã đóng không mở lại & QT-BG-03\\\hline
-\maurl{trg_yeu_cau_decor_da_huy} & Yêu cầu decor đã hủy không dùng lại & QT-BG-11\\*
+\maurl{trg_yeu_cau_decor_da_huy} & Yêu cầu decor đã hủy không dùng lại & QT-BG-11\\\hline
+\maurl{phieu_khach_bo_ve}, \maurl{don_goi_mon} & Thêm bảng phiếu khách bỏ về và hai lý do đóng order không thu tiền & QT-HD-12\\\hline
+\maurl{tien_dau_ca} & Thêm bảng tiền đầu ca: quản lý ca giao, thu ngân xác nhận & QT-HD-07\\\hline
+\maurl{phieu_hoan_tien} & Thêm \maurl{cho_chi}, \maurl{nguoi_chi_id}, \maurl{thoi_diem_chi}: duyệt trước, chi tiền sau & QT-HD-05\\\hline
+\maurl{huy_mon} & Thêm \maurl{cach_xu_ly} cho khách trả món: làm lại hoặc bỏ khỏi hóa đơn & QT-BG-14\\\hline
+\maurl{dat_ban}, \maurl{hoa_don} & Thêm \maurl{qua_moc_hoan_coc} và \maurl{coc_du_tra_khach} & QT-BG-11, QT-HD-09\\\hline
+\maurl{phieu_doi_ca}, \maurl{dong_dong_quan} & Thêm \maurl{quan_ly_xep_id} khi quản lý ca xếp người thay; thêm việc Phục vụ bàn cuối & QT-NV-04, 05\\*
 \bottomrule\nopagebreak
 \caption{Thay đổi cơ sở dữ liệu sau kiểm thử}\label{tab:csdl-sau-kt}
 \end{longtable}

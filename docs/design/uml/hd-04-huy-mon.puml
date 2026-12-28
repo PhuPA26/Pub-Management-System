@@ -5,6 +5,7 @@ title UC-04 Hủy món và duyệt hủy (F1.2.2, F1.2.3, mục 7.3 thiết kế
 |Phục vụ|
 |Quản lý ca|
 |Hệ thống|
+|Bếp, bar|
 ' lan-ket-thuc
 |Phục vụ|
 |Phục vụ|
@@ -16,9 +17,14 @@ if (Dòng đang ở trạng thái?) then (Chờ làm)
   :Ghi hủy trước chế biến;
   :Trả tồn đang giữ;
   :Mở bán lại món nếu có lại số phần;
-else (Đang làm, Đã xong)
+  |Bếp, bar|
+  :Nhận tin, bỏ món khỏi hàng đợi;
+else (Đang làm, Đã xong,
+khách trả món đã bưng ra)
   :Ghi đề nghị hủy sau chế biến, Chờ duyệt;
-  :Báo quản lý ca;
+  :Báo quản lý ca và bếp, bar;
+  |Bếp, bar|
+  :Tạm dừng món đang làm;
   |Quản lý ca|
   if (Duyệt?) then (đồng ý)
     |Hệ thống|
@@ -26,9 +32,14 @@ else (Đang làm, Đã xong)
     :Dòng chuyển Hủy sau chế biến;
     :Xuất kho hao hụt theo định mức,
     ghi giá trị hao hụt;
+    |Bếp, bar|
+    :Dừng hẳn; khách trả món chọn
+    làm lại thì nhận dòng mới;
   else (từ chối)
     |Hệ thống|
     :Đề nghị chuyển Từ chối, dòng giữ nguyên;
+    |Bếp, bar|
+    :Làm tiếp món;
     stop
   endif
 endif

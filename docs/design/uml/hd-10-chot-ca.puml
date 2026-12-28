@@ -6,13 +6,22 @@ title UC-10 Chốt ca thu ngân (F1.5.9, mục 7.14 thiết kế CSDL)
 |Quản lý ca|
 |Hệ thống|
 ' lan-ket-thuc
-|Thu ngân thanh toán|
-|Thu ngân thanh toán|
+|Quản lý ca|
+|Quản lý ca|
 start
-:Mở phiếu chốt ca, nhập tiền đầu ca;
+:Đầu ca: giao tiền đầu ca, ghi số tiền;
+|Thu ngân thanh toán|
+:Đếm két, xác nhận tiền đầu ca;
+:Cuối ca (chậm nhất 30 phút sau giờ ca):
+mở phiếu chốt ca;
 |Hệ thống|
-:Tổng hợp theo phương thức: thu hóa đơn,
-hoàn tiền đã duyệt, thu cọc, hoàn cọc đã chi;
+if (Tiền đầu ca đã xác nhận,
+không còn hóa đơn tạm?) then (không)
+  :Chặn chốt ca, nêu lý do;
+  stop
+endif
+:Tổng hợp theo phương thức: tiền đầu ca, thu hóa đơn,
+hoàn tiền đã chi, thu cọc, hoàn cọc đã chi;
 repeat
   |Thu ngân thanh toán|
   :Đếm két, nhập số thực tế từng phương thức;

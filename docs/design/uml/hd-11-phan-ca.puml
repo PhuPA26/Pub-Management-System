@@ -1,6 +1,6 @@
 @startuml hd-11-phan-ca
 !include _kieu.iuml
-title UC-11 Phân ca và chấm công (F1.6.10, F1.6.2, F1.6.6, F1.6.7, mục 7.16 thiết kế CSDL)
+title UC-11 Phân ca và chấm công (F1.6.10, F1.6.2, F1.6.5, F1.6.6, F1.6.7, mục 7.16 thiết kế CSDL)
 ' lan-bat-dau
 |Nhân viên|
 |Quản lý ca|
@@ -27,6 +27,13 @@ repeat
 repeat while (Duyệt và công bố?) is (trả lại) not (duyệt)
 |Hệ thống|
 :Công bố lịch, nhân viên xem lịch của mình;
+if (Có người báo nghỉ đột xuất?) then (có)
+  |Quản lý ca|
+  :Xếp người cùng vị trí vào thay, ghi lý do;
+  |Hệ thống|
+  :Chuyển ca, vai, khu vực sang người thay,
+  báo hai người;
+endif
 |Nhân viên|
 :Chấm công vào bằng tên đăng nhập và PIN;
 |Hệ thống|

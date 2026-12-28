@@ -23,8 +23,7 @@ else (không)
   :Xem và duyệt phiếu;
 endif
 |Hệ thống|
-if (Người duyệt khác người lập,
-hoàn tiền mặt thì ca chưa chốt?) then (không)
+if (Người duyệt khác người lập?) then (không)
   :Chặn duyệt;
   stop
 endif
@@ -32,7 +31,8 @@ if (Đồng ý?) then (không)
   :Phiếu Từ chối;
   stop
 endif
-:Phiếu Đã duyệt, hóa đơn gốc giữ nguyên;
+:Phiếu Đã duyệt, chờ chi tiền,
+hóa đơn gốc giữ nguyên;
 if (Có món chưa phục vụ?) then (có)
   :Hoàn nhập kho đúng lô đã xuất;
 endif
@@ -41,6 +41,14 @@ if (Hóa đơn gắn tài khoản khách?) then (có)
   (voucher đã dùng không trả lại);
 endif
 |Thu ngân thanh toán|
-:Chi tiền cho khách;
+:Chi tiền cho khách; chuyển khoản, thẻ
+thì nhập mã giao dịch;
+|Hệ thống|
+if (Ca của người chi chưa chốt?) then (không)
+  :Chặn chi từ ca đã chốt;
+  stop
+endif
+:Ghi người chi, giờ chi,
+trừ vào ca của người chi;
 stop
 @enduml

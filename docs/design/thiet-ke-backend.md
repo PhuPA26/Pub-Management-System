@@ -353,13 +353,19 @@ Backend làm (O-14): `GET /ban` trả trạng thái đúng nhãn CSDL theo quy �
 QT-NV-04: người có tên trong danh sách đóng quán được làm tạm một số việc sau giờ ca, đến khi chốt báo cáo ngày hoặc 02:00.
 
 ```python
-VIEC_DONG_QUAN = ('Thanh toán bàn cuối', 'Chốt ca', 'Kiểm kê',
+VIEC_DONG_QUAN = ('Phục vụ bàn cuối', 'Thanh toán bàn cuối', 'Chốt ca', 'Kiểm kê',
                   'Hủy hàng tươi cuối ngày', 'Duyệt và chốt báo cáo')
 
 def co_viec(conn, nhan_vien_id: int, viec: str, bay_gio: str) -> bool:
     """True khi danh sách của ngày kinh doanh chứa bay_gio có dòng (nhan_vien_id, viec)
        và danh_sach_dong_quan.thoi_diem_khoa còn trống hoặc > bay_gio."""
+
+def ca_dang_lam(conn, bay_gio: str, nhan_vien_id: int | None = None, *viec: str) -> list[dict]:
+    """Ca đang trong giờ, cộng ca đã hết giờ của người còn ở lại: quản lý ca của ca đóng quán,
+       người có việc 'Phục vụ bàn cuối' (hoặc `viec`) và chưa chấm công ra. Cột o_lai = 1 là đang ở lại."""
 ```
+
+Việc `Phục vụ bàn cuối` không gắn với một chức năng riêng mà giữ ca của phục vụ, bếp, bar còn hiệu lực. Vì vậy ca hiện tại của người gọi, phục vụ của khu, thu ngân trong ca và người nhận thông báo đều đọc qua `ca_dang_lam`.
 
 `xac_thuc.yeu_cau_quyen('QUAN_LY_CA', 'DONG_QUAN:Duyệt và chốt báo cáo')` cho qua khi người gọi là quản lý ca trong ca, **hoặc** có việc đó trong danh sách đóng quán.
 
@@ -603,6 +609,7 @@ Các thay đổi dưới đây sửa `db/schema.sql` trên nhánh `database`. Ng
 | S7 | Trigger `trg_order_khong_mo_lai`, `trg_yeu_cau_decor_da_huy` | Nên | Câu lệnh sửa thẳng CSDL có thể mở lại order đã đóng hoặc dùng lại yêu cầu decor đã hủy |
 | S8 | Cột, CHECK và trigger ở mục 7.0 | Bắt buộc | Không sửa được các lỗi DEF-040, 092, 096, 132, 133, 137, 149, 212, 235 |
 | S9 | Mã OTP mục đích `Tra cứu đặt bàn` | Có | Khách không đăng nhập tra cứu đặt bàn chỉ bằng số điện thoại: ai biết số đều xem được lịch hẹn (NFR-10) |
+| S10 | Bảng, cột, trigger sửa lỗi vô lý thực tế ở mục 7.8 | Bắt buộc | Không sửa được VL-05, 07, 08, 09, 15, 17, 19, 20 trong [báo cáo lỗi vô lý](../kiem-tra/bao-cao-loi-vo-ly-thuc-te.md) |
 
 ### 7.0. S8 – Sửa các lỗi phải đổi schema
 
@@ -740,6 +747,24 @@ Thêm `ghi_chu_quan_ly` vào danh sách cột của `trg_bao_cao_ngay_khoa`, đ�
 ### 7.7. S9 – Mã OTP tra cứu đặt bàn
 
 Thêm `'Tra cứu đặt bàn'` vào `CHECK (muc_dich IN (...))` của `ma_xac_nhan_sms`; mục đích này không gắn `dat_ban_id`. Nới `CHECK` tại chỗ trong `app/chung/bo_sung_csdl.py` cùng cách với S8, nên `python tao_csdl.py --nang-cap` áp được cho CSDL đã có dữ liệu.
+
+### 7.8. S10 – Sửa các lỗi vô lý so với thực tế
+
+Bảng và trigger mới nằm ở `backend/sql/s10.sql`; cột mới, `CHECK` nới và trigger đổi nằm ở `app/chung/bo_sung_csdl.py`, áp cho CSDL đang có bằng `python tao_csdl.py --nang-cap` như S8.
+
+| Đối tượng | Thay đổi | Quy tắc |
+| --- | --- | --- |
+| `phieu_khach_bo_ve` *(mới)* | Phiếu báo khách bỏ về không trả tiền: `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã hủy`; người duyệt khác người báo; `so_tien` chụp lúc duyệt | QT-HD-12 |
+| `don_goi_mon.ly_do_dong` | Thêm `Khách đi, chưa gọi món`, `Khách bỏ về không trả tiền`; trigger đòi order không còn món phải tính tiền, bỏ về thì có phiếu đã duyệt | QT-HD-12 |
+| `tien_dau_ca` *(mới)* | Mỗi dòng lịch ca một dòng: số tiền, người giao, giờ giao, giờ xác nhận; đã xác nhận thì khóa | QT-HD-07 |
+| `phieu_hoan_tien` | Thêm `cho_chi`, `nguoi_chi_id`, `thoi_diem_chi`; kiểm ca đã chốt lúc chi thay vì lúc duyệt | QT-HD-05, 07 |
+| `huy_mon.cach_xu_ly` | `Làm lại`, `Bỏ khỏi hóa đơn`, `Khách bỏ về`; trống là đề nghị hủy thường | QT-BG-14, QT-HD-12 |
+| `dat_ban.qua_moc_hoan_coc` | 1 khi dời tiệc sau mốc 24 giờ của giờ hẹn cũ | QT-BG-11 |
+| `hoa_don.coc_du_tra_khach` | Phần cọc lớn hơn cả hóa đơn, trả lại khách bằng tiền mặt | QT-HD-09 |
+| `phieu_doi_ca.quan_ly_xep_id` | Có giá trị khi quản lý ca hoặc chủ quán xếp người thay | QT-NV-05 |
+| `dong_dong_quan.viec_duoc_giao` | Thêm `Phục vụ bàn cuối` | QT-NV-04 |
+| `trg_hoan_coc_them`, `trg_hoan_coc_sua` | Bên hủy là `Nhân viên` (quán) thì không xét mốc 24 giờ | QT-BG-11 |
+| `tham_so` | Thêm `PHUT_CHOT_CA_SAU_GIO` = 30 | QT-HD-07 |
 
 ## 8. Contract API – F1.3 Thực đơn (`/thuc-don`)
 
@@ -1629,7 +1654,7 @@ Thêm, sửa vị trí, ca, định biên là F1.0.4 (mục 16, O-16).
 
 **`POST /nhan-vien/lich-ca/{id}/duyet`**: `trang_thai = 'Đã duyệt'`, `nguoi_duyet_id`, `thoi_diem_duyet`. Báo `Lịch ca đã công bố` cho mọi nhân viên có ca trong tuần. QT-NV-02: lịch nên duyệt trước 20:00 thứ Sáu tuần trước; duyệt muộn hơn vẫn được, trả `canhBao: ["Duyệt sau 20:00 thứ Sáu"]`.
 
-**Sau khi duyệt:** lịch không sửa trực tiếp; thay đổi đi qua phiếu đổi ca (10.6) và điều chuyển trong ca (10.4). Không có đường dẫn đưa lịch đã duyệt về `Nháp` (trigger chỉ cho `Chờ duyệt` → `Nháp`).
+**Sau khi duyệt:** lịch không sửa trực tiếp; thay đổi đi qua phiếu đổi ca, xếp người thay (10.6) và điều chuyển trong ca (10.4). Không có đường dẫn đưa lịch đã duyệt về `Nháp` (trigger chỉ cho `Chờ duyệt` → `Nháp`).
 
 Ca thử bắt buộc: thêm ca B cho nhân viên đã có ca A cùng ngày chồng giờ → 409 `QT-NV-02`; xếp thu ngân không có vai → 409 `QT-NV-06`.
 
@@ -1673,7 +1698,7 @@ Ca thử bắt buộc: thêm ca B cho nhân viên đã có ca A cùng ngày ch�
 **`PUT /nhan-vien/dong-quan`** (QT-NV-04)
 
 - Gửi lên: `{ "ngayKd", "dong": [ { "nhanVienId", "viec": ["Thanh toán bàn cuối", "Chốt ca"] } ] }`.
-- Kiểm tra: danh sách chưa khóa; nhân viên có ca `Hiệu lực` trong ngày kinh doanh; việc hợp vị trí (thu ngân: thanh toán bàn cuối, chốt ca; pha chế, thủ kho: kiểm kê; bếp trưởng: hủy hàng tươi cuối ngày; quản lý ca: duyệt và chốt báo cáo, kiểm kê).
+- Kiểm tra: danh sách chưa khóa; nhân viên có ca `Hiệu lực` trong ngày kinh doanh; việc hợp vị trí (phục vụ, phụ bếp, bếp trưởng, pha chế: phục vụ bàn cuối; thu ngân: thanh toán bàn cuối, chốt ca; pha chế, thủ kho: kiểm kê; bếp trưởng: hủy hàng tươi cuối ngày; quản lý ca: duyệt và chốt báo cáo, kiểm kê).
 - Xử lý: chưa có thì thêm `danh_sach_dong_quan` (`nguoi_lap_id`, `thoi_diem_lap`); thêm các `dong_dong_quan` mới; dòng bỏ đi (chưa `gio_xong`) xóa (cần S3).
 - Danh sách có hiệu lực ngay: `dong_quan.co_viec` (5.4) dùng nó để cho quyền tạm.
 
@@ -1711,6 +1736,8 @@ Ca thử bắt buộc: thêm ca B cho nhân viên đã có ca A cùng ngày ch�
 | `POST /nhan-vien/doi-ca/{id}/tu-choi-nhan` | Người nhận | `Chờ người nhận` → `Từ chối`, bắt buộc `lyDo` |
 | `POST /nhan-vien/doi-ca/{id}/duyet` | `QUAN_LY_CA`, `CHU_QUAN` | `Chờ duyệt` → `Đã duyệt`, đổi lịch ca |
 | `POST /nhan-vien/doi-ca/{id}/tu-choi` | `QUAN_LY_CA`, `CHU_QUAN` | `Chờ duyệt` → `Từ chối`, bắt buộc `lyDo` |
+| `GET /nhan-vien/thay-ca?ngay=` | `QUAN_LY_CA`, `CHU_QUAN` | Các ca trong ngày còn xếp người thay được (chưa chấm công vào, chưa hết ca), kèm người cùng vị trí không trùng ca |
+| `POST /nhan-vien/thay-ca` | `QUAN_LY_CA`, `CHU_QUAN` | `{ phanCaId, nguoiThayId, lyDo }`. Người nghỉ báo qua điện thoại: lập phiếu `DOICA` ở thẳng `Đã duyệt` kèm `quan_ly_xep_id`, chuyển ca, vai, khu vực như khi duyệt; phiếu đổi ca đang mở của ca đó tự rút; báo cả hai người. Không xếp thay ca của chính mình. Người vào thay sau giờ bắt đầu ca không bị tính đi muộn |
 
 **`POST /nhan-vien/doi-ca`** (QT-NV-05)
 
@@ -2128,7 +2155,7 @@ Các điểm dưới đây là chỗ tài liệu nguồn mâu thuẫn hoặc ch�
 | O-15 | Tham số `MOC_NGAY_KD` sửa được ở F1.0.6, nhưng view cố định 6 giờ | Coi mốc là cố định 06:00; F1.0.6 không cho sửa tham số này | Đã làm |
 | O-16 | F1.0.2 đến F1.0.6 (tài khoản, khu vực và bàn, ca làm việc và định biên, phương thức thanh toán, tham số) không có trong hai bảng phân công | Đã viết cùng phần Người 1 (mục 16) | Đã làm |
 | O-19 | Hạn đặt cọc decor không có quy tắc cụ thể | min(lúc đặt + 24 giờ, giờ bắt đầu chuẩn bị) (17) | Đã làm |
-| O-20 | Từ chối phiếu hoàn cọc thì tiền cọc xử lý thế nào | Chuyển doanh thu (19.4) | Đã làm |
+| O-20 | Từ chối phiếu hoàn cọc thì tiền cọc xử lý thế nào | Cọc vẫn `Đang giữ`, vẫn phải hoàn cho khách; phiếu trả về thu ngân kèm lý do để sửa và gửi lại (19.4, QT-HD-11) | Đã làm |
 | O-21 | Bàn thường chuyển `Đã đặt` từ mốc nào (thiết kế CSDL mục 11) | Giờ hẹn − 15 phút (17) | Đã làm |
 | O-17 | Phần lệch khi cân hủy hàng tươi: thiết kế CSDL 7.11 ghi thành dòng kiểm kê, nhưng duyệt dòng đó sẽ trừ tồn lần hai | Lập dòng kiểm kê đã duyệt, giá trị 0, không sinh phiếu điều chỉnh nên không trừ tồn lần hai (9.9) | Đã làm |
 | O-18 | Xác nhận làm thêm một phần: `cham_cong` không có cột số phút làm thêm được xác nhận | Phản ánh trong `gio_cong_phut`, ghi chú (10.8). Muốn rõ thì thêm cột `lam_them_xac_nhan_phut` | Đã làm |
@@ -2185,7 +2212,7 @@ Mã quyền thêm vào bảng 4.6:
 | `POST /auth/dang-nhap` | Ai cũng gọi được | `{ tenDangNhap, matKhau }` (chỉ tài khoản cá nhân) | `{ token, taiKhoan, thietBi, nguoiThaoTac, viTri, vaiTro, laBepTruong, caHienTai }`. Sai: 401 |
 | `POST /auth/may` | Thiết bị dùng chung | `{ may, maDinhDanh, matKhau, nguoiTruc?, maPin? }`. `may`: tên đăng nhập máy (`may-thu-ngan`) hoặc loại máy (`Thu ngân`). Thiết bị lạ: 401 (NFR-02) | Như trên, kèm `coTheTruc` |
 | `GET /auth/toi` | Đã đăng nhập | | Thông tin người gọi, ca hiện tại (vai thu ngân, khu vực) |
-| `GET /auth/may/co-the-truc` | Token máy | | 7.18 bước 2: người có lịch ca hôm nay ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa **với việc làm trên máy đó**: máy thu ngân nhận `Thanh toán bàn cuối`, `Chốt ca`; máy kho và máy quầy bar nhận `Kiểm kê`. `Hủy hàng tươi cuối ngày`, `Duyệt và chốt báo cáo` làm trên tài khoản cá nhân, không mở máy nào. `nhan-may` kiểm lại bằng chính danh sách này. Mỗi dòng kèm `tenDangNhap` để gọi `nhan-may` |
+| `GET /auth/may/co-the-truc` | Token máy | | 7.18 bước 2: người có lịch ca hôm nay ở vị trí được nhận máy, hoặc có tên trong danh sách đóng quán chưa khóa **với việc làm trên máy đó**: máy thu ngân nhận `Thanh toán bàn cuối`, `Chốt ca`; máy kho và máy quầy bar nhận `Kiểm kê`; máy phục vụ, máy bếp, máy quầy bar nhận `Phục vụ bàn cuối` đúng vị trí. `Hủy hàng tươi cuối ngày`, `Duyệt và chốt báo cáo` làm trên tài khoản cá nhân, không mở máy nào. `nhan-may` kiểm lại bằng chính danh sách này. Mỗi dòng kèm `tenDangNhap` để gọi `nhan-may` |
 | `POST /auth/may/nhan-may` | Token máy | `{ tenDangNhap, maPin \| matKhau }` theo `cach_doi_nguoi_truc` | Đóng lượt cũ (`gio_giao`), mở lượt mới (`can_cu` Lịch ca hoặc Danh sách đóng quán). Người không có quyền nhận máy: 409 `QT-NV-07` |
 | `POST /auth/may/giao-may` | Token máy | | Đóng lượt đang mở |
 | `POST /auth/mo-khoa` | Đã đăng nhập | `{ maPin }` | Mở màn hình tự khóa bằng PIN của người thao tác |
@@ -2212,8 +2239,8 @@ Module `app/ban/`. Trạng thái bàn trả đúng nhãn CSDL (`Trống`, `Đã 
 | Form | Đường dẫn | Quyền | Xử lý chính |
 | --- | --- | --- | --- |
 | F1.1.1 Sơ đồ bàn, xếp bàn | `GET /khu-vuc`, `GET /ban?khuVuc=&soKhach=&trangThai=`, `GET /ban/{ma}`, `POST /ban/{ma}/xep` `{ soKhach, nhanDatTruoc, datBanId?, ghep: [mã] }`, `POST /ban/yeu-cau-vip` `{ soKhach, ban? }` | Đã đăng nhập; xếp: `THU_NGAN_BAN` (bàn thường), `QUAN_LY_CA` (VIP); chuyển yêu cầu VIP: `THU_NGAN_BAN` | 7.1. Bàn `Đã đặt` chỉ xếp cho đúng khách (`nhanDatTruoc`). Bàn Trống có đặt trước trong `PHUT_CANH_BAO_DAT_TRUOC` phút: vẫn xếp, trả `datCanChuyen` và `canhBao`. Ghép bàn liền kề Trống (`order_ban_ghep`). Bàn đã ngừng dùng (F1.0.3) không nhận khách ở mọi đường: xếp, ghép, bàn đích của chuyển và tách, đặt trước: 409 `F1.0.3`. Báo phục vụ có `phan_ca.khu_vuc_id` của bàn. Yêu cầu VIP (QT-BG-01): chỉ gửi thông báo cho quản lý ca đang trong ca, không xếp phòng; trả `quanLyCa: [tên]`; không có quản lý ca nào trong ca thì 409 |
-| F1.1.2 Đặt bàn, danh sách chờ | `GET /dat-ban?ngay=&tuNgay=&trangThai=&loaiBan=&loai=`, `GET /dat-ban/{id}`, `POST /dat-ban`, `PATCH /dat-ban/{id}`, `POST /dat-ban/{id}/xac-nhan` `{ banId, decor? }`, `.../tu-choi`, `.../huy` `{ lyDo, benHuy }`, `.../khong-den` | `THU_NGAN_BAN`; VIP: `QUAN_LY_CA` | Số `DB-`. Khung chặn trùng [giờ hẹn, giờ hẹn + `GIO_KHUNG_DAT_TRUNG`) (trigger). Danh sách chờ: không có bàn, `loai_ban_yeu_cau = Thường`. Yêu cầu online (F1.8.4) xác nhận ở đây; VIP có gói decor thì lập luôn yêu cầu decor |
-| F1.1.3 Chuyển, gộp bàn | `POST /ban/{ma}/chuyen` `{ banDich }`, `POST /ban/{ma}/gop` `{ banDich }` | Quyền xếp loại bàn đích; giữa thường và VIP: quản lý ca | 7.5. Hủy hóa đơn tạm. Chuyển: bỏ ghép, đổi `ban_id`. Gộp: dòng order sang order đích, order nguồn đóng `Gộp bàn`, đề nghị giảm giá đang chờ của nguồn hủy. Order nguồn đã thanh toán một phần thì không gộp |
+| F1.1.2 Đặt bàn, danh sách chờ | `GET /dat-ban?ngay=&tuNgay=&trangThai=&loaiBan=&loai=`, `GET /dat-ban/{id}`, `POST /dat-ban`, `PATCH /dat-ban/{id}`, `POST /dat-ban/{id}/xac-nhan` `{ banId, decor? }`, `.../tu-choi`, `.../huy` `{ lyDo, benHuy }`, `.../khong-den` | `THU_NGAN_BAN`; VIP: `QUAN_LY_CA` | `sdtKhach` hiện đủ với chủ quán và người có quyền xếp loại bàn đó (phải gọi báo khách), người khác nhận số đã che (NFR-10). Số `DB-`. Khung chặn trùng [giờ hẹn, giờ hẹn + `GIO_KHUNG_DAT_TRUNG`) (trigger). Danh sách chờ: không có bàn, `loai_ban_yeu_cau = Thường`. Yêu cầu online (F1.8.4) xác nhận ở đây; VIP có gói decor thì lập luôn yêu cầu decor |
+| F1.1.3 Chuyển, gộp bàn | `POST /ban/{ma}/chuyen` `{ banDich }`, `POST /ban/{ma}/gop` `{ banDich, cach: "Dồn sang" \| "Kê chung" }` | Quyền xếp loại bàn đích; giữa thường và VIP: quản lý ca | 7.5. Kiểm tra bàn đích rồi mới hủy hóa đơn tạm. Chuyển: bỏ ghép, đổi `ban_id`. Gộp: dòng order sang order đích, order nguồn đóng `Gộp bàn`, đề nghị giảm giá đang chờ của nguồn hủy. `Kê chung`: hai bàn liền kề, bàn nguồn thành `order_ban_ghep` của order đích và vẫn `Đang phục vụ`; `Dồn sang`: bàn nguồn `Chờ dọn`. Báo phục vụ hai khu và thu ngân thanh toán. Order nguồn đã thanh toán một phần thì không gộp |
 | F1.1.4 Tách bàn | `POST /ban/{ma}/tach` `{ banDich, soKhach, dong: [{ dongOrderId, soLuong }] }` | Quyền xếp loại bàn đích | Order mới `tach_tu_order_id`. Dòng chuyển một phần: dòng mới cùng món, giá, giờ gọi, trạng thái; `dong_order_tach`; chia `giu_ton`. Order cũ phải còn món |
 | F1.1.5 Đặt phòng VIP, yêu cầu decor | `POST /dat-phong`, `GET/PUT /yeu-cau-decor/{id}` | `QUAN_LY_CA` | Số `DP-`, `YCD-`. Giờ phải xong = giờ hẹn − `PHUT_DECOR_XONG_TRUOC`; bắt đầu chuẩn bị = giờ phải xong − thời gian chuẩn bị của gói; khung chặn từ giờ bắt đầu chuẩn bị. Phí = giá gói + phụ kiện; cọc = `TY_LE_COC_DECOR` % phí; hạn cọc = min(bây giờ + 24 giờ, giờ bắt đầu chuẩn bị) *(đề xuất)*. Phụ kiện ngoài bảng giá giá 0, `Chờ duyệt`. Đổi yêu cầu trước giờ chuẩn bị: ghi `lich_su_doi_decor`, tính lại phí, cập nhật hạng mục chưa xong `PUT` nhận `goiDecorId` để đổi gói, kể cả sau khi cọc (QT-BG-11); trả thêm `cocDangGiu`, `cocConThieu`. |
 | F1.1.6 Duyệt phụ kiện ngoài bảng giá | `GET /decor/phu-kien-cho-duyet`, `POST .../{id}/duyet` `{ gia, nguyenLieuId?, soLuongVatTu? }`, `.../tu-choi` | `CHU_QUAN` | Tính lại phí, cọc (còn Chờ cọc). Thu cọc bị chặn khi còn dòng chờ duyệt. Yêu cầu decor đã hủy: 409 |
@@ -2224,7 +2251,9 @@ Module `app/ban/`. Trạng thái bàn trả đúng nhãn CSDL (`Trống`, `Đã 
 
 Việc quét `ban.dat_ban` (chạy mỗi vòng của bộ chạy, mục 6.8): đặt bàn thường quá giờ hẹn + `PHUT_GIU_DAT_BAN` → `Không đến`, nhả bàn; tới mốc giữ (giờ bắt đầu chuẩn bị decor, hoặc giờ hẹn − 15 phút *(đề xuất)*) bàn Trống → `Đã đặt`; yêu cầu decor quá hạn cọc → hủy (bên hủy Hệ thống); phòng VIP quá giờ hẹn + `PHUT_GIU_PHONG_VIP_CO_COC` → báo quản lý ca; decor tới giờ phải xong chưa hoàn tất → báo đỏ.
 
-Hủy đặt phòng có cọc (QT-BG-11): khách hoặc nhân viên hủy trước giờ hẹn ít nhất `GIO_HUY_HOAN_COC` giờ → cọc giữ nguyên, báo thu ngân lập phiếu hoàn (19.4); hủy muộn, khách không đến, hệ thống hủy → cọc `Đã chuyển doanh thu`.
+Hủy đặt phòng có cọc (QT-BG-11): `benHuy` là `Nhân viên` (quán hủy) → luôn hoàn đủ cọc, bất kể còn bao lâu, kể cả khi decor đang làm; khách hủy trước giờ hẹn ít nhất `GIO_HUY_HOAN_COC` giờ → cọc giữ nguyên, báo thu ngân lập phiếu hoàn (19.4); khách hủy muộn, khách không đến → cọc `Đã chuyển doanh thu`.
+
+Đổi giờ hẹn phòng có decor (`PATCH /dat-ban/{id}` với `gioHen`): được tới giờ bắt đầu chuẩn bị; tính lại giờ phải xong, giờ bắt đầu, khung chặn, giữ gói, phí, cọc, ghi `lich_su_doi_decor`, báo người được giao decor. Dời khi đã qua mốc `GIO_HUY_HOAN_COC` của giờ hẹn cũ thì ghi `qua_moc_hoan_coc = 1`, khách hủy sau đó không được hoàn.
 
 ## 18. Contract API – F1.2 Gọi món, bếp và bar
 
@@ -2232,10 +2261,10 @@ Module `app/goi_mon/`.
 
 | Form | Đường dẫn | Quyền | Xử lý chính |
 | --- | --- | --- | --- |
-| F1.2.1 Bàn trong khu vực | `GET /phuc-vu/ban-cua-toi`, `POST /ban/{ma}/yeu-cau-thanh-toan`, `POST /ban/{ma}/don-xong` | `PHUC_VU` (quản lý ca xem mọi khu) | Bàn của khu trong ca, số dòng QR chờ xác nhận, món chờ bưng, khách gọi thanh toán, thông báo chưa đọc. Yêu cầu thanh toán: bàn → `Chờ thanh toán`, báo thu ngân thanh toán. Dọn xong: `Chờ dọn` → `Trống`, báo thu ngân phụ trách bàn nếu có nhóm chờ hợp số chỗ |
-| F1.2.2 Order của bàn | `GET /goi-mon/thuc-don`, `GET /ban/{ma}/order`, `GET /order/{id}`, `POST /order/{id}/gui-mon` `{ dong: [{ monId, soLuong, ghiChu }] }`, `POST /order/dong/{id}/huy`, `.../de-nghi-huy`, `.../tra-lai`, `.../xac-nhan-qr`, `.../tu-choi-qr`, `.../da-phuc-vu` | `PHUC_VU` đúng khu | 7.2: giá hiện hành, định mức đã duyệt; nhu cầu theo nguyên liệu cộng dồn trong lần gửi; thiếu thì chặn dòng (`nhat_ky_goi_bi_chan`, trả `soPhanConLai`); đủ thì `dong_order` `Chờ làm`, hạn ra món = giờ gọi + thời gian chuẩn, `giu_ton`. Sau đó `ton_kho.sau_khi_doi_ton` (tạm ngưng món hết tồn). Gửi thêm khi đã có hóa đơn tạm: hủy hóa đơn tạm, bàn về `Đang phục vụ`. Hủy dòng `Chờ làm`: `huy_mon` Trước chế biến, trả giữ tồn. Dòng đã làm: đề nghị hủy chờ duyệt. Trả lại: chỉ đồ uống bán theo chai, lon đã ra, trả giữ tồn, không ghi sổ cái (7.4) |
-| F1.2.3 Duyệt hủy món | `GET /huy-mon/cho-duyet`, `POST /huy-mon/{id}/duyet`, `.../tu-choi` | `QUAN_LY_CA`, không tự duyệt | 7.3: hủy một phần thì tách dòng trước; `huy_mon` Đã duyệt; dòng `Hủy sau chế biến`; `giu_ton.luong_da_xuat`; sổ cái `Xuất hao hụt` theo lô hết hạn trước; ghi `gia_tri_hao_hut` |
-| F1.2.4 Màn bếp và bar | `GET /bep/phieu?tram=`, `POST /bep/dong/{id}/bat-dau`, `.../xong`, `POST /bep/mon/{id}/bao-het`, `.../mo-ban-lai` | `MAY_BEP`, `MAY_BAR`, `BEP_BAR` | Trạm theo máy: Bếp gồm `Bếp`, `Bếp nướng`; Bar gồm `Bar`. Không trả giá; kèm `mon` (món của trạm và trạng thái bán) cho khối Báo hết món. Màu: vàng khi đã qua `TY_LE_CANH_BAO_VANG` % thời gian chuẩn, đỏ khi quá hạn (QT-BG-09). Xong: báo phục vụ khu. Bếp chỉ mở bán lại món do bếp báo hết |
+| F1.2.1 Bàn trong khu vực | `GET /phuc-vu/ban-cua-toi`, `POST /ban/{ma}/yeu-cau-thanh-toan`, `POST /ban/{ma}/don-xong`, `POST /ban/{ma}/khach-di` `{ lyDo }`, `POST /ban/{ma}/khach-bo-ve` `{ lyDo }` | `PHUC_VU` (quản lý ca xem mọi khu) | Bàn của khu trong ca, số dòng QR chờ xác nhận, món chờ bưng, khách gọi thanh toán, thông báo chưa đọc. Yêu cầu thanh toán: bàn → `Chờ thanh toán`, báo thu ngân thanh toán. Dọn xong: `Chờ dọn` → `Trống`, báo thu ngân phụ trách bàn nếu có nhóm chờ hợp số chỗ. `khach-di`: order không còn món phải tính tiền thì đóng `Khách đi, chưa gọi món`. `khach-bo-ve`: lập `phieu_khach_bo_ve` chờ quản lý ca duyệt, thu ngân cũng báo được (QT-HD-12) |
+| F1.2.2 Order của bàn | `GET /goi-mon/thuc-don`, `GET /ban/{ma}/order`, `GET /order/{id}`, `POST /order/{id}/gui-mon` `{ dong: [{ monId, soLuong, ghiChu }] }`, `POST /order/dong/{id}/huy`, `.../de-nghi-huy`, `.../khach-tra-mon` `{ soLuong, lyDo, cachXuLy }`, `.../tra-lai`, `.../xac-nhan-qr`, `.../tu-choi-qr`, `.../da-phuc-vu` | `PHUC_VU` đúng khu | 7.2: giá hiện hành, định mức đã duyệt; nhu cầu theo nguyên liệu cộng dồn trong lần gửi; thiếu thì chặn dòng (`nhat_ky_goi_bi_chan`, trả `soPhanConLai`); đủ thì `dong_order` `Chờ làm`, hạn ra món = giờ gọi + thời gian chuẩn, `giu_ton`. Sau đó `ton_kho.sau_khi_doi_ton` (tạm ngưng món hết tồn). Gửi thêm khi đã có hóa đơn tạm: hủy hóa đơn tạm, bàn về `Đang phục vụ`. Hủy dòng `Chờ làm`: `huy_mon` Trước chế biến, trả giữ tồn. Dòng đã làm: đề nghị hủy chờ duyệt. Dòng `Đã phục vụ`: khách trả món, `cachXuLy` là `Làm lại` hoặc `Bỏ khỏi hóa đơn` (QT-BG-14). Mọi lần hủy đều báo trạm bếp hoặc bar. Trả lại: chỉ đồ uống bán theo chai, lon đã ra, trả giữ tồn, không ghi sổ cái (7.4) |
+| F1.2.3 Duyệt hủy món | `GET /huy-mon/cho-duyet`, `POST /huy-mon/{id}/duyet`, `.../tu-choi`, `GET /khach-bo-ve/cho-duyet`, `POST /khach-bo-ve/{id}/duyet`, `.../tu-choi` | `QUAN_LY_CA`, không tự duyệt | 7.3: hủy một phần thì tách dòng trước; `huy_mon` Đã duyệt; dòng `Hủy sau chế biến`; `giu_ton.luong_da_xuat`; sổ cái `Xuất hao hụt` theo lô hết hạn trước; ghi `gia_tri_hao_hut`. Báo bếp dừng hẳn hoặc làm tiếp; khách trả món chọn `Làm lại` thì thêm dòng mới cùng món, cùng giá. Khách bỏ về: món chưa làm trả tồn giữ, món đã làm xuất hao hụt, order đóng, bàn `Chờ dọn` |
+| F1.2.4 Màn bếp và bar | `GET /bep/phieu?tram=`, `POST /bep/dong/{id}/bat-dau`, `.../xong`, `POST /bep/mon/{id}/bao-het`, `.../mo-ban-lai` | `MAY_BEP`, `MAY_BAR`, `BEP_BAR` | Trạm theo máy: Bếp gồm `Bếp`, `Bếp nướng`; Bar gồm `Bar`. Không trả giá; kèm `mon` (món của trạm và trạng thái bán) cho khối Báo hết món. Màu: vàng khi đã qua `TY_LE_CANH_BAO_VANG` % thời gian chuẩn, đỏ khi quá hạn (QT-BG-09). Xong: báo phục vụ khu. Bếp chỉ mở bán lại món do bếp báo hết. Báo hết: gửi phục vụ từng khu danh sách bàn đang chờ món đó. Dòng có đề nghị hủy chờ duyệt hiện tạm dừng |
 | F1.2.5 Theo dõi ra món | `GET /ra-mon/theo-doi` | `QUAN_LY_CA` | Dòng đỏ, vàng; dòng QR chờ quá `PHUT_CHO_XAC_NHAN_QR`; món tạm ngưng vì hết tồn kèm số lần bị chặn trong ngày |
 
 Việc quét `goi_mon.bao_tre`: báo quản lý ca dòng quá hạn ra món và dòng QR chờ lâu, mỗi dòng một lần mỗi ngày.
@@ -2275,15 +2304,15 @@ Module `app/hoa_don/`.
 | --- | --- | --- |
 | F1.5.4 | `POST /order/{id}/de-nghi-giam-gia` `{ loaiGiam, mucGiam, nhomLyDo, lyDoChiTiet }`; `GET /giam-gia?trangThai=`; `POST /giam-gia/{id}/duyet`, `.../tu-choi` | Số tiền = % × tạm tính order (làm tròn) hoặc số tiền; trên `NGUONG_GIAM_GIA_QLC` % thì cấp chủ quán. Mỗi order một đề nghị chờ hoặc đã duyệt. Duyệt: hủy hóa đơn tạm để lập lại. Không tự duyệt |
 | F1.5.5 | `GET /hoa-don?so=&ban=&ngayKd=&phanCaId=&trangThai=`, `GET /hoa-don/{id}`, `POST /hoa-don/{id}/in` | In lại ghi nhật ký |
-| F1.5.6 | `POST /hoa-don/{id}/hoan-tien` `{ phuongThucTtId, lyDo, dong: [{ dongHoaDonId, soLuong, soTien?, daPhucVu? }] }`; `GET /hoan-tien`; `POST /hoan-tien/{id}/duyet`, `.../tu-choi` | Số tiền mặc định = phần khách đã trả của dòng (thành tiền − giảm phân bổ + phụ thu phân bổ) theo tỷ lệ số lượng. Món chưa phục vụ thì hoàn nhập kho. Cấp duyệt: quản lý ca trong ngày kinh doanh của hóa đơn, chủ quán nếu đã qua. `diem_tru` = min(⌊tiền hoàn ÷ `so_tien_moi_diem`⌋, điểm đã cộng, điểm hiện có), lúc duyệt giới hạn lại theo điểm hiện có (QT-KQ-03); `so_tien_moi_diem` lấy theo ngày kinh doanh của hóa đơn, tức mức đã dùng để cộng. Từ chối bắt buộc `lyDo`. Món đã ghi giờ phục vụ thì bỏ qua `daPhucVu: false`, không hoàn nhập kho. Báo cáo của ngày kinh doanh trên phiếu đã chốt thì không lập, không duyệt được, vẫn từ chối được; lập phiếu mới ở ngày sau (QT-BC-04). Duyệt: sổ cái `Hoàn nhập` vào đúng lô đã xuất, sổ điểm `Trừ do hoàn tiền`. Ca chi tiền là ca của người lập; ca đã chốt thì không hoàn tiền mặt (trigger) Số tiền mặc định làm tròn `DON_VI_LAM_TRON`. `maGiaoDich?` gửi lúc lập hoặc trong `/duyet`; phương thức bắt buộc mã mà thiếu thì không duyệt được. Trả `maGiaoDich`, `lyDoTuChoi`. |
+| F1.5.6 | `POST /hoa-don/{id}/hoan-tien` `{ phuongThucTtId, lyDo, dong: [{ dongHoaDonId, soLuong, soTien?, daPhucVu? }] }`; `GET /hoan-tien`; `POST /hoan-tien/{id}/duyet`, `.../tu-choi`, `.../chi` `{ maGiaoDich? }` | Số tiền mặc định = phần khách đã trả của dòng (thành tiền − giảm phân bổ + phụ thu phân bổ) theo tỷ lệ số lượng. Món chưa phục vụ thì hoàn nhập kho. Cấp duyệt: quản lý ca trong ngày kinh doanh của hóa đơn, chủ quán nếu đã qua. `diem_tru` = min(⌊tiền hoàn ÷ `so_tien_moi_diem`⌋, điểm đã cộng, điểm hiện có), lúc duyệt giới hạn lại theo điểm hiện có (QT-KQ-03); `so_tien_moi_diem` lấy theo ngày kinh doanh của hóa đơn, tức mức đã dùng để cộng. Từ chối bắt buộc `lyDo`. Món đã ghi giờ phục vụ thì bỏ qua `daPhucVu: false`, không hoàn nhập kho. Báo cáo của ngày kinh doanh trên phiếu đã chốt thì không lập, không duyệt được, vẫn từ chối được; lập phiếu mới ở ngày sau (QT-BC-04). Duyệt: sổ cái `Hoàn nhập` vào đúng lô đã xuất, sổ điểm `Trừ do hoàn tiền`. Số tiền mặc định làm tròn `DON_VI_LAM_TRON`. **Duyệt trước, chi sau:** duyệt xong phiếu ở `choChi`; thu ngân thanh toán gọi `/chi`, phương thức bắt buộc mã thì phải có `maGiaoDich`; tiền trừ vào ca của người chi, ca đã chốt thì không chi được (trigger). Phiếu đã duyệt chưa chi chỉ cảnh báo khi chốt báo cáo ngày. Trả `maGiaoDich`, `lyDoTuChoi`. |
 
 ### 19.4. Cọc decor, chốt ca (F1.5.7–F1.5.9)
 
 | Form | Đường dẫn | Xử lý chính |
 | --- | --- | --- |
 | F1.5.7 Thu cọc | `GET /coc/cho-thu`, `POST /yeu-cau-decor/{id}/thu-coc` `{ phuongThucTtId, maGiaoDich? }` | Chặn khi quá hạn cọc hoặc còn phụ kiện chờ duyệt. Phiếu `TC-` `Đang giữ`, yêu cầu → `Đã xác nhận`, tạo việc decor và hạng mục, kiểm tồn vật tư báo thủ kho Đổi gói sau khi cọc thì thu phần còn thiếu, không xét hạn cọc lần đầu. |
-| F1.5.8 Hoàn cọc | `GET /hoan-coc`, `POST /phieu-thu-coc/{id}/hoan-coc`, `POST /hoan-coc/{id}/duyet`, `.../tu-choi` `{ lyDo }`, `.../chi` `{ maGiaoDich? }` | Chỉ khi khách hủy (trigger kiểm mốc 24 giờ). Hoàn đúng phương thức khách đã cọc, hạn 3 ngày từ lúc hủy; chuyển khoản phải có mã giao dịch khi chi. Duyệt: quản lý ca. Chi: thu ngân thanh toán, ghi ca; phiếu thu → `Đã hoàn`. Từ chối: bắt buộc `lyDo`, phiếu trả về kèm `lyDoTuChoi`, cọc vẫn `Đang giữ`; `POST /phieu-thu-coc/{id}/hoan-coc` lần nữa thì gửi lại chính phiếu đó |
-| F1.5.9 Chốt ca | `GET /chot-ca/xem-truoc?tienDauCa=`, `POST /chot-ca` `{ tienDauCa, soThucTe: { mã: số }, lyDoChenhLech? }`, `GET /chot-ca?ngayKd=`, `GET /chot-ca/{id}`, `POST /chot-ca/{id}/nhan`, `.../tra-lai`, `PUT /chot-ca/{id}` | 7.14: theo phương thức của ca: thu hóa đơn, hoàn tiền đã duyệt, thu cọc, hoàn cọc đã chi; tiền mặt cộng tiền đầu ca. Phương thức có phát sinh mà không gửi số thực tế thì báo lỗi. Tiền mặt lệch phải có lý do; lệch trên `NGUONG_CHOT_CA` báo chủ quán. Quản lý ca, chủ quán hoặc người có việc `Duyệt và chốt báo cáo` trong danh sách đóng quán nhận (đánh dấu việc `Chốt ca` của danh sách đóng quán) hoặc trả lại; thu ngân sửa số rồi gửi lại (dòng chốt ca không xóa, chỉ sửa) |
+| F1.5.8 Hoàn cọc | `GET /hoan-coc`, `POST /phieu-thu-coc/{id}/hoan-coc`, `POST /hoan-coc/{id}/duyet`, `.../tu-choi` `{ lyDo }`, `.../chi` `{ maGiaoDich? }` | Quán hủy thì luôn hoàn; khách hủy thì trigger kiểm mốc 24 giờ. Hoàn đúng phương thức khách đã cọc, hạn 3 ngày từ lúc hủy; chuyển khoản phải có mã giao dịch khi chi. Duyệt: quản lý ca. Chi: thu ngân thanh toán, ghi ca; phiếu thu → `Đã hoàn`. Từ chối: bắt buộc `lyDo`, phiếu trả về kèm `lyDoTuChoi`, cọc vẫn `Đang giữ`; `POST /phieu-thu-coc/{id}/hoan-coc` lần nữa thì gửi lại chính phiếu đó |
+| F1.5.9 Chốt ca | `GET /tien-dau-ca?ngayKd=`, `PUT /tien-dau-ca/{phanCaId}` `{ soTien }`, `POST /tien-dau-ca/{phanCaId}/xac-nhan` `{ soTien }`, `GET /chot-ca/xem-truoc`, `POST /chot-ca` `{ soThucTe: { mã: số }, lyDoChenhLech? }`, `GET /chot-ca?ngayKd=`, `GET /chot-ca/{id}`, `POST /chot-ca/{id}/nhan`, `.../tra-lai`, `PUT /chot-ca/{id}` | Tiền đầu ca: quản lý ca giao, thu ngân của ca xác nhận đúng số đó, sau đó khóa; chưa giao hoặc chưa xác nhận thì không chốt được (trừ thu ngân chỉ giữ vai Phụ trách bàn). Thu ngân chốt được đến `PHUT_CHOT_CA_SAU_GIO` phút sau giờ kết thúc ca. 7.14: theo phương thức của ca: thu hóa đơn, hoàn tiền đã chi, thu cọc, hoàn cọc đã chi; tiền mặt cộng tiền đầu ca. Phương thức có phát sinh mà không gửi số thực tế thì báo lỗi. Tiền mặt lệch phải có lý do; lệch trên `NGUONG_CHOT_CA` báo chủ quán. Quản lý ca, chủ quán hoặc người có việc `Duyệt và chốt báo cáo` trong danh sách đóng quán nhận (đánh dấu việc `Chốt ca` của danh sách đóng quán) hoặc trả lại; thu ngân sửa số rồi gửi lại (dòng chốt ca không xóa, chỉ sửa) |
 
 ### 19.5. Danh mục (F1.5.10, F1.5.11)
 

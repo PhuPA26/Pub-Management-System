@@ -71,7 +71,7 @@ Nhóm đi theo trình tự của môn học, mỗi bước đều để lại t�
 \item \textbf{Khảo sát} theo từng vị trí công việc, trả lời câu hỏi 4W+1H cho mỗi nghiệp vụ, dựng sáu biểu mẫu mô phỏng có số liệu khớp nhau (\maurl{docs/survey/}). Mỗi quy tắc nghiệp vụ và mỗi yêu cầu có một mã riêng (QT-xx, YC-xx) để các bước sau dẫn lại.
 \item \textbf{Phân tích có cấu trúc}: phân rã chức năng theo nguyên tắc mỗi chức năng lá là một form, vẽ sơ đồ luồng dữ liệu và mô hình thực thể liên kết.
 \item \textbf{Phân tích hướng đối tượng} theo UML: 11 tác nhân, 18 use case cốt lõi, sơ đồ hoạt động cho từng use case, lớp biên, điều khiển và thực thể, sơ đồ tuần tự và sơ đồ trạng thái.
-\item \textbf{Thiết kế}: kiến trúc ba tầng, các phân hệ và giao diện kết nối, lớp thiết kế, cơ sở dữ liệu 105 bảng trong đó 103 bảng nghiệp vụ đạt BCNF (\maurl{docs/design/}), quy chuẩn giao diện (\maurl{docs/ui/}).
+\item \textbf{Thiết kế}: kiến trúc ba tầng, các phân hệ và giao diện kết nối, lớp thiết kế, cơ sở dữ liệu 107 bảng trong đó 105 bảng nghiệp vụ đạt BCNF (\maurl{docs/design/}), quy chuẩn giao diện (\maurl{docs/ui/}).
 \item \textbf{Cài đặt}: cơ sở dữ liệu SQLite (\maurl{db/}), máy chủ FastAPI (\maurl{backend/}), giao diện React với 78 màn hình (\maurl{frontend/}).
 \item \textbf{Kiểm thử}: năm bộ kiểm tra cơ sở dữ liệu, bộ kiểm thử API (\maurl{backend/tests/}) và bộ kiểm thử đầu cuối trên trình duyệt (\maurl{e2e/}). Ca kiểm thử được viết từ tài liệu khảo sát và thiết kế, không viết theo hành vi của mã nguồn; lỗi tìm được đều ghi lại, sửa rồi chạy hồi quy (\maurl{docs/kiem-tra/}).
 \end{enumerate}
@@ -99,8 +99,8 @@ Bảng~\ref{tab:quy-mo} ghi quy mô của bản mã dùng trong báo cáo, đế
 \toprule \textbf{Phần} & \textbf{Quy mô} \\ \midrule\endfirsthead
 \toprule \textbf{Phần} & \textbf{Quy mô} \\ \midrule\endhead
 Phân tích & 5 nghiệp vụ, 6 hệ thống con, 78 chức năng lá, 18 use case, 6 biểu mẫu mô phỏng \\\hline
-Cơ sở dữ liệu & 105 bảng, 1.004 cột, 281 khóa ngoại, 39 view, 340 trigger, 130 chỉ mục khai báo; khoảng 7.700 dòng SQL \\\hline
-Máy chủ & 10 module nghiệp vụ và phần dùng chung, 324 thao tác API trên 275 đường dẫn, khoảng 14.600 dòng Python \\\hline
+Cơ sở dữ liệu & 107 bảng, 1.027 cột, 288 khóa ngoại, 39 view, 348 trigger, 131 chỉ mục khai báo; khoảng 7.800 dòng SQL \\\hline
+Máy chủ & 10 module nghiệp vụ và phần dùng chung, 336 thao tác API trên 286 đường dẫn, khoảng 15.200 dòng Python \\\hline
 Giao diện & 78 màn hình, khoảng 11.400 dòng JavaScript và CSS \\\hline
 Kiểm thử tự động & 2.514 ca \maurl{pytest} cho máy chủ và 678 ca đầu cuối trên trình duyệt \\*
 \bottomrule\nopagebreak

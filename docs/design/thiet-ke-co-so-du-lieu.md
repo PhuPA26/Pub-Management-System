@@ -638,6 +638,7 @@ Ràng buộc:
 | `trang_thai` | `nvarchar(20)` | NN, CK `Chờ duyệt`, `Đã duyệt`, `Từ chối` | |
 | `thoi_diem_lap` | `datetime2(0)` | NN | |
 | `nguoi_duyet_id`, `thoi_diem_duyet` | | FK → `nhan_vien` | Quản lý ca |
+| `quan_ly_xep_id` | `int` | FK → `nhan_vien` | Có khi quản lý ca hoặc chủ quán xếp người thay cho người báo nghỉ; phiếu lập ra ở thẳng `Đã duyệt` |
 
 Khi duyệt, trong một giao dịch:
 
@@ -660,10 +661,10 @@ Khi duyệt, trong một giao dịch:
 | --- | --- | --- | --- |
 | `danh_sach_dong_quan_id` | `int` | PK, FK | |
 | `nhan_vien_id` | `int` | PK, FK → `nhan_vien` | |
-| `viec_duoc_giao` | `nvarchar(30)` | PK, CK `Thanh toán bàn cuối`, `Chốt ca`, `Kiểm kê`, `Hủy hàng tươi cuối ngày`, `Duyệt và chốt báo cáo` | Một người có thể nhận nhiều việc, mỗi việc một dòng |
+| `viec_duoc_giao` | `nvarchar(30)` | PK, CK `Phục vụ bàn cuối`, `Thanh toán bàn cuối`, `Chốt ca`, `Kiểm kê`, `Hủy hàng tươi cuối ngày`, `Duyệt và chốt báo cáo` | Một người có thể nhận nhiều việc, mỗi việc một dòng |
 | `gio_xong` | `datetime2(0)` | | Giờ xong việc, dùng tính làm thêm đã xác nhận (QT-NV-03) |
 
-Việc được giao quyết định chức năng được mở tạm. Ví dụ `Kiểm kê` mở form F1.4.10 cho pha chế, `Hủy hàng tươi cuối ngày` mở F1.4.8 cho bếp trưởng.
+Việc được giao quyết định chức năng được mở tạm. Ví dụ `Kiểm kê` mở form F1.4.10 cho pha chế, `Hủy hàng tươi cuối ngày` mở F1.4.8 cho bếp trưởng. `Phục vụ bàn cuối` giữ quyền thường ngày của phục vụ, bếp, bar tới khi người đó chấm công ra.
 
 #### `cham_cong`: chấm công (F1.6.6, F1.6.7)
 
@@ -1283,7 +1284,7 @@ Danh sách việc cần làm khi trang trí theo gói. Hệ thống dùng danh s
 | `thoi_diem_mo` | `datetime2(0)` | NN | Lúc xếp bàn: 18:40 |
 | `nguoi_mo_id` | `int` | FK → `nhan_vien`, NN | Thu ngân phụ trách bàn, hoặc quản lý ca với phòng VIP |
 | `trang_thai` | `nvarchar(15)` | NN, CK `Đang mở`, `Đã đóng` | |
-| `ly_do_dong` | `nvarchar(15)` | CK `Thanh toán`, `Gộp bàn` | |
+| `ly_do_dong` | `nvarchar(30)` | CK `Thanh toán`, `Gộp bàn`, `Khách đi, chưa gọi món`, `Khách bỏ về không trả tiền` | Hai lý do sau: order đóng mà không thu tiền (QT-HD-12) |
 | `thoi_diem_dong` | `datetime2(0)` | | |
 | `gop_vao_order_id` | `int` | FK → `don_goi_mon` | Order đích khi bị gộp (QT-BG-05) |
 | `tach_tu_order_id` | `int` | FK → `don_goi_mon` | Order nguồn khi được mở do tách bàn (QT-BG-13) |
@@ -1578,7 +1579,9 @@ UQ (`hoa_don_id`, `dong_order_id`). Ràng buộc liên bảng (mục 6.3): với
 | `trang_thai` | `nvarchar(20)` | NN, CK `Chờ duyệt`, `Đã duyệt`, `Từ chối` | |
 | `nguoi_duyet_id` | `int` | FK → `nhan_vien`, CK ≠ `nguoi_de_nghi_id` | |
 | `thoi_diem_duyet` | `datetime2(0)` | | |
-| `phan_ca_id` | `int` | FK → `phan_ca` | Ca chi tiền. Không được là ca đã chốt khi hoàn tiền mặt (QT-HD-07) |
+| `phan_ca_id` | `int` | FK → `phan_ca` | Ca của người chi tiền, không được là ca đã chốt (QT-HD-07) |
+| `cho_chi` | `bit` | | 1: đã duyệt, chưa chi. 0: đã chi |
+| `nguoi_chi_id`, `thoi_diem_chi` | | FK → `nhan_vien` | Thu ngân chi tiền sau khi phiếu được duyệt (QT-HD-05) |
 | `diem_tru` | `int` | NN, mặc định 0 | Điểm trừ theo số tiền hoàn, nếu hóa đơn có gắn tài khoản khách |
 
 #### `dong_hoan`: dòng hoàn tiền
@@ -1641,7 +1644,7 @@ Chỉ được lập khi `gio_hen − thoi_diem_khach_huy ≥ GIO_HUY_HOAN_COC` 
 | `so_phieu` | `varchar(30)` | UQ, NN | `CC-…` *(đề xuất)* |
 | `phan_ca_id` | `int` | FK, UQ, NN | Dòng lịch ca của thu ngân giữ vai thanh toán |
 | `ngay_kd` | `date` | NN | |
-| `tien_dau_ca` | `decimal(12,0)` | NN | 2.000.000 |
+| `tien_dau_ca` | `decimal(12,0)` | NN | 2.000.000, chép từ bảng `tien_dau_ca` thu ngân đã xác nhận đầu ca |
 | `so_hoa_don` | `smallint` | NN | 48 |
 | `tien_mat_he_thong` | `decimal(12,0)` | *(dẫn xuất)* | `so_he_thong` của dòng tiền mặt: tiền đầu ca + thu tiền mặt + cọc thu tiền mặt − hoàn tiền mặt − hoàn cọc tiền mặt. Đọc qua `v_phieu_chot_ca` |
 | `tien_mat_thuc_te` | `decimal(12,0)` | *(dẫn xuất)* | `so_thuc_te` của dòng tiền mặt (thu ngân đếm). Đọc qua `v_phieu_chot_ca` |
@@ -1666,6 +1669,31 @@ Chỉ được lập khi `gio_hen − thoi_diem_khach_huy ≥ GIO_HUY_HOAN_COC` 
 | `so_he_thong` | `decimal(12,0)` | *(dẫn xuất)* | `thu_hoa_don − hoan_tien + thu_coc − hoan_coc`, tiền mặt cộng `phieu_chot_ca.tien_dau_ca`. Đọc qua `v_dong_chot_ca` |
 | `so_thuc_te` | `decimal(12,0)` | NN, CK ≥ 0 | Tiền mặt: thu ngân đếm. Chuyển khoản, thẻ: số đối chiếu sao kê |
 | `chenh_lech` | `decimal(12,0)` | *(dẫn xuất)* | Đọc qua `v_dong_chot_ca` |
+
+#### `tien_dau_ca`: tiền đầu ca (F1.5.9, QT-HD-07)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | PK | |
+| `phan_ca_id` | `int` | FK, UQ, NN | Dòng lịch ca của thu ngân nhận két |
+| `so_tien` | `decimal(12,0)` | NN, CK ≥ 0 | |
+| `nguoi_giao_id`, `thoi_diem_giao` | | FK → `nhan_vien`, NN | Quản lý ca |
+| `thoi_diem_xac_nhan` | `datetime2(0)` | | Thu ngân đếm két và xác nhận; từ đó không sửa được |
+
+#### `phieu_khach_bo_ve`: khách bỏ về không trả tiền (F1.2.1, F1.2.3, QT-HD-12)
+
+| Cột | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `int` | PK | |
+| `don_goi_mon_id` | `int` | FK, NN | Mỗi order tối đa một phiếu `Chờ duyệt` hoặc `Đã duyệt` |
+| `nguoi_bao_id`, `thoi_diem_bao` | | FK → `nhan_vien`, NN | Phục vụ hoặc thu ngân |
+| `ly_do` | `nvarchar(300)` | NN | |
+| `trang_thai` | `nvarchar(15)` | NN, CK `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã hủy` | `Đã hủy` khi order đóng theo cách khác, ví dụ khách quay lại trả tiền |
+| `nguoi_duyet_id`, `thoi_diem_duyet` | | FK → `nhan_vien`, CK ≠ `nguoi_bao_id` | Quản lý ca |
+| `ly_do_tu_choi` | `nvarchar(300)` | | |
+| `so_tien` | `decimal(12,0)` | CK ≥ 0 | Tiền món đã làm mà không thu được, chụp lúc duyệt; vào báo cáo thất thoát |
+
+Hai bảng này thêm sau khi rà lỗi vô lý so với thực tế (thiết kế backend 7.8), tạo bằng `backend/sql/s10.sql`, không nằm trong `db/schema.sql`.
 
 ### 3.8. Khách hàng thân thiết (TV2, BFD F1.8)
 
@@ -2247,7 +2275,7 @@ Mỗi giao dịch dưới đây chạy trọn trong một transaction: thành c�
 
 **Sau chế biến** (dòng `Đang làm` hoặc `Đã xong`):
 
-1. Phục vụ đề nghị: thêm `huy_mon` (`Sau chế biến`, `Chờ duyệt`).
+1. Phục vụ đề nghị: thêm `huy_mon` (`Sau chế biến`, `Chờ duyệt`), báo quản lý ca và bếp hoặc bar. Khách trả món đã bưng ra thì ghi thêm `cach_xu_ly` (QT-BG-14).
 2. Quản lý ca duyệt:
    1. Nếu chỉ hủy một phần số lượng thì tách dòng trước.
    2. Đổi `huy_mon` sang `Đã duyệt` (trigger cộng `so_luong_huy`), rồi dòng chuyển `Hủy sau chế biến`.
@@ -2276,7 +2304,7 @@ Order có bàn ghép thì chuyển hoặc tách theo mọi bàn: chuyển bàn �
 | Thao tác | Thay đổi dữ liệu |
 | --- | --- |
 | **Chuyển bàn** (QT-BG-05) | Bàn đích phải `Trống`. Đổi `don_goi_mon.ban_id` sang bàn đích; dòng order giữ nguyên giờ gọi. Bàn nguồn → `Chờ dọn`, bàn đích → `Đang phục vụ`. Thêm `lich_su_ban_order` loại `Chuyển bàn`. Màn hình bếp đọc số bàn qua order nên tự hiện số bàn mới |
-| **Gộp bàn** (QT-BG-05) | Order nguồn → `Đã đóng`, `ly_do_dong = 'Gộp bàn'`, `gop_vao_order_id` = order đích. Mọi dòng order nguồn đổi `don_goi_mon_id` sang order đích, giữ giờ gọi, giá, trạng thái và lượng giữ. Bàn nguồn → `Chờ dọn`. Đề nghị giảm giá đang chờ của order nguồn chuyển `Đã hủy`, thu ngân đề nghị lại trên order đã gộp *(đề xuất)* |
+| **Gộp bàn** (QT-BG-05) | Order nguồn → `Đã đóng`, `ly_do_dong = 'Gộp bàn'`, `gop_vao_order_id` = order đích. Mọi dòng order nguồn đổi `don_goi_mon_id` sang order đích, giữ giờ gọi, giá, trạng thái và lượng giữ. Khách dồn sang: bàn nguồn → `Chờ dọn`. Kê chung hai bàn liền kề: thêm `order_ban_ghep`, bàn nguồn vẫn `Đang phục vụ`. Đề nghị giảm giá đang chờ của order nguồn chuyển `Đã hủy`, thu ngân đề nghị lại trên order đã gộp *(đề xuất)* |
 | **Tách bàn** (QT-BG-13) | Bàn đích phải `Trống`. Thêm order mới với `tach_tu_order_id`. Dòng chuyển nguyên vẹn thì đổi `don_goi_mon_id`. Dòng chuyển một phần thì: giảm `so_luong_goi` của dòng cũ, thêm dòng mới (cùng giờ gọi, giá, trạng thái, hạn ra món) và một dòng `dong_order_tach` trỏ về dòng cũ, chuyển phần `giu_ton` tương ứng. Dòng đã hủy và phần đã trả lại ở lại order cũ. Order nguồn phải còn ít nhất một dòng chưa hủy; nếu chuyển hết thì đó là chuyển bàn |
 
 Ví dụ tách bàn của QT-BG-13: B05 có dòng bia 24 chai (giờ gọi 18:44). 2 khách sang B06 mang theo 6 chai.
@@ -2320,13 +2348,14 @@ Thứ tự này thay cho thứ tự cũ (đổi trạng thái trước, ghi kho�
 Khi phiếu hoàn tiền được duyệt:
 
 1. Kiểm tra người duyệt khác người đề nghị, và đúng cấp: quản lý ca nếu trong ngày kinh doanh của hóa đơn, chủ quán nếu đã quá.
-2. Nếu hoàn tiền mặt: `phan_ca_id` phải là ca chưa chốt.
-3. Phiếu → `Đã duyệt`. Hóa đơn gốc giữ nguyên.
-4. Dòng hoàn có `hoan_nhap_kho = 1` (món chưa phục vụ): thêm `giao_dich_kho` loại `Hoàn nhập` (số dương). Cộng lại đúng lô đã xuất trong giao dịch `Xuất bán` gốc, và cộng `ton_so_sach`.
-5. Nếu hóa đơn gắn tài khoản khách:
+2. Phiếu → `Đã duyệt`, `cho_chi = 1`. Hóa đơn gốc giữ nguyên. Chưa đụng tới két của ca nào.
+3. Dòng hoàn có `hoan_nhap_kho = 1` (món chưa phục vụ): thêm `giao_dich_kho` loại `Hoàn nhập` (số dương). Cộng lại đúng lô đã xuất trong giao dịch `Xuất bán` gốc, và cộng `ton_so_sach`.
+4. Nếu hóa đơn gắn tài khoản khách:
    - `diem_tru` = min(floor(số tiền hoàn ÷ 10.000), `diem_hien_co`).
    - Thêm `giao_dich_diem` loại `Trừ do hoàn tiền`.
    - Voucher đã dùng không được trả lại (QT-KQ-06).
+
+Sau khi duyệt, thu ngân thanh toán chi tiền: ghi `nguoi_chi_id`, `thoi_diem_chi`, `phan_ca_id` của người chi và `cho_chi = 0`. Phương thức bắt buộc mã thì phải có `ma_giao_dich`. Ca của người chi đã chốt thì không chi được.
 
 ### 7.9. Nhập kho (UC-06, F1.4.4)
 
@@ -2423,9 +2452,11 @@ Ví dụ QT-KH-11: thịt ba chỉ sổ sách 0,6 kg, đang giữ 0,2 kg, cân �
 
 ### 7.14. Chốt ca thu ngân (UC-10, F1.5.9)
 
+Điều kiện: quản lý ca đã giao và thu ngân đã xác nhận `tien_dau_ca` của ca này (QT-HD-07).
+
 1. Tổng hợp theo phương thức thanh toán cho `phan_ca_id` của thu ngân:
    - `khoan_thanh_toan` của các hóa đơn có `hoa_don.phan_ca_id` là ca này
-   - `phieu_hoan_tien` đã duyệt
+   - `phieu_hoan_tien` đã chi
    - `phieu_thu_coc`
    - `phieu_hoan_coc` đã chi
 2. Ghi kết quả vào `dong_chot_ca`.
