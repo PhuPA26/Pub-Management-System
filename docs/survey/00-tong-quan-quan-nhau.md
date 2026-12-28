@@ -61,13 +61,24 @@ flowchart TD
 | Thu ngân | 3 | Ca A 1 người. Ca B 2 người: một phụ trách bàn, một phụ trách thanh toán | Quản lý ca |
 | Phục vụ | 8 | Định biên ca A 3 người, ca B 5 người (thứ Sáu–Chủ nhật 7 người). 8 phục vụ chính thức xoay ca, mỗi người nghỉ 1 ngày/tuần; chỗ trống được bù bằng phục vụ bán thời gian | Quản lý ca |
 | Bếp trưởng | 1 | 14:00–23:30 | Quản lý ca, chủ quán về thực đơn |
-| Phụ bếp | 3 | Ca A 1 người, ca B 2 người | Bếp trưởng |
+| Phụ bếp | 3 | Ca A 1 người, ca B 2 người. Buổi trưa chỉ bán thực đơn rút gọn (mục 6) | Bếp trưởng |
 | Pha chế quầy bar | 2 | Ca A, ca B | Quản lý ca |
 | Thủ kho kiêm mua hàng | 1 | 07:00–15:00 | Chủ quán |
 | Bảo vệ kiêm giữ xe | 2 | Ca A, ca B | Quản lý ca |
 | **Tổng** | **23** | | |
 
 Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Hai vị trí có giờ riêng được khai báo thành ca theo vị trí: ca kho 07:00–15:00 (thủ kho) và ca bếp trưởng 14:00–23:30. Sau 24:00, những người quản lý ca B giữ lại đóng quán (thanh toán bàn cuối, chốt ca, kiểm kê, hủy hàng tươi) làm tiếp đến khi xong việc và tính làm thêm (QT-NV-04). Phục vụ và phụ bếp làm bán thời gian có thể đăng ký ca lẻ. Nhân viên bán thời gian (chủ yếu sinh viên, đăng ký theo tuần) bù chỗ trống khi nhân viên chính thức nghỉ và tăng phục vụ ca B cuối tuần; họ không tính vào 23 nhân viên chính thức ở bảng trên.
+
+**Ngày nghỉ tuần.** Mỗi nhân viên nghỉ 1 ngày/tuần. 23 người chỉ vừa đủ kín ca, nên ngày nghỉ của mỗi vị trí phải có người làm thay *(giả định, cần hỏi lại chủ quán)*:
+
+| Người nghỉ | Ai làm thay |
+| --- | --- |
+| Quản lý ca | Chủ quán đứng ca đó |
+| Thu ngân, pha chế, phục vụ, phụ bếp, bảo vệ | Nhân viên bán thời gian đã quen việc của đúng vị trí đó, xếp vào lịch tuần như người chính thức |
+| Bếp trưởng | Phụ bếp cứng tay nhất cầm bếp theo định mức có sẵn, chủ quán giao quyền Bếp trưởng cho ngày đó. Nghỉ ngày thường, không nghỉ thứ Sáu–Chủ nhật |
+| Thủ kho | Chủ quán hoặc quản lý ca A nhận hàng tươi, giữ phiếu giao để thủ kho ghi sổ hôm sau. Nghỉ ngày thường, vì chủ nhật kiểm kê cuối tuần |
+
+Người báo nghỉ đột xuất trong ngày thì quản lý ca gọi người thay theo cùng bảng này (QT-NV-05).
 
 ## 5. Các vị trí và nhiệm vụ
 
@@ -87,12 +98,12 @@ Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Hai vị trí có giờ 
 
 | Thời điểm | Hoạt động | Người thực hiện |
 | --- | --- | --- |
-| 07:00–09:30 | Nhận hàng tươi từ nhà cung cấp, cân, ghi Excel kho. Xuất nguyên liệu cho bếp theo phiếu lĩnh. | Thủ kho, bếp trưởng |
+| 07:00–09:30 | Nhận hàng tươi từ nhà cung cấp theo danh sách bếp trưởng dặn từ tối trước, cân, xem chất lượng, ghi Excel kho. Để sẵn nguyên liệu theo phiếu lĩnh, phụ bếp ca A lấy khi vào ca lúc 10:00. | Thủ kho |
 | 09:45 | Nhân viên ca A ký sổ chấm công. Quản lý ca ghi sơ đồ bàn đặt trước lên bảng trắng. | Ca A |
-| 10:00–15:59 | Phục vụ khách trưa, chủ yếu khách lẻ và khách văn phòng. | Ca A |
+| 10:00–15:59 | Phục vụ khách trưa, chủ yếu khách lẻ và khách văn phòng. Trước 14:00 bếp trưởng chưa vào ca, một phụ bếp nấu, nên chỉ bán thực đơn rút gọn: các món nhanh, đã sơ chế sẵn *(giả định)*. Từ 14:00 bếp trưởng vào ca thì bán đủ thực đơn. | Ca A |
 | 15:45–16:15 | Giao ca: thu ngân ca A đếm tiền, ghi sổ bàn giao. Bàn còn khách được chuyển phiếu cho ca B. | Thu ngân, quản lý ca |
 | 16:00–24:00 | Ca chính. Cao điểm 18:00–21:30, nhiều thao tác chuyển bàn, ghép bàn, thêm món. | Ca B |
-| 23:30 | Bếp ngừng nhận món mới. | Bếp |
+| 23:30 | Bếp ngừng nhận món mới. Bếp trưởng xem hàng còn lại, nhắn thủ kho danh sách hàng cần cho sáng hôm sau. | Bếp |
 | 24:00–00:45 | Thanh toán các bàn cuối, chốt ca, đếm tiền. Pha chế và thủ kho (sáng hôm sau) đếm bia tồn. | Thu ngân, quản lý ca |
 | Sáng hôm sau | Chủ quán xem sổ doanh thu và tin nhắn báo cáo của quản lý ca. | Chủ quán |
 
@@ -121,5 +132,7 @@ Ca làm việc: ca A 10:00–16:00, ca B 16:00–24:00. Hai vị trí có giờ 
 
 - Quán có chia ca cố định hay linh hoạt theo lượng khách? Bao nhiêu nhân viên làm bán thời gian?
 - Chủ quán ủy quyền những việc gì cho quản lý ca, đến mức tiền nào?
+- Ngày nghỉ tuần của quản lý ca, thu ngân, pha chế, bếp trưởng, thủ kho thì ai làm thay?
+- Buổi trưa, khi bếp trưởng chưa vào ca, quán bán những món nào? Ai nấu?
 - Có kế hoạch mở thêm chi nhánh, bán mang về hoặc giao hàng trong 1–2 năm tới không?
 - Quán đang thực hiện nghĩa vụ hóa đơn, thuế theo hình thức nào? Có cần in hóa đơn theo mẫu quy định không?

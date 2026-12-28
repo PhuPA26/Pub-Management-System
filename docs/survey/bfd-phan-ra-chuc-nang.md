@@ -52,7 +52,7 @@ Cột **Người dùng** ghi vai trò theo QT-NV-01 và vai trong ca theo QT-NV-
 
 | Loại | Tài khoản | Ai dùng | Form |
 | --- | --- | --- | --- |
-| Cá nhân | Chủ quán | Chủ quán | F1.0.2–F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1–F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.9, F1.7.1–F1.7.6, F1.8.6–F1.8.10 |
+| Cá nhân | Chủ quán | Chủ quán | F1.0.2–F1.0.6, F1.1.6, F1.1.9, F1.1.10, F1.3.1–F1.3.4, F1.4.10 (duyệt), F1.5.4 (trên 20%), F1.5.6 (quá ngày kinh doanh), F1.5.10, F1.5.11, F1.6.1, F1.6.2 (duyệt, công bố), F1.6.5, F1.6.9, F1.7.1–F1.7.6, F1.8.6–F1.8.10 |
 | Cá nhân | Quản lý ca | Hai quản lý ca | F1.1.1 (phòng VIP), F1.1.3, F1.1.5, F1.1.7, F1.2.3, F1.2.5, F1.3.1, F1.3.2, F1.3.5, F1.4.6–F1.4.11, F1.4.13, F1.5.4, F1.5.5, F1.5.6, F1.5.8, F1.5.9 (xác nhận), F1.6.2–F1.6.5, F1.6.7–F1.6.10, F1.7.1, F1.7.2, F1.7.5, F1.7.6, F1.8.6 |
 | Cá nhân | Bếp trưởng | Bếp trưởng | F1.3.2 (đề xuất thời gian chuẩn), F1.3.4 (lập định mức), F1.3.5, F1.4.3, F1.4.8, F1.7.5; cùng các form của nhân viên ở dòng dưới |
 | Cá nhân | Nhân viên | Mỗi nhân viên một tài khoản | F1.6.5 (đề nghị), F1.6.8, F1.6.10; chấm công F1.6.6 bằng tài khoản này |
@@ -110,9 +110,9 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- |
 | F1.1.1 | Sơ đồ bàn và xếp bàn | Thao tác | Thu ngân phụ trách bàn (bàn thường), quản lý ca (phòng VIP) | Sơ đồ theo khu vực, màu theo trạng thái, đếm bàn trống theo số chỗ, lọc bàn hợp số khách, xếp khách một chạm và mở order, ghép hai bàn liền kề ghép được (theo F1.0.3) khi nhóm khách đông hơn số chỗ của một bàn, cảnh báo bàn có đặt trước trong 60 phút. Yêu cầu phòng VIP chuyển cho quản lý ca. | QT-BG-01, 02, YC-BG-01 |
 | F1.1.2 | Phiếu đặt bàn và danh sách chờ | Chứng từ | Thu ngân phụ trách bàn | Đặt bàn thường cho khách gọi điện, Zalo hoặc đến quầy: giờ hẹn, số khách, bàn giữ; hủy đặt; danh sách chờ khi hết bàn; chặn đặt trùng bàn trong khung 2 giờ. Yêu cầu đặt bàn online `Chờ xác nhận` hiện trong cùng danh sách để chọn bàn hoặc từ chối. Yêu cầu phòng VIP từ app xác nhận trên F1.1.5. | QT-BG-02, QT-KQ-07, YC-BG-02, 12 |
-| F1.1.3 | Chuyển và gộp bàn | Thao tác | Người có quyền xếp loại bàn đó; quản lý ca khi chuyển giữa bàn thường và phòng VIP | Chọn bàn nguồn, bàn đích `Trống` (chuyển) hoặc bàn đang phục vụ (gộp), xác nhận một lần. | QT-BG-05, YC-BG-08 |
+| F1.1.3 | Chuyển và gộp bàn | Thao tác | Người có quyền xếp loại bàn đó; quản lý ca khi chuyển giữa bàn thường và phòng VIP | Chọn bàn nguồn, bàn đích `Trống` (chuyển) hoặc bàn đang phục vụ (gộp, chọn khách dồn sang hay kê chung hai bàn liền kề), xác nhận một lần. | QT-BG-05, YC-BG-08 |
 | F1.1.4 | Tách bàn | Thao tác | Người có quyền xếp loại bàn đích | Chọn bàn đích `Trống`, chọn dòng order hoặc một phần số lượng của dòng để chuyển, kiểm tra order nguồn còn ít nhất một dòng. | QT-BG-13, YC-BG-08 |
-| F1.1.5 | Phiếu đặt phòng VIP và yêu cầu decor | Chứng từ MD | Quản lý ca | Đặt phòng P01–P04 (giờ hẹn, số khách) kèm yêu cầu decor tùy chọn: gói, chữ, màu, ghi chú – các phụ kiện đã chọn. Tự tính phí decor, tiền cọc 50%, hạn cọc, kiểm tra thời gian đặt trước tối thiểu của gói, chặn đặt trùng phòng từ giờ bắt đầu chuẩn bị decor đến giờ hẹn + 2 giờ, lưu lịch sử thay đổi. Ghi nhận khách hủy. Xác nhận `Không đến` cho đặt phòng có cọc đã quá giờ hẹn + 60 phút, sau khi liên hệ khách. Xác nhận yêu cầu phòng VIP gửi từ app và hoàn thiện yêu cầu decor. | QT-BG-02, 10, 11, QT-KQ-07, YC-BG-10 |
+| F1.1.5 | Phiếu đặt phòng VIP và yêu cầu decor | Chứng từ MD | Quản lý ca | Đặt phòng P01–P04 (giờ hẹn, số khách) kèm yêu cầu decor tùy chọn: gói, chữ, màu, ghi chú – các phụ kiện đã chọn. Tự tính phí decor, tiền cọc 50%, hạn cọc, kiểm tra thời gian đặt trước tối thiểu của gói, chặn đặt trùng phòng từ giờ bắt đầu chuẩn bị decor đến giờ hẹn + 2 giờ, lưu lịch sử thay đổi. Đổi giờ hẹn, đổi gói mà giữ cọc. Ghi nhận khách hủy hoặc quán hủy. Xác nhận `Không đến` cho đặt phòng có cọc đã quá giờ hẹn + 60 phút, sau khi liên hệ khách. Xác nhận yêu cầu phòng VIP gửi từ app và hoàn thiện yêu cầu decor. | QT-BG-02, 10, 11, QT-KQ-07, YC-BG-10 |
 | F1.1.6 | Duyệt phụ kiện decor ngoài bảng giá | Duyệt | Chủ quán | Hàng chờ các phụ kiện ngoài bảng giá trên yêu cầu decor: nhập giá, duyệt hoặc từ chối. Yêu cầu decor chỉ xác nhận được khi không còn dòng chờ duyệt. | QT-BG-10, QT-NV-01 |
 | F1.1.7 | Lịch decor và giao việc decor | Thao tác | Quản lý ca | Lịch decor theo ngày, giao việc cho phục vụ, theo dõi tiến độ, báo đỏ khi chưa xong trước giờ khách đến 30 phút, xác nhận `Hoàn tất` theo danh sách hạng mục và ảnh. | QT-BG-12, YC-BG-11 |
 | F1.1.8 | Thực hiện việc decor | Thao tác | Phục vụ (app) | Việc decor được giao: đánh dấu bắt đầu, đánh dấu từng hạng mục, tải ảnh phòng. | QT-BG-12, YC-BG-11 |
@@ -133,10 +133,10 @@ flowchart LR
 
 | Mã | Form | Loại | Người dùng | Nội dung chính trên form | Quy tắc, yêu cầu |
 | --- | --- | --- | --- | --- | --- |
-| F1.2.1 | Bàn trong khu vực | Thao tác | Phục vụ (app) | Các bàn thuộc khu vực của mình trong ca, thông báo bàn mới được xếp, món đã xong, dòng gọi qua QR chờ xác nhận và khách bấm gọi thanh toán, yêu cầu thanh toán (bàn sang `Chờ thanh toán`), xác nhận dọn xong (bàn về `Trống`). | QT-BG-07, 08, YC-BG-06 |
-| F1.2.2 | Order của bàn | Chứng từ MD | Phục vụ (app) | Order – các dòng order. Chọn món theo nhóm (có nhóm lọc Bán chạy, QT-KQ-09) hoặc tìm kiếm, xem số phần còn bán, ghi chú, gửi nhiều món một lần; hủy dòng `Chờ làm`; đề nghị hủy dòng đã chế biến kèm lý do; trả lại đồ uống chưa mở; xác nhận hoặc từ chối các dòng khách gọi qua QR đang `Chờ xác nhận`; xác nhận `Đã phục vụ` cho dòng `Đã xong` khi bưng món ra (mở từ thông báo món đã xong trên F1.2.1). Không hiện giá vốn. | QT-BG-03, 04, 06, 07, QT-KQ-08, 09, YC-BG-03, 04, 07, 09, 12, NV01 §4.3 |
-| F1.2.3 | Duyệt hủy món sau chế biến | Duyệt | Quản lý ca | Hàng chờ các đề nghị hủy dòng `Đang làm`, `Đã xong`: bàn, món, số lượng, lý do, người đề nghị; duyệt hoặc từ chối. | QT-BG-04, YC-BG-07 |
-| F1.2.4 | Màn hình chế biến bếp và bar | Thao tác | Bếp và bar | Phiếu chế biến theo trạm (bếp hoặc bar), xếp theo giờ gọi, hạn ra món, màu vàng và đỏ, chuyển `Đang làm`, `Đã xong` một chạm, báo hết món và mở bán lại món mình đã báo hết. Không hiện giá bán. | QT-BG-09, QT-TD-03, YC-BG-05, YC-TD-02 |
+| F1.2.1 | Bàn trong khu vực | Thao tác | Phục vụ (app) | Các bàn thuộc khu vực của mình trong ca, thông báo bàn mới được xếp, món đã xong, dòng gọi qua QR chờ xác nhận và khách bấm gọi thanh toán, yêu cầu thanh toán (bàn sang `Chờ thanh toán`), xác nhận dọn xong (bàn về `Trống`); đóng bàn khi khách đi mà chưa gọi món; báo khách bỏ về không trả tiền. | QT-BG-07, 08, QT-HD-12, YC-BG-06, YC-HD-10 |
+| F1.2.2 | Order của bàn | Chứng từ MD | Phục vụ (app) | Order – các dòng order. Chọn món theo nhóm (có nhóm lọc Bán chạy, QT-KQ-09) hoặc tìm kiếm, xem số phần còn bán, ghi chú, gửi nhiều món một lần; hủy dòng `Chờ làm`; đề nghị hủy dòng đã chế biến kèm lý do; báo khách trả món đã bưng ra (làm lại hoặc bỏ khỏi hóa đơn); trả lại đồ uống chưa mở; xác nhận hoặc từ chối các dòng khách gọi qua QR đang `Chờ xác nhận`; xác nhận `Đã phục vụ` cho dòng `Đã xong` khi bưng món ra (mở từ thông báo món đã xong trên F1.2.1). Không hiện giá vốn. | QT-BG-03, 04, 06, 07, 14, QT-KQ-08, 09, YC-BG-03, 04, 07, 09, 12, NV01 §4.3 |
+| F1.2.3 | Duyệt hủy món sau chế biến | Duyệt | Quản lý ca | Hàng chờ các đề nghị hủy dòng `Đang làm`, `Đã xong`, khách trả món đã bưng ra và khách bỏ về không trả tiền: bàn, món, số lượng hoặc số tiền, lý do, người đề nghị; duyệt hoặc từ chối. | QT-BG-04, 14, QT-HD-12, YC-BG-07, YC-HD-10 |
+| F1.2.4 | Màn hình chế biến bếp và bar | Thao tác | Bếp và bar | Phiếu chế biến theo trạm (bếp hoặc bar), xếp theo giờ gọi, hạn ra món, màu vàng và đỏ, chuyển `Đang làm`, `Đã xong` một chạm, dòng đang chờ duyệt hủy hiện tạm dừng, báo hết món (kèm báo phục vụ các bàn đang chờ món) và mở bán lại món mình đã báo hết. Không hiện giá bán. | QT-BG-09, QT-TD-03, YC-BG-05, YC-TD-02 |
 | F1.2.5 | Theo dõi ra món trong ca | Tra cứu | Quản lý ca | Các dòng đỏ (quá hạn ra món) và vàng của mọi bàn, dòng gọi qua QR chờ xác nhận quá 5 phút, món đang bị chặn do hết tồn, để điều phối bếp và báo khách. | QT-BG-09, QT-KQ-08 |
 
 ### 3.4. F1.3 Thực đơn (TV1)
@@ -224,10 +224,10 @@ flowchart LR
 | F1.5.3 | Thanh toán hóa đơn | Chứng từ MD | Thu ngân thanh toán | Hóa đơn – các khoản thanh toán: phương thức, số tiền, tiền khách đưa và tiền thừa, mã giao dịch, QR chuyển khoản theo số hóa đơn. Xác nhận khi tổng khoản bằng tổng phải trả; in hóa đơn thanh toán khổ 80 mm. | QT-HD-04, 06, YC-HD-03, 05 |
 | F1.5.4 | Duyệt giảm giá ngoài chương trình | Duyệt | Quản lý ca (đến 20%), chủ quán (trên 20%) | Hàng chờ đề nghị giảm giá: hóa đơn, mức giảm, lý do, người đề nghị; duyệt hoặc từ chối. | QT-HD-02, QT-NV-01, YC-HD-02 |
 | F1.5.5 | Tra cứu và in lại hóa đơn | Tra cứu | Thu ngân, quản lý ca | Tìm hóa đơn theo số, bàn, ngày kinh doanh, ca; xem chi tiết và khoản thanh toán; in lại; mở phiếu hoàn tiền từ hóa đơn gốc. | QT-HD-05 |
-| F1.5.6 | Phiếu hoàn tiền | Chứng từ MD | Thu ngân lập; quản lý ca duyệt, chủ quán nếu quá ngày kinh doanh | Phiếu hoàn tham chiếu hóa đơn gốc – các dòng hoàn (món, số lượng, số tiền, món đã phục vụ hay chưa), lý do, phương thức hoàn. | QT-HD-05, 06, YC-HD-06 |
+| F1.5.6 | Phiếu hoàn tiền | Chứng từ MD | Thu ngân lập và chi tiền; quản lý ca duyệt, chủ quán nếu quá ngày kinh doanh | Phiếu hoàn tham chiếu hóa đơn gốc – các dòng hoàn (món, số lượng, số tiền, món đã phục vụ hay chưa), lý do, phương thức hoàn. Duyệt xong mới chi tiền, nhập mã giao dịch lúc chi. | QT-HD-05, 06, YC-HD-06 |
 | F1.5.7 | Phiếu thu cọc decor | Chứng từ | Thu ngân thanh toán | Phiếu thu gắn đặt phòng VIP: số tiền cọc, phương thức, mã giao dịch, hạn cọc. | QT-BG-11, QT-HD-09, YC-HD-09 |
 | F1.5.8 | Phiếu hoàn cọc decor | Chứng từ | Thu ngân thanh toán lập, quản lý ca duyệt | Phiếu hoàn tham chiếu phiếu thu cọc, giờ khách hủy, kết quả kiểm tra điều kiện hoàn 24 giờ, phương thức hoàn. | QT-BG-11, QT-HD-11, YC-HD-09 |
-| F1.5.9 | Phiếu chốt ca thu ngân | Chứng từ MD | Thu ngân lập, quản lý ca xác nhận | Phiếu chốt ca – tổng theo từng phương thức (hệ thống tính, gồm cọc thu và hoàn), tiền đầu ca, số đếm tiền mặt, chênh lệch và lý do. | QT-HD-07, YC-HD-07 |
+| F1.5.9 | Phiếu chốt ca thu ngân | Chứng từ MD | Thu ngân lập, quản lý ca xác nhận | Phiếu chốt ca – tổng theo từng phương thức (hệ thống tính, gồm cọc thu và hoàn), tiền đầu ca, số đếm tiền mặt, chênh lệch và lý do. Đầu ca quản lý ca giao tiền, thu ngân xác nhận trên cùng form; lúc chốt chỉ hiện, không sửa. | QT-HD-07, YC-HD-07 |
 | F1.5.10 | Chương trình giảm giá | Danh mục | Chủ quán | Điều kiện, mức giảm, phạm vi món, thời gian hiệu lực. | QT-HD-02 |
 | F1.5.11 | Phụ thu và ngày lễ | Danh mục | Chủ quán | Phụ thu phòng riêng, danh sách ngày lễ và mức phụ thu. | QT-HD-03 |
 
@@ -253,8 +253,8 @@ flowchart LR
 | F1.6.1 | Hồ sơ nhân viên | Danh mục | Chủ quán | Họ tên, vị trí, hình thức (chính thức, bán thời gian), ngày vào làm, ngày nghỉ việc, liên hệ, số CCCD (chỉ chủ quán xem). | QT-NV-01, YC-NV-01 |
 | F1.6.2 | Lịch ca tuần | Chứng từ MD | Quản lý ca lập, chủ quán duyệt và công bố | Lịch tuần – dòng phân ca: ngày, ca, nhân viên, vị trí, vai trong ca của thu ngân, khu vực của phục vụ. Xem các ca nhân viên đã đăng ký (F1.6.10) khi xếp. Cảnh báo thiếu định biên và trùng ca. | QT-NV-02, 06, YC-NV-02 |
 | F1.6.3 | Điều chuyển vai và khu vực trong ca | Thao tác | Quản lý ca | Đổi vai của thu ngân hoặc khu vực của phục vụ trong ca đang diễn ra, ghi giờ và lý do. | QT-NV-06, YC-NV-06 |
-| F1.6.4 | Danh sách đóng quán | Chứng từ MD | Quản lý ca B | Ngày kinh doanh – các nhân viên ở lại và việc được giao (thanh toán bàn cuối, chốt ca, kiểm kê, hủy hàng tươi), giờ xong việc. | QT-NV-04, YC-NV-06 |
-| F1.6.5 | Phiếu đổi ca | Chứng từ | Nhân viên đề nghị, quản lý ca duyệt | Ca xin đổi, người nhận cùng vị trí, kiểm tra trùng ca, lý do. | QT-NV-05, YC-NV-04 |
+| F1.6.4 | Danh sách đóng quán | Chứng từ MD | Quản lý ca B | Ngày kinh doanh – các nhân viên ở lại và việc được giao (thanh toán bàn cuối, phục vụ bàn cuối, chốt ca, kiểm kê, hủy hàng tươi), giờ xong việc. | QT-NV-04, YC-NV-06 |
+| F1.6.5 | Phiếu đổi ca | Chứng từ | Nhân viên đề nghị, quản lý ca duyệt; quản lý ca hoặc chủ quán xếp người thay | Ca xin đổi, người nhận cùng vị trí, kiểm tra trùng ca, lý do. Có người báo nghỉ thì quản lý ca chọn ca đó, chọn người thay, ghi lý do và xếp luôn. | QT-NV-05, YC-NV-04 |
 | F1.6.6 | Chấm công | Thao tác | Mọi nhân viên (máy chấm công tại quầy) | Chấm vào, chấm ra bằng tài khoản cá nhân theo giờ hệ thống, tự ghi `Đi muộn`. | QT-NV-03, YC-NV-03 |
 | F1.6.7 | Bổ sung chấm công và xác nhận làm thêm | Thao tác | Quản lý ca | Bổ sung giờ vào, ra khi nhân viên quên chấm, có lý do; xác nhận giờ làm thêm sau ca. | QT-NV-03, YC-NV-03 |
 | F1.6.8 | Lịch ca và công của tôi | Tra cứu | Nhân viên, quản lý ca (tài khoản cá nhân) | Trang cá nhân: ca tiếp theo; lịch ca đã công bố, vai và khu vực của mình; các lần chấm công và giờ công; lỗi đang ghi nhận (đi muộn, về sớm, quên chấm, hủy món sau chế biến do mình đề nghị). | QT-NV-08, YC-NV-02, 03, 08 |
@@ -328,8 +328,10 @@ Các xử lý dưới đây không có màn hình riêng nên không phải ch�
 | Tự tạm ngưng và mở bán lại món theo số phần còn bán | Mọi thay đổi tồn khả dụng: giữ và trả tồn (F1.2.2, F1.8.5), nhập kho (F1.4.4), trả nhà cung cấp (F1.4.5), hủy hàng hỏng (F1.4.6), hủy hàng tươi cuối ngày (F1.4.8), điều chỉnh tồn sau kiểm kê (F1.4.10), phiếu điều chỉnh (F1.4.15), hoàn nhập kho (F1.5.6), khóa lô hết hạn | QT-TD-03, QT-KH-06 |
 | Ghi giờ hết tồn khả dụng của hàng tươi trong ngày; báo thủ kho khi hàng có hạn sử dụng hoặc vật tư có tồn sổ sách dưới mức tối thiểu | Cùng các thay đổi tồn ở dòng trên | QT-KH-05 |
 | Trả lại tồn giữ | Hủy dòng `Chờ làm`, trả đồ uống hoặc từ chối dòng gọi qua QR trên F1.2.2; khách tự hủy dòng `Chờ xác nhận` trên F1.8.5 | QT-BG-04, 06, QT-KQ-08 |
-| Xuất hao hụt theo định mức | Duyệt trên F1.2.3 | QT-BG-04, QT-KH-03, YC-KH-03 |
-| Chuyển dòng order, đổi số bàn trên màn hình bếp, hủy hóa đơn tạm | Xác nhận trên F1.1.3, F1.1.4 | QT-BG-05, 13 |
+| Xuất hao hụt theo định mức | Duyệt trên F1.2.3 | QT-BG-04, 14, QT-HD-12, QT-KH-03, YC-KH-03 |
+| Báo bếp hoặc bar khi có đề nghị hủy, khi duyệt, từ chối và khi dòng `Chờ làm` bị hủy | F1.2.2, F1.2.3; hiện ở F1.2.4 | QT-BG-04 |
+| Báo phục vụ từng khu các bàn đang chờ món vừa hết | `Báo hết` trên F1.2.4; hiện ở F1.2.1 | QT-TD-03, YC-BG-06 |
+| Chuyển dòng order, đổi số bàn trên màn hình bếp, hủy hóa đơn tạm, báo phục vụ hai khu và thu ngân thanh toán | Xác nhận trên F1.1.3, F1.1.4 | QT-BG-05, 13 |
 | Hủy hóa đơn tạm khi order thay đổi | Gọi thêm, hủy, trả món trên F1.2.2 khi bàn `Chờ thanh toán` | QT-BG-07, QT-HD-01 |
 | Giao dịch thanh toán: hóa đơn `Đã thanh toán`, đóng order, xuất bán theo định mức và theo lô hết hạn trước, bàn `Chờ dọn`, phiếu cọc `Đã trừ vào hóa đơn` | Xác nhận trên F1.5.3 | QT-HD-06, 09, QT-KH-03, 08, QT-BG-07, YC-KH-03 |
 | Hoàn nhập kho món chưa phục vụ | Duyệt trên F1.5.6 | QT-HD-06 |
@@ -344,7 +346,7 @@ Các xử lý dưới đây không có màn hình riêng nên không phải ch�
 | Chuyển cọc thành doanh thu decor khi hủy muộn hoặc khách không đến | Ghi nhận hủy hoặc xác nhận `Không đến` trên F1.1.5 | QT-HD-09 |
 | Đánh dấu lô `Cận hạn`, khóa lô `Hết hạn` | Hằng ngày đầu ngày kinh doanh | QT-KH-09, 10 |
 | Kiểm tra ca đang hiệu lực, vai và khu vực trong ca | Form nghiệp vụ của vai trò (phạm vi ở đầu mục 3) | QT-NV-04, 06, QT-BG-08, YC-NV-05 |
-| Chuyển ca, vai trong ca và khu vực của người xin sang người nhận trên lịch ca | Duyệt trên F1.6.5 | QT-NV-05, 06 |
+| Chuyển ca, vai trong ca và khu vực của người xin (hoặc người nghỉ) sang người nhận trên lịch ca | Duyệt hoặc xếp người thay trên F1.6.5 | QT-NV-05, 06 |
 | Báo chủ quán khi chênh lệch chốt ca vượt ngưỡng (50.000 đồng) | Xác nhận trên F1.5.9 | QT-HD-07 |
 | Khóa quyền tạm của danh sách đóng quán | Chốt trên F1.7.6 hoặc 02:00 | QT-NV-04 |
 | Lập danh sách món bán chạy hiển thị và dòng lý do của từng món; hiện ở F1.8.5 và F1.2.2 | Chốt trên F1.7.6 | QT-BC-06, QT-KQ-09, YC-BC-07 |

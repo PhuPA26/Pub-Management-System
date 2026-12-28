@@ -36,8 +36,9 @@ Ghi trên lịch ca theo QT-NV-06. Quyền xếp bàn của thu ngân và quyề
 
 | Nhân viên | Việc được giao | Xong việc |
 | --- | --- | --- |
-| Đỗ Minh Tuấn (quản lý ca B) | Duyệt hủy hàng tươi, nhận bàn giao chốt ca, kiểm kê, chốt báo cáo ngày | 00:55 |
+| Đỗ Minh Tuấn (quản lý ca B) | Duyệt hủy món, giảm giá của bàn cuối, duyệt hủy hàng tươi, nhận bàn giao chốt ca, kiểm kê, chốt báo cáo ngày | 00:55 |
 | Lê Thị Hoa (thu ngân thanh toán) | Thanh toán các bàn cuối, chốt ca | 00:40 |
+| … (1 trong 4 phục vụ ca B khác) | Phục vụ bàn cuối: yêu cầu thanh toán, nhận trả bia, dọn bàn | 00:40 |
 | Ngô Thị Lan (pha chế) | Kiểm kê đồ uống | 00:50 |
 | Bếp trưởng | Lập phiếu hủy hàng tươi cuối ngày | 23:45 |
 

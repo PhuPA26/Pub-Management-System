@@ -58,7 +58,7 @@ Thời gian chuẩn do bếp trưởng đề xuất, chủ quán duyệt, dùng 
 | Bước | Ai, ở đâu và khi nào | Công việc và cách thực hiện | Kết quả |
 | --- | --- | --- | --- |
 | 1. Đặt hàng | Thủ kho, tối hôm trước hoặc sáng sớm | Xem tồn cuối ngày trên Excel và đề nghị của bếp, gọi điện hoặc nhắn Zalo cho nhà cung cấp. | Đơn đặt hàng miệng. |
-| 2. Nhận hàng | Thủ kho tại cửa kho, 07:00–09:30 | Cân hoặc đếm, kiểm tra chất lượng. Hàng tươi không đạt thì trả lại ngay. | Hàng đã nhận, phiếu giao của nhà cung cấp. |
+| 2. Nhận hàng | Thủ kho tại cửa kho, 07:00–09:30 | Đối chiếu danh sách bếp trưởng dặn từ tối trước, cân hoặc đếm, kiểm tra chất lượng. Hàng tươi không đạt thì trả lại ngay. | Hàng đã nhận, phiếu giao của nhà cung cấp. |
 | 3. Ghi sổ | Thủ kho, sau khi nhận hàng | Nhập số lượng, đơn giá, nhà cung cấp vào Excel kho. Lưu phiếu giao vào bìa hồ sơ. | Tồn kho cập nhật. |
 | 4. Thanh toán NCC | Chủ quán, theo kỳ hẹn với nhà cung cấp | Đối chiếu phiếu giao, trả tiền mặt hoặc chuyển khoản. | Ngoài phạm vi hệ thống. |
 

@@ -100,12 +100,12 @@ Gom các trạng thái đã dùng trong NV01–NV05 và biểu mẫu. Tên có n
 
 | Đối tượng | Trạng thái | Chuyển trạng thái chính | Quy tắc |
 | --- | --- | --- | --- |
-| Bàn | `Trống`, `Đã đặt`, `Đang phục vụ`, `Chờ thanh toán`, `Chờ dọn` | `Trống` → `Đã đặt` khi nhận đặt trước; `Trống` hoặc `Đã đặt` → `Đang phục vụ` khi xếp khách; → `Chờ thanh toán` khi phục vụ yêu cầu thanh toán; → `Chờ dọn` khi mọi hóa đơn của bàn đã thanh toán đủ, hoặc khi bàn là bàn nguồn của chuyển, gộp bàn; → `Trống` khi phục vụ xác nhận dọn xong. Đặt bàn quá hạn thì `Đã đặt` → `Trống`. | QT-BG-01, 02, 05, 07, QT-HD-10 |
+| Bàn | `Trống`, `Đã đặt`, `Đang phục vụ`, `Chờ thanh toán`, `Chờ dọn` | `Trống` → `Đã đặt` khi nhận đặt trước; `Trống` hoặc `Đã đặt` → `Đang phục vụ` khi xếp khách; → `Chờ thanh toán` khi phục vụ yêu cầu thanh toán; → `Chờ dọn` khi mọi hóa đơn của bàn đã thanh toán đủ, khi order đóng mà không thu tiền (QT-HD-12), hoặc khi bàn là bàn nguồn của chuyển bàn, gộp bàn theo cách khách dồn sang (kê chung thì vẫn `Đang phục vụ`); → `Trống` khi phục vụ xác nhận dọn xong. Đặt bàn quá hạn thì `Đã đặt` → `Trống`. | QT-BG-01, 02, 05, 07, QT-HD-10, 12 |
 | Đặt bàn, đặt phòng VIP | `Chờ xác nhận` *(tên đề xuất)*, `Bị từ chối` *(tên đề xuất)*, `Chờ đến` *(tên đề xuất)*, `Đã nhận bàn` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Không đến` | Đặt online: `Chờ xác nhận` → `Chờ đến` khi người có quyền xếp chọn bàn, → `Bị từ chối` khi từ chối có lý do (QT-KQ-07). `Chờ đến` → `Đã nhận bàn` khi khách tới và được xếp; → `Đã hủy` khi khách hủy hoặc quá hạn cọc decor; → `Không đến` khi quá giờ hẹn + 15 phút (phòng VIP có cọc: quản lý ca xác nhận sau giờ hẹn + 60 phút). | QT-BG-02, 11, QT-KQ-07 |
-| Order | `Đang mở` *(tên đề xuất)*, `Đã đóng` | `Đang mở` → `Đã đóng` khi hóa đơn thanh toán đủ, trong cùng giao dịch thanh toán. Order bị gộp vào order khác cũng đóng. | QT-BG-01, 05, QT-HD-06 |
-| Dòng order | `Chờ xác nhận` *(tên đề xuất)*, `Chờ làm`, `Đang làm`, `Đã xong`, `Đã phục vụ`, `Đã hủy` *(tên đề xuất)*, `Hủy sau chế biến` | Dòng khách gọi qua QR bắt đầu ở `Chờ xác nhận`, → `Chờ làm` khi phục vụ xác nhận, → `Đã hủy` khi khách tự hủy hoặc phục vụ từ chối, trả tồn giữ (QT-KQ-08). `Chờ làm` → `Đang làm` → `Đã xong` → `Đã phục vụ`. `Chờ làm` → `Đã hủy` do phục vụ tự hủy, trả tồn giữ. `Đang làm` hoặc `Đã xong` → `Hủy sau chế biến` khi quản lý ca duyệt, ghi hao hụt. Trả lại đồ uống chỉ giảm số lượng, không đổi trạng thái. | QT-BG-04, 06, 09, QT-KQ-08 |
+| Order | `Đang mở` *(tên đề xuất)*, `Đã đóng` | `Đang mở` → `Đã đóng` khi hóa đơn thanh toán đủ, trong cùng giao dịch thanh toán. Order bị gộp vào order khác, khách đi mà chưa gọi món, khách bỏ về đã được quản lý ca duyệt cũng đóng. | QT-BG-01, 05, QT-HD-06, 12 |
+| Dòng order | `Chờ xác nhận` *(tên đề xuất)*, `Chờ làm`, `Đang làm`, `Đã xong`, `Đã phục vụ`, `Đã hủy` *(tên đề xuất)*, `Hủy sau chế biến` | Dòng khách gọi qua QR bắt đầu ở `Chờ xác nhận`, → `Chờ làm` khi phục vụ xác nhận, → `Đã hủy` khi khách tự hủy hoặc phục vụ từ chối, trả tồn giữ (QT-KQ-08). `Chờ làm` → `Đang làm` → `Đã xong` → `Đã phục vụ`. `Chờ làm` → `Đã hủy` do phục vụ tự hủy, trả tồn giữ. `Đang làm` hoặc `Đã xong` → `Hủy sau chế biến` khi quản lý ca duyệt, ghi hao hụt; `Đã phục vụ` → `Hủy sau chế biến` khi khách trả món và quản lý ca duyệt. Trả lại đồ uống chỉ giảm số lượng, không đổi trạng thái. | QT-BG-04, 06, 09, 14, QT-KQ-08 |
 | Món | `Đang bán`, `Tạm ngưng`, `Ngừng kinh doanh` *(tên đề xuất)* | `Đang bán` ⇄ `Tạm ngưng`: tự động khi số phần còn bán về 0 hoặc bếp `Báo hết`, mở lại khi có nhập hoặc tồn giữ được trả; quản lý ca tạm ngưng trong ca có lý do; bếp hoặc quản lý ca mở bán lại món đã báo hết hoặc tạm ngưng tay. Chủ quán cho ngừng kinh doanh: món ẩn khỏi thực đơn, không xóa. | QT-BG-03, QT-TD-03 |
-| Yêu cầu decor | `Chờ cọc`, `Đã xác nhận`, `Đang làm`, `Hoàn tất`, `Đã hủy` *(tên đề xuất)* | `Chờ cọc` → `Đã xác nhận` khi có phiếu thu cọc; → `Đang làm` ở giờ bắt đầu chuẩn bị (xuất vật tư); → `Hoàn tất` khi quản lý ca xác nhận, chậm nhất 30 phút trước giờ khách đến. `Chờ cọc` → `Đã hủy` khi quá hạn cọc; `Đã xác nhận` → `Đã hủy` khi khách hủy. | QT-BG-10, 11, 12, QT-KH-12 |
+| Yêu cầu decor | `Chờ cọc`, `Đã xác nhận`, `Đang làm`, `Hoàn tất`, `Đã hủy` *(tên đề xuất)* | `Chờ cọc` → `Đã xác nhận` khi có phiếu thu cọc; → `Đang làm` ở giờ bắt đầu chuẩn bị (xuất vật tư); → `Hoàn tất` khi quản lý ca xác nhận, chậm nhất 30 phút trước giờ khách đến. `Chờ cọc` → `Đã hủy` khi quá hạn cọc; `Đã xác nhận` → `Đã hủy` khi khách hủy; quán hủy thì được cả khi `Đang làm`, `Hoàn tất`. | QT-BG-10, 11, 12, QT-KH-12 |
 | Phiếu cọc decor | `Đang giữ`, `Đã trừ vào hóa đơn`, `Đã hoàn`, `Đã chuyển doanh thu` *(tên đề xuất)* | `Đang giữ` → `Đã trừ vào hóa đơn` khi tiệc thanh toán; → `Đã hoàn` khi hủy đủ sớm và phiếu hoàn cọc được duyệt; → `Đã chuyển doanh thu` khi hủy muộn hoặc khách không đến. | QT-HD-09, 11 |
 | Hóa đơn | `Tạm` *(tên đề xuất)*, `Đã hủy` *(tên đề xuất)*, `Đã thanh toán` | `Tạm` khi in hóa đơn tạm; → `Đã hủy` khi order thay đổi, chuyển, gộp hoặc tách bàn; → `Đã thanh toán` khi tổng các khoản thanh toán khớp tổng phải trả. Hóa đơn đã thanh toán không sửa, chỉ điều chỉnh bằng phiếu hoàn tiền. | QT-HD-01, 04, 05, 06, QT-BG-07 |
 | Lô hàng | `Bình thường`, `Cận hạn`, `Hết hạn` | `Bình thường` → `Cận hạn` khi số ngày còn lại ≤ ngưỡng cảnh báo; → `Hết hạn` từ ngày hết hạn, lô bị khóa và chờ phiếu hủy. | QT-KH-09, 10 |
@@ -149,9 +149,9 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Tài khoản, vai trò, phân quyền. Khóa tài khoản khi nhân viên nghỉ việc (NV04). | Trực tiếp gọi món cho khách (trừ khi được cấp thêm vai trò Phục vụ trong ca). |
 | Danh mục dùng chung: khu vực, bàn, ca làm việc, phương thức thanh toán, cấu hình giờ mở cửa, giờ đóng bếp, ngưỡng duyệt. | Thu tiền tại quầy (trừ khi được cấp thêm vai trò Thu ngân trong ca). |
 | Ban hành thực đơn, giá bán, chương trình giảm giá và phụ thu (chủ quán). Quản lý ca cập nhật nhóm món, món theo quyết định của chủ quán và tạm ngưng món trong ca (NV02). | Lập phiếu nhập, xuất kho. |
-| Duyệt hủy món sau chế biến, giảm giá ngoài chương trình, hoàn tiền, chênh lệch kiểm kê, đổi ca. | |
+| Duyệt hủy món sau chế biến, khách trả món, khách bỏ về không trả tiền, giảm giá ngoài chương trình, hoàn tiền, chênh lệch kiểm kê, đổi ca. | |
 | Quản lý ca nhận đặt và xếp phòng VIP (P01–P04) kèm yêu cầu decor, giao việc decor và xác nhận phòng đã trang trí xong, chuyển khách vào hoặc ra phòng VIP (NV01). Chủ quán ban hành gói decor và duyệt phụ kiện ngoài bảng giá. | |
-| Phân ca, sửa chấm công có lý do, nhận bàn giao chốt ca. | |
+| Phân ca, xếp người thay khi có người báo nghỉ, sửa chấm công có lý do, giao tiền đầu ca, nhận bàn giao chốt ca. | |
 | Xem báo cáo doanh thu, món bán chạy, tồn kho, công và kiểm soát thất thoát. | |
 | Chủ quán ban hành chính sách điểm, hạng thành viên, mẫu voucher, lập đợt phát voucher cho khách quen, xem hồ sơ và báo cáo khách hàng thân thiết (NV05). Quản lý ca xác nhận yêu cầu đặt phòng VIP gửi từ app. | Giảm giá ngoài chương trình với lý do "khách quen" (QT-KQ-04). |
 
@@ -184,7 +184,7 @@ Quyền dùng hệ thống con cấp theo sáu vai trò (QT-NV-01). Hai vai trò
 | Nhận thanh toán tiền mặt, chuyển khoản, thẻ hoặc ví điện tử, tách hóa đơn. | Kho, phân ca. |
 | Vai **phụ trách bàn**: đăng ký bàn cho khách đến trực tiếp và đặt trước qua điện thoại/Zalo, xếp bàn thường (tầng 1, sân) từ số bàn còn trống, chuyển, gộp, tách bàn (NV01). Xác nhận yêu cầu đặt bàn thường gửi từ app (QT-KQ-07). Yêu cầu phòng VIP chuyển cho quản lý ca. | Xếp phòng VIP. |
 | Vai **thanh toán**: lập hóa đơn và thu tiền, thu cọc decor phòng VIP, lập phiếu hoàn cọc để quản lý ca duyệt (NV03, QT-HD-11). Ca A một thu ngân giữ cả hai vai; ca B hai thu ngân, mỗi người một vai. | Thu ngân thanh toán không xếp bàn. |
-| Chốt ca thu ngân. | |
+| Đếm và xác nhận tiền đầu ca, chốt ca thu ngân. Chi tiền hoàn sau khi phiếu được duyệt. | |
 
 ### 5.5. Hệ thống con Kho
 
@@ -245,12 +245,13 @@ Nhà cung cấp **không dùng hệ thống**. Khách hàng dùng hệ thống c
 | Đăng ký, đặt bàn và xếp bàn | Thu ngân phụ trách bàn (bàn thường), quản lý ca (phòng VIP) (NV01) | — | 01 |
 | Yêu cầu decor và việc decor | Quản lý ca (NV01) | Chủ quán duyệt phụ kiện ngoài bảng giá; quản lý ca xác nhận hoàn tất | 01, 02 (xuất vật tư), 03 (phí decor) |
 | Phiếu thu cọc decor | Thu ngân thanh toán (NV03) | Quản lý ca duyệt hoàn cọc | 01, 03, 04 |
-| Order và dòng order | Phục vụ (NV01) | Quản lý ca duyệt hủy món sau chế biến | 02 (trừ kho), 03 (hóa đơn), 04 (món bán chạy, hủy món) |
+| Order và dòng order | Phục vụ (NV01) | Quản lý ca duyệt hủy món sau chế biến, khách trả món, khách bỏ về | 02 (trừ kho), 03 (hóa đơn), 04 (món bán chạy, hủy món) |
 | Trạng thái chế biến, báo hết món | Bếp, quầy bar (NV01, NV02) | — | 01 |
 | Phiếu nhập, xuất, kiểm kê | Thủ kho (NV02) | Chủ quán duyệt chênh lệch vượt ngưỡng | 04 (báo cáo tồn kho) |
 | Hóa đơn, thanh toán, hoàn tiền | Thu ngân (NV03) | Quản lý ca duyệt giảm giá ngoài chương trình và hoàn tiền | 01 (giải phóng bàn), 02 (trừ kho), 04 |
+| Tiền đầu ca | Quản lý ca giao (NV03) | Thu ngân đếm và xác nhận | 03 |
 | Phiếu chốt ca | Thu ngân (NV03) | Quản lý ca | 04 |
-| Lịch phân ca (gồm vai trong ca của thu ngân, khu vực phụ trách của phục vụ), đổi ca, điều chuyển trong ca | Quản lý ca (NV04) | Chủ quán duyệt lịch tuần | 01 (quyền xếp bàn, gọi món theo vai và khu vực), 02, 03 (quyền thao tác trong ca) |
+| Lịch phân ca (gồm vai trong ca của thu ngân, khu vực phụ trách của phục vụ), đổi ca, thay ca, điều chuyển trong ca | Quản lý ca (NV04) | Chủ quán duyệt lịch tuần | 01 (quyền xếp bàn, gọi món theo vai và khu vực), 02, 03 (quyền thao tác trong ca) |
 | Danh sách đóng quán | Quản lý ca B (NV04) | — | 02, 03, 04 (thao tác sau 24:00) |
 | Chấm công | Nhân viên tự chấm, quản lý ca sửa có lý do (NV04) | — | 04 |
 | Báo cáo ngày đã chốt | Hệ thống tổng hợp, quản lý ca chốt (NV04) | — (chủ quán xem; phát sinh sau khi chốt ghi vào ngày phát sinh, QT-BC-04) | 04 |
@@ -352,7 +353,8 @@ Sơ đồ use case và sơ đồ hoạt động của 18 use case: [Sơ đồ us
 | QT-HD-06, QT-KH-03 | 03 Hóa đơn | 02 Kho | Khi hóa đơn thanh toán, kho bị trừ theo định mức của từng món. Hoàn tiền món chưa phục vụ thì hoàn nhập kho. |
 | QT-HD-10, QT-BG-05, QT-BG-13 | 03 Hóa đơn | 01 Bàn | Gộp bàn gộp order nên chỉ có một hóa đơn; tách bàn mở order mới; khách cùng bàn trả riêng thì tách hóa đơn, bàn chỉ `Chờ dọn` khi mọi hóa đơn tách đã thanh toán. |
 | QT-BG-07 | 03 Hóa đơn | 01 Bàn | Bàn chỉ về `Chờ dọn` rồi `Trống` sau khi hóa đơn đã thanh toán đủ. |
-| QT-BG-11, QT-HD-09, QT-HD-11 | 03 Hóa đơn | 01 Đặt phòng VIP | Cọc decor thu theo đặt phòng VIP, giữ hoặc hoàn theo thời điểm hủy (hoàn bằng phiếu hoàn cọc riêng); khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn của phòng. |
+| QT-HD-12 | 03 Hóa đơn | 01 Bàn và gọi món, 02 Kho | Khách bỏ về không trả tiền: phục vụ hoặc thu ngân báo, quản lý ca duyệt, order đóng, món đã làm ghi hao hụt, khoản mất vào báo cáo thất thoát. |
+| QT-BG-11, QT-HD-09, QT-HD-11 | 03 Hóa đơn | 01 Đặt phòng VIP | Cọc decor thu theo đặt phòng VIP, giữ hoặc hoàn theo người hủy và thời điểm hủy (quán hủy thì luôn hoàn; hoàn bằng phiếu hoàn cọc riêng); khi tiệc thanh toán, phí decor và trừ cọc tự vào hóa đơn của phòng. |
 | QT-BG-09, QT-BC-05 | 04 Báo cáo | 01 Gọi món | Thời gian ra món của từng dòng được tổng hợp thành báo cáo món trễ hạn theo món, bếp và khung giờ. |
 | QT-NV-04, QT-NV-06 | 04 Nhân viên | 01 Bàn và gọi món, 02 Kho, 03 Thu ngân | Chỉ nhân viên có ca đang hiệu lực (ca A, ca B, ca kho, ca bếp trưởng hoặc danh sách đóng quán) và đã chấm công vào mới thao tác được. Vai phụ trách bàn hoặc thanh toán của thu ngân và khu vực của phục vụ lấy từ lịch ca, quyết định ai được xếp bàn và gọi món cho bàn nào. |
 | QT-BC-02, QT-BC-03 | 04 Báo cáo | 01, 02 | Món bán chạy tính từ hóa đơn đã thanh toán theo danh mục món. Tồn kho báo cáo theo phiếu kho và kiểm kê đã duyệt. |
@@ -375,7 +377,7 @@ Checklist yêu cầu ≥5 báo cáo (mỗi thành viên ≥2, ít nhất 1 báo 
 | F1.7.1 Doanh thu (YC-BC-01) | TV2 | Hóa đơn, hoàn tiền (NV03) | — |
 | F1.7.2 Món bán chạy (YC-BC-02) | TV2 | Hóa đơn (NV03), thực đơn (NV02) | Có |
 | F1.7.3 Tồn kho tổng hợp và giá trị tồn (YC-BC-03) | TV2 | Thẻ kho, kiểm kê (NV02) | Có |
-| F1.7.4 Kiểm soát thất thoát (YC-BC-04) | TV2 | Hủy món (NV01), phiếu hủy và kiểm kê (NV02), giảm giá, hoàn tiền, chốt ca (NV03) | Có, báo cáo tổng hợp |
+| F1.7.4 Kiểm soát thất thoát (YC-BC-04) | TV2 | Hủy món, khách trả món (NV01), phiếu hủy và kiểm kê (NV02), giảm giá, hoàn tiền, khách bỏ về, chốt ca (NV03) | Có, báo cáo tổng hợp |
 | F1.7.5 Thời gian ra món (YC-BC-06) | TV2 | Dòng order, nhật ký gọi bị chặn (NV01) | Có |
 
 F1.4.12 phục vụ thủ kho theo dõi chi tiết từng nguyên liệu; F1.7.3 phục vụ chủ quán xem tổng hợp giá trị tồn và chênh lệch chờ duyệt. Danh sách lô cận hạn và hết hạn (F1.4.13, YC-KH-08) là màn tra cứu làm việc hằng ngày nên không tính là báo cáo.
@@ -464,5 +466,5 @@ Mỗi thành viên có từ 4 quan hệ n–n có thuộc tính trở lên, vư�
 | NFR-07 | Cấu hình | Giờ hoạt động, ngày kinh doanh, ngưỡng duyệt giảm giá, ngưỡng chênh lệch kiểm kê, phụ thu được cấu hình, không sửa chương trình. Tham số chung lưu trong cơ sở dữ liệu, chủ quán sửa trên form F1.0.6, mỗi lần sửa có nhật ký (người, giờ, giá trị cũ và mới). |
 | NFR-08 | Định dạng | Tiền dạng `#,##0` đồng, ngày `dd/MM/yyyy`, giờ `HH:mm`. In hóa đơn khổ 80 mm không lỗi phông tiếng Việt. |
 | NFR-09 | Tính dễ dùng | Màn hình phục vụ dùng tốt trên máy tính bảng, thao tác gọi một món không quá 3 chạm. |
-| NFR-10 | Dữ liệu khách hàng | Chỉ lưu số điện thoại, họ tên, ngày sinh khi khách đồng ý điều khoản. Nhân viên chỉ thấy số điện thoại khách đã che một phần, trừ chủ quán. Khách xóa tài khoản thì xóa thông tin cá nhân, giữ hóa đơn không còn liên kết (QT-KQ-01). Cần xác minh với quy định bảo vệ dữ liệu cá nhân hiện hành. |
+| NFR-10 | Dữ liệu khách hàng | Chỉ lưu số điện thoại, họ tên, ngày sinh khi khách đồng ý điều khoản. Nhân viên chỉ thấy số điện thoại khách đã che một phần, trừ chủ quán và người có quyền xử lý đặt bàn đó, vì phải gọi báo khách (thu ngân phụ trách bàn với bàn thường, quản lý ca với phòng VIP; QT-KQ-07). Khách xóa tài khoản thì xóa thông tin cá nhân, giữ hóa đơn không còn liên kết (QT-KQ-01). Cần xác minh với quy định bảo vệ dữ liệu cá nhân hiện hành. |
 | NFR-11 | Web khách | Web của quán cho khách chạy trên trình duyệt, không cần cài đặt, đặt bàn và gọi món qua QR không cần tài khoản, mở thực đơn qua QR trong ≤ 3 giây. Phiên gọi món qua QR chỉ thao tác được trên order đang mở của bàn (QT-KQ-08). |
