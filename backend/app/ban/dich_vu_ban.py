@@ -321,7 +321,7 @@ def tach_dong_order(conn, dong: dict, so_luong: int, order_dich: int) -> int:
                      (round(so_luong * g["luong_moi_don_vi"], 3), dong["id"], g["nguyen_lieu_id"]))
         them(conn, "giu_ton", {"dong_order_id": moi, "nguyen_lieu_id": g["nguyen_lieu_id"],
                                "luong_moi_don_vi": g["luong_moi_don_vi"],
-                               "luong_giu": round(so_luong * g["luong_moi_don_vi"], 3), "thoi_diem_giu": g["thoi_diem_giu"]})
+                               "luong_giu": round(so_luong * g["luong_moi_don_vi"], 3)})
     return moi
 
 

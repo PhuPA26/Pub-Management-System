@@ -916,12 +916,10 @@ CREATE TABLE giu_ton (                                         -- n–n dòng or
     luong_moi_don_vi    REAL NOT NULL CHECK (luong_moi_don_vi > 0),   -- định mức chép lúc gửi món
     luong_giu           REAL NOT NULL CHECK (luong_giu > 0),
     luong_da_tra        REAL NOT NULL DEFAULT 0 CHECK (luong_da_tra >= 0),
-    luong_da_xuat       REAL NOT NULL DEFAULT 0 CHECK (luong_da_xuat >= 0),   -- lượng còn giữ: xem v_giu_ton
-    thoi_diem_giu       TEXT NOT NULL,
+    -- Lượng còn giữ: xem v_giu_ton. Giờ giữ là dong_order.thoi_diem_goi, không ghi lại ở đây
+    luong_da_xuat       REAL NOT NULL DEFAULT 0 CHECK (luong_da_xuat >= 0),
     PRIMARY KEY (dong_order_id, nguyen_lieu_id),
-    CHECK (round(luong_giu - luong_da_tra - luong_da_xuat, 3) >= 0),
-    -- Định dạng ngày giờ: date YYYY-MM-DD, datetime YYYY-MM-DD HH:MM:SS (KT-55)
-    CHECK (datetime(thoi_diem_giu) IS thoi_diem_giu)
+    CHECK (round(luong_giu - luong_da_tra - luong_da_xuat, 3) >= 0)
 ) STRICT;
 
 CREATE INDEX ix_giu_ton_nguyen_lieu ON giu_ton (nguyen_lieu_id);
@@ -1539,12 +1537,9 @@ CREATE TABLE khoan_thanh_toan (                                -- n–n hóa đ�
     phuong_thuc_tt_id   INTEGER NOT NULL REFERENCES phuong_thuc_tt(id),
     so_tien             INTEGER NOT NULL CHECK (so_tien > 0),
     tien_khach_dua      INTEGER,                               -- tiền thừa: xem v_khoan_thanh_toan
+    -- Giờ thu là hoa_don.thoi_diem_thanh_toan, thu ngân là chủ của hoa_don.phan_ca_id, không ghi lại ở đây
     ma_giao_dich        TEXT,
-    thoi_diem           TEXT NOT NULL,
-    thu_ngan_id         INTEGER NOT NULL REFERENCES nhan_vien(id),
-    CHECK (tien_khach_dua IS NULL OR tien_khach_dua >= so_tien),
-    -- Định dạng ngày giờ: date YYYY-MM-DD, datetime YYYY-MM-DD HH:MM:SS (KT-55)
-    CHECK (datetime(thoi_diem) IS thoi_diem)
+    CHECK (tien_khach_dua IS NULL OR tien_khach_dua >= so_tien)
 ) STRICT;
 
 CREATE TABLE de_nghi_giam_gia (                                -- F1.5.4
@@ -1620,13 +1615,11 @@ CREATE TABLE phieu_thu_coc (                                   -- F1.5.7, QT-HD-
     ma_giao_dich            TEXT,
     thoi_diem               TEXT NOT NULL,
     ngay_kd                 TEXT NOT NULL,
-    thu_ngan_id             INTEGER NOT NULL REFERENCES nhan_vien(id),
-    phan_ca_id              INTEGER NOT NULL REFERENCES phan_ca(id),
+    phan_ca_id              INTEGER NOT NULL REFERENCES phan_ca(id),   -- thu ngân là chủ của ca
     trang_thai              TEXT NOT NULL DEFAULT 'Đang giữ'
                             CHECK (trang_thai IN ('Đang giữ', 'Đã trừ vào hóa đơn', 'Đã hoàn', 'Đã chuyển doanh thu')),
-    hoa_don_id              INTEGER REFERENCES hoa_don(id),
+    -- Hóa đơn đã trừ cọc: hóa đơn chưa hủy có cùng yeu_cau_decor_id (ux_hoa_don_decor)
     ngay_kd_ghi_doanh_thu   TEXT,
-    CHECK ((trang_thai = 'Đã trừ vào hóa đơn') = (hoa_don_id IS NOT NULL)),
     CHECK ((trang_thai = 'Đã chuyển doanh thu') = (ngay_kd_ghi_doanh_thu IS NOT NULL)),
     -- Định dạng ngày giờ: date YYYY-MM-DD, datetime YYYY-MM-DD HH:MM:SS (KT-55)
     CHECK (datetime(thoi_diem) IS thoi_diem),
@@ -2636,19 +2629,19 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-TD-02: định mức chép phải là định mức đã duyệt, đang hiệu lực của món lúc giữ')
      WHERE NOT EXISTS (SELECT 1 FROM dinh_muc dm JOIN dong_order d ON d.mon_id = dm.mon_id
                         WHERE d.id = NEW.dong_order_id AND dm.nguyen_lieu_id = NEW.nguyen_lieu_id
-                          AND dm.trang_thai = 'Đã duyệt' AND dm.hieu_luc_tu <= NEW.thoi_diem_giu
-                          AND (dm.hieu_luc_den IS NULL OR dm.hieu_luc_den > NEW.thoi_diem_giu)
+                          AND dm.trang_thai = 'Đã duyệt' AND dm.hieu_luc_tu <= d.thoi_diem_goi
+                          AND (dm.hieu_luc_den IS NULL OR dm.hieu_luc_den > d.thoi_diem_goi)
                           AND round(dm.luong_dung, 3) = round(NEW.luong_moi_don_vi, 3));
 END;
 
 -- Sửa giữ tồn: không đổi dòng order, nguyên liệu, định mức chép; lượng giữ vẫn bằng số lượng gọi × định
 -- mức (khi tách bàn, ứng dụng giảm so_luong_goi của dòng cũ rồi giảm luong_giu tương ứng)
-CREATE TRIGGER trg_giu_ton_luong_sua BEFORE UPDATE OF dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu, thoi_diem_giu
+CREATE TRIGGER trg_giu_ton_luong_sua BEFORE UPDATE OF dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu
     ON giu_ton
 BEGIN
-    SELECT RAISE(ABORT, 'QT-KH-06: không đổi dòng order, nguyên liệu, định mức chép, giờ giữ của giữ tồn')
+    SELECT RAISE(ABORT, 'QT-KH-06: không đổi dòng order, nguyên liệu, định mức chép của giữ tồn')
      WHERE NEW.dong_order_id <> OLD.dong_order_id OR NEW.nguyen_lieu_id <> OLD.nguyen_lieu_id
-        OR NEW.luong_moi_don_vi <> OLD.luong_moi_don_vi OR NEW.thoi_diem_giu <> OLD.thoi_diem_giu;
+        OR NEW.luong_moi_don_vi <> OLD.luong_moi_don_vi;
     SELECT RAISE(ABORT, 'QT-KH-06: lượng giữ phải bằng số lượng gọi × định mức mỗi đơn vị')
      WHERE round(NEW.luong_giu, 3) <> round((SELECT so_luong_goi FROM dong_order WHERE id = NEW.dong_order_id)
                                              * NEW.luong_moi_don_vi, 3);
@@ -3227,7 +3220,7 @@ BEGIN
      WHERE NEW.yeu_cau_decor_id IS NOT NULL
        AND NEW.tru_coc <> (SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc
                             WHERE yeu_cau_decor_id = NEW.yeu_cau_decor_id
-                              AND (trang_thai = 'Đang giữ' OR hoa_don_id = NEW.id));
+                              AND trang_thai IN ('Đang giữ', 'Đã trừ vào hóa đơn'));
     -- Yêu cầu decor của hóa đơn phải gắn với đặt bàn của order (QT-HD-09)
     SELECT RAISE(ABORT, 'QT-HD-09: yêu cầu decor không thuộc đặt bàn của order')
      WHERE NEW.yeu_cau_decor_id IS NOT NULL
@@ -3337,7 +3330,7 @@ BEGIN
      WHERE hoa_don_id = NEW.id AND trang_thai = 'Đang dùng';
 
     -- 4. Cọc decor trừ vào hóa đơn
-    UPDATE phieu_thu_coc SET trang_thai = 'Đã trừ vào hóa đơn', hoa_don_id = NEW.id
+    UPDATE phieu_thu_coc SET trang_thai = 'Đã trừ vào hóa đơn'
      WHERE NEW.yeu_cau_decor_id IS NOT NULL AND NEW.tru_coc > 0
        AND yeu_cau_decor_id = NEW.yeu_cau_decor_id AND trang_thai = 'Đang giữ';
 
@@ -3863,11 +3856,11 @@ BEGIN
     SELECT RAISE(ABORT, 'QT-HD-09: số tiền, phương thức, thời điểm, ca của phiếu thu cọc không sửa')
      WHERE NEW.so_phieu <> OLD.so_phieu OR NEW.yeu_cau_decor_id <> OLD.yeu_cau_decor_id OR NEW.so_tien <> OLD.so_tien
         OR NEW.phuong_thuc_tt_id <> OLD.phuong_thuc_tt_id OR NEW.ma_giao_dich IS NOT OLD.ma_giao_dich
-        OR NEW.thoi_diem <> OLD.thoi_diem OR NEW.ngay_kd <> OLD.ngay_kd OR NEW.thu_ngan_id <> OLD.thu_ngan_id
+        OR NEW.thoi_diem <> OLD.thoi_diem OR NEW.ngay_kd <> OLD.ngay_kd
         OR NEW.phan_ca_id <> OLD.phan_ca_id;
     SELECT RAISE(ABORT, 'QT-HD-09: chỉ trừ cọc vào hóa đơn đã thanh toán của chính yêu cầu decor')
      WHERE NEW.trang_thai = 'Đã trừ vào hóa đơn'
-       AND NOT EXISTS (SELECT 1 FROM hoa_don WHERE id = NEW.hoa_don_id AND trang_thai = 'Đã thanh toán'
+       AND NOT EXISTS (SELECT 1 FROM hoa_don WHERE trang_thai = 'Đã thanh toán'
                         AND yeu_cau_decor_id = NEW.yeu_cau_decor_id);
     SELECT RAISE(ABORT, 'QT-HD-11: chỉ chuyển Đã hoàn khi phiếu hoàn cọc đã chi')
      WHERE NEW.trang_thai = 'Đã hoàn'
@@ -4877,7 +4870,6 @@ CREATE INDEX ix_phieu_hoan_tien_phan_ca_id ON phieu_hoan_tien(phan_ca_id);
 CREATE INDEX ix_phieu_hoan_tien_phuong_thuc_tt_id ON phieu_hoan_tien(phuong_thuc_tt_id);
 CREATE INDEX ix_phieu_hoan_tien_hoa_don_id ON phieu_hoan_tien(hoa_don_id);
 CREATE INDEX ix_phieu_nhap_nha_cung_cap_id ON phieu_nhap(nha_cung_cap_id);
-CREATE INDEX ix_phieu_thu_coc_hoa_don_id ON phieu_thu_coc(hoa_don_id);
 CREATE INDEX ix_phieu_thu_coc_phan_ca_id ON phieu_thu_coc(phan_ca_id);
 CREATE INDEX ix_phieu_thu_coc_phuong_thuc_tt_id ON phieu_thu_coc(phuong_thuc_tt_id);
 CREATE INDEX ix_phieu_thu_coc_yeu_cau_decor_id ON phieu_thu_coc(yeu_cau_decor_id);

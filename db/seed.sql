@@ -589,8 +589,8 @@ BEGIN
                             WHEN ban_id >= 17 THEN 10 ELSE 7 END AS nv
               FROM don_goi_mon) o ON o.id = n.don_goi_mon_id
      WHERE n.id BETWEEN NEW.tu_id AND NEW.den_id ORDER BY n.id;
-    INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu, thoi_diem_giu)
-    SELECT d.id, dm.nguyen_lieu_id, dm.luong_dung, round(d.so_luong_goi * dm.luong_dung, 3), d.thoi_diem_goi
+    INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu)
+    SELECT d.id, dm.nguyen_lieu_id, dm.luong_dung, round(d.so_luong_goi * dm.luong_dung, 3)
       FROM dong_order d JOIN dinh_muc dm ON dm.mon_id = d.mon_id
      WHERE d.id BETWEEN NEW.tu_id AND NEW.den_id;
 END;
@@ -645,8 +645,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1001, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1002 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1001;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10010, 1001, 2, 316000, NULL, 'FT26318-0001', '2026-11-14 11:57:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10010, 1001, 2, 316000, NULL, 'FT26318-0001');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 11:57:00', phan_ca_id = 10 WHERE id = 1001;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 18;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -663,8 +663,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1009, 1002, 1009, 1, 0, 0, 0), (1011, 1002, 1011, 2, 0, 0, 0), (1012, 1002, 1012, 1, 0, 0, 0), (1013, 1002, 1013, 1, 0, 0, 0),
 (1019, 1002, 1019, 1, 1, 7632, 0), (1020, 1002, 1020, 1, 0, 0, 0), (1021, 1002, 1021, 1, 0, 0, 0), (1022, 1002, 1022, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 29000 WHERE id = 1002;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10020, 1002, 2, 1082000, NULL, 'FT26318-0002', '2026-11-14 12:00:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10020, 1002, 2, 1082000, NULL, 'FT26318-0002');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 12:00:00', phan_ca_id = 10 WHERE id = 1002;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 5;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -692,8 +692,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1003, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1003 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1003;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10030, 1003, 3, 442000, NULL, 'POS26318-0003', '2026-11-14 12:26:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10030, 1003, 3, 442000, NULL, 'POS26318-0003');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 12:26:00', phan_ca_id = 10 WHERE id = 1003;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 3;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -712,8 +712,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1004, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1005 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1004;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10040, 1004, 1, 252000, 300000, NULL, '2026-11-14 12:35:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10040, 1004, 1, 252000, 300000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 12:35:00', phan_ca_id = 10 WHERE id = 1004;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 20;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -733,8 +733,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1005, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1004 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1005;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10050, 1005, 2, 472000, NULL, 'FT26318-0005', '2026-11-14 12:48:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10050, 1005, 2, 472000, NULL, 'FT26318-0005');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 12:48:00', phan_ca_id = 10 WHERE id = 1005;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 9;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -747,8 +747,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1006, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1006 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1006;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10060, 1006, 2, 450000, NULL, 'FT26318-0006', '2026-11-14 12:59:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10060, 1006, 2, 450000, NULL, 'FT26318-0006');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 12:59:00', phan_ca_id = 10 WHERE id = 1006;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 1;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -771,8 +771,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1007, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1008 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1007;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10070, 1007, 2, 460000, NULL, 'FT26318-0007', '2026-11-14 13:16:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10070, 1007, 2, 460000, NULL, 'FT26318-0007');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 13:16:00', phan_ca_id = 10 WHERE id = 1007;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 24;
 -- 13:23 B07: HD-20261114-0008, 1.109.000 đồng
@@ -785,9 +785,9 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1072, 1008, 1072, 2, 0, 0, 0), (1073, 1008, 1073, 1, 0, 0, 0), (1074, 1008, 1074, 1, 1, 5463, 0), (1075, 1008, 1075, 2, 0, 0, 0),
 (1095, 1008, 1095, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 37000 WHERE id = 1008;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10080, 1008, 1, 798000, 800000, NULL, '2026-11-14 13:23:00', 4),
-(10081, 1008, 2, 311000, NULL, 'FT26318-0008', '2026-11-14 13:23:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10080, 1008, 1, 798000, 800000, NULL),
+(10081, 1008, 2, 311000, NULL, 'FT26318-0008');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 13:23:00', phan_ca_id = 10 WHERE id = 1008;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 7;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -806,8 +806,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1009, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1009 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1009;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10090, 1009, 2, 486000, NULL, 'FT26318-0009', '2026-11-14 13:43:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10090, 1009, 2, 486000, NULL, 'FT26318-0009');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 13:43:00', phan_ca_id = 10 WHERE id = 1009;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 12;
 -- 13:46 S06: HD-20261114-0010, 364.000 đồng
@@ -816,8 +816,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1010, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1011 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1010;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10100, 1010, 2, 364000, NULL, 'FT26318-0010', '2026-11-14 13:46:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10100, 1010, 2, 364000, NULL, 'FT26318-0010');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 13:46:00', phan_ca_id = 10 WHERE id = 1010;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 22;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -840,8 +840,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1089, 1011, 1089, 1, 1, 1750, 0), (1090, 1011, 1090, 1, 1, 3250, 0), (1091, 1011, 1091, 2, 1, 28000, 0), (1092, 1011, 1092, 3, 0, 0, 0),
 (1093, 1011, 1093, 1, 1, 5500, 0), (1115, 1011, 1115, 1, 0, 0, 0), (1117, 1011, 1117, 2, 0, 0, 0), (1118, 1011, 1118, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 44000 WHERE id = 1011;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10110, 1011, 2, 1009000, NULL, 'FT26318-0011', '2026-11-14 14:11:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10110, 1011, 2, 1009000, NULL, 'FT26318-0011');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 14:11:00', phan_ca_id = 10 WHERE id = 1011;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 6;
 -- 14:17 B15: HD-20261114-0012, 450.000 đồng
@@ -850,8 +850,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1012, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1012 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1012;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10120, 1012, 1, 450000, 450000, NULL, '2026-11-14 14:17:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10120, 1012, 1, 450000, 450000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 14:17:00', phan_ca_id = 10 WHERE id = 1012;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 15;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -863,8 +863,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1013, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1013 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1013;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10130, 1013, 2, 444000, NULL, 'FT26318-0013', '2026-11-14 14:32:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10130, 1013, 2, 444000, NULL, 'FT26318-0013');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 14:32:00', phan_ca_id = 10 WHERE id = 1013;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 2;
 -- 14:57 S03: HD-20261114-0014, 314.000 đồng
@@ -873,9 +873,9 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1014, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1014 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1014;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10140, 1014, 3, 158000, NULL, 'POS26318-0014', '2026-11-14 14:57:00', 4),
-(10141, 1014, 2, 156000, NULL, 'FT26318-0014', '2026-11-14 14:57:00', 4);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10140, 1014, 3, 158000, NULL, 'POS26318-0014'),
+(10141, 1014, 2, 156000, NULL, 'FT26318-0014');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 14:57:00', phan_ca_id = 10 WHERE id = 1014;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 19;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1010,9 +1010,9 @@ INSERT INTO dong_order (id, don_goi_mon_id, mon_id, so_luong_goi, gia_luc_goi, g
 (4, 1, 7,  1,  280000, 'Ít cay',          7, '2026-11-14 18:45:00', '2026-11-14 18:57:00', 'Chờ làm'),
 (5, 1, 4,  1,  180000, NULL,              7, '2026-11-14 18:45:00', '2026-11-14 19:05:00', 'Chờ làm'),
 (6, 1, 2,  2,  65000,  NULL,              7, '2026-11-14 18:45:00', '2026-11-14 18:55:00', 'Chờ làm');
-INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu, thoi_diem_giu) VALUES
-(1, 1, 1,   24,  '2026-11-14 18:44:00'),
-(4, 3, 0.1, 0.1, '2026-11-14 18:45:00');
+INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu) VALUES
+(1, 1, 1,   24),
+(4, 3, 0.1, 0.1);
 
 -- ===== Các bàn khác, 18:40–18:45 =====
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1062,8 +1062,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1015, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1015 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1015;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10150, 1015, 2, 461000, NULL, 'FT26318-0015', '2026-11-14 18:51:15', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10150, 1015, 2, 461000, NULL, 'FT26318-0015');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 18:51:15', phan_ca_id = 12 WHERE id = 1015;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 1;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1093,8 +1093,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1205, 1016, 1205, 1, 0, 0, 0), (1219, 1016, 1219, 2, 0, 0, 0), (1220, 1016, 1220, 3, 0, 0, 0), (1221, 1016, 1221, 1, 0, 0, 0),
 (1222, 1016, 1222, 1, 0, 0, 0), (1223, 1016, 1223, 1, 0, 0, 0), (1262, 1016, 1262, 1, 0, 0, 0), (1263, 1016, 1263, 1, 1, 3250, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 26000 WHERE id = 1016;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10160, 1016, 1, 1138000, 1200000, NULL, '2026-11-14 18:58:32', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10160, 1016, 1, 1138000, 1200000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 18:58:32', phan_ca_id = 12 WHERE id = 1016;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 6;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1110,8 +1110,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1017, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1017 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1017;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10170, 1017, 2, 597000, NULL, 'FT26318-0017', '2026-11-14 19:02:31', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10170, 1017, 2, 597000, NULL, 'FT26318-0017');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:02:31', phan_ca_id = 12 WHERE id = 1017;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 17;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1132,8 +1132,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1018, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1019 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1018;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10180, 1018, 3, 482000, NULL, 'POS26318-0018', '2026-11-14 19:07:28', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10180, 1018, 3, 482000, NULL, 'POS26318-0018');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:07:28', phan_ca_id = 12 WHERE id = 1018;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 3;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1163,9 +1163,9 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1228, 1019, 1228, 2, 0, 0, 3002), (1229, 1019, 1229, 1, 1, 3525, 6651), (1260, 1019, 1260, 1, 0, 0, 1501), (1261, 1019, 1261, 1, 0, 0, 2001),
 (1293, 1019, 1293, 1, 0, 0, 1501), (1294, 1019, 1294, 1, 0, 0, 1001), (1295, 1019, 1295, 1, 1, 6042, 11402);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 71000, phu_thu_phong_rieng = 172000 WHERE id = 1019;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10190, 1019, 1, 1039000, 1100000, NULL, '2026-11-14 19:14:27', 6),
-(10191, 1019, 2, 852000, NULL, 'FT26318-0019', '2026-11-14 19:14:27', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10190, 1019, 1, 1039000, 1100000, NULL),
+(10191, 1019, 2, 852000, NULL, 'FT26318-0019');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:14:27', phan_ca_id = 12 WHERE id = 1019;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 27;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1193,8 +1193,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1020, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1021 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1020;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10200, 1020, 1, 613000, 700000, NULL, '2026-11-14 19:19:01', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10200, 1020, 1, 613000, 700000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:19:01', phan_ca_id = 12 WHERE id = 1020;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 8;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1217,8 +1217,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1021, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1022 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1021;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10210, 1021, 1, 778000, 800000, NULL, '2026-11-14 19:26:53', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10210, 1021, 1, 778000, 800000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:26:53', phan_ca_id = 12 WHERE id = 1021;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 19;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1245,8 +1245,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1022, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1023 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1022;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10220, 1022, 1, 415000, 450000, NULL, '2026-11-14 19:32:24', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10220, 1022, 1, 415000, 450000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:32:24', phan_ca_id = 12 WHERE id = 1022;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 10;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1270,8 +1270,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1226, 1023, 1226, 2, 1, 102439, 0), (1247, 1023, 1247, 2, 0, 0, 0), (1248, 1023, 1248, 1, 0, 0, 0), (1249, 1023, 1249, 1, 0, 0, 0),
 (1282, 1023, 1282, 1, 1, 29268, 0), (1320, 1023, 1320, 1, 0, 0, 0), (1321, 1023, 1321, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, tien_giam_ngoai_ct = 150000 WHERE id = 1023;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10230, 1023, 2, 792000, NULL, 'FT26318-0023', '2026-11-14 19:37:44', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10230, 1023, 2, 792000, NULL, 'FT26318-0023');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:37:44', phan_ca_id = 12 WHERE id = 1023;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 21;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1300,8 +1300,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1024, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1025 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1024;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10240, 1024, 2, 748000, NULL, 'FT26318-0024', '2026-11-14 19:42:14', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10240, 1024, 2, 748000, NULL, 'FT26318-0024');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:42:14', phan_ca_id = 12 WHERE id = 1024;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 4;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1319,8 +1319,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1299, 1025, 1299, 1, 1, 27273, 0), (1300, 1025, 1300, 1, 1, 63636, 0), (1301, 1025, 1301, 1, 0, 0, 0), (1336, 1025, 1336, 1, 0, 0, 0),
 (1365, 1025, 1365, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, tien_giam_ngoai_ct = 150000 WHERE id = 1025;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10250, 1025, 2, 741000, NULL, 'FT26318-0025', '2026-11-14 19:47:29', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10250, 1025, 2, 741000, NULL, 'FT26318-0025');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:47:29', phan_ca_id = 12 WHERE id = 1025;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 11;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1340,8 +1340,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1026, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1028 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1026;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10260, 1026, 1, 626000, 700000, NULL, '2026-11-14 19:53:41', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10260, 1026, 1, 626000, 700000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 19:53:41', phan_ca_id = 12 WHERE id = 1026;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 7;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1351,8 +1351,8 @@ INSERT INTO gui_mon VALUES (1473, 1473);
 -- 19:55 và 20:10 gọi thêm ngô chiên bơ (lần 2 là khách gọi trùng)
 INSERT INTO dong_order (id, don_goi_mon_id, mon_id, so_luong_goi, gia_luc_goi, ghi_chu, nguoi_goi_id, thoi_diem_goi, han_ra_mon, trang_thai) VALUES
 (7, 1, 3, 1, 50000, NULL,              7, '2026-11-14 19:55:00', '2026-11-14 20:03:00', 'Chờ làm');
-INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu, thoi_diem_giu) VALUES
-(7, 4, 0.1, 0.1, '2026-11-14 19:55:00');
+INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu) VALUES
+(7, 4, 0.1, 0.1);
 
 -- ===== Các bàn khác, 19:55–20:10 =====
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1379,8 +1379,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1027, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1029 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1027;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10270, 1027, 1, 438000, 450000, NULL, '2026-11-14 20:00:36', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10270, 1027, 1, 438000, 450000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:00:36', phan_ca_id = 12 WHERE id = 1027;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 20;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1393,8 +1393,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1028, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1030 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1028;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10280, 1028, 3, 481000, NULL, 'POS26318-0028', '2026-11-14 20:04:56', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10280, 1028, 3, 481000, NULL, 'POS26318-0028');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:04:56', phan_ca_id = 12 WHERE id = 1028;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 13;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1414,8 +1414,8 @@ INSERT INTO gui_mon VALUES (1500, 1514);
 
 INSERT INTO dong_order (id, don_goi_mon_id, mon_id, so_luong_goi, gia_luc_goi, ghi_chu, nguoi_goi_id, thoi_diem_goi, han_ra_mon, trang_thai) VALUES
 (8, 1, 3, 1, 50000, 'Khách gọi trùng', 7, '2026-11-14 20:10:00', '2026-11-14 20:18:00', 'Chờ làm');
-INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu, thoi_diem_giu) VALUES
-(8, 4, 0.1, 0.1, '2026-11-14 20:10:00');
+INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu) VALUES
+(8, 4, 0.1, 0.1);
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = '2026-11-14 19:57:00',
        thoi_diem_xong = '2026-11-14 20:03:00', thoi_diem_phuc_vu = '2026-11-14 20:04:00', nguoi_phuc_vu_id = 7 WHERE id = 7;
 UPDATE dong_order SET trang_thai = 'Đã xong', thoi_diem_bat_dau = '2026-11-14 20:12:00',
@@ -1436,8 +1436,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1312, 1029, 1312, 1, 1, 7571, 14223), (1313, 1029, 1313, 1, 1, 4038, 7585), (1352, 1029, 1352, 1, 0, 0, 1797), (1396, 1029, 1396, 2, 1, 18171, 34135),
 (1397, 1029, 1397, 2, 0, 0, 3595), (1398, 1029, 1398, 1, 0, 0, 1498), (1399, 1029, 1399, 1, 0, 0, 1198), (1400, 1029, 1400, 1, 0, 0, 9986);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 53000, phu_thu_phong_rieng = 141000 WHERE id = 1029;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10290, 1029, 1, 1553000, 1600000, NULL, '2026-11-14 20:10:54', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10290, 1029, 1, 1553000, 1600000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:10:54', phan_ca_id = 12 WHERE id = 1029;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 28;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1456,8 +1456,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1030, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1033 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1030;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10300, 1030, 2, 461000, NULL, 'FT26318-0030', '2026-11-14 20:15:25', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10300, 1030, 2, 461000, NULL, 'FT26318-0030');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:15:25', phan_ca_id = 12 WHERE id = 1030;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 15;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1504,8 +1504,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1444, 1031, 1444, 1, 0, 0, 2500), (1445, 1031, 1445, 2, 0, 0, 2400), (1469, 1031, 1469, 1, 1, 3276, 6172), (1470, 1031, 1470, 3, 0, 0, 5400),
 (1471, 1031, 1471, 1, 0, 0, 1000), (1472, 1031, 1472, 1, 1, 7559, 14244);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 64000, phu_thu_phong_rieng = 174000 WHERE id = 1031;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10310, 1031, 2, 1914000, NULL, 'FT26318-0031', '2026-11-14 20:22:18', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10310, 1031, 2, 1914000, NULL, 'FT26318-0031');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:22:18', phan_ca_id = 12 WHERE id = 1031;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 29;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1528,8 +1528,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1032, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1035 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1032;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10320, 1032, 2, 513000, NULL, 'FT26318-0032', '2026-11-14 20:26:40', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10320, 1032, 2, 513000, NULL, 'FT26318-0032');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:26:40', phan_ca_id = 12 WHERE id = 1032;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 16;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1563,8 +1563,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1033, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1036 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1033;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10330, 1033, 2, 704000, NULL, 'FT26318-0033', '2026-11-14 20:32:36', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10330, 1033, 2, 704000, NULL, 'FT26318-0033');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:32:36', phan_ca_id = 12 WHERE id = 1033;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 22;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1594,8 +1594,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1034, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1037 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1034;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10340, 1034, 2, 557000, NULL, 'FT26318-0034', '2026-11-14 20:38:52', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10340, 1034, 2, 557000, NULL, 'FT26318-0034');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:38:52', phan_ca_id = 12 WHERE id = 1034;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 2;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1623,8 +1623,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1375, 1035, 1375, 2, 0, 0, 4997), (1425, 1035, 1425, 2, 0, 0, 3598), (1426, 1035, 1426, 3, 0, 0, 4497), (1427, 1035, 1427, 1, 0, 0, 1999),
 (1479, 1035, 1479, 1, 1, 4980, 9496), (1510, 1035, 1510, 3, 0, 0, 4497), (1511, 1035, 1511, 1, 1, 5478, 10446), (1512, 1035, 1512, 1, 0, 0, 7995);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 62000, phu_thu_phong_rieng = 161000 WHERE id = 1035;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10350, 1035, 1, 1772000, 1800000, NULL, '2026-11-14 20:43:29', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10350, 1035, 1, 1772000, 1800000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:43:29', phan_ca_id = 12 WHERE id = 1035;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 30;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1651,8 +1651,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1036, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1039 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1036;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10360, 1036, 1, 704000, 800000, NULL, '2026-11-14 20:50:40', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10360, 1036, 1, 704000, 800000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:50:40', phan_ca_id = 12 WHERE id = 1036;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 24;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1672,8 +1672,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1495, 1037, 1495, 2, 0, 0, 0), (1549, 1037, 1549, 1, 1, 1750, 0), (1550, 1037, 1550, 1, 0, 0, 0), (1551, 1037, 1551, 2, 0, 0, 0),
 (1552, 1037, 1552, 1, 1, 5500, 0), (1553, 1037, 1553, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 30000 WHERE id = 1037;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10370, 1037, 2, 998000, NULL, 'FT26318-0037', '2026-11-14 20:54:39', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10370, 1037, 2, 998000, NULL, 'FT26318-0037');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 20:54:39', phan_ca_id = 12 WHERE id = 1037;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 9;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1705,8 +1705,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1467, 1038, 1467, 3, 0, 0, 0), (1468, 1038, 1468, 1, 0, 0, 0), (1513, 1038, 1513, 7, 0, 0, 0), (1514, 1038, 1514, 1, 0, 0, 0),
 (1577, 1038, 1577, 1, 0, 0, 0), (1578, 1038, 1578, 1, 0, 0, 0), (1579, 1038, 1579, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 33000 WHERE id = 1038;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10380, 1038, 1, 1208000, 1300000, NULL, '2026-11-14 21:00:54', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10380, 1038, 1, 1208000, 1300000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:00:54', phan_ca_id = 12 WHERE id = 1038;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 12;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1722,9 +1722,9 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1039, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1018 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1039;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10390, 1039, 3, 431000, NULL, 'POS26318-0039', '2026-11-14 21:05:11', 6),
-(10391, 1039, 2, 181000, NULL, 'FT26318-0039', '2026-11-14 21:05:11', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10390, 1039, 3, 431000, NULL, 'POS26318-0039'),
+(10391, 1039, 2, 181000, NULL, 'FT26318-0039');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:05:11', phan_ca_id = 12 WHERE id = 1039;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 23;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1748,8 +1748,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1040, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1042 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1040;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10400, 1040, 1, 501000, 600000, NULL, '2026-11-14 21:10:23', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10400, 1040, 1, 501000, 600000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:10:23', phan_ca_id = 12 WHERE id = 1040;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 25;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1778,8 +1778,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1536, 1041, 1536, 1, 1, 3773, 0), (1537, 1041, 1537, 1, 0, 0, 0), (1604, 1041, 1604, 1, 0, 0, 0), (1605, 1041, 1605, 1, 0, 0, 0),
 (1606, 1041, 1606, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 41000 WHERE id = 1041;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10410, 1041, 1, 1295000, 1300000, NULL, '2026-11-14 21:17:11', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10410, 1041, 1, 1295000, 1300000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:17:11', phan_ca_id = 12 WHERE id = 1041;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 14;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1794,8 +1794,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1042, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1026 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1042;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10420, 1042, 1, 379000, 400000, NULL, '2026-11-14 21:21:43', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10420, 1042, 1, 379000, 400000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:21:43', phan_ca_id = 12 WHERE id = 1042;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 18;
 INSERT INTO nhat_ky_goi_bi_chan (id, ngay_kd, thoi_diem, don_goi_mon_id, mon_id, so_luong_goi, so_phan_con_lai, nguon, nhan_vien_id) VALUES
@@ -1810,8 +1810,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1043, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1044 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1043;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10430, 1043, 1, 476000, 500000, NULL, '2026-11-14 21:25:52', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10430, 1043, 1, 476000, 500000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:25:52', phan_ca_id = 12 WHERE id = 1043;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 26;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1832,8 +1832,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1591, 1044, 1591, 2, 0, 0, 0), (1592, 1044, 1592, 4, 0, 0, 0), (1593, 1044, 1593, 1, 0, 0, 0), (1628, 1044, 1628, 1, 1, 1769, 0),
 (1629, 1044, 1629, 1, 0, 0, 0), (1630, 1044, 1630, 2, 0, 0, 0), (1631, 1044, 1631, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 23000 WHERE id = 1044;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10440, 1044, 2, 1207000, NULL, 'FT26318-0044', '2026-11-14 21:32:18', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10440, 1044, 2, 1207000, NULL, 'FT26318-0044');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:32:18', phan_ca_id = 12 WHERE id = 1044;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 21;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -1855,8 +1855,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1503, 1045, 1503, 1, 1, 18461, 0), (1504, 1045, 1504, 1, 1, 17751, 0), (1505, 1045, 1505, 1, 1, 45444, 0), (1562, 1045, 1562, 1, 1, 9231, 0),
 (1563, 1045, 1563, 1, 0, 0, 0), (1618, 1045, 1618, 1, 1, 9231, 0), (1619, 1045, 1619, 2, 0, 0, 0), (1620, 1045, 1620, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, tien_giam_ngoai_ct = 120000 WHERE id = 1045;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10450, 1045, 2, 841000, NULL, 'FT26318-0045', '2026-11-14 21:36:09', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10450, 1045, 2, 841000, NULL, 'FT26318-0045');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:36:09', phan_ca_id = 12 WHERE id = 1045;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 17;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1886,8 +1886,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1589, 1046, 1589, 2, 0, 0, 0), (1640, 1046, 1640, 3, 0, 0, 0), (1641, 1046, 1641, 1, 0, 0, 0), (1642, 1046, 1642, 1, 1, 5000, 0),
 (1643, 1046, 1643, 3, 0, 0, 0), (1644, 1046, 1644, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 43000 WHERE id = 1046;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10460, 1046, 2, 1336000, NULL, 'FT26318-0046', '2026-11-14 21:42:47', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10460, 1046, 2, 1336000, NULL, 'FT26318-0046');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:42:47', phan_ca_id = 12 WHERE id = 1046;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 6;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1928,9 +1928,9 @@ INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
 INSERT INTO gui_mon VALUES (1697, 1709);
 
 -- 21:50 Thanh toán (giao dịch 7.7): ghi các khoản trước, rồi mới chuyển Đã thanh toán
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(1, 1, 1, 500000, 500000, NULL,           '2026-11-14 21:50:00', 6),
-(2, 1, 2, 518000, NULL,   'FT26318-0047', '2026-11-14 21:50:00', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(1, 1, 1, 500000, 500000, NULL),
+(2, 1, 2, 518000, NULL,   'FT26318-0047');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:50:00', phan_ca_id = 12
  WHERE id = 1 AND trang_thai = 'Tạm';
 -- Trigger trg_hoa_don_sau_thanh_toan làm tiếp trong cùng câu lệnh (KT-40): xuất bán theo định mức, lô
@@ -1959,8 +1959,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1048, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1048 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1048;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10480, 1048, 2, 865000, NULL, 'FT26318-0048', '2026-11-14 21:55:52', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10480, 1048, 2, 865000, NULL, 'FT26318-0048');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 21:55:52', phan_ca_id = 12 WHERE id = 1048;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 13;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -1997,8 +1997,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1049, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1049 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1049;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10490, 1049, 2, 476000, NULL, 'FT26318-0049', '2026-11-14 22:06:14', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10490, 1049, 2, 476000, NULL, 'FT26318-0049');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 22:06:14', phan_ca_id = 12 WHERE id = 1049;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 20;
 INSERT INTO don_goi_mon (id, so_order, ngay_kd, ban_id, so_khach, thoi_diem_mo, nguoi_mo_id) VALUES
@@ -2024,8 +2024,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1658, 1050, 1658, 1, 0, 0, 1200), (1679, 1050, 1679, 1, 1, 4500, 8550), (1680, 1050, 1680, 1, 0, 0, 2000), (1705, 1050, 1705, 1, 1, 9000, 17100),
 (1706, 1050, 1706, 2, 0, 0, 2000);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 67000, phu_thu_phong_rieng = 179000 WHERE id = 1050;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10500, 1050, 1, 1969000, 2000000, NULL, '2026-11-14 22:18:03', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10500, 1050, 1, 1969000, 2000000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 22:18:03', phan_ca_id = 12 WHERE id = 1050;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 27;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2050,8 +2050,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1685, 1051, 1685, 1, 1, 9500, 18074), (1686, 1051, 1686, 1, 0, 0, 8010), (1720, 1051, 1720, 1, 1, 6000, 11415), (1721, 1051, 1721, 1, 1, 9500, 18074),
 (1722, 1051, 1722, 1, 0, 0, 10013);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 59000, phu_thu_phong_rieng = 153000 WHERE id = 1051;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10510, 1051, 2, 1681000, NULL, 'FT26318-0051', '2026-11-14 22:29:27', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10510, 1051, 2, 1681000, NULL, 'FT26318-0051');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 22:29:27', phan_ca_id = 12 WHERE id = 1051;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 28;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2073,8 +2073,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1052, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1052 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1, tai_khoan_khach_id = 1, cach_gan_tai_khoan = 'SĐT', diem_cong = 63 WHERE id = 1052;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10520, 1052, 1, 632000, 700000, NULL, '2026-11-14 22:41:32', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10520, 1052, 1, 632000, 700000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 22:41:32', phan_ca_id = 12 WHERE id = 1052;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 10;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2090,8 +2090,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1053, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1053 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1053;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10530, 1053, 2, 677000, NULL, 'FT26318-0053', '2026-11-14 22:52:22', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10530, 1053, 2, 677000, NULL, 'FT26318-0053');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 22:52:22', phan_ca_id = 12 WHERE id = 1053;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 7;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2107,8 +2107,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1054, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1054 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1054;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10540, 1054, 1, 525000, 600000, NULL, '2026-11-14 23:03:38', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10540, 1054, 1, 525000, 600000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 23:03:38', phan_ca_id = 12 WHERE id = 1054;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 4;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2123,8 +2123,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1055, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1055 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1055;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10550, 1055, 2, 515000, NULL, 'FT26318-0055', '2026-11-14 23:13:21', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10550, 1055, 2, 515000, NULL, 'FT26318-0055');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 23:13:21', phan_ca_id = 12 WHERE id = 1055;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 22;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2139,8 +2139,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1056, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1056 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1056;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10560, 1056, 2, 474000, NULL, 'FT26318-0056', '2026-11-14 23:26:38', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10560, 1056, 2, 474000, NULL, 'FT26318-0056');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 23:26:38', phan_ca_id = 12 WHERE id = 1056;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 19;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2153,8 +2153,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1057, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1057 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1057;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10570, 1057, 2, 634000, NULL, 'FT26318-0057', '2026-11-14 23:37:50', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10570, 1057, 2, 634000, NULL, 'FT26318-0057');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 23:37:50', phan_ca_id = 12 WHERE id = 1057;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 15;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2172,8 +2172,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1776, 1058, 1776, 1, 0, 0, 0), (1777, 1058, 1777, 1, 1, 4500, 0), (1778, 1058, 1778, 1, 0, 0, 0), (1791, 1058, 1791, 1, 0, 0, 0),
 (1792, 1058, 1792, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 27000 WHERE id = 1058;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10580, 1058, 2, 1112000, NULL, 'FT26318-0058', '2026-11-14 23:49:13', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10580, 1058, 2, 1112000, NULL, 'FT26318-0058');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-14 23:49:13', phan_ca_id = 12 WHERE id = 1058;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 14;
 INSERT INTO nhap_goi (id, don_goi_mon_id, mon_id, so_luong, goi, xong) VALUES
@@ -2185,8 +2185,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1059, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1059 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1059;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10590, 1059, 3, 506000, NULL, 'POS26318-0059', '2026-11-15 00:00:31', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10590, 1059, 3, 506000, NULL, 'POS26318-0059');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-15 00:00:31', phan_ca_id = 12 WHERE id = 1059;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 21;
 -- 00:10 S02: HD-20261114-0060, 1.289.000 đồng
@@ -2200,8 +2200,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1782, 1060, 1782, 1, 0, 0, 0), (1793, 1060, 1793, 2, 0, 0, 0), (1794, 1060, 1794, 1, 0, 0, 0), (1799, 1060, 1799, 1, 0, 0, 0),
 (1800, 1060, 1800, 1, 0, 0, 0), (1801, 1060, 1801, 1, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 46000 WHERE id = 1060;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10600, 1060, 1, 1289000, 1300000, NULL, '2026-11-15 00:10:20', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10600, 1060, 1, 1289000, 1300000, NULL);
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-15 00:10:20', phan_ca_id = 12 WHERE id = 1060;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 18;
 -- 00:22 B05: HD-20261114-0061, 499.000 đồng
@@ -2210,8 +2210,8 @@ INSERT INTO hoa_don (id, so_hoa_don, don_goi_mon_id, ngay_kd, so_khach, phuc_vu_
 INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong)
 SELECT id, 1061, id, so_luong_goi FROM dong_order WHERE don_goi_mon_id = 1061 AND so_luong_huy = 0;
 UPDATE hoa_don SET so_lan_in = 1 WHERE id = 1061;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10610, 1061, 2, 499000, NULL, 'FT26318-0061', '2026-11-15 00:22:51', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10610, 1061, 2, 499000, NULL, 'FT26318-0061');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-15 00:22:51', phan_ca_id = 12 WHERE id = 1061;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 5;
 -- 00:32 B01: HD-20261114-0062, 1.046.000 đồng
@@ -2225,8 +2225,8 @@ INSERT INTO dong_hoa_don (id, hoa_don_id, dong_order_id, so_luong, thuoc_dien_gi
 (1789, 1062, 1789, 1, 1, 2250, 0), (1790, 1062, 1790, 1, 1, 5500, 0), (1795, 1062, 1795, 1, 0, 0, 0), (1796, 1062, 1796, 2, 0, 0, 0),
 (1797, 1062, 1797, 1, 0, 0, 0), (1804, 1062, 1804, 2, 0, 0, 0);
 UPDATE hoa_don SET so_lan_in = 1, chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 33000 WHERE id = 1062;
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(10620, 1062, 2, 1046000, NULL, 'FT26318-0062', '2026-11-15 00:32:51', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, tien_khach_dua, ma_giao_dich) VALUES
+(10620, 1062, 2, 1046000, NULL, 'FT26318-0062');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-15 00:32:51', phan_ca_id = 12 WHERE id = 1062;
 UPDATE ban SET trang_thai = 'Trống' WHERE id = 1;
 
@@ -2352,8 +2352,8 @@ INSERT INTO yc_decor_phu_kien (yeu_cau_decor_id, phu_kien_decor_id, so_luong, gi
 
 -- 15:05 Thu cọc 450.000 chuyển khoản; đủ cọc thì yêu cầu decor được xác nhận
 INSERT INTO phieu_thu_coc (id, so_phieu, yeu_cau_decor_id, so_tien, phuong_thuc_tt_id, ma_giao_dich, thoi_diem, ngay_kd,
-                           thu_ngan_id, phan_ca_id) VALUES
-(1, 'TC-20261110-01', 1, 450000, 2, 'DP20261110-07', '2026-11-10 15:05:00', '2026-11-10', 4, 1);
+                           phan_ca_id) VALUES
+(1, 'TC-20261110-01', 1, 450000, 2, 'DP20261110-07', '2026-11-10 15:05:00', '2026-11-10', 1);
 UPDATE yeu_cau_decor SET trang_thai = 'Đã xác nhận' WHERE id = 1;
 -- Hệ thống tạo việc decor và hạng mục từ hạng mục mẫu của gói (điền chữ, màu) và phụ kiện đã chọn
 INSERT INTO viec_decor (id, yeu_cau_decor_id) VALUES (1, 1);
@@ -2428,10 +2428,10 @@ INSERT INTO dong_order (id, don_goi_mon_id, mon_id, so_luong_goi, gia_luc_goi, n
 (13, 2, 8,  85, 18000,  8, '2026-11-15 19:05:00', '2026-11-15 19:08:00', 'Chờ làm'),   -- bia        1.530.000
 (14, 2, 12, 10, 3000,   8, '2026-11-15 19:05:00', '2026-11-15 19:08:00', 'Chờ làm'),   -- khăn lạnh     30.000
 (15, 2, 11, 4,  10000,  8, '2026-11-15 19:05:00', '2026-11-15 19:08:00', 'Chờ làm');   -- đá viên       40.000
-INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu, thoi_diem_giu) VALUES
-(9,  3, 0.1, 0.4, '2026-11-15 19:08:00'),
-(12, 4, 0.1, 1.0, '2026-11-15 19:08:00'),
-(13, 1, 1,   85,  '2026-11-15 19:05:00');
+INSERT INTO giu_ton (dong_order_id, nguyen_lieu_id, luong_moi_don_vi, luong_giu) VALUES
+(9,  3, 0.1, 0.4),
+(12, 4, 0.1, 1.0),
+(13, 1, 1,   85);
 UPDATE dong_order SET trang_thai = 'Đã phục vụ', thoi_diem_bat_dau = datetime(thoi_diem_goi, '+1 minute'),
        thoi_diem_xong = datetime(han_ra_mon, '-1 minute'), thoi_diem_phuc_vu = han_ra_mon, nguoi_phuc_vu_id = 8
  WHERE don_goi_mon_id = 2;                                         -- các mốc chế biến (giả định)
@@ -2454,8 +2454,8 @@ UPDATE hoa_don SET chuong_trinh_giam_gia_id = 1, tien_giam_uu_dai = 130000,
  WHERE id = 2;
 
 -- Thanh toán 4.927.000 (phương thức là giả định: chuyển khoản)
-INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, ma_giao_dich, thoi_diem, thu_ngan_id) VALUES
-(3, 2, 2, 4927000, 'FT26319-0052', '2026-11-15 22:40:00', 6);
+INSERT INTO khoan_thanh_toan (id, hoa_don_id, phuong_thuc_tt_id, so_tien, ma_giao_dich) VALUES
+(3, 2, 2, 4927000, 'FT26319-0052');
 UPDATE hoa_don SET trang_thai = 'Đã thanh toán', thoi_diem_thanh_toan = '2026-11-15 22:40:00', phan_ca_id = 18
  WHERE id = 2 AND trang_thai = 'Tạm';
 -- Trigger trg_hoa_don_sau_thanh_toan (KT-40): cọc TC-20261110-01 → Đã trừ vào hóa đơn; xuất bán tôm 0,4 kg
@@ -2503,8 +2503,8 @@ INSERT INTO yeu_cau_decor (id, so_phieu, dat_ban_id, goi_decor_id, dip, mau_chu_
                            phi_decor, tien_coc, han_coc, nguoi_tao_id, thoi_diem_tao) VALUES
 (2, 'YCD-20261110-08', 4, 1, 'Liên hoan', 'Trắng', '2026-11-20 18:30:00', '2026-11-20 17:30:00',
     300000, 150000, '2026-11-11 11:05:00', 3, '2026-11-10 11:05:00');
-INSERT INTO phieu_thu_coc (id, so_phieu, yeu_cau_decor_id, so_tien, phuong_thuc_tt_id, ma_giao_dich, thoi_diem, ngay_kd, thu_ngan_id, phan_ca_id) VALUES
-(2, 'TC-20261110-02', 2, 150000, 2, 'DP20261110-08', '2026-11-10 11:20:00', '2026-11-10', 4, 1);
+INSERT INTO phieu_thu_coc (id, so_phieu, yeu_cau_decor_id, so_tien, phuong_thuc_tt_id, ma_giao_dich, thoi_diem, ngay_kd, phan_ca_id) VALUES
+(2, 'TC-20261110-02', 2, 150000, 2, 'DP20261110-08', '2026-11-10 11:20:00', '2026-11-10', 1);
 UPDATE yeu_cau_decor SET trang_thai = 'Đã xác nhận' WHERE id = 2;
 UPDATE dat_ban SET trang_thai = 'Đã hủy', ly_do_huy = 'Khách dời lịch liên hoan', thoi_diem_huy = '2026-11-12 10:30:00', ben_huy = 'Khách' WHERE id = 4;
 UPDATE yeu_cau_decor SET trang_thai = 'Đã hủy' WHERE id = 2;

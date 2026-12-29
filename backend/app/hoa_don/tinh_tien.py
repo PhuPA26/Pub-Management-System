@@ -358,6 +358,6 @@ def chi_tiet(conn, h_id: int) -> dict:
         "thoiDiemLap": h["thoi_diem_lap"], "thoiDiemThanhToan": h["thoi_diem_thanh_toan"], "phanCaId": h["phan_ca_id"],
         "khoan": [{"id": k["id"], "phuongThuc": {"id": k["phuong_thuc_tt_id"], "ma": k["ma"], "ten": k["ten"]},
                    "soTien": k["so_tien"], "tienKhachDua": k["tien_khach_dua"], "tienThua": k["tien_thua"],
-                   "maGiaoDich": k["ma_giao_dich"], "thoiDiem": k["thoi_diem"]} for k in khoan],
+                   "maGiaoDich": k["ma_giao_dich"], "thoiDiem": h["thoi_diem_thanh_toan"]} for k in khoan],
         "lyDoHuy": h["ly_do_huy"], "donViLamTron": int(tham_so(conn, "DON_VI_LAM_TRON", 1000)) or 1,
     }

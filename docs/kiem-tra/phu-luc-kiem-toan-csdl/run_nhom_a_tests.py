@@ -17,7 +17,7 @@ YCD = ("INSERT INTO yeu_cau_decor(id,so_phieu,dat_ban_id,goi_decor_id,dip,gio_ph
        "han_coc,nguoi_tao_id,thoi_diem_tao) VALUES(970,'YCD-A39',3,2,'Sinh nhật','2026-11-22 18:30:00','2026-11-22 17:30:00',"
        "900000,{coc},'2026-11-21 11:00:00',3,'2026-11-20 11:20:00')")
 THU_COC = ("INSERT INTO phieu_thu_coc(id,so_phieu,yeu_cau_decor_id,so_tien,phuong_thuc_tt_id,ma_giao_dich,thoi_diem,ngay_kd,"
-           "thu_ngan_id,phan_ca_id) VALUES(970,'TC-A39',970,{tien},2,'GD-A39','2026-11-10 15:10:00','2026-11-10',4,1)")
+           "phan_ca_id) VALUES(970,'TC-A39',970,{tien},2,'GD-A39','2026-11-10 15:10:00','2026-11-10',1)")
 XUAT_BIA = ("INSERT INTO giao_dich_kho(thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,so_luong,gia_von,dong_hoa_don_id) "
             "SELECT thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,-1,gia_von,dong_hoa_don_id FROM giao_dich_kho WHERE dong_hoa_don_id=5 AND loai='Xuất bán'")
 XUAT_COCA = ("INSERT INTO giao_dich_kho(thoi_diem,ngay_kd,nguyen_lieu_id,ma_lo,loai,so_luong,gia_von,dong_hoa_don_id) "

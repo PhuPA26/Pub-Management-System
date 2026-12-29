@@ -28,15 +28,15 @@ ORDER = [
     "INSERT INTO dong_order(id,don_goi_mon_id,mon_id,so_luong_goi,gia_luc_goi,nguoi_goi_id,thoi_diem_goi,han_ra_mon,trang_thai) VALUES"
     "(8101,810,8,140,18000,7,'2026-11-16 18:05:00','2026-11-16 18:08:00','Chờ làm'),"
     "(8102,810,6,2,120000,7,'2026-11-16 18:05:00','2026-11-16 18:20:00','Chờ làm')",
-    "INSERT INTO giu_ton(dong_order_id,nguyen_lieu_id,luong_moi_don_vi,luong_giu,thoi_diem_giu) VALUES"
-    "(8101,1,1,140,'2026-11-16 18:05:00'),(8102,8,0.2,0.4,'2026-11-16 18:05:00')",
+    "INSERT INTO giu_ton(dong_order_id,nguyen_lieu_id,luong_moi_don_vi,luong_giu) VALUES"
+    "(8101,1,1,140),(8102,8,0.2,0.4)",
 ]
 HD = ("INSERT INTO hoa_don(id,so_hoa_don,don_goi_mon_id,thu_tu_tach,ngay_kd,so_khach,phuc_vu_id,nguoi_lap_id,thoi_diem_lap) "
       "VALUES({id},'HD-T{id}',810,{tt},'2026-11-16',2,7,6,'2026-11-16 19:55:00')")
 DHD_BIA = "INSERT INTO dong_hoa_don(hoa_don_id,dong_order_id,so_luong,thuoc_dien_giam,giam_gia_phan_bo) VALUES({hd},8101,140,0,0)"
 DHD_THIT = "INSERT INTO dong_hoa_don(hoa_don_id,dong_order_id,so_luong,thuoc_dien_giam,giam_gia_phan_bo) VALUES({hd},8102,2,1,0)"
-KTT = ("INSERT INTO khoan_thanh_toan(hoa_don_id,phuong_thuc_tt_id,so_tien,ma_giao_dich,thoi_diem,thu_ngan_id) "
-       "VALUES({hd},2,{tien},'FT-T{hd}','2026-11-16 20:00:00',6)")
+KTT = ("INSERT INTO khoan_thanh_toan(hoa_don_id,phuong_thuc_tt_id,so_tien,ma_giao_dich) "
+       "VALUES({hd},2,{tien},'FT-T{hd}')")
 TT = ("UPDATE hoa_don SET trang_thai='Đã thanh toán', thoi_diem_thanh_toan='2026-11-16 20:00:00', phan_ca_id=12 "
       "{them} WHERE id={hd}")
 KHACH = ("INSERT INTO tai_khoan_khach(id,ma_thanh_vien,sdt,ho_ten,mat_khau_bam,dong_y_dieu_khoan_luc,kenh_tao,ngay_dang_ky,"
@@ -124,7 +124,7 @@ CASES = [
               KTT.format(hd=810, tien=2710000), TT.format(hd=810, them=", diem_cong=271")],
      ("SELECT trang_thai || '|' || tien_giam_thuc_te FROM voucher WHERE id=9101", "Đã dùng|50000")),
     ("D12", "KT-40", "Seed P02: cọc TC-20261110-01 do trigger chuyển Đã trừ vào hóa đơn", "nhận", [],
-     ("SELECT trang_thai || '|' || hoa_don_id FROM phieu_thu_coc WHERE id=1", "Đã trừ vào hóa đơn|2")),
+     ("SELECT t.trang_thai || '|' || h.id FROM phieu_thu_coc t JOIN hoa_don h ON h.yeu_cau_decor_id=t.yeu_cau_decor_id AND h.trang_thai<>'Đã hủy' WHERE t.id=1", "Đã trừ vào hóa đơn|2")),
     ("D13", "KT-40", "Mở order thì bàn tự Đang phục vụ", "nhận", ORDER[:1],
      ("SELECT trang_thai FROM ban WHERE id=2", "Đang phục vụ")),
     ("D14", "KT-40", "Đặt bàn trống sang Đang phục vụ khi không có order", "chặn",

@@ -249,7 +249,8 @@ def _xu_ly_coc_khi_huy(conn, y: dict, db: dict, bay_gio: str, ben_huy: str) -> s
     thì cọc chuyển doanh thu.
 
     Đổi gói sau khi cọc thì một yêu cầu có thể có hai phiếu thu cọc, mỗi phiếu hoàn theo phương thức của nó."""
-    ds = nhieu(conn, "SELECT * FROM phieu_thu_coc WHERE yeu_cau_decor_id = ? AND trang_thai = 'Đang giữ' ORDER BY id", (y["id"],))
+    ds = nhieu(conn, "SELECT t.*, p.nhan_vien_id AS thu_ngan_id FROM phieu_thu_coc t JOIN phan_ca p ON p.id = t.phan_ca_id"
+                     " WHERE t.yeu_cau_decor_id = ? AND t.trang_thai = 'Đang giữ' ORDER BY t.id", (y["id"],))
     if not ds:
         return None
     khach_som = ben_huy == "Khách" and not db["qua_moc_hoan_coc"] and not _qua_moc_hoan_coc(conn, db["gio_hen"], bay_gio)

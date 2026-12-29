@@ -325,7 +325,7 @@ def test_nang_cap_bo_cot_vi_pham_bcnf(tmp_path):
     c.execute(sql[:dau] + bs._KHOA_HOAN + bs._CHI_CU + sql[sql.index("BEGIN"):])
     c.execute(khoa_doi_ca)
     c.commit()
-    assert set(bs.con_thieu(c)) == {f"{b}.{x} (phải bỏ)" for b, x in bs.COT_BO} | {khoa}
+    assert set(bs.con_thieu(c)) == {f"{b}.{x} (phải bỏ)" for b, x in bs.COT_BO[:3]} | {khoa}
     c.close()
     nang_cap(f)
     c, m = sqlite3.connect(f), sqlite3.connect(moi)
@@ -335,3 +335,86 @@ def test_nang_cap_bo_cot_vi_pham_bcnf(tmp_path):
     assert c.execute("SELECT xep_thay, nguoi_duyet_id FROM phieu_doi_ca WHERE id = 1").fetchone() == (1, 2)
     c.close(), m.close()
     assert nang_cap(f) == ([], None)
+
+def _them_lai_cot_ghi_lap(f, lech: bool):
+    """Dựng lại bản trước 30/12/2026: ba bảng còn ghi lặp giờ, người của chứng từ gốc, kèm CHECK và trigger nhắc tới cột đó."""
+    import sqlite3
+    from app.chung import bo_sung_csdl as bs
+    c = sqlite3.connect(f, isolation_level=None)
+    ten_tg = ("trg_giu_ton_luong_them", "trg_giu_ton_luong_sua", "trg_thu_coc_khoa", "trg_ktt_sua", "trg_hoa_don_thanh_toan",
+              "trg_hoa_don_sau_thanh_toan")
+    sql = {t: c.execute("SELECT sql FROM sqlite_master WHERE name = ?", (t,)).fetchone()[0] for t in ten_tg}
+    for t in ten_tg:
+        c.execute(f"DROP TRIGGER {t}")
+    for bang, cot, nguon in (
+            ("giu_ton", "thoi_diem_giu", "SELECT thoi_diem_goi FROM dong_order WHERE id = dong_order_id"),
+            ("khoan_thanh_toan", "thoi_diem", "SELECT thoi_diem_thanh_toan FROM hoa_don WHERE id = hoa_don_id"),
+            ("khoan_thanh_toan", "thu_ngan_id", "SELECT p.nhan_vien_id FROM hoa_don h JOIN phan_ca p ON p.id = h.phan_ca_id WHERE h.id = hoa_don_id"),
+            ("phieu_thu_coc", "thu_ngan_id", "SELECT nhan_vien_id FROM phan_ca WHERE id = phan_ca_id"),
+            ("phieu_thu_coc", "hoa_don_id", "SELECT h.id FROM hoa_don h WHERE h.yeu_cau_decor_id = phieu_thu_coc.yeu_cau_decor_id"
+                                            " AND phieu_thu_coc.trang_thai = 'Đã trừ vào hóa đơn'")):
+        kieu = {"thu_ngan_id": "INTEGER REFERENCES nhan_vien(id)", "hoa_don_id": "INTEGER REFERENCES hoa_don(id)"}.get(cot, "TEXT")
+        c.execute(f"ALTER TABLE {bang} ADD COLUMN {cot} {kieu}")
+        c.execute(f"UPDATE {bang} SET {cot} = ({nguon})")
+    c.execute("CREATE INDEX ix_phieu_thu_coc_hoa_don_id ON phieu_thu_coc(hoa_don_id)")
+    if lech:
+        c.execute("UPDATE khoan_thanh_toan SET thu_ngan_id = 3 WHERE id = 1")
+    c.execute("PRAGMA writable_schema = ON")
+    for bang, cot in (("giu_ton", "thoi_diem_giu"), ("khoan_thanh_toan", "thoi_diem")):
+        cu = c.execute("SELECT sql FROM sqlite_master WHERE name = ?", (bang,)).fetchone()[0]
+        dau = cu.rindex("\n) STRICT")
+        c.execute("UPDATE sqlite_master SET sql = ? WHERE type = 'table' AND name = ?", (cu[:dau] + bs._CK_GIO.format(cot=cot) + cu[dau:], bang))
+    ck = next(cu for bang, cu, _ in bs.CHECK_NOI if bang == "phieu_thu_coc")
+    moc = "    CHECK ((trang_thai = 'Đã chuyển doanh thu')"
+    c.execute("UPDATE sqlite_master SET sql = replace(sql, ?, ?) WHERE type = 'table' AND name = 'phieu_thu_coc'", (moc, ck + moc))
+    c.execute(f"PRAGMA schema_version = {c.execute('PRAGMA schema_version').fetchone()[0] + 1}")
+    c.execute("PRAGMA writable_schema = RESET")
+    doi = dict(bs.TRIGGER_DOI)
+    for t in ten_tg:
+        for cu, moi in doi.get(t, []):
+            if moi and ("giu_ton" in t or "hoa_don_id" in cu):
+                sql[t] = sql[t].replace(moi, cu)
+        c.execute(sql[t].replace("<> OLD.luong_moi_don_vi;", "<> OLD.luong_moi_don_vi OR NEW.thoi_diem_giu <> OLD.thoi_diem_giu;")
+                  .replace("<> OLD.ngay_kd\n", "<> OLD.ngay_kd OR NEW.thu_ngan_id <> OLD.thu_ngan_id\n"))
+    thieu = set(bs.con_thieu(c))
+    c.close()
+    return thieu
+
+
+def test_nang_cap_bo_cot_ghi_lap_cua_chung_tu_goc(tmp_path):
+    """Thiết kế CSDL 12.2: bỏ cột ghi lặp ở khoan_thanh_toan, phieu_thu_coc, giu_ton ra đúng định nghĩa của CSDL tạo mới;
+    phiếu hoàn đã duyệt mà chưa chi không bị ghi nhầm là đã chi."""
+    import sqlite3
+    from app.chung import bo_sung_csdl as bs
+    from tao_csdl import nang_cap, tao
+    f, moi = tao(tmp_path / "quan.db"), tao(tmp_path / "moi.db")
+    c = sqlite3.connect(f)
+    c.execute("INSERT INTO phieu_hoan_tien (id, so_phieu, hoa_don_id, ngay_kd, so_tien_hoan, phuong_thuc_tt_id, ly_do, nguoi_de_nghi_id,"
+              " thoi_diem_lap, cap_duyet) VALUES (2, 'HT-CHO', 1, '2026-11-14', 1000, 1, 'x', 6, '2026-11-14 21:20:00', 'Quản lý ca')")
+    c.execute("UPDATE phieu_hoan_tien SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-14 21:21:00', phan_ca_id = 12 WHERE id = 2")
+    c.commit(), c.close()
+    assert _them_lai_cot_ghi_lap(f, lech=False) == {f"{b}.{x} (phải bỏ)" for b, x in bs.LECH_GOC} | {
+        "khoan_thanh_toan", "giu_ton", "phieu_thu_coc", "trg_giu_ton_luong_them", "trg_giu_ton_luong_sua", "trg_thu_coc_khoa",
+        "trg_hoa_don_thanh_toan", "trg_hoa_don_sau_thanh_toan"}
+    nang_cap(f)
+    c, m = sqlite3.connect(f), sqlite3.connect(moi)
+    gon = lambda k: [(t, " ".join(s.split())) for t, s in k.execute("SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name")]
+    assert gon(c) == gon(m) and not bs.con_thieu(c)
+    for bang in ("khoan_thanh_toan", "phieu_thu_coc", "giu_ton"):
+        assert c.execute(f"SELECT * FROM {bang}").fetchall() == m.execute(f"SELECT * FROM {bang}").fetchall()
+    assert c.execute("SELECT thoi_diem_chi FROM phieu_hoan_tien WHERE id = 2").fetchone() == (None,)
+    c.close(), m.close()
+    assert nang_cap(f) == ([], None)
+
+
+def test_nang_cap_dung_khi_cot_ghi_lap_lech_chung_tu_goc(tmp_path):
+    """Dòng ghi khác chứng từ gốc thì bỏ cột là mất dữ liệu: dừng, giữ nguyên CSDL."""
+    import sqlite3
+    from tao_csdl import nang_cap, tao
+    f = tao(tmp_path / "quan.db")
+    _them_lai_cot_ghi_lap(f, lech=True)
+    with pytest.raises(RuntimeError, match="khoan_thanh_toan.thu_ngan_id: 1 dòng"):
+        nang_cap(f)
+    c = sqlite3.connect(f)
+    assert c.execute("SELECT thu_ngan_id FROM khoan_thanh_toan WHERE id = 1").fetchone() == (3,)
+    c.close()

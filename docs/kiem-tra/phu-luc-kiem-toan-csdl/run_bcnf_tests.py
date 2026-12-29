@@ -34,8 +34,8 @@ COC_MOI = [
     "INSERT INTO yeu_cau_decor(id,so_phieu,dat_ban_id,goi_decor_id,dip,gio_phai_xong,gio_bat_dau_chuan_bi,phi_decor,tien_coc,"
     "han_coc,nguoi_tao_id,thoi_diem_tao) VALUES(970,'YCD-B14',3,2,'Sinh nhật','2026-11-22 18:30:00','2026-11-22 17:30:00',"
     "900000,450000,'2026-11-21 11:00:00',3,'2026-11-20 11:20:00')",
-    "INSERT INTO phieu_thu_coc(id,so_phieu,yeu_cau_decor_id,so_tien,phuong_thuc_tt_id,ma_giao_dich,thoi_diem,ngay_kd,thu_ngan_id,phan_ca_id) "
-    "VALUES(970,'TC-B14',970,450000,2,'GD-B14','2026-11-10 15:10:00','2026-11-10',4,1)",
+    "INSERT INTO phieu_thu_coc(id,so_phieu,yeu_cau_decor_id,so_tien,phuong_thuc_tt_id,ma_giao_dich,thoi_diem,ngay_kd,phan_ca_id) "
+    "VALUES(970,'TC-B14',970,450000,2,'GD-B14','2026-11-10 15:10:00','2026-11-10',1)",
 ]
 HOAN_COC = ("INSERT INTO phieu_hoan_coc(so_phieu,phieu_thu_coc_id,thoi_diem_khach_huy,so_tien,phuong_thuc_tt_id,han_hoan,nguoi_lap_id) "
             "VALUES('HCO-B15',970,'{huy}',450000,2,'2026-11-24',3)")
@@ -107,6 +107,14 @@ CASES = [
      COC_MOI + [HOAN_COC.format(huy="2026-11-21 19:00:00")]),
     ("B14c", "V14 phieu_hoan_coc", "Ghi cột hằng du_dieu_kien_hoan", "chặn",
      ["UPDATE phieu_hoan_coc SET du_dieu_kien_hoan=1"]),
+    ("B15", "V15 khoan_thanh_toan", "Ghi giờ thu, thu ngân khác hóa đơn vào khoản thanh toán", "chặn",
+     ["UPDATE khoan_thanh_toan SET thoi_diem='2026-11-14 10:00:00', thu_ngan_id=4 WHERE id=1"]),
+    ("B16", "V16 phieu_thu_coc", "Ghi thu ngân khác chủ ca vào phiếu thu cọc", "chặn",
+     ["UPDATE phieu_thu_coc SET thu_ngan_id=6 WHERE id=1"]),
+    ("B18", "V16 phieu_thu_coc", "Ghi hóa đơn của yêu cầu decor khác vào phiếu thu cọc", "chặn",
+     ["UPDATE phieu_thu_coc SET hoa_don_id=1 WHERE id=1"]),
+    ("B17", "V17 giu_ton", "Hai nguyên liệu của một dòng order giữ ở hai giờ khác nhau", "chặn",
+     ["UPDATE giu_ton SET thoi_diem_giu='2026-11-14 10:00:00' WHERE rowid=1"]),
 ]
 
 CHECKS = [

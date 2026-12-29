@@ -61,12 +61,34 @@ COT_MOI = [
     # S10: hạ gói decor nên cọc nhiều hơn tổng hóa đơn, phần dư trả lại khách bằng tiền mặt tại quầy (QT-HD-09)
     ("hoa_don", "coc_du_tra_khach", "INTEGER NOT NULL DEFAULT 0 CHECK (coc_du_tra_khach >= 0)"),
 ]
-# Cột bản S10 đầu tiên đã thêm, suy được từ cột khác cùng dòng nên bỏ để giữ BCNF (thiết kế CSDL mục 12.2)
-COT_BO = [("phieu_hoan_tien", "cho_chi"), ("phieu_hoan_tien", "nguoi_chi_id"), ("phieu_doi_ca", "quan_ly_xep_id")]
+# Cột suy được từ cột khác hoặc từ chứng từ gốc nên bỏ để giữ BCNF (thiết kế CSDL mục 12.2). Ba cột đầu do bản S10 đầu tiên thêm
+COT_BO = [("phieu_hoan_tien", "cho_chi"), ("phieu_hoan_tien", "nguoi_chi_id"), ("phieu_doi_ca", "quan_ly_xep_id"),
+          ("khoan_thanh_toan", "thoi_diem"), ("khoan_thanh_toan", "thu_ngan_id"), ("phieu_thu_coc", "thu_ngan_id"),
+          ("phieu_thu_coc", "hoa_don_id"), ("giu_ton", "thoi_diem_giu")]
+# Trước khi bỏ, mọi dòng phải khớp chứng từ gốc; câu truy vấn trả số dòng lệch
+LECH_GOC = {
+    ("khoan_thanh_toan", "thoi_diem"): "SELECT count(*) FROM khoan_thanh_toan k JOIN hoa_don h ON h.id = k.hoa_don_id"
+                                       " WHERE k.thoi_diem IS NOT h.thoi_diem_thanh_toan",
+    ("khoan_thanh_toan", "thu_ngan_id"): "SELECT count(*) FROM khoan_thanh_toan k JOIN hoa_don h ON h.id = k.hoa_don_id"
+                                         " LEFT JOIN phan_ca p ON p.id = h.phan_ca_id WHERE k.thu_ngan_id IS NOT p.nhan_vien_id",
+    ("phieu_thu_coc", "thu_ngan_id"): "SELECT count(*) FROM phieu_thu_coc t JOIN phan_ca p ON p.id = t.phan_ca_id"
+                                      " WHERE t.thu_ngan_id <> p.nhan_vien_id",
+    # cọc bù khi đổi gói là phiếu thứ hai của cùng hóa đơn; mỗi yêu cầu decor chỉ có một hóa đơn chưa hủy
+    ("phieu_thu_coc", "hoa_don_id"): "SELECT count(*) FROM phieu_thu_coc t WHERE t.hoa_don_id IS NOT NULL AND t.hoa_don_id"
+                                     " IS NOT (SELECT h.id FROM hoa_don h WHERE h.yeu_cau_decor_id = t.yeu_cau_decor_id"
+                                     " AND h.trang_thai <> 'Đã hủy')",
+    ("giu_ton", "thoi_diem_giu"): "SELECT count(*) FROM giu_ton g JOIN dong_order d ON d.id = g.dong_order_id"
+                                  " WHERE g.thoi_diem_giu <> d.thoi_diem_goi",
+}
 THAM_SO_MOI = [("PHUT_CHOT_CA_SAU_GIO", "30", "QT-HD-07")]          # thu ngân chốt ca được thêm bao lâu sau giờ kết thúc
 _PV_CU, _PV_MOI = "('Tất cả', 'Món ăn', 'Đồ uống')", "('Tất cả', 'Món ăn', 'Đồ uống', 'Nhóm món')"
 # (bảng, đoạn cũ, đoạn mới): mọi dòng hợp lệ theo đoạn cũ đều hợp lệ theo đoạn mới
+_CK_GIO = (",\n    -- Định dạng ngày giờ: date YYYY-MM-DD, datetime YYYY-MM-DD HH:MM:SS (KT-55)\n"
+           "    CHECK (datetime({cot}) IS {cot})")
 CHECK_NOI = [
+    ("khoan_thanh_toan", _CK_GIO.format(cot="thoi_diem"), ""),               # bỏ kèm cột, xem COT_BO
+    ("giu_ton", _CK_GIO.format(cot="thoi_diem_giu"), ""),
+    ("phieu_thu_coc", "    CHECK ((trang_thai = 'Đã trừ vào hóa đơn') = (hoa_don_id IS NOT NULL)),\n", ""),
     ("dong_nhap", "CHECK (so_luong_tra_lai < so_luong_giao)", "CHECK (so_luong_tra_lai <= so_luong_giao)"),
     ("dong_xuat", "CHECK (so_luong > 0)", "CHECK (so_luong > 0 OR (so_luong = 0 AND nguon IS NOT NULL))"),
     ("phu_thu", "CHECK (gia_tri > 0)", "CHECK (gia_tri >= 0)"),
@@ -103,11 +125,19 @@ _CHI_CU = (" AND NOT (OLD.trang_thai = 'Đã duyệt' AND NEW.trang_thai = 'Đã
            "          AND NEW.so_tien_hoan = OLD.so_tien_hoan AND NEW.phuong_thuc_tt_id = OLD.phuong_thuc_tt_id\n"
            "          AND NEW.ngay_kd = OLD.ngay_kd AND NEW.nguoi_duyet_id = OLD.nguoi_duyet_id AND NEW.diem_tru = OLD.diem_tru)\n")
 TRIGGER_DOI = [
+    ("trg_giu_ton_luong_them", [("dm.hieu_luc_tu <= NEW.thoi_diem_giu", "dm.hieu_luc_tu <= d.thoi_diem_goi"),
+                                ("dm.hieu_luc_den > NEW.thoi_diem_giu", "dm.hieu_luc_den > d.thoi_diem_goi")]),
+    ("trg_giu_ton_luong_sua", [("luong_moi_don_vi, luong_giu, thoi_diem_giu\n    ON giu_ton", "luong_moi_don_vi, luong_giu\n    ON giu_ton"),
+                               ("định mức chép, giờ giữ của giữ tồn", "định mức chép của giữ tồn"),
+                               (" OR NEW.thoi_diem_giu <> OLD.thoi_diem_giu", "")]),
+    ("trg_thu_coc_khoa", [(" OR NEW.thu_ngan_id <> OLD.thu_ngan_id", ""),
+                          ("FROM hoa_don WHERE id = NEW.hoa_don_id AND trang_thai", "FROM hoa_don WHERE trang_thai")]),
     ("trg_dong_nhap_khoa", [("so_luong_tra_lai, he_so_quy_doi, don_gia ON dong_nhap",
                               "so_luong_tra_lai, he_so_quy_doi, don_gia, ly_do_tra_lai ON dong_nhap")]),
     # QT-KH-10: lô hết hạn chỉ xuất cho món gọi khi lô còn hạn (so theo ngày kinh doanh lúc gọi), sau khi dùng hết lô còn hạn.
     # Món gọi sau nhận lô còn hạn trước, vì chỉ món gọi trước mới dùng được lô đã hết hạn.
     ("trg_hoa_don_sau_thanh_toan", [
+        ("SET trang_thai = 'Đã trừ vào hóa đơn', hoa_don_id = NEW.id\n     WHERE", "SET trang_thai = 'Đã trừ vào hóa đơn'\n     WHERE"),
         ("round(dh.so_luong * g.luong_moi_don_vi, 3) AS q\n",
          "round(dh.so_luong * g.luong_moi_don_vi, 3) AS q,\n"
          "               (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o WHERE o.id = dh.dong_order_id) AS kd\n"),
@@ -124,6 +154,7 @@ TRIGGER_DOI = [
     # QT-KQ-03: thanh toán 00:00–05:59 vẫn thuộc ngày kinh doanh trước nên điểm tính theo chính sách của ngày đó
     # QT-HD-09: cọc trừ vào hóa đơn cộng phần dư trả lại khách phải bằng cọc đang giữ
     ("trg_hoa_don_thanh_toan", [
+        ("(trang_thai = 'Đang giữ' OR hoa_don_id = NEW.id)", "trang_thai IN ('Đang giữ', 'Đã trừ vào hóa đơn')"),
         ("c.hieu_luc_tu <= date(NEW.thoi_diem_thanh_toan)", "c.hieu_luc_tu <= NEW.ngay_kd"),
         ("AND NEW.tru_coc <> (SELECT", "AND NEW.tru_coc + NEW.coc_du_tra_khach <> (SELECT")]),
     # QT-HD-05: phiếu đã duyệt chỉ còn đổi một lần, lúc thu ngân chi tiền
@@ -217,18 +248,26 @@ def dien_gio_chi_cu(conn) -> int:
 
 
 def _bo_cot_du(conn, moi_co_gio_chi: bool) -> list[str]:
-    """Chuyển dữ liệu của COT_BO sang cột gốc rồi bỏ cột; điền giờ chi cho phiếu hoàn đã duyệt từ trước S10."""
+    """Chuyển hoặc đối chiếu dữ liệu của COT_BO với cột gốc rồi bỏ cột; điền giờ chi cho phiếu hoàn đã duyệt từ trước S10."""
     bo = [(b, c) for b, c in COT_BO if c in _cot(conn, b)]
     if not (bo or moi_co_gio_chi):
         return []
-    da_doi, tam = [], ("trg_hoan_tien_khoa", "trg_hoan_tien_chi", "trg_doi_ca_khoa")      # ba trigger chặn sửa phiếu đã xử lý
-    lenh = [r[0] for r in conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?)", tam)]
+    for bang, cot in bo:
+        if (bang, cot) in LECH_GOC and (so := conn.execute(LECH_GOC[bang, cot]).fetchone()[0]):
+            raise RuntimeError(f"Chưa bỏ được {bang}.{cot}: {so} dòng khác với chứng từ gốc, cần xem lại các dòng này trước")
+    # trigger chặn sửa phiếu đã xử lý, hoặc có nhắc tới cột sắp bỏ
+    da_doi, tam = [], ("trg_hoan_tien_khoa", "trg_hoan_tien_chi", "trg_doi_ca_khoa", "trg_giu_ton_luong_them",
+                       "trg_giu_ton_luong_sua", "trg_thu_coc_khoa", "trg_hoa_don_thanh_toan", "trg_hoa_don_sau_thanh_toan")
+    lenh = [r[0] for r in conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name IN"
+                                       f" ({', '.join('?' * len(tam))})", tam)]
     for ten in tam:
         conn.execute(f"DROP TRIGGER IF EXISTS {ten}")
-    if so := dien_gio_chi_cu(conn):
+    if (moi_co_gio_chi or ("phieu_hoan_tien", "cho_chi") in bo) and (so := dien_gio_chi_cu(conn)):
         da_doi.append(f"điền giờ chi cho {so} phiếu hoàn tiền đã chi từ trước")
     if ("phieu_doi_ca", "quan_ly_xep_id") in bo:
         conn.execute("UPDATE phieu_doi_ca SET xep_thay = 1 WHERE quan_ly_xep_id IS NOT NULL")
+    if ("phieu_thu_coc", "hoa_don_id") in bo:
+        conn.execute("DROP INDEX IF EXISTS ix_phieu_thu_coc_hoa_don_id")
     for bang, cot in bo:
         conn.execute(f"ALTER TABLE {bang} DROP COLUMN {cot}")
         da_doi.append(f"bỏ cột {bang}.{cot}")

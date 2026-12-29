@@ -61,6 +61,14 @@ B14a  ĐẠT  V14 phieu_hoan_coc kỳ vọng chặn → Chặn: Hoàn cọc khi 
 B14b  ĐẠT  V14 phieu_hoan_coc kỳ vọng nhận → Nhận: Hoàn cọc khi khách hủy đúng 24 giờ trước giờ hẹn
 B14c  ĐẠT  V14 phieu_hoan_coc kỳ vọng chặn → Chặn: Ghi cột hằng du_dieu_kien_hoan
       no such column: du_dieu_kien_hoan
+B15   ĐẠT  V15 khoan_thanh_toan kỳ vọng chặn → Chặn: Ghi giờ thu, thu ngân khác hóa đơn vào khoản thanh toán
+      no such column: thoi_diem
+B16   ĐẠT  V16 phieu_thu_coc  kỳ vọng chặn → Chặn: Ghi thu ngân khác chủ ca vào phiếu thu cọc
+      no such column: thu_ngan_id
+B18   ĐẠT  V16 phieu_thu_coc  kỳ vọng chặn → Chặn: Ghi hóa đơn của yêu cầu decor khác vào phiếu thu cọc
+      no such column: hoa_don_id
+B17   ĐẠT  V17 giu_ton        kỳ vọng chặn → Chặn: Hai nguyên liệu của một dòng order giữ ở hai giờ khác nhau
+      no such column: thoi_diem_giu
 S1    ĐẠT  Không còn cột sinh (GENERATED) nào: 0
 S2    ĐẠT  Hóa đơn B05: tổng phải trả: 1018000
 S3    ĐẠT  Hóa đơn P02: tổng phải trả: 4927000
@@ -68,4 +76,4 @@ S4    ĐẠT  Loại ưu đãi hóa đơn B05: Chương trình
 S5    ĐẠT  Ca B: tiền mặt hệ thống | thực tế | chênh lệch: 19700000|19680000|-20000
 S6    ĐẠT  Loại bàn hiệu lực của 4 đặt bàn mẫu: VIP,Thường,VIP,VIP
 
-Đạt 39/39
+Đạt 43/43

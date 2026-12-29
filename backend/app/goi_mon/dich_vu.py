@@ -160,7 +160,7 @@ def gui_mon(conn, ng: NguoiGoi | None, order_id: int, dong: list[dict], nguon: s
             for r in dm:
                 q = round(x["so_luong"] * r["luong_dung"], 3)
                 them(conn, "giu_ton", {"dong_order_id": d_id, "nguyen_lieu_id": r["nguyen_lieu_id"],
-                                       "luong_moi_don_vi": r["luong_dung"], "luong_giu": q, "thoi_diem_giu": bay_gio})
+                                       "luong_moi_don_vi": r["luong_dung"], "luong_giu": q})
                 con[r["nguyen_lieu_id"]] -= q
                 nl_doi.add(r["nguyen_lieu_id"])
             da_gui.append({"dongOrderId": d_id, "monId": m["id"], "ten": m["ten"], "soLuong": x["so_luong"]})
@@ -362,7 +362,7 @@ def _lam_lai(conn, ng: NguoiGoi, h: dict, d: dict) -> None:
         "han_ra_mon": dong_ho.cong_phut(bay_gio, d["thoi_gian_chuan_phut"]), "trang_thai": "Chờ làm"})
     for r in dm:
         them(conn, "giu_ton", {"dong_order_id": moi, "nguyen_lieu_id": r["nguyen_lieu_id"], "luong_moi_don_vi": r["luong_dung"],
-                               "luong_giu": round(h["so_luong"] * r["luong_dung"], 3), "thoi_diem_giu": bay_gio})
+                               "luong_giu": round(h["so_luong"] * r["luong_dung"], 3)})
     if dm:
         ton_kho.sau_khi_doi_ton(conn, {r["nguyen_lieu_id"] for r in dm}, "Giữ tồn", ng)
     ve_dang_phuc_vu(conn, d["don_goi_mon_id"])

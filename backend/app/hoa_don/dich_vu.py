@@ -192,8 +192,7 @@ def thanh_toan(conn, ng: NguoiGoi, h_id: int, phien_ban: int, khoan: list[dict])
                 k["tien_khach_dua"] = k["so_tien"]
             them(conn, "khoan_thanh_toan", {"hoa_don_id": h_id, "phuong_thuc_tt_id": pt["id"], "so_tien": k["so_tien"],
                                             "tien_khach_dua": k.get("tien_khach_dua") if pt["la_tien_mat"] else None,
-                                            "ma_giao_dich": k.get("ma_giao_dich"), "thoi_diem": bay_gio,
-                                            "thu_ngan_id": ng.nhan_vien_id})
+                                            "ma_giao_dich": k.get("ma_giao_dich")})
         diem = 0
         if h["tai_khoan_khach_id"]:
             cs = chinh_sach_hien_hanh(conn)
@@ -528,7 +527,7 @@ def thu_coc(conn, ng: NguoiGoi, y_id: int, phuong_thuc_tt_id: int, ma_giao_dich:
         id_ = them(conn, "phieu_thu_coc", {
             "so_phieu": so_chung_tu.cap_so(conn, "TC", dong_ho.ngay_kd_cua(bay_gio), "phieu_thu_coc"), "yeu_cau_decor_id": y_id,
             "so_tien": thu, "phuong_thuc_tt_id": pt["id"], "ma_giao_dich": ma_giao_dich, "thoi_diem": bay_gio,
-            "ngay_kd": dong_ho.ngay_kd_cua(bay_gio), "thu_ngan_id": ng.nhan_vien_id, "phan_ca_id": _ca_con_mo(conn, ng)})
+            "ngay_kd": dong_ho.ngay_kd_cua(bay_gio), "phan_ca_id": _ca_con_mo(conn, ng)})
         conn.execute("UPDATE yeu_cau_decor SET trang_thai = 'Đã xác nhận' WHERE id = ?", (y_id,))
         from app.ban.dich_vu_decor import tao_viec_decor
         tao_viec_decor(conn, y_id)
