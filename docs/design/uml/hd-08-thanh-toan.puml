@@ -2,19 +2,35 @@
 !include _kieu.iuml
 title UC-08 Lập hóa đơn và thanh toán (F1.5.1–F1.5.4, mục 7.6, 7.7 thiết kế CSDL)
 ' lan-bat-dau
+|Khách hàng|
 |Phục vụ|
 |Thu ngân thanh toán|
 |Quản lý ca|
 |Hệ thống|
 ' lan-ket-thuc
-|Phục vụ|
-|Phục vụ|
-|Phục vụ|
+|Khách hàng|
 start
+:Khách yêu cầu tính tiền;
+|Phục vụ|
+:Đếm lại chai, lon và đối chiếu order;
+if (Có đồ uống chưa mở?) then (có)
+  :Nhận trả lại, ghi số lượng;
+  |Hệ thống|
+  :Giảm số lượng tính tiền,
+  trả tồn đang giữ;
+  |Phục vụ|
+endif
 :Yêu cầu thanh toán cho bàn;
 |Hệ thống|
 :Bàn chuyển Chờ thanh toán;
+:Báo thu ngân kèm danh sách món chưa ra;
 |Thu ngân thanh toán|
+if (Còn món chưa ra?) then (có)
+  :Hỏi lại phục vụ về món chưa ra;
+  |Phục vụ|
+  :Kiểm tra tình trạng món với khách;
+  |Thu ngân thanh toán|
+endif
 :Mở hóa đơn bàn;
 if (Khách trả riêng?) then (có)
   :Tách dòng sang hóa đơn 2, 3…;
@@ -29,8 +45,26 @@ endif
 :Lập hóa đơn tạm: áp ưu đãi lợi hơn,
 phụ thu, phí decor và trừ cọc;
 |Thu ngân thanh toán|
-:In hóa đơn tạm, nhận tiền
-theo một hoặc nhiều phương thức;
+:In hóa đơn tạm;
+|Phục vụ|
+:Mang hóa đơn tạm ra bàn;
+|Khách hàng|
+:Kiểm tra hóa đơn;
+while (Khách chưa đồng ý?) is (có)
+  :Báo món cần sửa;
+  |Phục vụ|
+  :Sửa order;
+  |Hệ thống|
+  :Hủy hóa đơn tạm;
+  |Thu ngân thanh toán|
+  :Lập và in lại hóa đơn tạm;
+  |Phục vụ|
+  :Mang hóa đơn tạm ra bàn;
+  |Khách hàng|
+  :Kiểm tra hóa đơn;
+endwhile (không)
+|Thu ngân thanh toán|
+:Nhận tiền theo một hoặc nhiều phương thức;
 |Hệ thống|
 if (Tổng các khoản = tổng phải trả?) then (không)
   :Báo thiếu hoặc thừa, chưa thanh toán;

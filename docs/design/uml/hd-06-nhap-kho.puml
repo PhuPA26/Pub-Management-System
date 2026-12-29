@@ -14,24 +14,45 @@ start
 nguyên liệu, lượng cần, ngày cần;
 |Thủ kho|
 :Đặt hàng nhà cung cấp theo đề nghị;
-:Nhận hàng, lập phiếu nhập
-(số lượng, đơn giá, lô, hạn sử dụng);
+:Nhận hàng, đối chiếu, cân
+và kiểm tra chất lượng;
+if (Có hàng không đạt?) then (có)
+  :Trả ngay phần không đạt
+cho người giao;
+endif
+:Lập phiếu nhập, ghi lượng giao,
+lượng trả kèm lý do, đơn giá,
+lô và hạn dùng;
 |Hệ thống|
-if (Hàng có hạn sử dụng thiếu lô?) then (có)
-  :Chặn, yêu cầu ghi lô;
+if (Hàng có hạn còn lượng nhập nhưng thiếu lô/hạn,
+hoặc có lượng trả mà thiếu lý do?) then (có)
+  :Chặn nhập kho,
+ghi rõ trường còn thiếu;
   stop
 endif
-:Tạo lô hàng, ghi sổ cái loại Nhập;
+:Chỉ tạo lô và ghi sổ cái
+cho lượng nhập lớn hơn 0;
 :Tính lại giá vốn bình quân,
 cập nhật giá gần nhất của nhà cung cấp;
 :Mở bán lại món tạm ngưng vì hết tồn;
-|Bếp và bar|
-:Mở phiếu trên máy trạm,
-xác nhận đã nhận hàng;
-if (Thiếu hoặc hỏng?) then (có)
-  :Ghi rõ thiếu, hỏng gì;
+if (Có hàng bị trả lại theo đề nghị nhập?) then (có)
+  :Báo người lập đề nghị:
+mặt hàng, lượng trả và lý do;
 endif
-|Hệ thống|
-:Ghi người nhận, giờ nhận (không đổi tồn);
+|Bếp và bar|
+if (Có dòng hàng cần trạm nhận?) then (có)
+  :Mở phiếu, xác nhận đã nhận
+các dòng hàng của trạm;
+  |Hệ thống|
+  :Lưu người nhận, giờ nhận
+(không đổi tồn);
+  |Bếp và bar|
+  if (Thiếu hoặc hỏng sau khi nhận?) then (có)
+    :Ghi rõ dòng, số lượng thiếu hoặc hỏng;
+    |Thủ kho|
+    :Sai số lượng thì lập F1.4.15;
+    :Hàng hỏng thì lập phiếu trả NCC F1.4.5;
+  endif
+endif
 stop
 @enduml

@@ -907,6 +907,7 @@ Phiếu đã lưu không sửa, không xóa. Sai thì lập `phieu_dieu_chinh` l
 | `dvt_nhap` | `nvarchar(10)` | NN | Két hoặc trùng `dvt_kho` |
 | `so_luong_giao` | `decimal(12,3)` | NN | 2,5 kg mực |
 | `so_luong_tra_lai` | `decimal(12,3)` | NN, mặc định 0 | 0,4 kg không đạt, trả ngay, không vào kho (QT-KH-02) |
+| `ly_do_tra_lai` | `nvarchar(200)` | | Lý do trả nhà cung cấp; bắt buộc lúc nhập kho nếu lượng trả > 0 (QT-KH-02) |
 | `so_luong_nhap` | `decimal(12,3)` | *(dẫn xuất)* | Giao − trả lại, theo đơn vị nhập. Đọc qua `v_dong_nhap` |
 | `he_so_quy_doi` | `decimal(12,3)` | NN | Chép từ `quy_doi_dvt` lúc nhập |
 | `so_luong_kho` | `decimal(12,3)` | *(dẫn xuất)* | `so_luong_nhap × he_so_quy_doi`: 5 két → 120 chai |
@@ -916,7 +917,7 @@ Phiếu đã lưu không sửa, không xóa. Sai thì lập `phieu_dieu_chinh` l
 | `nguoi_nhan_id` | `int` | FK → `nhan_vien` | Bếp hoặc bar xác nhận đã nhận hàng của trạm mình trong ngày (F1.4.4, README §5.3), trên máy bếp hoặc máy quầy bar. Trống với vật tư, hàng thủ kho tự nhận |
 | `thoi_diem_nhan` | `datetime2(0)` | | Có cùng lúc với `nguoi_nhan_id` |
 
-Mã lô, hạn sử dụng, ngày sản xuất của hàng có hạn nằm ở `lo_hang` (dòng lô có `dong_nhap_id` trỏ về dòng này), không lặp lại ở dòng nhập; `v_dong_nhap` nối sẵn. Hàng có hạn sử dụng mà không tạo lô thì giao dịch `Nhập` bị chặn (QT-KH-07).
+Mã lô, hạn sử dụng, ngày sản xuất của hàng có hạn nằm ở `lo_hang` (dòng lô có `dong_nhap_id` trỏ về dòng này), không lặp lại ở dòng nhập; `v_dong_nhap` nối sẵn. Hàng có hạn sử dụng mà không tạo lô thì giao dịch `Nhập` bị chặn (QT-KH-07). `so_luong_tra_lai <= so_luong_giao`; nếu lượng quy ra kho bằng 0 thì không yêu cầu lô, không phát sinh giao dịch kho và không cho sửa bằng phiếu điều chỉnh. `ly_do_tra_lai` được khóa sau khi phiếu đã nhập kho.
 
 Xác nhận theo dòng chứ không theo phiếu, vì một phiếu có thể vừa có hàng của bếp vừa có hàng của bar. Xác nhận nhận hàng không đổi tồn: tồn đã ghi lúc thủ kho lưu phiếu (7.9).
 

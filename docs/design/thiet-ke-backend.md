@@ -461,6 +461,7 @@ Loại thông báo của bốn nhánh F1.3, F1.4, F1.6, F1.7:
 | `Phiếu bị trả lại` | Người lập | Quản lý ca trả phiếu xuất về `Nháp`, chủ quán trả lịch ca |
 | `Chờ nhận hàng` | Bếp, bar trong ca | Phiếu nhập `Đã nhập kho` |
 | `Báo thiếu hàng` | Thủ kho | Bếp, bar báo thiếu hoặc hỏng khi nhận (F1.4.4) |
+| `Hàng bị trả lại` | Người lập đề nghị nhập | Phiếu nhập theo đề nghị có dòng bị trả; nội dung nêu mặt hàng, lượng trả và lý do (QT-KH-02) |
 | `Chờ duyệt` | Chủ quán hoặc quản lý ca | Định mức, đề xuất thời gian chuẩn, lịch ca, dòng kiểm kê, phiếu đổi ca chờ duyệt |
 | `Lịch ca đã công bố` | Nhân viên có ca trong tuần | Chủ quán duyệt lịch ca |
 | `Đổi ca` | Người nhận, người xin | Có phiếu đổi ca gửi tới mình; phiếu được duyệt hoặc từ chối |
@@ -727,10 +728,13 @@ Cách khác nếu nhóm không muốn xóa: thêm trạng thái `Đã hủy` cho
 ```sql
 ALTER TABLE dong_nhap ADD COLUMN ket_qua_nhan TEXT CHECK (ket_qua_nhan IN ('Đủ', 'Thiếu hoặc hỏng'));
 ALTER TABLE dong_nhap ADD COLUMN ghi_chu_nhan TEXT;
+ALTER TABLE dong_nhap ADD COLUMN ly_do_tra_lai TEXT;
 -- ket_qua_nhan có thì phải có nguoi_nhan_id; ket_qua_nhan = 'Thiếu hoặc hỏng' thì phải có ghi_chu_nhan
 ```
 
 SQLite không thêm được `CHECK` nhiều cột bằng `ALTER TABLE`, nên hai ràng buộc trong chú thích là trigger `trg_dong_nhap_nhan_hang` (xem `backend/sql/bo-sung.sql`). Dữ liệu mẫu có dòng chỉ ghi người nhận, không có kết quả: hiểu là nhận đủ.
+
+`ly_do_tra_lai` được thêm qua `COT_MOI`; `CHECK_NOI` nới `so_luong_tra_lai < so_luong_giao` thành `<=`. Trigger `trg_dong_nhap_khoa` khóa cả lý do khi phiếu đã nhập kho. Dòng thiếu lý do vẫn lưu nháp được, nhưng có lỗi trong `kiemTra` và không thể nhập kho.
 
 ### 7.5. S5 – Phiếu trả nhà cung cấp
 
@@ -1195,12 +1199,13 @@ Nguồn: `v_dong_nhap` (`so_luong_nhap`, `so_luong_kho`, `thanh_tien`, `ma_lo`, 
 
   ```json
   { "nhaCungCapId": 2, "phieuDeNghiNhapId": null, "soPhieuGiao": null, "ghiChu": null,
-    "dong": [ { "nguyenLieuId": 1, "dvtNhap": "két", "soLuongGiao": 5, "soLuongTraLai": 0, "donGia": 300000,
+    "dong": [ { "nguyenLieuId": 1, "dvtNhap": "két", "soLuongGiao": 5, "soLuongTraLai": 0, "lyDoTraLai": null, "donGia": 300000,
                 "maLo": "BHN-261114", "hanSuDung": "2027-10-05", "ngaySanXuat": null, "ghiChu": null } ] }
   ```
 
-- Kiểm tra (gom vào `kiemTra`, không chặn khi lưu nháp): nhà cung cấp đang giao dịch; `dvtNhap` = `dvtKho` hoặc có trong `quy_doi_dvt` (lấy `he_so`); `soLuongTraLai < soLuongGiao` (QT-KH-02: hàng không đạt trả ngay, không nhập); hàng `Có hạn sử dụng` cần `maLo` và `hanSuDung` (QT-KH-07), `hanSuDung` > ngày kinh doanh; hàng khác không có lô.
-- Xử lý: `cap_so('PN', ngay_kd)`; thêm `phieu_nhap` `Nháp` (`thoi_diem`, `ngay_kd` = bây giờ); mỗi dòng thêm `dong_nhap` (`he_so_quy_doi` chép từ `quy_doi_dvt`). Dòng hàng có hạn đã đủ mã lô và hạn thì thêm luôn `lo_hang` (`dong_nhap_id`, `so_luong_nhap` = `so_luong_kho`, `ton_lo = 0`), để phiếu nháp lưu được thông tin lô. Lô của phiếu nháp có `ton_lo = 0` nên không xuất hiện ở tồn kho và phân lô.
+- Kiểm tra (gom vào `kiemTra`, không chặn khi lưu nháp): nhà cung cấp đang giao dịch; `dvtNhap` = `dvtKho` hoặc có trong `quy_doi_dvt` (lấy `he_so`); `soLuongTraLai <= soLuongGiao`; nếu lượng trả > 0 thì cần `lyDoTraLai` (QT-KH-02); hàng `Có hạn sử dụng` có lượng nhập quy ra kho > 0 cần `maLo` và `hanSuDung` (QT-KH-07), `hanSuDung` > ngày kinh doanh; hàng khác không có lô.
+- Xử lý: `cap_so('PN', ngay_kd)`; thêm `phieu_nhap` `Nháp` (`thoi_diem`, `ngay_kd` = bây giờ); mỗi dòng thêm `dong_nhap` (`he_so_quy_doi` chép từ `quy_doi_dvt`). Dòng hàng có hạn và lượng nhập quy ra kho > 0, đã đủ mã lô và hạn thì thêm luôn `lo_hang` (`dong_nhap_id`, `so_luong_nhap` = `so_luong_kho`, `ton_lo = 0`), để phiếu nháp lưu được thông tin lô. Dòng trả hết không tạo lô. Lô của phiếu nháp có `ton_lo = 0` nên không xuất hiện ở tồn kho và phân lô.
+- Khi nhập phiếu: chỉ dòng có `so_luong_kho > 0` tạo giao dịch Nhập, cập nhật giá vốn/NCC hoặc chờ bếp/bar xác nhận. Phiếu toàn dòng trả hết vẫn hoàn tất với tổng 0; đề nghị nhập giữ nguyên trạng thái. Nếu phiếu từ đề nghị có hàng bị trả, báo người lập đề nghị tên hàng, lượng trả và lý do.
 - Trả về: `201`, `PhieuNhap` (có `kiemTra`).
 - Lỗi riêng: 409 khi `maLo` đã có của nguyên liệu này (khóa chính `lo_hang`).
 

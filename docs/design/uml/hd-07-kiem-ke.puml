@@ -2,44 +2,65 @@
 !include _kieu.iuml
 title UC-07 Kiểm kê và xử lý chênh lệch (F1.4.10, mục 7.10 thiết kế CSDL)
 ' lan-bat-dau
+|Pha chế|
+|Quản lý ca B|
 |Thủ kho|
 |Chủ quán|
-|Quản lý ca|
 |Hệ thống|
 ' lan-ket-thuc
-|Thủ kho|
-|Thủ kho|
-|Thủ kho|
+|Pha chế|
 start
-:Lập biên bản kiểm kê;
-:Đếm và nhập số thực tế từng dòng;
+:Sau khi bàn cuối thanh toán,
+đếm đồ uống;
+note right
+Pha chế và quản lý ca B
+đếm song song hai nhóm hàng.
+Kiểm kê Toàn bộ chủ nhật
+do thủ kho đếm.
+end note
+|Quản lý ca B|
+:Đếm hàng giá trị cao;
 |Hệ thống|
-:Chụp tồn sổ sách và lượng đã ra món
-tại giờ đếm;
-:Tính chênh lệch, giá trị, cờ vượt ngưỡng;
-if (Có lệch?) then (không)
-  :Dòng khớp, không cần duyệt;
-  stop
-endif
-:Dòng chuyển Chờ duyệt, báo người duyệt;
-if (Vượt ngưỡng hoặc quản lý ca tự đếm?) then (có)
-  |Chủ quán|
-  :Duyệt dòng chênh lệch;
-else (không)
-  |Quản lý ca|
-  :Duyệt dòng chênh lệch;
-endif
-|Hệ thống|
-if (Người duyệt khác người đếm và
-tồn sau điều chỉnh ≥ lượng đang giữ?) then (không)
-  :Chặn duyệt;
-  stop
-endif
-:Lập phiếu điều chỉnh loại Kiểm kê,
+:Chụp tồn sổ sách tại giờ đếm;
+:Tính chênh lệch, giá trị
+và cờ vượt ngưỡng;
+while (Còn dòng lệch chưa duyệt?) is (có)
+  :Chọn một dòng lệch đang Chờ duyệt;
+  if (Vượt ngưỡng hoặc quản lý ca B tự đếm?) then (có)
+    |Chủ quán|
+    :Xem xét dòng chênh lệch;
+  else (không)
+    |Quản lý ca B|
+    :Xem xét dòng chênh lệch;
+  endif
+  |Hệ thống|
+  if (Đồng ý?) then (có)
+    if (Người duyệt khác người đếm
+và tồn sau điều chỉnh đủ lượng đang giữ?) then (có)
+      :Lập phiếu điều chỉnh,
 ghi sổ cái loại Điều chỉnh;
-:Dòng chuyển Đã duyệt;
-if (Ngày đã chốt báo cáo?) then (có)
-  :Ghi chú phát sinh vào báo cáo ngày;
-endif
+      :Dòng chuyển Đã duyệt;
+    else (không)
+      :Chặn duyệt, báo lý do;
+      :Dòng vẫn Chờ duyệt;
+    endif
+  else (từ chối)
+      :Dòng chuyển Đếm lại,
+báo người đếm;
+      if (Người đếm là pha chế?) then (có)
+        |Pha chế|
+        :Đếm lại dòng bị trả;
+      else (không)
+        |Quản lý ca B|
+        :Đếm lại dòng bị trả;
+      endif
+      |Hệ thống|
+      :Tính lại chênh lệch;
+      :Chuyển dòng sang Chờ duyệt;
+  endif
+endwhile (không)
+|Thủ kho|
+:Sáng hôm sau rà soát biên bản;
+:Hoàn tất rà soát biên bản;
 stop
 @enduml

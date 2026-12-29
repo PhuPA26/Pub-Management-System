@@ -1,6 +1,6 @@
 # Báo cáo lỗi vô lý so với thực tế
 
-**Kết luận: có 51 lỗi, gồm 20 nặng, 25 vừa, 6 nhẹ. 20 lỗi nặng và 6 lỗi nhẹ đã sửa ngày 28–29/12/2026, còn 25 lỗi vừa chưa sửa.** Sau khi sửa đã chạy lại cả bộ kiểm thử: 2.638 ca backend và 696 ca E2E đều đạt.
+**Kết luận: có 51 lỗi, gồm 20 nặng, 25 vừa, 6 nhẹ. 20 lỗi nặng, 6 lỗi nhẹ và VL-21, VL-22, VL-23 đã sửa ngày 28–29/12/2026; còn 22 lỗi vừa chưa sửa. Sau khi sửa đã chạy lại cả bộ kiểm thử: 2.645 ca backend và 698 ca E2E đều đạt.**
 
 "Vô lý" ở đây là chỗ khảo sát, thiết kế hoặc phần mềm làm khác cách một quán nhậu ngoài đời vận hành. Ví dụ: khách xin đổi bàn mà hệ thống chỉ báo bếp, không báo phục vụ và thu ngân.
 
@@ -40,9 +40,9 @@
 | VL-18 | Người phải gọi khách không thấy số điện thoại | Nặng, **đã sửa** | Đặt bàn |
 | VL-19 | Hoàn chuyển khoản phải chuyển tiền trước khi duyệt | Nặng, **đã sửa** | Hóa đơn |
 | VL-20 | Đổi giờ hoặc đổi gói tiệc phải hủy rồi đặt lại | Nặng, **đã sửa** | Phòng VIP |
-| VL-21 | Thanh toán thiếu bước kiểm đồ uống và hóa đơn | Vừa | Hóa đơn |
-| VL-22 | Nhập kho thiếu kiểm chất lượng | Vừa | Kho |
-| VL-23 | Sơ đồ kiểm kê chỉ có thủ kho đếm | Vừa | Kho |
+| VL-21 | Thanh toán thiếu bước kiểm đồ uống và hóa đơn | Vừa, **đã sửa** | Hóa đơn |
+| VL-22 | Nhập kho thiếu kiểm chất lượng | Vừa, **đã sửa** | Kho |
+| VL-23 | Sơ đồ kiểm kê chỉ có thủ kho đếm | Vừa, **đã sửa** | Kho |
 | VL-24 | Tính cọc trước khi chốt giá phụ kiện | Vừa | Phòng VIP |
 | VL-25 | Sơ đồ đặt online sai người gửi mã, thiếu gọi khách | Vừa | Đặt bàn |
 | VL-26 | Gói Sự kiện không ai đi đặt phông và hoa | Vừa | Phòng VIP |
@@ -246,6 +246,7 @@ Phần "Hiện tại" mô tả lúc phát hiện lỗi; dòng "Đã sửa" là t
 - **Ngoài đời:** phục vụ đếm lại chai lon, nhận trả chai chưa mở, khách xem hóa đơn rồi mới trả tiền.
 - **Vị trí:** [hd-08-thanh-toan.puml:32](../design/uml/hd-08-thanh-toan.puml), [dich_vu_ban.py:201](../../backend/app/ban/dich_vu_ban.py)
 - **Cách sửa:** thêm ba bước trên vào sơ đồ, trước bước nhận tiền.
+- **Đã sửa:** sơ đồ có đối chiếu đồ uống, nhận trả chai/lon chưa mở, in lại hóa đơn sau khi khách yêu cầu sửa; truy vấn/câu cảnh báo món chưa ra dùng chung cho phục vụ và thu ngân.
 
 ### VL-22. Nhập kho thiếu kiểm chất lượng
 
@@ -253,6 +254,7 @@ Phần "Hiện tại" mô tả lúc phát hiện lỗi; dòng "Đã sửa" là t
 - **Ngoài đời:** hàng tươi phải xem, cân, hàng ươn trả lại ngay cho người giao.
 - **Vị trí:** [hd-06-nhap-kho.puml:17](../design/uml/hd-06-nhap-kho.puml)
 - **Cách sửa:** thêm nhánh kiểm chất lượng: đạt thì nhập, không đạt thì trả tại chỗ và ghi lý do.
+- **Đã sửa:** ghi lý do trả, cho phép trả hết dòng/phiếu; không tạo giao dịch kho hoặc lô cho lượng nhập bằng 0; lọc chờ nhận và điều chỉnh theo lượng thực nhập; có hướng dẫn khi bếp/bar báo thiếu hoặc hỏng.
 
 ### VL-23. Sơ đồ kiểm kê chỉ có thủ kho đếm
 
@@ -260,6 +262,7 @@ Phần "Hiện tại" mô tả lúc phát hiện lỗi; dòng "Đã sửa" là t
 - **Ngoài đời, và theo QT-KH-04:** pha chế đếm đồ uống, quản lý ca B đếm hàng giá trị cao, thủ kho rà lại sáng hôm sau.
 - **Vị trí:** [hd-07-kiem-ke.puml:14](../design/uml/hd-07-kiem-ke.puml), [02:165](../survey/02-quan-ly-thuc-don-va-kho.md)
 - **Cách sửa:** vẽ lại sơ đồ theo QT-KH-04.
+- **Đã sửa:** hai lượt đếm được ghi lần lượt kèm chú thích song song; sơ đồ có phân quyền duyệt, đếm lại và rà soát sáng hôm sau.
 
 ### VL-24. Tính cọc trước khi chốt giá phụ kiện
 
