@@ -614,7 +614,7 @@ Các thay đổi dưới đây sửa `db/schema.sql` trên nhánh `database`. Ng
 
 ### 7.0. S8 – Sửa các lỗi phải đổi schema
 
-Nằm ở `app/chung/bo_sung_csdl.py` vì phải nới CHECK của bảng có sẵn. `python tao_csdl.py --nang-cap` áp cho CSDL đã có dữ liệu: tự sao lưu, chạy trong một giao dịch, kiểm `integrity_check` và `foreign_key_check`, chạy lại không đổi gì. Không cột, dòng nào bị xóa; cột mới để trống với dữ liệu cũ. Máy chủ từ chối khởi động nếu CSDL chưa nâng cấp.
+Nằm ở `app/chung/bo_sung_csdl.py` vì phải nới CHECK của bảng có sẵn. `python tao_csdl.py --nang-cap` áp cho CSDL đã có dữ liệu: tự sao lưu, chạy trong một giao dịch, kiểm `integrity_check` và `foreign_key_check`, chạy lại không đổi gì. Không dòng nào bị xóa; cột mới để trống với dữ liệu cũ. Các cột bị bỏ là cột suy được từ cột khác hoặc từ chứng từ gốc (`COT_BO`, thiết kế CSDL 12.2): dữ liệu được chuyển hoặc đối chiếu trước khi bỏ, có dòng lệch thì dừng và giữ nguyên CSDL. Máy chủ từ chối khởi động nếu CSDL chưa nâng cấp.
 
 | Đối tượng | Thay đổi | Quy tắc |
 | --- | --- | --- |

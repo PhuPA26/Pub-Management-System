@@ -1051,7 +1051,8 @@ Mỗi dòng sinh giao dịch kho:
 | `luong_da_tra` | `decimal(12,3)` | NN, mặc định 0 | Do hủy trước chế biến, trả đồ uống, từ chối dòng QR |
 | `luong_da_xuat` | `decimal(12,3)` | NN, mặc định 0 | Đã chuyển thành xuất bán hoặc xuất hao hụt |
 | `luong_con_giu` | `decimal(12,3)` | *(dẫn xuất)*, CK ≥ 0 | `luong_giu − luong_da_tra − luong_da_xuat`. Đọc qua `v_giu_ton` |
-| `thoi_diem_giu` | `datetime2(0)` | NN | |
+
+Giờ giữ là `dong_order.thoi_diem_goi`: món gửi lúc nào thì giữ tồn lúc đó, nên không ghi lại ở đây (12.2).
 
 Hai cột tích lũy (`luong_da_tra`, `luong_da_xuat`) cho phép xử lý từng phần:
 
@@ -1541,8 +1542,8 @@ UQ (`hoa_don_id`, `dong_order_id`). Ràng buộc liên bảng (mục 6.3): với
 | `tien_khach_dua` | `decimal(12,0)` | | Bắt buộc với tiền mặt, CK ≥ `so_tien` |
 | `tien_thua` | `decimal(12,0)` | *(dẫn xuất)* | `tien_khach_dua − so_tien`. Đọc qua `v_khoan_thanh_toan` |
 | `ma_giao_dich` | `varchar(50)` | | Bắt buộc khi `phuong_thuc_tt.bat_buoc_ma_gd = 1`, ví dụ `FT26318-0047` |
-| `thoi_diem` | `datetime2(0)` | NN | |
-| `thu_ngan_id` | `int` | FK → `nhan_vien`, NN | |
+
+Giờ thu là `hoa_don.thoi_diem_thanh_toan`; thu ngân là chủ của `hoa_don.phan_ca_id`. Mọi khoản của một hóa đơn được thu trong cùng một lần thanh toán nên không ghi lại ở đây (12.2).
 
 #### `de_nghi_giam_gia`: giảm giá ngoài chương trình (F1.5.4)
 
@@ -1608,13 +1609,13 @@ UQ (`hoa_don_id`, `dong_order_id`). Ràng buộc liên bảng (mục 6.3): với
 | `ma_giao_dich` | `varchar(50)` | | Nội dung chuyển khoản "DP20261110-07" |
 | `thoi_diem` | `datetime2(0)` | NN, CK ≤ `yeu_cau_decor.han_coc` | 15:05 ngày 10/11 |
 | `ngay_kd` | `date` | NN | |
-| `thu_ngan_id` | `int` | FK → `nhan_vien`, NN | Thu ngân vai thanh toán |
-| `phan_ca_id` | `int` | FK → `phan_ca`, NN | Cọc tiền mặt cộng vào két của ca này |
+| `phan_ca_id` | `int` | FK → `phan_ca`, NN | Cọc tiền mặt cộng vào két của ca này. Thu ngân nhận cọc là chủ của ca |
 | `trang_thai` | `nvarchar(25)` | NN, CK `Đang giữ`, `Đã trừ vào hóa đơn`, `Đã hoàn`, `Đã chuyển doanh thu` | |
-| `hoa_don_id` | `int` | FK | Có khi `Đã trừ vào hóa đơn` |
 | `ngay_kd_ghi_doanh_thu` | `date` | | Ngày hủy muộn hoặc ngày xác nhận khách không đến, khi `Đã chuyển doanh thu` (QT-BC-01) |
 
 Một yêu cầu decor có thể có nhiều phiếu thu nếu khách cọc làm nhiều lần. Đủ cọc là khi tổng các phiếu `Đang giữ` ≥ `yeu_cau_decor.tien_coc`. Lúc đó yêu cầu chuyển `Đã xác nhận`, bàn chuyển `Đã đặt`.
+
+Hóa đơn đã trừ cọc là hóa đơn chưa hủy có cùng `yeu_cau_decor_id` (mỗi yêu cầu chỉ có một, chỉ mục `ux_hoa_don_decor`), nên phiếu không ghi `hoa_don_id` (12.2).
 
 #### `phieu_hoan_coc`: phiếu hoàn cọc decor (F1.5.8, QT-HD-11)
 
@@ -2337,7 +2338,7 @@ Giao dịch quan trọng nhất, nối TV1 và TV2. **Ứng dụng chỉ làm ha
      1. **Xuất bán theo định mức** (QT-KH-03, 08): cộng `giu_ton.luong_da_xuat` thêm `dong_hoa_don.so_luong × luong_moi_don_vi` **trước**, để `ton_so_sach` không nhỏ hơn `luong_dang_giu` khi trừ tồn. Rồi thêm `giao_dich_kho` `Xuất bán` (số âm, `thoi_diem` = giờ thanh toán, người = người lập hóa đơn, giá vốn bình quân hiện tại). Hàng có hạn sử dụng chia theo lô không `Hết hạn`, hạn sử dụng tăng dần: lượng của mỗi lô là phần chồng nhau giữa khoảng lũy kế nhu cầu và khoảng lũy kế tồn lô. Hàng tươi một giao dịch không lô. Tồn lô thiếu ở các lô còn hạn (lô hết hạn sau khi giữ) thì báo `QT-KH-08` và cả lần thanh toán bị hủy.
      2. **Tích điểm:** `giao_dich_diem` `Tích`, `so_diem = diem_cong`, `han_diem` = giờ thanh toán + `han_diem_thang` của chính sách, `diem_con_lai = diem_cong`; cập nhật `lan_ghe_gan_nhat`. `diem_hien_co` do trigger sổ điểm tính lại. Tài khoản `Chưa kích hoạt` vẫn được tích.
      3. **Voucher** `Đang dùng` của hóa đơn → `Đã dùng`, `tien_giam_thuc_te` = tiền giảm ưu đãi.
-     4. **Cọc decor** `Đang giữ` của yêu cầu decor → `Đã trừ vào hóa đơn`, ghi `hoa_don_id`.
+     4. **Cọc decor** `Đang giữ` của yêu cầu decor → `Đã trừ vào hóa đơn`.
      5. **Đóng order** khi không còn hóa đơn `Tạm` và không còn dòng nào trong `v_dong_order_chua_tinh_tien` (số đã tính trên hóa đơn đã thanh toán < gọi − trả lại − hủy): `don_goi_mon` → `Đã đóng`, lý do `Thanh toán`. Trigger `trg_order_dong_ban` đưa bàn chính và bàn đang ghép về `Chờ dọn`.
 3. COMMIT. Đóng order tay khi chưa tính tiền đủ bị `trg_order_dong_kiem` chặn.
 
@@ -2857,7 +2858,8 @@ Schema, dữ liệu mẫu và backend đều làm theo cột "Phương án trong
 | 19 | Yêu cầu phòng VIP gửi từ web kèm gói decor: thời gian đặt trước tối thiểu của gói tính từ lúc khách gửi hay lúc quản lý ca xác nhận | Tính từ lúc khách gửi, để khách không bị từ chối vì nhân viên xác nhận chậm. Quản lý ca vẫn từ chối được nếu không kịp chuẩn bị | QT-BG-10, QT-KQ-07, F1.8.4 |
 | 20 | Cột phân loại kiểu con (`giao_dich_kho.loai`, `phieu_xuat.loai`, `phieu_dieu_chinh.loai`) có cột nguồn không UQ kéo theo đúng một loại. Xét chặt phụ thuộc trên cột có NULL thì là vi phạm BCNF hình thức | Giữ cột loại, CHECK theo kiểu con (mục 12.3), giống cách báo cáo kiểm toán xếp loại | Nếu nhóm muốn BCNF chặt: tách mỗi kiểu con thành bảng riêng; thẻ kho và báo cáo thất thoát phải hợp nhiều bảng (NFR-06) |
 | ~~21~~ | `dong_kiem_ke.ton_so_sach` chưa có trigger buộc bằng tổng sổ cái tại thời điểm đếm | **Đã xong:** seed ghi đủ chứng từ ngày 14/11 (sổ cái lúc đếm là 174 chai bia như mẫu 02), hai trigger kiểm ảnh chụp đã bật (6.3) | KT-39, KT-59 của báo cáo kiểm toán |
-| 22 | Bốn bảng ghi lặp giờ hoặc người của chứng từ gốc: `khoan_thanh_toan` (`hoa_don_id → thoi_diem, thu_ngan_id`), `phieu_thu_coc` (`phan_ca_id → thu_ngan_id`), `giu_ton` (`dong_order_id → thoi_diem_giu`), `giao_dich_kho` (`dong_hoa_don_id`, `huy_mon_id`, `dong_hoan_id → thoi_diem, nhan_vien_id`). Backend luôn ghi hai chỗ bằng nhau nên xét chặt là vi phạm BCNF | **Chưa chốt.** Hiện giữ nguyên, trigger khóa sửa sau khi ghi. Muốn đạt chặt: bỏ cột ở ba bảng đầu và lấy qua chứng từ gốc; `giao_dich_kho` là sổ cái cần giờ ghi sổ riêng nên cân nhắc giữ | Mục 12, `db/schema.sql`, `db/seed.sql`, chốt ca, giữ tồn |
+| ~~22~~ | Bốn bảng ghi lặp giờ, người hoặc khóa ngoại của chứng từ gốc: `khoan_thanh_toan`, `phieu_thu_coc`, `giu_ton`, `giao_dich_kho` | **Đã xong với ba bảng đầu** (30/12/2026): bỏ năm cột, lấy qua chứng từ gốc (12.2). `giao_dich_kho` giữ `thoi_diem`, `nhan_vien_id`: đây là ngoại lệ có chủ ý của sổ cái (12.3) | Mục 12, `db/schema.sql`, `db/seed.sql`, `backend/app/chung/bo_sung_csdl.py` |
+| 23 | `phieu_xuat` của phiếu trả nhà cung cấp ghi cả `phieu_nhap_id` và `nha_cung_cap_id`. Backend buộc nhà cung cấp trùng phiếu nhập gốc, một phiếu nhập có thể trả nhiều lần, nên `phieu_nhap_id → nha_cung_cap_id` là vi phạm BCNF ở các dòng có phiếu nhập gốc | **Chưa chốt.** Hiện giữ nguyên. Muốn đạt chặt: chỉ ghi `nha_cung_cap_id` khi phiếu trả không có phiếu nhập gốc, còn lại đọc qua phiếu nhập (cách của `dat_ban.loai_ban_yeu_cau`) | Mục 12, F1.4.5, `phieu_xuat` |
 
 **Đối chiếu checklist mục 3.2:**
 
@@ -2914,6 +2916,11 @@ Khóa ngoại chỉ trỏ tới cột UNIQUE thì không phải vi phạm: cột
 | `phieu_hoan_coc` | ∅ → `du_dieu_kien_hoan` (CK `= 1`, cột hằng) | Bỏ cột; trigger `trg_hoan_coc_them` kiểm mốc `GIO_HUY_HOAN_COC` lúc lập phiếu |
 | `phieu_hoan_tien` (S10) | `phan_ca_id → nguoi_chi_id` (người chi luôn là chủ của ca chi tiền); {`trang_thai`, `thoi_diem_chi`} → `cho_chi` | Bỏ hai cột; chưa chi là `Đã duyệt` mà `thoi_diem_chi` trống. Phiếu duyệt trước S10 được điền giờ chi bằng giờ duyệt, vì khi đó duyệt là chi luôn |
 | `phieu_doi_ca` (S10) | `quan_ly_xep_id → nguoi_duyet_id` (người xếp người thay cũng là người duyệt) | Thay bằng cờ `xep_thay` |
+| `khoan_thanh_toan` (30/12/2026) | `hoa_don_id → thoi_diem, thu_ngan_id` (hóa đơn có thể có nhiều khoản, đều thu trong một lần thanh toán) | Bỏ hai cột; giờ thu là `hoa_don.thoi_diem_thanh_toan`, thu ngân là chủ của `hoa_don.phan_ca_id` |
+| `phieu_thu_coc` (30/12/2026) | `phan_ca_id → thu_ngan_id`; `hoa_don_id → yeu_cau_decor_id` (đổi gói sau khi cọc thì có phiếu thu bù, một hóa đơn trừ nhiều phiếu) | Bỏ `thu_ngan_id`, lấy chủ của ca. Bỏ `hoa_don_id`, tìm hóa đơn chưa hủy theo `yeu_cau_decor_id` |
+| `giu_ton` (30/12/2026) | `dong_order_id → thoi_diem_giu` (một phần của khóa) | Bỏ cột; giờ giữ là `dong_order.thoi_diem_goi` |
+
+Khi nâng cấp CSDL đang có, `bo_sung_csdl.nang_cap` đối chiếu từng dòng của ba bảng này với chứng từ gốc trước khi bỏ cột; có dòng lệch thì dừng và giữ nguyên CSDL.
 
 Số liệu kịch bản không đổi sau khi sửa: hóa đơn B05 vẫn 1.050.000 − 32.000 = 1.018.000, hóa đơn P02 4.927.000, doanh thu thuần 14/11 48.650.000, chênh lệch chốt ca B −20.000; tồn kho, thẻ kho, giá vốn, món bán chạy trùng khớp với bản trước.
 
@@ -2927,13 +2934,14 @@ Số liệu kịch bản không đổi sau khi sửa: hóa đơn B05 vẫn 1.050
 | Giá trị theo tham số | `de_nghi_giam_gia.cap_duyet`, `dong_kiem_ke.vuot_nguong`, `yeu_cau_decor.tien_coc`, `gio_phai_xong`, `cham_cong.di_muon_phut` | Tính theo ngưỡng trong `tham_so` hoặc giờ ca lúc ghi; ngưỡng đổi thì bản ghi cũ giữ kết quả đã duyệt |
 | Cột phân loại (kiểu con) | `giao_dich_kho.loai`, `phieu_xuat.loai`, `phieu_dieu_chinh.loai`, `giao_dich_diem.loai`, `tai_khoan.loai` | Loại không suy được từ các cột còn lại của dòng: cùng một mẫu cột nguồn ứng với nhiều loại (dòng xuất → `Xuất hủy`, `Trả NCC`, `Xuất decor`; dòng điều chỉnh → `Điều chỉnh`, `Điều chỉnh giá`; phiếu xuất không có nhà cung cấp, việc decor → ba loại hủy). CHECK chỉ buộc cột nguồn của kiểu con có hoặc trống theo loại. `tai_khoan.loai` suy được từ `nhan_vien_id`, `loai_may`, nhưng hai cột này đều UQ nên là khóa ứng viên. Khác với `hoa_don.loai_uu_dai` cũ: cột đó suy được hoàn toàn từ chương trình và voucher, vế trái không là khóa, nên đã bỏ. Xem thêm ghi chú dưới bảng |
 | Thứ hạng chụp lúc lập | `dong_ds_ban_chay.thu_hang`, `hang_trong_nhom` | `thu_hang` là hạng trong danh sách hiển thị của loại nhóm (UQ cùng `ngay_kd`, `loai_nhom`, nên là khóa ứng viên). `hang_trong_nhom` là hạng trong nhóm thực đơn, tính trên mọi món của nhóm kể cả món không vào danh sách, nên không suy được từ các dòng của bảng |
+| Giờ, người ghi sổ của sổ cái (ngoại lệ) | `giao_dich_kho.thoi_diem`, `nhan_vien_id` | Dòng xuất bán, xuất hao hụt, hoàn nhập đang ghi trùng giờ, người của chứng từ gốc, nên xét chặt thì `dong_hoa_don_id`, `huy_mon_id`, `dong_hoan_id → thoi_diem, nhan_vien_id` **là vi phạm BCNF**. Nhóm giữ vì sổ cái gộp nhiều loại chứng từ và chỉ thêm, không sửa, không xóa (NFR-03) nên không có bất thường cập nhật; thẻ kho, tồn theo ngày sắp theo giờ ghi sổ mà không phải nối tới từng loại chứng từ (NFR-06) |
 | Khóa ứng viên phụ | `yeu_cau_decor.dat_ban_id`, `cham_cong.phan_ca_id`, `phieu_chot_ca.phan_ca_id`, `dong_dot_phat.voucher_id`, `voucher.hoa_don_id` | UQ, nên phụ thuộc từ các cột này hợp lệ |
 
 Ghi chú về cột phân loại: nếu xét chặt mọi phụ thuộc trên cột có NULL (vế trái khác NULL), thì một số cột nguồn không UQ kéo theo đúng một loại, ví dụ `giao_dich_kho.dong_hoa_don_id → loai = 'Xuất bán'`, `huy_mon_id → 'Xuất hao hụt'`, `dong_hoan_id → 'Hoàn nhập'`, `phieu_xuat.nha_cung_cap_id → 'Trả nhà cung cấp'`. Đây là dạng phân loại kiểu con có CHECK bảo vệ, không gây bất thường cập nhật; báo cáo kiểm toán CSDL xếp các bảng này là đạt. Muốn loại hẳn thì tách mỗi kiểu con thành bảng riêng, đổi lại thẻ kho phải hợp nhiều bảng (NFR-06), nên chưa làm (mục 11).
 
 Kết luận: sau các thay đổi ở 12.2, 101 bảng của bản thiết kế đều đạt BCNF. Hai bảng thêm ở mục 13 (`order_ban_ghep`, `phu_thu_khu_vuc`) có khóa là cả cặp cột khóa ngoại, các cột thêm phụ thuộc trực tiếp vào khóa của bảng chứa nó, không tạo thêm phụ thuộc vi phạm. Đợt S8–S10 (thiết kế backend 7.7) thêm hai bảng `phieu_khach_bo_ve`, `tien_dau_ca` và các cột mới, cũng không tạo thêm phụ thuộc vi phạm: `phieu_khach_bo_ve.so_tien`, `hoa_don.coc_du_tra_khach` là giá trị chụp lúc ghi; `nhom_mon_id` của voucher, `huy_mon.cach_xu_ly` thuộc nhóm phân loại kiểu con (12.3); `dong_nhap.ly_do_tra_lai`, `dat_ban.qua_moc_hoan_coc`, `phieu_doi_ca.xep_thay` phụ thuộc trực tiếp vào khóa.
 
-Lần rà 30/12/2026 bằng công cụ dò `docs/kiem-tra/phu-luc-kiem-toan-csdl/do_bcnf.py` thấy bốn bảng có từ trước còn phụ thuộc chưa xử lý, xem vấn đề 22 mục 11. Các bảng còn lại đạt theo tiêu chí 12.1 và cách xếp loại ở 12.3. Bản SQLite không còn cột sinh tự động; mọi giá trị dẫn xuất đọc qua view.
+Lần rà 30/12/2026 bằng công cụ dò `docs/kiem-tra/phu-luc-kiem-toan-csdl/do_bcnf.py` và đối chiếu các cặp khóa ngoại thấy năm bảng có từ trước còn phụ thuộc chưa xử lý. Ba bảng đã sửa (cuối 12.2); `giao_dich_kho` giữ lại làm ngoại lệ (12.3); `phieu_xuat` chưa chốt, xem vấn đề 23 mục 11. Các bảng còn lại đạt theo tiêu chí 12.1 và cách xếp loại ở 12.3. Bản SQLite không còn cột sinh tự động; mọi giá trị dẫn xuất đọc qua view.
 
 ## 13. Bổ sung đồng bộ với giao diện (KT-62, 65, 67…71) và hậu điều kiện thanh toán (KT-02, 40)
 
