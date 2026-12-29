@@ -1299,7 +1299,7 @@ Năm loại phiếu cùng nằm trong `phieu_xuat` và `dong_xuat`, phân biệt
 | --- | --- |
 | `loai` | `Trả nhà cung cấp`, tiền tố `TR` |
 | Người lập, người xác nhận | `MAY_KHO`. Có S5: thủ kho bấm "Lưu phiếu trả" thì backend lập và xác nhận trong cùng giao dịch. Không có S5: phiếu chờ quản lý ca xác nhận như phiếu hủy |
-| Bắt buộc | `nhaCungCapId`; `phieuNhapId` không bắt buộc (QT-KH-02) |
+| Bắt buộc | `nhaCungCapId`; `phieuNhapId` không bắt buộc (QT-KH-02). Có `phieuNhapId` thì backend kiểm hai bên khớp nhau rồi chỉ lưu phiếu nhập gốc (thiết kế CSDL 12.2); `nhaCungCap` trả về vẫn đủ |
 | Dòng | Theo lô với hàng có hạn; màn hiện `tonLo`, `dangGiu`, trạng thái lô (`Cận hạn`) để thủ kho chọn |
 | Gợi ý | `GET /kho/phieu-xuat/goi-y?loai=Trả nhà cung cấp&nguyenLieuId=&soLuong=` trả cách chia lô hết hạn trước (QT-KH-08) |
 | Sổ cái | `Trả NCC`, giá vốn bình quân |

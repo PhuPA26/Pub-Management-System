@@ -514,7 +514,8 @@ Mỗi bảng được rà theo ba dạng phụ thuộc hay gặp: cột tính t�
 \item \maurl{dong_order} tách phần ``tách từ dòng nào'' sang bảng \maurl{dong_order_tach}.
 \item \maurl{phieu_chot_ca}, \maurl{dong_chot_ca} bỏ các cột số hệ thống tính được; view tính lại.
 \item \maurl{khoan_thanh_toan}, \maurl{phieu_thu_coc}, \maurl{giu_ton} bỏ các cột ghi lặp giờ, người, hóa đơn của chứng từ gốc; khi cần thì đọc qua \maurl{hoa_don}, \maurl{phan_ca}, \maurl{dong_order}.
+\item \maurl{phieu_xuat} trả hàng có phiếu nhập gốc thì không ghi lại nhà cung cấp.
 \end{itemize}
 
-Các cột được giữ lại không vi phạm BCNF vì phụ thuộc vào khóa của chính bảng: cột cache (\maurl{nguyen_lieu.ton_so_sach}, \maurl{hoa_don.tam_tinh}), giá trị chụp lúc ghi (\maurl{dong_order.gia_luc_goi}), ngày kinh doanh, giá trị tính theo tham số lúc ghi. Sau khi sửa, các bảng nghiệp vụ đạt BCNF, trừ hai bảng: sổ cái \maurl{giao_dich_kho} cố ý giữ giờ và người ghi sổ, vì sổ chỉ thêm, không sửa và thẻ kho cần sắp theo giờ; \maurl{phieu_xuat} còn ghi nhà cung cấp cạnh phiếu nhập gốc khi trả hàng. Bộ kiểm tra BCNF chạy 43/43 ca đạt, và số liệu kịch bản không đổi (hóa đơn B05 vẫn 1.050.000 -- 32.000 = 1.018.000 đồng, doanh thu thuần 14/11 là 48.650.000 đồng).
+Các cột được giữ lại không vi phạm BCNF vì phụ thuộc vào khóa của chính bảng: cột cache (\maurl{nguyen_lieu.ton_so_sach}, \maurl{hoa_don.tam_tinh}), giá trị chụp lúc ghi (\maurl{dong_order.gia_luc_goi}), ngày kinh doanh, giá trị tính theo tham số lúc ghi. Sau khi sửa, các bảng nghiệp vụ đạt BCNF, trừ sổ cái \maurl{giao_dich_kho} cố ý giữ giờ và người ghi sổ, vì sổ chỉ thêm, không sửa và thẻ kho cần sắp theo giờ. Bộ kiểm tra BCNF chạy 47/47 ca đạt, và số liệu kịch bản không đổi (hóa đơn B05 vẫn 1.050.000 -- 32.000 = 1.018.000 đồng, doanh thu thuần 14/11 là 48.650.000 đồng).
 
