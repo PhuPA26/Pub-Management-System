@@ -177,7 +177,7 @@ def don_xong(conn, ng: NguoiGoi, ma: str) -> dict:
 
 
 def yeu_cau_thanh_toan(conn, ng: NguoiGoi, ma: str) -> dict:
-    from app.ban.chung import kiem_khu_phuc_vu
+    from app.ban.chung import kiem_khu_phuc_vu, mon_chua_ra, mo_ta_mon_chua_ra
     b = lay_ban(conn, ma)
     o = order_mo_cua_ban(conn, b["id"])
     if o is None:
@@ -186,10 +186,8 @@ def yeu_cau_thanh_toan(conn, ng: NguoiGoi, ma: str) -> dict:
     with giao_dich(conn):
         if not gia_tri(conn, "SELECT 1 FROM v_dong_order WHERE don_goi_mon_id = ? AND so_luong_tinh > 0", (o["id"],)):
             raise vi_pham("QT-BG-07", "Order chưa có món tính tiền")
-        chua_ra = nhieu(conn, "SELECT d.trang_thai, d.so_luong_tinh, m.ten FROM v_dong_order d JOIN mon m ON m.id = d.mon_id"
-                              " WHERE d.don_goi_mon_id = ? AND d.so_luong_tinh > 0"
-                              " AND d.trang_thai IN ('Chờ xác nhận', 'Chờ làm', 'Đang làm', 'Đã xong') ORDER BY d.id", (o["id"],))
-        cho_qr = [x["ten"] for x in chua_ra if x["trang_thai"] == "Chờ xác nhận"]
+        chua_ra = mon_chua_ra(conn, o["id"])
+        cho_qr = [x["ten"] for x in chua_ra if x["trangThai"] == "Chờ xác nhận"]
         if cho_qr:
             raise vi_pham("QT-KQ-08", "Còn món khách gọi qua QR chưa xác nhận: " + ", ".join(cho_qr)
                           + "; xác nhận hoặc từ chối trước khi yêu cầu thanh toán")
@@ -198,11 +196,14 @@ def yeu_cau_thanh_toan(conn, ng: NguoiGoi, ma: str) -> dict:
             raise xung_dot("Bàn đã yêu cầu thanh toán")
         for x in cac_ban:
             conn.execute("UPDATE ban SET trang_thai = 'Chờ thanh toán' WHERE id = ?", (x["id"],))
+        noi_dung = f"Bàn {b['ma']} yêu cầu thanh toán"
+        if chua_ra:
+            noi_dung += ". " + mo_ta_mon_chua_ra(chua_ra)
         thong_bao.gui(conn, thu_ngan_trong_ca(conn, "Thanh toán", "Cả hai"), "Chờ thanh toán",
-                      f"Bàn {b['ma']} yêu cầu thanh toán", "don_goi_mon", o["id"])
+                      noi_dung, "don_goi_mon", o["id"])
         nhat_ky.ghi(conn, ng, "don_goi_mon", o["id"], "Yêu cầu thanh toán")
     return {**ban(conn, ban_id=b["id"])[0], "canhBao": [
-        "Còn món chưa ra: " + ", ".join(f"{x['ten']} × {x['so_luong_tinh']} ({x['trang_thai'].lower()})" for x in chua_ra)]
+        mo_ta_mon_chua_ra(chua_ra)]
         if chua_ra else []}
 
 

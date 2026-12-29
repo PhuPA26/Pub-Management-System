@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { goiMonApi, hoaDonApi, khachCuaHoaDon } from "../api/services";
 import { useApi } from "../api/useApi";
 import { screenPath } from "../data/bfd";
-import { CtxLine, Icon } from "../shell";
+import { CtxLine, Icon, Nhac } from "../shell";
 import { ThongBao, useThaoTac } from "../shell/HopThoai";
 import { docSo, gio, inHoaDon, so, tien } from "../shell/tien";
 
@@ -130,6 +130,7 @@ export default function ScreenF1_5_1() {
               <>
                 <div className="card">
                   <div className="card-b">
+                    {!!b.monChuaRa?.length && <div className="mb-3"><Nhac loai="warning" icon="alert-circle">Còn món chưa ra: {b.monChuaRa.map((m) => `${m.ten} × ${m.soLuong} (${m.trangThai.toLowerCase()})`).join(", ")}. Hỏi lại phục vụ hoặc hủy món trước khi thu tiền.</Nhac></div>}
                     {daTach && (
                       <div className="chips" style={{ marginBottom: 12 }}>
                         {hoaDon.map((x) => (

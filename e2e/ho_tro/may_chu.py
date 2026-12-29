@@ -160,7 +160,11 @@ class MayChu:
                     subprocess.run(["taskkill", "/PID", str(t.pid), "/T", "/F"], capture_output=True)
                 else:
                     t.terminate()
-                t.wait(timeout=10)
+                try:
+                    t.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    t.kill()
+                    t.wait(timeout=10)
 
     # ------------------------------------------------------------------ CSDL
     def dat_lai(self, gio: str = GIO_MAU, ngay_vao_ca: str | None = None) -> None:

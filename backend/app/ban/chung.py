@@ -8,6 +8,18 @@ from app.chung.xac_thuc import NguoiGoi, co_mot_quyen
 from app.nhan_vien import dong_quan
 
 
+def mon_chua_ra(conn, order_id: int) -> list[dict]:
+    return [dict(ten=r["ten"], soLuong=r["so_luong_tinh"], trangThai=r["trang_thai"])
+            for r in nhieu(conn, "SELECT m.ten, d.so_luong_tinh, d.trang_thai FROM v_dong_order d"
+                               " JOIN mon m ON m.id = d.mon_id WHERE d.don_goi_mon_id = ? AND d.so_luong_tinh > 0"
+                               " AND d.trang_thai IN ('Chờ xác nhận', 'Chờ làm', 'Đang làm', 'Đã xong') ORDER BY d.id",
+                           (order_id,))]
+
+
+def mo_ta_mon_chua_ra(ds: list[dict]) -> str:
+    return "Còn món chưa ra: " + ", ".join(f"{x['ten']} × {x['soLuong']} ({x['trangThai'].lower()})" for x in ds)
+
+
 def tham_so(conn, ma: str, mac_dinh: float) -> float:
     v = gia_tri(conn, "SELECT gia_tri FROM tham_so WHERE ma = ?", (ma,))
     try:

@@ -4,10 +4,12 @@ from __future__ import annotations
 import pytest
 from playwright.sync_api import expect
 
-from ho_tro.nghiep_vu import BEP, BIA, CHU_QUAN, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN, THU_NGAN_TT
+from ho_tro.nghiep_vu import BEP, BIA, CHU_QUAN, KHO, NGO, PHUC_VU_T1, QUAN_LY_B, TEN, THU_NGAN_BAN, THU_NGAN_TT
 from pages.ban_hang import BanKhuVuc, ManBep, OrderBan
 from pages.co_so import Man
 from pages.thu_ngan import ChotCa
+
+BIA_NL = "Bia Hà Nội chai 450 ml"
 
 
 class DuyetHuy(Man):
@@ -16,6 +18,14 @@ class DuyetHuy(Man):
 
 class DatPhong(Man):
     ma, tieu_de = "F1.1.5", "Đặt phòng VIP và yêu cầu decor"
+
+
+class HoaDonBan(Man):
+    ma, tieu_de = "F1.5.1", "Hóa đơn bàn"
+
+
+class PhieuNhap(Man):
+    ma, tieu_de = "F1.4.4", "Phiếu nhập kho"
 
 
 def _ngo_da_ra_ban(nv, so_luong: int = 2) -> tuple[int, int]:
@@ -209,3 +219,32 @@ def test_vl18_quan_ly_ca_thay_du_so_dien_thoai_dat_phong(phien, nv):
     d = nv.dat_phong("P03", "2026-11-18 19:00:00")
     m = DatPhong(phien(QUAN_LY_B)).mo(f"?id={d['id']}")
     expect(m.page.get_by_text("0977000111")).to_be_visible()
+
+
+def test_vl21_thu_ngan_thay_mon_chua_ra_tren_hoa_don(phien, nv):
+    o = nv.mo_ban("B05")
+    nv.goi_mon(o, {BIA: 2})
+    nv.goi(PHUC_VU_T1, "POST", "/ban/B05/yeu-cau-thanh-toan")
+    m = HoaDonBan(phien(THU_NGAN_TT)).mo()
+    expect(m.page.get_by_text("Còn món chưa ra:", exact=False).last).to_be_visible()
+    expect(m.page.get_by_text("Hỏi lại phục vụ hoặc hủy món trước khi thu tiền.")).to_be_visible()
+
+
+def test_vl22_o_ly_do_tra_hien_tren_phieu_nhap(phien, nv):
+    m = PhieuNhap(phien(KHO)).mo()
+    m.nut("Lập phiếu nhập").click()
+    m.chon(m.o("Nhà cung cấp"), "Đại lý bia")
+    m.chon(m.page.get_by_label("Thêm dòng nhập"), BIA_NL)
+    m.dien("SL giao", "2")
+    m.dien("SL trả lại", "2")
+    m.dien("Đơn giá / két", "300000")
+    expect(m.o("Lý do trả lại")).to_be_visible()
+    expect(m.nut("Nhập kho")).to_be_disabled()
+    m.dien("Lý do trả lại", "Hàng bị nóng")
+    expect(m.nut("Nhập kho")).to_be_enabled()
+    m.nut("Nhập kho").click()
+    m.bao("Đã nhập kho")
+    pid = nv.may.gt("SELECT max(id) FROM phieu_nhap")
+    assert nv.may.gt("SELECT ly_do_tra_lai FROM dong_nhap WHERE phieu_nhap_id = ?", (pid,)) == "Hàng bị nóng"
+    assert nv.dem("giao_dich_kho", "dong_nhap_id IN (SELECT id FROM dong_nhap WHERE phieu_nhap_id = %d)" % pid) == 0
+    assert nv.dem("lo_hang", "dong_nhap_id IN (SELECT id FROM dong_nhap WHERE phieu_nhap_id = %d)" % pid) == 0

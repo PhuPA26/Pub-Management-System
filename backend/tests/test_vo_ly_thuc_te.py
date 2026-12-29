@@ -44,6 +44,67 @@ def _dong_da_phuc_vu(may, mon: int = NGO, so_luong: int = 2) -> tuple[int, int]:
     return o, d
 
 
+def test_vl21_mon_chua_ra_thong_bao_va_danh_sach_thu_ngan(may):
+    o = mo_ban(may)
+    d = goi_mon(may, o, {BIA: 2})[BIA]
+    ten = may.sql("SELECT ten FROM mon WHERE id = ?", (BIA,))[0]["ten"]
+    moc = _moc_tin(may)
+    r = ok(may.post(NAM, "/ban/B05/yeu-cau-thanh-toan"))
+    assert f"Còn món chưa ra: {ten} × 2 (chờ làm)" in r["canhBao"][0]
+    tin = " ".join(_tin(may, HOA_ID, moc))
+    assert "Bàn B05 yêu cầu thanh toán" in tin and f"{ten} × 2 (chờ làm)" in tin
+    ds = ok(may.get(TN_TT, "/thu-ngan/ban-cho-thanh-toan"))
+    ban = next(x for x in ds if x["orderId"] == o)
+    assert ban["monChuaRa"] == [{"ten": ten, "soLuong": 2, "trangThai": "Chờ làm"}]
+    assert mot_gt(may, "SELECT so_luong_tinh FROM v_dong_order WHERE id = ?", (d,)) == 2
+    assert mot_gt(may, "SELECT count(*) FROM thong_bao WHERE id > ? AND nhan_vien_id = ? AND noi_dung LIKE ?", (moc, HOA_ID, f"%{ten}%")) == 1
+
+
+def test_vl22_nang_cap_csdl_lap_lai_khong_thay_doi(may):
+    from app.chung import bo_sung_csdl
+    from app.chung.ket_noi import mo_ket_noi
+    conn = mo_ket_noi(may.duong_dan)
+    try:
+        assert "dong_nhap.ly_do_tra_lai" not in bo_sung_csdl.con_thieu(conn)
+        assert bo_sung_csdl.nang_cap(conn) == []
+        assert bo_sung_csdl.nang_cap(conn) == []
+    finally:
+        conn.close()
+
+
+def test_vl22_nang_cap_csd_cu_giu_dong_tra_lai(may, tmp_path, monkeypatch):
+    import sqlite3
+    from app.chung import bo_sung_csdl
+    from tao_csdl import nang_cap, tao
+    cu = tmp_path / "cu-vl22.db"
+    cap_nhat = bo_sung_csdl.nang_cap
+    monkeypatch.setattr(bo_sung_csdl, "nang_cap", lambda conn: [])
+    try:
+        tao(cu)
+    finally:
+        monkeypatch.setattr(bo_sung_csdl, "nang_cap", cap_nhat)
+    conn = sqlite3.connect(cu)
+    conn.execute("INSERT INTO phieu_nhap (so_phieu, ngay_kd, thoi_diem, nha_cung_cap_id, nguoi_lap_id)"
+                 " VALUES ('PN-VL22-OLD', '2026-11-14', '2026-11-14 20:00:00', 2, 1)")
+    pid = conn.execute("SELECT id FROM phieu_nhap WHERE so_phieu = 'PN-VL22-OLD'").fetchone()[0]
+    conn.execute("INSERT INTO dong_nhap (phieu_nhap_id, nguyen_lieu_id, dvt_nhap, so_luong_giao, so_luong_tra_lai, don_gia)"
+                 " VALUES (?, 1, 'két', 2, 1, 312000)", (pid,))
+    conn.commit()
+    did = conn.execute("SELECT id FROM dong_nhap WHERE phieu_nhap_id = ?", (pid,)).fetchone()[0]
+    conn.close()
+    da_doi, sao_luu = nang_cap(cu)
+    assert da_doi and sao_luu.exists()
+    conn = sqlite3.connect(cu)
+    assert "ly_do_tra_lai" in {r[1] for r in conn.execute("PRAGMA table_info(dong_nhap)")}
+    assert "so_luong_tra_lai <= so_luong_giao" in conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'dong_nhap'").fetchone()[0]
+    assert "ly_do_tra_lai" in conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = 'trg_dong_nhap_khoa'").fetchone()[0]
+    assert conn.execute("SELECT so_luong_giao, so_luong_tra_lai FROM dong_nhap WHERE id = ?", (did,)).fetchone() == (2.0, 1.0)
+    conn.close()
+    assert nang_cap(cu) == ([], None)
+
+
 # ================================================================================ VL-01 chuyển, gộp, tách báo đủ người
 @pytest.mark.parametrize("viec", ["chuyen", "gop", "tach"])
 def test_vl01_bao_thu_ngan_thanh_toan_khi_doi_ban(may, viec):

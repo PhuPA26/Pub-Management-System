@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { http } from "../api/client";
 import { useApi } from "../api/useApi";
 import { Bang, Chips, Chon, Chu, Dai, DanhSach, Nhac, Nut, SoLuong, Tag, Tai, The, Tien, Trang, Truong, XacNhan, useForm, useLam, useScreen } from "../shell";
+import { screenPath } from "../data/bfd";
 import { ngay, ngayGio, sl, so, tien } from "../shell/tien";
 
 /* ?deNghi=<id>: lập phiếu nhập từ đề nghị; ?id=<phiếu> */
@@ -55,7 +56,9 @@ function Phieu({ id, d, kho, lam, busy, onXong }) {
           {kho && p.giaVonSauNhap.length > 0 && <p className="sm mt-4"><b>Giá vốn bình quân sau nhập:</b> {p.giaVonSauNhap.map((g) => { const x = p.dong.find((y) => y.nguyenLieuId === g.nguyenLieuId); return `${x ? x.ten : ""} ${so(Math.round(g.giaVonSau))} đ/${g.dvtKho}`; }).join("; ")}.</p>}
           {p.phieuDieuChinh.length > 0 && <p className="sm mt-4"><b>Phiếu điều chỉnh:</b> {p.phieuDieuChinh.map((x) => `${x.soPhieu} (${x.trangThai.toLowerCase()}): ${x.lyDo}`).join("; ")}</p>}
           <h4 className="mt-4">Bếp, bar nhận hàng <Tag>{p.nhanHang.trangThai}</Tag></h4>
+          {p.dong.some((x) => x.soLuongTraLai > 0) && <p className="sm mt-2"><b>Lý do trả lại:</b> {p.dong.filter((x) => x.soLuongTraLai > 0).map((x) => `${x.ten}: ${x.lyDoTraLai || "chưa ghi"}`).join("; ")}</p>}
           {p.nhanHang.lan.map((l, i) => <p className="sm mt-2" key={i}>{l.nguoi.hoTen}, {ngayGio(l.thoiDiem)}, {l.ketQua}{l.ghiChu ? ": " + l.ghiChu : ""}</p>)}
+          {p.nhanHang.trangThai === "Báo thiếu/hỏng" && <Nhac loai="warning" icon="alert-circle">Ghi sai số lượng: lập <Link to={screenPath("F1.4.15")}>phiếu điều chỉnh F1.4.15</Link>. Hàng hỏng: lập <Link to={screenPath("F1.4.5")}>phiếu trả nhà cung cấp F1.4.5</Link>.</Nhac>}
           {p.thaoTacDuocPhep.includes("xacNhanNhan") && <div className="stack mt-3"><p className="sm">Kiểm số lượng tại trạm rồi xác nhận. Thiếu hoặc hỏng thì ghi rõ để thủ kho xử lý.</p><Dai gt={ghiChu} onDoi={setGhiChu} aria-label="Ghi chú nhận hàng" placeholder="Ví dụ: thiếu 2 lon Coca-Cola" /><div className="row"><Nut loai="danger-o" disabled={busy || !ghiChu.trim()} onClick={() => nhan("Thiếu hoặc hỏng")}>Báo thiếu hoặc hỏng</Nut><Nut loai="primary" icon="check" disabled={busy} onClick={() => nhan("Đủ")}>Đã nhận đủ</Nut></div></div>}
         </The>
       );
@@ -64,7 +67,7 @@ function Phieu({ id, d, kho, lam, busy, onXong }) {
 }
 
 function Soan({ p, d, lam, busy, onXong }) {
-  const [f, dat] = useForm({ ncc: p.nhaCungCap ? p.nhaCungCap.id : null, soPhieuGiao: p.soPhieuGiao || "", ghiChu: p.ghiChu || "", dong: p.dong.map((x, i) => ({ k: i, id: x.id, nguyenLieuId: x.nguyenLieuId, dvtNhap: x.dvtNhap, soLuongGiao: x.soLuongGiao, soLuongTraLai: x.soLuongTraLai, donGia: x.donGia, maLo: x.maLo || "", hanSuDung: x.hanSuDung || "" })) });
+  const [f, dat] = useForm({ ncc: p.nhaCungCap ? p.nhaCungCap.id : null, soPhieuGiao: p.soPhieuGiao || "", ghiChu: p.ghiChu || "", dong: p.dong.map((x, i) => ({ k: i, id: x.id, nguyenLieuId: x.nguyenLieuId, dvtNhap: x.dvtNhap, soLuongGiao: x.soLuongGiao, soLuongTraLai: x.soLuongTraLai, lyDoTraLai: x.lyDoTraLai || "", donGia: x.donGia, maLo: x.maLo || "", hanSuDung: x.hanSuDung || "" })) });
   const [xoa, setXoa] = useState(false);
   const n = (id) => d.nl.find((x) => x.id === id) || { quyDoi: [] };
   const sua = (x, v) => dat("dong")(f.dong.map((y) => (y === x ? { ...y, ...v } : y)));
@@ -73,17 +76,18 @@ function Soan({ p, d, lam, busy, onXong }) {
   const nhap = (x) => (x.soLuongGiao || 0) - (x.soLuongTraLai || 0);
   const tong = f.dong.reduce((s, x) => s + Math.round(nhap(x) * (x.donGia || 0)), 0);
   const du = f.ncc && f.dong.length > 0 && f.dong.every((x) => x.soLuongGiao > 0 && x.donGia != null);
-  const thieuLo = f.dong.filter((x) => han(x) && (!x.maLo.trim() || !x.hanSuDung));
+  const thieuLo = f.dong.filter((x) => nhap(x) > 0 && han(x) && (!x.maLo.trim() || !x.hanSuDung));
+  const thieuLyDo = f.dong.filter((x) => x.soLuongTraLai > 0 && !x.lyDoTraLai.trim());
   const luu = async () => {
     const b = { nhaCungCapId: f.ncc, phieuDeNghiNhapId: p.phieuDeNghiNhap ? p.phieuDeNghiNhap.id : null, soPhieuGiao: f.soPhieuGiao.trim() || null, ghiChu: f.ghiChu.trim() || null,
-      dong: f.dong.map((x) => ({ ...(x.id ? { id: x.id } : {}), nguyenLieuId: x.nguyenLieuId, dvtNhap: x.dvtNhap, soLuongGiao: x.soLuongGiao, soLuongTraLai: x.soLuongTraLai || 0, donGia: x.donGia, maLo: han(x) && x.maLo.trim() ? x.maLo : null, hanSuDung: han(x) && x.hanSuDung ? x.hanSuDung : null })) };
+      dong: f.dong.map((x) => ({ ...(x.id ? { id: x.id } : {}), nguyenLieuId: x.nguyenLieuId, dvtNhap: x.dvtNhap, soLuongGiao: x.soLuongGiao, soLuongTraLai: x.soLuongTraLai || 0, lyDoTraLai: x.lyDoTraLai.trim() || null, donGia: x.donGia, maLo: nhap(x) > 0 && han(x) && x.maLo.trim() ? x.maLo : null, hanSuDung: nhap(x) > 0 && han(x) && x.hanSuDung ? x.hanSuDung : null })) };
     const r = await (p.id ? http.put(`/kho/phieu-nhap/${p.id}`, b) : http.post("/kho/phieu-nhap", b));
     onXong(r.id);
     return r;
   };
   return (
     <The tieuDe={p.soPhieu || "Phiếu nhập mới"} phu={p.phieuDeNghiNhap && "Từ đề nghị " + p.phieuDeNghiNhap.soPhieu} tag={<Tag>Nháp</Tag>}
-      chan={<>{p.id && <Nut loai="text" onClick={() => setXoa(true)}>Xóa nháp</Nut>}<span className="grow" /><Nut disabled={busy || !du} onClick={() => lam(luu, "Đã lưu nháp")}>Lưu nháp</Nut><Nut loai="primary" icon="save" disabled={busy || !du || thieuLo.length > 0} onClick={() => lam(async () => { const r = await luu(); return http.post(`/kho/phieu-nhap/${r.id}/nhap-kho`); }, (r) => `Đã nhập kho ${r.soPhieu}` + (r.monMoBan && r.monMoBan.length ? `. Mở bán lại: ${r.monMoBan.map((m) => m.ten).join(", ")}` : ""))}>Nhập kho</Nut></>}>
+      chan={<>{p.id && <Nut loai="text" onClick={() => setXoa(true)}>Xóa nháp</Nut>}<span className="grow" /><Nut disabled={busy || !du} onClick={() => lam(luu, "Đã lưu nháp")}>Lưu nháp</Nut><Nut loai="primary" icon="save" disabled={busy || !du || thieuLo.length > 0 || thieuLyDo.length > 0} onClick={() => lam(async () => { const r = await luu(); return http.post(`/kho/phieu-nhap/${r.id}/nhap-kho`); }, (r) => `Đã nhập kho ${r.soPhieu}` + (r.monMoBan && r.monMoBan.length ? `. Mở bán lại: ${r.monMoBan.map((m) => m.ten).join(", ")}` : ""))}>Nhập kho</Nut></>}>
       <div className="form-grid"><Truong nhan="Nhà cung cấp" bb c={6}><Chon gt={f.ncc} onDoi={dat("ncc")} ds={d.ncc.map((x) => [x.id, x.ten])} /></Truong><Truong nhan="Số phiếu giao của nhà cung cấp" c={6}><Chu gt={f.soPhieuGiao} onDoi={dat("soPhieuGiao")} /></Truong></div>
       <div className="stack mt-4">
         {f.dong.map((x) => {
@@ -95,6 +99,7 @@ function Soan({ p, d, lam, busy, onXong }) {
                 <Truong nhan="Đơn vị nhập" c={2}><Chon nho gt={x.dvtNhap} onDoi={(v) => sua(x, { dvtNhap: v })} ds={[y.dvtKho, ...y.quyDoi.map((z) => z.dvtNhap)].filter(Boolean).map((z) => [z, z])} /></Truong>
                 <Truong nhan="SL giao" bb c={2}><SoLuong rong="100%" gt={x.soLuongGiao} onDoi={(v) => sua(x, { soLuongGiao: v })} /></Truong>
                 <Truong nhan="SL trả lại" c={2}><SoLuong rong="100%" gt={x.soLuongTraLai} onDoi={(v) => sua(x, { soLuongTraLai: v })} /></Truong>
+                {x.soLuongTraLai > 0 && <Truong nhan="Lý do trả lại" bb c={4}><Chu gt={x.lyDoTraLai} onDoi={(v) => sua(x, { lyDoTraLai: v })} /></Truong>}
                 <Truong nhan={"Đơn giá / " + x.dvtNhap} bb c={2}><Tien gt={x.donGia} onDoi={(v) => sua(x, { donGia: v })} /></Truong>
                 {han(x) && <Truong nhan="Mã lô" bb c={2}><Chu gt={x.maLo} onDoi={(v) => sua(x, { maLo: v.toUpperCase() })} /></Truong>}
                 {han(x) && <Truong nhan="Hạn sử dụng" bb c={2}><Chu type="date" gt={x.hanSuDung} onDoi={(v) => sua(x, { hanSuDung: v })} /></Truong>}
@@ -102,9 +107,10 @@ function Soan({ p, d, lam, busy, onXong }) {
             </div></div>
           );
         })}
-        <Chon aria-label="Thêm dòng nhập" style={{ maxWidth: 320 }} gt={null} trong="+ Thêm dòng nhập…" onDoi={(v) => v && dat("dong")([...f.dong, { k: Math.max(0, ...f.dong.map((z) => z.k)) + 1, nguyenLieuId: v, dvtNhap: (n(v).quyDoi[0] || {}).dvtNhap || n(v).dvtKho, soLuongGiao: null, soLuongTraLai: 0, donGia: null, maLo: "", hanSuDung: "" }])} ds={d.nl.map((x) => [x.id, x.ten])} />
+        <Chon aria-label="Thêm dòng nhập" style={{ maxWidth: 320 }} gt={null} trong="+ Thêm dòng nhập…" onDoi={(v) => v && dat("dong")([...f.dong, { k: Math.max(0, ...f.dong.map((z) => z.k)) + 1, nguyenLieuId: v, dvtNhap: (n(v).quyDoi[0] || {}).dvtNhap || n(v).dvtKho, soLuongGiao: null, soLuongTraLai: 0, lyDoTraLai: "", donGia: null, maLo: "", hanSuDung: "" }])} ds={d.nl.map((x) => [x.id, x.ten])} />
       </div>
       {thieuLo.length > 0 && <div className="mt-4"><Nhac loai="warning" icon="alert-circle">Hàng có hạn sử dụng phải có mã lô và hạn dùng mới nhập kho được: {thieuLo.map((x) => n(x.nguyenLieuId).ten).join(", ")}.</Nhac></div>}
+      {thieuLyDo.length > 0 && <Nhac loai="warning" icon="alert-circle">Nhập lý do cho dòng bị trả trước khi nhập kho: {thieuLyDo.map((x) => n(x.nguyenLieuId).ten).join(", ")}.</Nhac>}
       {p.kiemTra.map((x, i) => <p className="errmsg mt-2" key={i}>{x.message}</p>)}
       <div className="totals mt-4"><div className="ln sum"><span>Tổng giá trị nhập</span><span>{tien(tong)}</span></div></div>
       <div className="mt-3"><Truong nhan="Ghi chú"><Dai gt={f.ghiChu} onDoi={dat("ghiChu")} /></Truong></div>

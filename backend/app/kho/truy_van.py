@@ -127,12 +127,14 @@ def kiem_tra_phieu_nhap(conn, phieu_id: int) -> list[dict]:
     ngay = dong_ho.ngay_kd(conn)
     for i, d in enumerate(nhieu(conn, "SELECT * FROM v_dong_nhap d JOIN nguyen_lieu nl ON nl.id = d.nguyen_lieu_id"
                                       " WHERE d.phieu_nhap_id = ? ORDER BY d.id", (phieu_id,))):
-        if d["loai"] == "Có hạn sử dụng":
+        if d["so_luong_kho"] > 0 and d["loai"] == "Có hạn sử dụng":
             if not d["ma_lo"] or not d["han_su_dung"]:
                 loi.append({"truong": f"dong[{i}].hanSuDung",
                             "message": f"Dòng {d['ten']} thiếu mã lô hoặc hạn sử dụng. Hàng có hạn sử dụng phải có mã lô và hạn dùng."})
             elif d["han_su_dung"] <= ngay:
                 loi.append({"truong": f"dong[{i}].hanSuDung", "message": f"Dòng {d['ten']}: hạn sử dụng phải sau hôm nay"})
+        if d["so_luong_tra_lai"] > 0 and not (d["ly_do_tra_lai"] or "").strip():
+            loi.append({"truong": f"dong[{i}].lyDoTraLai", "message": f"Dòng {d['ten']}: nhập lý do trả lại."})
     if not gia_tri(conn, "SELECT count(*) FROM dong_nhap WHERE phieu_nhap_id = ?", (phieu_id,)):
         loi.append({"truong": "dong", "message": "Phiếu chưa có dòng nào"})
     return loi
@@ -169,6 +171,7 @@ def phieu_nhap(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong:
         "id": d["id"], "nguyenLieuId": d["nguyen_lieu_id"], "ten": d["ten"], "loai": d["loai"],
         "dvtNhap": d["dvt_nhap"], "heSoQuyDoi": d["he_so_quy_doi"], "soLuongGiao": d["so_luong_giao"],
         "soLuongTraLai": d["so_luong_tra_lai"], "soLuongNhap": lam_tron(d["so_luong_nhap"]),
+        "lyDoTraLai": d["ly_do_tra_lai"],
         "soLuongKho": lam_tron(d["so_luong_kho"]), "dvtKho": d["dvt_kho"], "maLo": d["ma_lo"],
         "hanSuDung": d["han_su_dung"], "ngaySanXuat": d["ngay_san_xuat"], "donGia": d["don_gia"],
         "thanhTien": d["thanh_tien"], "ghiChu": d["ghi_chu"], "nguoiNhan": nguoi(d["nguoi_nhan_id"], d["ten_nhan"]),
@@ -207,7 +210,8 @@ def phieu_nhap(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong:
     xn = [d for d in kq["dong"] if d["nguoiNhan"]]
     kq["nhanHang"] = None if r["trang_thai"] != "Đã nhập kho" else {
         "trangThai": "Báo thiếu/hỏng" if any(d["ketQuaNhan"] == "Thiếu hoặc hỏng" for d in kq["dong"])
-        else ("Đã nhận đủ" if len(xn) == len(kq["dong"]) else "Chờ xác nhận"),
+        else ("Không có hàng cần nhận" if not any(d["soLuongKho"] > 0 for d in kq["dong"])
+              else ("Đã nhận đủ" if len(xn) == sum(d["soLuongKho"] > 0 for d in kq["dong"]) else "Chờ xác nhận")),
         "lan": [{"nguoi": d["nguoiNhan"], "thoiDiem": d["thoiDiemNhan"], "ketQua": d["ketQuaNhan"] or "Đủ",
                  "ghiChu": d["ghiChuNhan"], "dongId": d["id"]} for d in xn]}
     thao_tac = []
@@ -216,7 +220,7 @@ def phieu_nhap(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong:
             thao_tac = ["sua", "xoa", "nhapKho"]
         if r["trang_thai"] == "Đã nhập kho" and r["ngay_kd"] == dong_ho.ngay_kd(conn) \
                 and co_mot_quyen(conn, nguoi_goi, "MAY_BEP", "MAY_BAR") \
-                and any(not d["nguoiNhan"] and thuoc_tram(conn, d["nguyenLieuId"], nguoi_goi) for d in kq["dong"]):
+                and any(d["soLuongKho"] > 0 and not d["nguoiNhan"] and thuoc_tram(conn, d["nguyenLieuId"], nguoi_goi) for d in kq["dong"]):
             thao_tac = ["xacNhanNhan"]
     kq["thaoTacDuocPhep"] = thao_tac
     return kq

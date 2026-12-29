@@ -40,6 +40,7 @@ def ap_dung(conn) -> int:
 
 # --------------------------------------------------------------------------- S8
 COT_MOI = [
+    ("dong_nhap", "ly_do_tra_lai", "TEXT"),                    # QT-KH-02
     ("phieu_hoan_tien", "ma_giao_dich", "TEXT"),                  # hoàn bằng chuyển khoản, thẻ (QT-HD-05)
     ("phieu_hoan_tien", "ly_do_tu_choi", "TEXT"),
     # S10: duyệt rồi thu ngân mới chi (QT-HD-05). cho_chi = 1: đã duyệt, chưa chi; phiếu có từ trước S10 (trống) là đã chi
@@ -64,6 +65,7 @@ THAM_SO_MOI = [("PHUT_CHOT_CA_SAU_GIO", "30", "QT-HD-07")]          # thu ngân 
 _PV_CU, _PV_MOI = "('Tất cả', 'Món ăn', 'Đồ uống')", "('Tất cả', 'Món ăn', 'Đồ uống', 'Nhóm món')"
 # (bảng, đoạn cũ, đoạn mới): mọi dòng hợp lệ theo đoạn cũ đều hợp lệ theo đoạn mới
 CHECK_NOI = [
+    ("dong_nhap", "CHECK (so_luong_tra_lai < so_luong_giao)", "CHECK (so_luong_tra_lai <= so_luong_giao)"),
     ("dong_xuat", "CHECK (so_luong > 0)", "CHECK (so_luong > 0 OR (so_luong = 0 AND nguon IS NOT NULL))"),
     ("phu_thu", "CHECK (gia_tri > 0)", "CHECK (gia_tri >= 0)"),
     ("mau_voucher", _PV_CU, _PV_MOI),
@@ -94,6 +96,8 @@ _GOI_KHI_CON_HAN = """AND ma_lo = NEW.ma_lo) = 'Hết hạn'
                WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
                                      (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);"""
 TRIGGER_DOI = [
+    ("trg_dong_nhap_khoa", [("so_luong_tra_lai, he_so_quy_doi, don_gia ON dong_nhap",
+                              "so_luong_tra_lai, he_so_quy_doi, don_gia, ly_do_tra_lai ON dong_nhap")]),
     # QT-KH-10: lô hết hạn chỉ xuất cho món gọi khi lô còn hạn (so theo ngày kinh doanh lúc gọi), sau khi dùng hết lô còn hạn.
     # Món gọi sau nhận lô còn hạn trước, vì chỉ món gọi trước mới dùng được lô đã hết hạn.
     ("trg_hoa_don_sau_thanh_toan", [

@@ -182,13 +182,13 @@ def _phieu_nhap(m: Man, nl: str = BIA_NL, **o) -> None:
     m.chon(m.o("Nhà cung cấp"), "Đại lý bia")
     m.chon(m.page.get_by_label("Thêm dòng nhập"), nl)
     for nhan, gt in o.items():
-        m.dien({"giao": "SL giao", "tra": "SL trả lại", "gia": "Đơn giá / két", "lo": "Mã lô", "han": "Hạn sử dụng"}[nhan], gt)
+        m.dien({"giao": "SL giao", "tra": "SL trả lại", "gia": "Đơn giá / két", "lo": "Mã lô", "han": "Hạn sử dụng", "lydo": "Lý do trả lại"}[nhan], gt)
 
 
 def test_nhap_theo_ket_quy_ra_chai_va_tru_hang_tra_lai(phien, nv):
     """5 két giao, trả 1 két vỡ: nhập 4 × 24 = 96 chai, tiền 1.200.000."""
     m = _man(phien(KHO), "F1.4.4")
-    _phieu_nhap(m, giao=5, tra=1, gia=300_000, lo="BHN-E2E", han="2027-11-01")
+    _phieu_nhap(m, giao=5, tra=1, gia=300_000, lo="BHN-E2E", han="2027-11-01", lydo="Vỡ khi giao")
     expect(m.page.get_by_text("nhập 96 chai")).to_be_visible()
     expect(m.page.locator(".totals")).to_contain_text("1.200.000 đ")
     m.nut("Nhập kho").click()
@@ -197,14 +197,22 @@ def test_nhap_theo_ket_quy_ra_chai_va_tru_hang_tra_lai(phien, nv):
 
 
 @pytest.mark.parametrize("o,loi", [
-    ({"giao": 5, "tra": 5}, "trả lại phải nhỏ hơn"), ({"giao": 1.3}, "chai nguyên"),
+    ({"giao": 5, "tra": 5}, "Lý do trả lại"), ({"giao": 1.3}, "chai nguyên"),
     ({"lo": "BHN-261114"}, "đã có của nguyên liệu này"), ({"han": "2026-11-13"}, "hạn"),
 ], ids=["tra-het", "chai-le", "trung-ma-lo", "lo-da-het-han"])
 def test_phieu_nhap_sai_bi_chan(phien, nv, o, loi):
     m = _man(phien(KHO), "F1.4.4")
-    _phieu_nhap(m, **{"giao": 5, "tra": 0, "gia": 300_000, "lo": "BHN-E2E", "han": "2027-11-01", **o})
-    m.nut("Nhập kho").click()
-    m.bao_loi(re.compile(loi, re.I))
+    du_lieu = {"giao": 5, "tra": 0, "gia": 300_000, "lo": "BHN-E2E", "han": "2027-11-01", **o}
+    if du_lieu["tra"] == du_lieu["giao"]:
+        du_lieu.pop("lo", None)
+        du_lieu.pop("han", None)
+    _phieu_nhap(m, **du_lieu)
+    if du_lieu["tra"] == du_lieu["giao"]:
+        expect(m.nut("Nhập kho")).to_be_disabled()
+        expect(m.page.get_by_text(re.compile(loi, re.I))).to_be_visible()
+    else:
+        m.nut("Nhập kho").click()
+        m.bao_loi(re.compile(loi, re.I))
     assert _ton(nv, NL_BIA) == 87
 
 
@@ -214,6 +222,7 @@ def test_luu_nhap_khong_doi_ton_roi_xoa_nhap(phien, nv):
     m.nut("Lưu nháp").click()
     m.bao("Đã lưu nháp")
     assert _ton(nv, NL_BIA) == 87
+    assert nv.dem("dong_nhap", "phieu_nhap_id = (SELECT max(id) FROM phieu_nhap) AND ly_do_tra_lai IS NULL") == 1
     m.nut("Xóa nháp").click()
     m.xac_nhan("Xóa")
     m.bao("Đã xóa nháp")

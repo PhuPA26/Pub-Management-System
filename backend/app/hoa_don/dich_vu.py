@@ -5,7 +5,7 @@ xuất kho theo định mức, tích điểm, dùng voucher, trừ cọc, đóng
 """
 from __future__ import annotations
 
-from app.ban.chung import quan_ly_ca_trong_ca, tham_so, thu_ngan_trong_ca
+from app.ban.chung import mon_chua_ra, quan_ly_ca_trong_ca, tham_so, thu_ngan_trong_ca
 from app.chung import dong_ho, nhat_ky, so_chung_tu, thong_bao
 from app.chung.ket_noi import gia_tri, giao_dich, mot, nhieu, them
 from app.chung.kieu import bo_dau, che_sdt, mau_like
@@ -76,7 +76,9 @@ def ban_cho_thanh_toan(conn) -> list[dict]:
                          " o.thoi_diem_mo"):
         tam = nhieu(conn, "SELECT id, so_hoa_don FROM hoa_don WHERE don_goi_mon_id = ? AND trang_thai = 'Tạm'", (o["id"],))
         g = mot(conn, "SELECT * FROM de_nghi_giam_gia WHERE don_goi_mon_id = ? ORDER BY id DESC LIMIT 1", (o["id"],))
+        chua_ra = mon_chua_ra(conn, o["id"])
         kq.append({"orderId": o["id"], "soOrder": o["so_order"], "ban": o["ban"], "trangThaiBan": o["tt_ban"],
+                   "monChuaRa": chua_ra,
                    "soKhach": o["so_khach"], "gioVao": o["thoi_diem_mo"],
                    "tamTinh": gia_tri(conn, "SELECT coalesce(sum(so_luong_tinh * gia_luc_goi), 0) FROM v_dong_order"
                                             " WHERE don_goi_mon_id = ?", (o["id"],)),

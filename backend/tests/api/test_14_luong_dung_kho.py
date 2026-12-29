@@ -93,7 +93,8 @@ def test_phieu_nhap_mau_02(may_chung):
 @pytest.mark.parametrize("giao,tra,nhap", [(1, 0, 24), (2, 1, 24), (5, 0, 120), (0.5, 0, 12)])
 def test_nhap_kho_cong_ton_va_gia_von(may, giao, tra, nhap):
     """QT-KH-01, 02: chỉ nhập phần đạt; giá vốn bình quân gia quyền theo đơn vị kho."""
-    p = ok(_nhap(may, {**BIA2, "soLuongGiao": giao, "soLuongTraLai": tra}), 201)
+    p = ok(_nhap(may, {**BIA2, "soLuongGiao": giao, "soLuongTraLai": tra,
+                       "lyDoTraLai": "Hàng móp" if tra else None}), 201)
     assert p["trangThai"] == "Nháp" and _ton(may) == 87                              # nháp chưa đổi tồn
     gv = mot_gt(may, "SELECT gia_von_binh_quan FROM nguyen_lieu WHERE id = 1")
     r = ok(may.post(MAY_KHO, f"/kho/phieu-nhap/{p['id']}/nhap-kho"))
@@ -106,9 +107,77 @@ def test_nhap_kho_cong_ton_va_gia_von(may, giao, tra, nhap):
     assert mot_gt(may, "SELECT gia_gan_nhat FROM ncc_nguyen_lieu WHERE nha_cung_cap_id = 2 AND nguyen_lieu_id = 1") == 312000
 
 
+def test_tra_het_dong_nhap_khong_ghi_ton_gia_von_hay_cho_nhan(may):
+    ton, gia = _ton(may), mot_gt(may, "SELECT gia_von_binh_quan FROM nguyen_lieu WHERE id = 1")
+    gia_ncc = mot_gt(may, "SELECT gia_gan_nhat FROM ncc_nguyen_lieu WHERE nha_cung_cap_id = 2 AND nguyen_lieu_id = 1")
+    de_nghi = _dn(may, dong=[{"nguyenLieuId": 1, "soLuong": 2}])
+    p = ok(may.post(MAY_KHO, "/kho/phieu-nhap", {"nhaCungCapId": 2, "phieuDeNghiNhapId": de_nghi["id"],
+                                                   "dong": [{**BIA2, "soLuongTraLai": 2,
+                                                             "lyDoTraLai": "Bia bị nóng", "maLo": None,
+                                                             "hanSuDung": None}]}), 201)
+    assert p["kiemTra"] == [] and p["dong"][0]["soLuongKho"] == 0 and p["dong"][0]["thanhTien"] == 0
+    r = ok(may.post(MAY_KHO, f"/kho/phieu-nhap/{p['id']}/nhap-kho"))
+    d = r["dong"][0]
+    assert r["trangThai"] == "Đã nhập kho" and r["tongTien"] == 0 and d["lyDoTraLai"] == "Bia bị nóng"
+    assert r["nhanHang"]["trangThai"] == "Không có hàng cần nhận" and "xacNhanNhan" not in r["thaoTacDuocPhep"]
+    assert _ton(may) == ton and mot_gt(may, "SELECT gia_von_binh_quan FROM nguyen_lieu WHERE id = 1") == gia
+    assert mot_gt(may, "SELECT gia_gan_nhat FROM ncc_nguyen_lieu WHERE nha_cung_cap_id = 2 AND nguyen_lieu_id = 1") == gia_ncc
+    assert mot_gt(may, "SELECT count(*) FROM giao_dich_kho WHERE dong_nhap_id = ?", (d["id"],)) == 0
+    assert mot_gt(may, "SELECT count(*) FROM lo_hang WHERE dong_nhap_id = ?", (d["id"],)) == 0
+    assert ok(may.get(MAY_BEP, "/kho/phieu-nhap", params={"choNhanHang": True}))["duLieu"] == []
+    assert _dong(may, "phieu_de_nghi_nhap", de_nghi["id"])["trang_thai"] == "Mới"
+    tin = may.sql("SELECT noi_dung FROM thong_bao WHERE nhan_vien_id = 11 AND bang_lien_quan = 'phieu_nhap' AND ban_ghi_lien_quan_id = ?", (p["id"],))
+    ten = may.sql("SELECT ten FROM nguyen_lieu WHERE id = 1")[0]["ten"]
+    assert len(tin) == 1 and ten in tin[0]["noi_dung"] and "trả 2 két (Bia bị nóng)" in tin[0]["noi_dung"]
+
+
+def test_phieu_hon_hop_tra_het_chi_dong_co_hang_cho_xac_nhan(may):
+    de_nghi = _dn(may, dong=[{"nguyenLieuId": 1, "soLuong": 2}])
+    p = ok(may.post(MAY_KHO, "/kho/phieu-nhap", {"nhaCungCapId": 2, "phieuDeNghiNhapId": de_nghi["id"],
+        "dong": [{**BIA2, "soLuongTraLai": 2, "lyDoTraLai": "Bia bị nóng", "maLo": None, "hanSuDung": None},
+                  {"nguyenLieuId": 2, "dvtNhap": "thùng", "soLuongGiao": 1, "soLuongTraLai": 0,
+                   "donGia": 220000, "maLo": "COC-VL22", "hanSuDung": "2027-06-01"}]}), 201)
+    r = ok(may.post(MAY_KHO, f"/kho/phieu-nhap/{p['id']}/nhap-kho"))
+    assert _dong(may, "phieu_de_nghi_nhap", de_nghi["id"])["trang_thai"] == "Đã nhận"
+    ids = {d["nguyenLieuId"]: d["id"] for d in r["dong"]}
+    assert r["nhanHang"]["trangThai"] == "Chờ xác nhận"
+    assert [d["id"] for d in may.sql("SELECT d.id FROM dong_nhap d JOIN v_dong_nhap v ON v.id = d.id"
+                                     " WHERE d.phieu_nhap_id = ? AND d.nguoi_nhan_id IS NULL AND v.so_luong_kho > 0",
+                                     (p["id"],))] == [ids[2]]
+    ok(may.post(MAY_BAR, f"/kho/phieu-nhap/{p['id']}/xac-nhan-nhan", {"ketQua": "Đủ"}))
+    r = ok(may.get(MAY_BAR, f"/kho/phieu-nhap/{p['id']}"))
+    assert r["nhanHang"]["trangThai"] == "Đã nhận đủ"
+    assert may.sql("SELECT nguoi_nhan_id FROM dong_nhap WHERE id = ?", (ids[1],))[0]["nguoi_nhan_id"] is None
+    assert may.sql("SELECT nguoi_nhan_id FROM dong_nhap WHERE id = ?", (ids[2],))[0]["nguoi_nhan_id"] is not None
+
+
+def test_dong_tra_het_khong_hien_trong_nguon_dieu_chinh_va_bi_chan_neu_goi_api(may):
+    p = ok(_nhap(may, {**BIA2, "soLuongTraLai": 2, "lyDoTraLai": "Không đạt", "maLo": None,
+                       "hanSuDung": None}), 201)
+    ok(may.post(MAY_KHO, f"/kho/phieu-nhap/{p['id']}/nhap-kho"))
+    ds = ok(may.get(MAY_KHO, "/kho/phieu-dieu-chinh/chung-tu-goc", params={"loai": "phieu-nhap"}))["duLieu"]
+    assert all(x["id"] != p["id"] for x in ds)
+    d = p["dong"][0]
+    r = loi(may.post(MAY_KHO, "/kho/phieu-dieu-chinh", {"loai": "Sửa phiếu nhập", "phieuNhapId": p["id"],
+                 "lyDo": "Số lượng sai", "dong": [{"dongNhapId": d["id"], "soLuongSau": 1}]}), 409)
+    assert "đã trả hết nhà cung cấp" in r["chiTiet"][0]["message"]
+
+
+def test_khoa_ly_do_tra_lai_sau_khi_nhap_kho(may):
+    import sqlite3
+    p = ok(_nhap(may, {**BIA2, "soLuongTraLai": 1, "lyDoTraLai": "Bị móp"}), 201)
+    ok(may.post(MAY_KHO, f"/kho/phieu-nhap/{p['id']}/nhap-kho"))
+    conn = sqlite3.connect(may.duong_dan)
+    try:
+        with pytest.raises(sqlite3.IntegrityError, match="QT-KH-01"):
+            conn.execute("UPDATE dong_nhap SET ly_do_tra_lai = 'Lý do khác' WHERE id = ?", (p["dong"][0]["id"],))
+    finally:
+        conn.close()
+
+
 @pytest.mark.parametrize("sua,sach", [({"soLuongTraLai": 2}, False), ({"maLo": None}, False), ({"hanSuDung": None}, False), ({"dvtNhap": "thùng"}, False),
                                       ({"hanSuDung": "2026-11-14"}, False), ({"hanSuDung": "2026-11-15"}, True), ({"donGia": 0}, True)],
-                         ids=["tra-het", "thieu-ma-lo", "thieu-han", "dvt-la", "het-han-hom-nay", "han-ngay-mai", "hang-tang"])
+                         ids=["tra-het-thieu-ly-do", "thieu-ma-lo", "thieu-han", "dvt-la", "het-han-hom-nay", "han-ngay-mai", "hang-tang"])
 def test_kiem_tra_dong_nhap_o_bien(may, sua, sach):
     """9.4: lỗi dòng gom vào kiemTra khi lưu nháp và chặn khi nhập kho. Hạn dùng phải sau ngày kinh doanh."""
     r = _nhap(may, {**BIA2, **sua})
@@ -120,7 +189,10 @@ def test_kiem_tra_dong_nhap_o_bien(may, sua, sach):
     if sach:
         ok(r)
     else:
-        assert loi(r, 409, "VI_PHAM_QUY_TAC")["chiTiet"] and _ton(may) == 87
+        chi_tiet = loi(r, 409, "VI_PHAM_QUY_TAC")["chiTiet"]
+        assert chi_tiet and _ton(may) == 87
+        if sua.get("soLuongTraLai") and not sua.get("lyDoTraLai"):
+            assert any(x["truong"].endswith("lyDoTraLai") for x in chi_tiet)
 
 
 def test_sua_phieu_nhap_thay_toan_bo_dong(may):

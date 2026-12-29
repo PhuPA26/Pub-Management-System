@@ -115,14 +115,16 @@ def _ghi_dong_nhap(conn, phieu_id: int, dong: list[dict]) -> None:
         hs = truy_van._he_so(conn, nl["id"], d["dvt_nhap"])
         if hs is None:
             loi.append({"truong": f"dong[{i}].dvtNhap", "message": f"{nl['ten']} không có quy đổi cho đơn vị {d['dvt_nhap']}"})
-        if d.get("so_luong_tra_lai", 0) >= d["so_luong_giao"]:
-            loi.append({"truong": f"dong[{i}].soLuongTraLai", "message": "Số lượng trả lại phải nhỏ hơn số lượng giao (QT-KH-02)"})
-        if nl["loai"] != "Có hạn sử dụng" and (d.get("ma_lo") or d.get("han_su_dung")):
+        so_luong_kho = round((d["so_luong_giao"] - d.get("so_luong_tra_lai", 0)) * hs, 3) if hs is not None else 0
+        if d.get("so_luong_tra_lai", 0) > d["so_luong_giao"]:
+            loi.append({"truong": f"dong[{i}].soLuongTraLai", "message": "Số lượng trả lại không được lớn hơn số lượng giao (QT-KH-02)"})
+        co_hang_nhap = so_luong_kho > 0
+        if co_hang_nhap and nl["loai"] != "Có hạn sử dụng" and (d.get("ma_lo") or d.get("han_su_dung")):
             loi.append({"truong": f"dong[{i}].maLo", "message": f"{nl['ten']} không quản lý theo lô"})
         if hs is not None and ton_kho.phai_nguyen(nl["dvt_kho"], (d["so_luong_giao"] - d.get("so_luong_tra_lai", 0)) * hs):
             loi.append({"truong": f"dong[{i}].soLuongGiao", "message": f"{nl['ten']}: số lượng quy ra kho phải là số"
                                                                        f" {nl['dvt_kho']} nguyên"})
-        if d.get("ngay_san_xuat") and d.get("han_su_dung") and d["ngay_san_xuat"] >= d["han_su_dung"]:
+        if co_hang_nhap and d.get("ngay_san_xuat") and d.get("han_su_dung") and d["ngay_san_xuat"] >= d["han_su_dung"]:
             loi.append({"truong": f"dong[{i}].ngaySanXuat", "message": f"{nl['ten']}: ngày sản xuất phải trước hạn sử dụng"})
         d["_he_so"], d["_loai"] = hs, nl["loai"]
     if loi:
@@ -137,7 +139,7 @@ def _ghi_dong_nhap(conn, phieu_id: int, dong: list[dict]) -> None:
     for d in dong:
         du_lieu = {"nguyen_lieu_id": d["nguyen_lieu_id"], "dvt_nhap": d["dvt_nhap"], "so_luong_giao": d["so_luong_giao"],
                    "so_luong_tra_lai": d.get("so_luong_tra_lai", 0), "he_so_quy_doi": d["_he_so"], "don_gia": d["don_gia"],
-                   "ghi_chu": d.get("ghi_chu")}
+                   "ghi_chu": d.get("ghi_chu"), "ly_do_tra_lai": (d.get("ly_do_tra_lai") or "").strip() or None}
         if d.get("id"):
             dong_id = d["id"]
             conn.execute("UPDATE dong_nhap SET " + ", ".join(f"{k} = ?" for k in du_lieu) + " WHERE id = ?",
@@ -146,7 +148,7 @@ def _ghi_dong_nhap(conn, phieu_id: int, dong: list[dict]) -> None:
             dong_id = them(conn, "dong_nhap", {"phieu_nhap_id": phieu_id, **du_lieu})
         lo = mot(conn, "SELECT * FROM lo_hang WHERE dong_nhap_id = ?", (dong_id,))
         so_luong_kho = round((d["so_luong_giao"] - d.get("so_luong_tra_lai", 0)) * d["_he_so"], 3)
-        if d["_loai"] == "Có hạn sử dụng" and d.get("ma_lo") and d.get("han_su_dung"):
+        if so_luong_kho > 0 and d["_loai"] == "Có hạn sử dụng" and d.get("ma_lo") and d.get("han_su_dung"):
             trung = gia_tri(conn, "SELECT dong_nhap_id FROM lo_hang WHERE nguyen_lieu_id = ? AND ma_lo = ?",
                             (d["nguyen_lieu_id"], d["ma_lo"]))
             if trung is not None and trung != dong_id or (trung is None and gia_tri(
@@ -216,8 +218,11 @@ def nhap_kho(conn, nguoi: NguoiGoi, phieu_id: int) -> dict:
         conn.execute("UPDATE phieu_nhap SET thoi_diem = ?, ngay_kd = ? WHERE id = ?",
                      (bay_gio, dong_ho.ngay_kd_cua(bay_gio), phieu_id))
         conn.execute("UPDATE phieu_nhap SET trang_thai = 'Đã nhập kho' WHERE id = ?", (phieu_id,))
-        dong = nhieu(conn, "SELECT * FROM v_dong_nhap WHERE phieu_nhap_id = ? ORDER BY id", (phieu_id,))
+        dong = nhieu(conn, "SELECT d.*, nl.ten FROM v_dong_nhap d JOIN nguyen_lieu nl ON nl.id = d.nguyen_lieu_id"
+                           " WHERE d.phieu_nhap_id = ? ORDER BY d.id", (phieu_id,))
         for d in dong:
+            if d["so_luong_kho"] <= 0:
+                continue
             ton_kho.ghi_so_cai(conn, nguyen_lieu_id=d["nguyen_lieu_id"], loai="Nhập", so_luong=d["so_luong_kho"],
                                gia_von=d["don_gia"] / d["he_so_quy_doi"], ma_lo=d["ma_lo"], dong_nhap_id=d["id"],
                                nguoi=nguoi)
@@ -233,12 +238,19 @@ def nhap_kho(conn, nguoi: NguoiGoi, phieu_id: int) -> dict:
             else:
                 them(conn, "ncc_nguyen_lieu", {"nha_cung_cap_id": p["nha_cung_cap_id"], "nguyen_lieu_id": d["nguyen_lieu_id"],
                                                "gia_gan_nhat": d["don_gia"]})
-        if p["phieu_de_nghi_nhap_id"]:
+        co_hang_nhap = any(d["so_luong_kho"] > 0 for d in dong)
+        if p["phieu_de_nghi_nhap_id"] and co_hang_nhap:
             conn.execute("UPDATE phieu_de_nghi_nhap SET trang_thai = 'Đã nhận' WHERE id = ? AND trang_thai <> 'Đã nhận'",
                          (p["phieu_de_nghi_nhap_id"],))
-        kq = ton_kho.sau_khi_doi_ton(conn, [d["nguyen_lieu_id"] for d in dong], "Nhập hàng", nguoi)
-        thong_bao.gui(conn, thong_bao.nguoi_theo_vi_tri(conn, "BEP_TRUONG", "PHU_BEP", "PHA_CHE", chi_trong_ca=True),
-                      "Chờ nhận hàng", f"Phiếu {p['so_phieu']} đã nhập kho, xác nhận đã nhận hàng", "phieu_nhap", phieu_id)
+        kq = ton_kho.sau_khi_doi_ton(conn, [d["nguyen_lieu_id"] for d in dong if d["so_luong_kho"] > 0], "Nhập hàng", nguoi)
+        nhan = thong_bao.nguoi_theo_vi_tri(conn, "BEP_TRUONG", "PHU_BEP", "PHA_CHE", chi_trong_ca=True)
+        if co_hang_nhap:
+            thong_bao.gui(conn, nhan, "Chờ nhận hàng", f"Phiếu {p['so_phieu']} đã nhập kho, xác nhận đã nhận hàng", "phieu_nhap", phieu_id)
+        if p["phieu_de_nghi_nhap_id"] and any(d["so_luong_tra_lai"] > 0 for d in dong):
+            dn = mot(conn, "SELECT nguoi_lap_id FROM phieu_de_nghi_nhap WHERE id = ?", (p["phieu_de_nghi_nhap_id"],))
+            chi_tiet = "; ".join(f"{d['ten']}: trả {d['so_luong_tra_lai']:g} {d['dvt_nhap']}" +
+                                  (f" ({d['ly_do_tra_lai']})" if d["ly_do_tra_lai"] else "") for d in dong if d["so_luong_tra_lai"] > 0)
+            thong_bao.gui(conn, [dn["nguoi_lap_id"]], "Hàng bị trả lại", f"Phiếu {p['so_phieu']}: {chi_tiet}", "phieu_nhap", phieu_id)
         nhat_ky.ghi(conn, nguoi, "phieu_nhap", phieu_id, "Đổi trạng thái", {"trang_thai": "Nháp"},
                     {"trang_thai": "Đã nhập kho"})
     return kq
@@ -256,7 +268,8 @@ def xac_nhan_nhan(conn, nguoi: NguoiGoi, phieu_id: int, ket_qua: str, ghi_chu: s
             raise vi_pham("F1.4.4", "Chỉ xác nhận nhận hàng trong ngày nhập")
         if ket_qua == "Thiếu hoặc hỏng" and not ghi_chu:
             raise khong_hop_le("Ghi rõ thiếu hoặc hỏng gì")
-        con = nhieu(conn, "SELECT id, nguyen_lieu_id FROM dong_nhap WHERE phieu_nhap_id = ? AND nguoi_nhan_id IS NULL",
+        con = nhieu(conn, "SELECT id, nguyen_lieu_id FROM v_dong_nhap WHERE phieu_nhap_id = ? AND nguoi_nhan_id IS NULL"
+                           " AND so_luong_kho > 0",
                     (phieu_id,))
         chua = [r["id"] for r in con if truy_van.thuoc_tram(conn, r["nguyen_lieu_id"], nguoi)]
         if con and not chua or set(dong_ids or []) & ({r["id"] for r in con} - set(chua)):

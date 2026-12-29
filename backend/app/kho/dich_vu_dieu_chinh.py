@@ -89,13 +89,14 @@ def chung_tu_goc(conn, loai: str) -> list[dict]:
             dong = []
             for d in nhieu(conn, "SELECT d.id, d.nguyen_lieu_id, nl.ten, nl.dvt_kho, d.dvt_nhap, d.he_so_quy_doi, d.ma_lo"
                                  " FROM v_dong_nhap d JOIN nguyen_lieu nl ON nl.id = d.nguyen_lieu_id"
-                                 " WHERE d.phieu_nhap_id = ? ORDER BY d.id", (p["id"],)):
+                                 " WHERE d.phieu_nhap_id = ? AND d.so_luong_kho > 0 ORDER BY d.id", (p["id"],)):
                 sl, gia = hien_hanh_nhap(conn, d["id"])
                 dong.append({"dongNhapId": d["id"], "nguyenLieuId": d["nguyen_lieu_id"], "ten": d["ten"], "maLo": d["ma_lo"],
                              "soLuongKho": sl, "dvtKho": d["dvt_kho"], "donGia": round(gia * d["he_so_quy_doi"]),
                              "dvtDonGia": d["dvt_nhap"]})
-            kq.append({"loai": "Phiếu nhập", "id": p["id"], "so": p["so_phieu"], "thoiDiem": p["thoi_diem"],
-                       "doiTac": p["ten_ncc"], "dong": dong})
+            if dong:
+                kq.append({"loai": "Phiếu nhập", "id": p["id"], "so": p["so_phieu"], "thoiDiem": p["thoi_diem"],
+                           "doiTac": p["ten_ncc"], "dong": dong})
         return kq
     kq = []
     for p in nhieu(conn, "SELECT id, so_phieu, loai, thoi_diem_lap FROM phieu_xuat WHERE trang_thai = 'Đã xác nhận'"
@@ -127,10 +128,15 @@ def _chuan_bi(conn, d: dict) -> list[dict]:
             loi.append({"truong": f"dong[{i}].soLuongSau", "message": f"{dvt['ten']}: nhập số {dvt['dvt_kho']} nguyên"})
             continue
         if nhap:
-            dn = mot(conn, "SELECT d.*, p.trang_thai FROM dong_nhap d JOIN phieu_nhap p ON p.id = d.phieu_nhap_id"
+            dn = mot(conn, "SELECT d.*, p.trang_thai, v.so_luong_kho FROM dong_nhap d"
+                           " JOIN phieu_nhap p ON p.id = d.phieu_nhap_id JOIN v_dong_nhap v ON v.id = d.id"
                            " WHERE d.id = ?", (x.get("dong_nhap_id"),))
             if dn is None or dn["phieu_nhap_id"] != d["phieu_nhap_id"]:
                 loi.append({"truong": f"dong[{i}].dongNhapId", "message": "Dòng không thuộc phiếu nhập gốc"})
+                continue
+            if dn["so_luong_kho"] <= 0:
+                loi.append({"truong": f"dong[{i}].dongNhapId",
+                            "message": "Dòng hàng đã trả hết nhà cung cấp, không có tồn hoặc giao dịch sổ cái để điều chỉnh (QT-KH-02)."})
                 continue
             sl, gia = hien_hanh_nhap(conn, dn["id"])
             if x.get("so_luong_sau") is not None:

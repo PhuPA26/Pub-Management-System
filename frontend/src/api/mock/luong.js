@@ -160,7 +160,9 @@ export const routesLuong = {
 
   "GET /thu-ngan/ban-cho-thanh-toan": () => orders.filter((o) => o.mo_).map((o) => {
     const g = giamGia.filter((x) => x.order === o).pop();
-    return { orderId: o.id, soOrder: o.so, ban: o.ban, trangThaiBan: NHAN[banDb(o.ban).trangThai], soKhach: o.soKhach, gioVao: o.mo, tamTinh: tamTinh(o), hoaDonTam: hoaDon.filter((h) => h.order === o && h.trangThai === "Tạm").map((h) => ({ id: h.id, soHoaDon: h.soHoaDon })), deNghiGiam: g ? raGiam(g) : null };
+    const monChuaRa = o.dong.filter((x) => x.soLuongGoi > x.soLuongTraLai + x.soLuongHuy && ["Chờ xác nhận", "Chờ làm", "Đang làm", "Đã xong"].includes(x.trangThai))
+      .map((x) => ({ ten: x.mon.ten, soLuong: x.soLuongGoi - x.soLuongTraLai - x.soLuongHuy, trangThai: x.trangThai }));
+    return { orderId: o.id, soOrder: o.so, ban: o.ban, trangThaiBan: NHAN[banDb(o.ban).trangThai], soKhach: o.soKhach, gioVao: o.mo, tamTinh: tamTinh(o), monChuaRa, hoaDonTam: hoaDon.filter((h) => h.order === o && h.trangThai === "Tạm").map((h) => ({ id: h.id, soHoaDon: h.soHoaDon })), deNghiGiam: g ? raGiam(g) : null };
   }).sort((a, b) => (a.trangThaiBan === b.trangThaiBan ? 0 : a.trangThaiBan === "Chờ thanh toán" ? -1 : 1)),
   "POST /order/:id/hoa-don": ({ id }, body) => lapHoaDon(theoId(orders, id, "order"), body),
   "GET /hoa-don/:id": ({ id }) => raHoaDon(theoId(hoaDon, id, "hóa đơn")),

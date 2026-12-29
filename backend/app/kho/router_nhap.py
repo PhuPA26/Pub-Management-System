@@ -94,6 +94,7 @@ class DongNhap(MoHinh):
     dvt_nhap: str = Field(min_length=1)
     so_luong_giao: float = Field(gt=0)
     so_luong_tra_lai: float = Field(0, ge=0)
+    ly_do_tra_lai: str | None = None
     don_gia: int = Field(ge=0)
     ma_lo: MaLo | None = None
     han_su_dung: Ngay | None = None
@@ -131,8 +132,8 @@ def ds_phieu_nhap(ngay_kd: Ngay | None = Query(None, alias="ngayKd"), trang_thai
         ngay_kd, trang_thai = dong_ho.ngay_kd(conn), "Đã nhập kho"
     ids = [r["id"] for r in nhieu(
         conn, "SELECT id FROM phieu_nhap p WHERE (? IS NULL OR ngay_kd = ?) AND (? IS NULL OR trang_thai = ?)"
-              " AND (? IS NULL OR nha_cung_cap_id = ?) AND (? = 0 OR EXISTS (SELECT 1 FROM dong_nhap d"
-              " WHERE d.phieu_nhap_id = p.id AND d.nguoi_nhan_id IS NULL)) ORDER BY thoi_diem DESC",
+              " AND (? IS NULL OR nha_cung_cap_id = ?) AND (? = 0 OR EXISTS (SELECT 1 FROM v_dong_nhap d"
+              " WHERE d.phieu_nhap_id = p.id AND d.nguoi_nhan_id IS NULL AND d.so_luong_kho > 0)) ORDER BY thoi_diem DESC",
         (ngay_kd, ngay_kd, trang_thai, trang_thai, nha_cung_cap_id, nha_cung_cap_id, int(cho_nhan_hang)))]
     return danh_sach([truy_van.phieu_nhap(conn, i, kem_dong=False) for i in ids], trang, so_dong)
 

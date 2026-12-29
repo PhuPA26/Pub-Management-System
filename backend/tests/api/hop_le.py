@@ -20,7 +20,7 @@ SDT = "0912345678"
 DN = {"ngayCanHang": "2026-11-21", "ghiChu": "x", "dong": [{"nguyenLieuId": 7, "soLuong": 3.5, "ghiChu": "x"}]}
 PN = {"nhaCungCapId": 2, "phieuDeNghiNhapId": None, "soPhieuGiao": "G1", "ghiChu": "x",
       "dong": [{"nguyenLieuId": 1, "dvtNhap": "két", "soLuongGiao": 5, "soLuongTraLai": 0, "donGia": 300000, "maLo": "LO-THU-1",
-                "hanSuDung": "2027-10-05", "ngaySanXuat": "2026-10-05", "ghiChu": "x"}]}
+                "hanSuDung": "2027-10-05", "ngaySanXuat": "2026-10-05", "ghiChu": "x", "lyDoTraLai": None}]}
 PX_DONG = [{"nguyenLieuId": 1, "maLo": None, "soLuong": 3, "lyDo": "Vỡ", "soCanThucTe": None}]
 GIA = {"hieuLucTu": "2026-11-17 06:00:00", "lyDo": "x", "ghiChu": "x", "dong": [{"monId": 4, "gia": 190000}]}
 CT = {"ma": "KM-T1", "ten": "Khuyến mãi thử", "loaiGiam": "%", "mucGiam": 10, "giamToiDa": 50000, "hoaDonToiThieu": 0,
