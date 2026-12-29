@@ -1,7 +1,8 @@
 """Áp sql/bo-sung.sql, đổi 8 chỗ lấy giờ thật trong view, trigger sang v_bay_gio (S1) và khối S8, S9, S10 (thiết kế backend 7.0, 7.7).
 
 S8 viết bằng Python vì phải dùng chung cho CSDL tạo mới và CSDL đang có dữ liệu: nang_cap() chạy lại nhiều lần vẫn cho
-cùng một kết quả, chỉ nới ràng buộc, thêm cột cho phép trống và đổi trigger, không đổi dòng dữ liệu nào.
+cùng một kết quả, chỉ nới ràng buộc, thêm cột và đổi trigger. Dòng đang có
+không đổi, trừ phiếu hoàn tiền đã duyệt từ trước S10 được điền giờ chi vào cột mới.
 """
 from __future__ import annotations
 
@@ -43,9 +44,7 @@ COT_MOI = [
     ("dong_nhap", "ly_do_tra_lai", "TEXT"),                    # QT-KH-02
     ("phieu_hoan_tien", "ma_giao_dich", "TEXT"),                  # hoàn bằng chuyển khoản, thẻ (QT-HD-05)
     ("phieu_hoan_tien", "ly_do_tu_choi", "TEXT"),
-    # S10: duyệt rồi thu ngân mới chi (QT-HD-05). cho_chi = 1: đã duyệt, chưa chi; phiếu có từ trước S10 (trống) là đã chi
-    ("phieu_hoan_tien", "cho_chi", "INTEGER CHECK (cho_chi IN (0, 1))"),
-    ("phieu_hoan_tien", "nguoi_chi_id", "INTEGER REFERENCES nhan_vien(id)"),
+    # S10: duyệt rồi thu ngân mới chi (QT-HD-05). Đã duyệt mà trống giờ chi là chưa chi; người chi là chủ của phan_ca_id
     ("phieu_hoan_tien", "thoi_diem_chi", "TEXT CHECK (datetime(thoi_diem_chi) IS thoi_diem_chi)"),
     ("phieu_hoan_coc", "ly_do_tu_choi", "TEXT"),                  # phiếu bị từ chối thì lập lại được (QT-HD-11)
     ("mau_voucher", "nhom_mon_id",                                # phạm vi một nhóm món, ví dụ Lẩu (QT-KQ-05)
@@ -56,11 +55,14 @@ COT_MOI = [
     ("huy_mon", "cach_xu_ly", "TEXT CHECK (cach_xu_ly IN ('Làm lại', 'Bỏ khỏi hóa đơn', 'Khách bỏ về'))"),
     # S10: dời tiệc sau mốc 24 giờ thì giữ cọc cho tiệc mới, khách hủy sau đó không được hoàn (QT-BG-11)
     ("dat_ban", "qua_moc_hoan_coc", "INTEGER NOT NULL DEFAULT 0 CHECK (qua_moc_hoan_coc IN (0, 1))"),
-    # S10: nhân viên báo nghỉ đột xuất, quản lý ca xếp người thay ngay trên phiếu; trống: nhân viên tự xin đổi (QT-NV-05)
-    ("phieu_doi_ca", "quan_ly_xep_id", "INTEGER REFERENCES nhan_vien(id)"),
+    # S10: nhân viên báo nghỉ đột xuất, quản lý ca xếp người thay ngay trên phiếu; 0: nhân viên tự xin đổi (QT-NV-05)
+    # Người xếp cũng là người duyệt nên chỉ ghi cờ, người thì lấy ở nguoi_duyet_id
+    ("phieu_doi_ca", "xep_thay", "INTEGER NOT NULL DEFAULT 0 CHECK (xep_thay IN (0, 1))"),
     # S10: hạ gói decor nên cọc nhiều hơn tổng hóa đơn, phần dư trả lại khách bằng tiền mặt tại quầy (QT-HD-09)
     ("hoa_don", "coc_du_tra_khach", "INTEGER NOT NULL DEFAULT 0 CHECK (coc_du_tra_khach >= 0)"),
 ]
+# Cột bản S10 đầu tiên đã thêm, suy được từ cột khác cùng dòng nên bỏ để giữ BCNF (thiết kế CSDL mục 12.2)
+COT_BO = [("phieu_hoan_tien", "cho_chi"), ("phieu_hoan_tien", "nguoi_chi_id"), ("phieu_doi_ca", "quan_ly_xep_id")]
 THAM_SO_MOI = [("PHUT_CHOT_CA_SAU_GIO", "30", "QT-HD-07")]          # thu ngân chốt ca được thêm bao lâu sau giờ kết thúc
 _PV_CU, _PV_MOI = "('Tất cả', 'Món ăn', 'Đồ uống')", "('Tất cả', 'Món ăn', 'Đồ uống', 'Nhóm món')"
 # (bảng, đoạn cũ, đoạn mới): mọi dòng hợp lệ theo đoạn cũ đều hợp lệ theo đoạn mới
@@ -95,6 +97,11 @@ _GOI_KHI_CON_HAN = """AND ma_lo = NEW.ma_lo) = 'Hết hạn'
            {ss} (SELECT date(o.thoi_diem_goi, '-6 hours') FROM dong_order o
                WHERE o.id = coalesce((SELECT dong_order_id FROM dong_hoa_don WHERE id = NEW.dong_hoa_don_id),
                                      (SELECT dong_order_id FROM huy_mon WHERE id = NEW.huy_mon_id))), 0);"""
+_KHOA_HOAN = "WHEN OLD.trang_thai <> 'Chờ duyệt'\n"
+_CHI_CU = (" AND NOT (OLD.trang_thai = 'Đã duyệt' AND NEW.trang_thai = 'Đã duyệt' AND OLD.cho_chi IS 1 AND NEW.cho_chi IS 0\n"
+           "          AND NEW.thoi_diem_chi IS NOT NULL AND NEW.nguoi_chi_id IS NOT NULL AND NEW.hoa_don_id = OLD.hoa_don_id\n"
+           "          AND NEW.so_tien_hoan = OLD.so_tien_hoan AND NEW.phuong_thuc_tt_id = OLD.phuong_thuc_tt_id\n"
+           "          AND NEW.ngay_kd = OLD.ngay_kd AND NEW.nguoi_duyet_id = OLD.nguoi_duyet_id AND NEW.diem_tru = OLD.diem_tru)\n")
 TRIGGER_DOI = [
     ("trg_dong_nhap_khoa", [("so_luong_tra_lai, he_so_quy_doi, don_gia ON dong_nhap",
                               "so_luong_tra_lai, he_so_quy_doi, don_gia, ly_do_tra_lai ON dong_nhap")]),
@@ -121,10 +128,10 @@ TRIGGER_DOI = [
         ("AND NEW.tru_coc <> (SELECT", "AND NEW.tru_coc + NEW.coc_du_tra_khach <> (SELECT")]),
     # QT-HD-05: phiếu đã duyệt chỉ còn đổi một lần, lúc thu ngân chi tiền
     ("trg_hoan_tien_khoa", [
-        ("WHEN OLD.trang_thai <> 'Chờ duyệt'\n",
-         "WHEN OLD.trang_thai <> 'Chờ duyệt'\n"
-         " AND NOT (OLD.trang_thai = 'Đã duyệt' AND NEW.trang_thai = 'Đã duyệt' AND OLD.cho_chi IS 1 AND NEW.cho_chi IS 0\n"
-         "          AND NEW.thoi_diem_chi IS NOT NULL AND NEW.nguoi_chi_id IS NOT NULL AND NEW.hoa_don_id = OLD.hoa_don_id\n"
+        ((_KHOA_HOAN + _CHI_CU, _KHOA_HOAN),
+         _KHOA_HOAN +
+         " AND NOT (OLD.trang_thai = 'Đã duyệt' AND NEW.trang_thai = 'Đã duyệt' AND OLD.thoi_diem_chi IS NULL\n"
+         "          AND NEW.thoi_diem_chi IS NOT NULL AND NEW.hoa_don_id = OLD.hoa_don_id\n"
          "          AND NEW.so_tien_hoan = OLD.so_tien_hoan AND NEW.phuong_thuc_tt_id = OLD.phuong_thuc_tt_id\n"
          "          AND NEW.ngay_kd = OLD.ngay_kd AND NEW.nguoi_duyet_id = OLD.nguoi_duyet_id AND NEW.diem_tru = OLD.diem_tru)\n")]),
     # Duyệt chưa đụng tới két; ca đã chốt bị chặn lúc chi (trg_hoan_tien_chi trong s10.sql)
@@ -195,9 +202,45 @@ def _doi_tuong_s10() -> dict[str, str]:
     return kq
 
 
+def _cot(conn, bang: str) -> set[str]:
+    return {r[1] for r in conn.execute(f"PRAGMA table_info({bang})")}
+
+
+def dien_gio_chi_cu(conn) -> int:
+    """Trước S10 duyệt phiếu hoàn là chi tiền luôn, nên giờ chi của các phiếu đó là giờ duyệt. Chỉ gọi khi mọi phiếu Đã duyệt
+    còn trống giờ chi đều là phiếu cũ: lúc vừa thêm cột, hoặc vừa nạp dữ liệu mẫu."""
+    if "thoi_diem_chi" not in _cot(conn, "phieu_hoan_tien"):
+        return 0
+    cho_chi = " AND cho_chi IS NOT 1" if "cho_chi" in _cot(conn, "phieu_hoan_tien") else ""
+    return conn.execute("UPDATE phieu_hoan_tien SET thoi_diem_chi = coalesce(thoi_diem_duyet, thoi_diem_lap)"
+                        f" WHERE trang_thai = 'Đã duyệt' AND thoi_diem_chi IS NULL{cho_chi}").rowcount
+
+
+def _bo_cot_du(conn, moi_co_gio_chi: bool) -> list[str]:
+    """Chuyển dữ liệu của COT_BO sang cột gốc rồi bỏ cột; điền giờ chi cho phiếu hoàn đã duyệt từ trước S10."""
+    bo = [(b, c) for b, c in COT_BO if c in _cot(conn, b)]
+    if not (bo or moi_co_gio_chi):
+        return []
+    da_doi, tam = [], ("trg_hoan_tien_khoa", "trg_hoan_tien_chi", "trg_doi_ca_khoa")      # ba trigger chặn sửa phiếu đã xử lý
+    lenh = [r[0] for r in conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name IN (?, ?, ?)", tam)]
+    for ten in tam:
+        conn.execute(f"DROP TRIGGER IF EXISTS {ten}")
+    if so := dien_gio_chi_cu(conn):
+        da_doi.append(f"điền giờ chi cho {so} phiếu hoàn tiền đã chi từ trước")
+    if ("phieu_doi_ca", "quan_ly_xep_id") in bo:
+        conn.execute("UPDATE phieu_doi_ca SET xep_thay = 1 WHERE quan_ly_xep_id IS NOT NULL")
+    for bang, cot in bo:
+        conn.execute(f"ALTER TABLE {bang} DROP COLUMN {cot}")
+        da_doi.append(f"bỏ cột {bang}.{cot}")
+    for sql in lenh:
+        conn.execute(sql)
+    return da_doi
+
+
 def con_thieu(conn) -> list[str]:
     """Các cột, ràng buộc, trigger S8, S9, S10 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
-    cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in {r[1] for r in conn.execute(f"PRAGMA table_info({b})")}]
+    cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in _cot(conn, b)]
+    cot += [f"{b}.{c} (phải bỏ)" for b, c in COT_BO if c in _cot(conn, b)]
     cot += [ma for ma, _, _ in THAM_SO_MOI if conn.execute(
         "SELECT (SELECT count(*) FROM tham_so) > 0 AND NOT EXISTS (SELECT 1 FROM tham_so WHERE ma = ?)", (ma,)).fetchone()[0]]
     cot += [bang for bang, cu, moi in CHECK_NOI if _doi_doan(bang, sql := _dinh_nghia(conn, bang), [(cu, moi)]) != sql]
@@ -222,9 +265,10 @@ def nang_cap(conn) -> list[str]:
         if da_doi:
             conn.execute(f"PRAGMA schema_version = {conn.execute('PRAGMA schema_version').fetchone()[0] + 1}")
         for bang, cot, kieu in COT_MOI:
-            if cot not in {r[1] for r in conn.execute(f"PRAGMA table_info({bang})")}:
+            if cot not in _cot(conn, bang):
                 conn.execute(f"ALTER TABLE {bang} ADD COLUMN {cot} {kieu}")
                 da_doi.append(f"thêm cột {bang}.{cot}")
+        da_doi += _bo_cot_du(conn, "thêm cột phieu_hoan_tien.thoi_diem_chi" in da_doi)
         for ma, gia_tri, mo_ta in THAM_SO_MOI:           # CSDL tạo mới: bảng còn trống, dữ liệu mẫu nạp sau
             if conn.execute("SELECT (SELECT count(*) FROM tham_so) > 0 AND NOT EXISTS (SELECT 1 FROM tham_so WHERE ma = ?)",
                             (ma,)).fetchone()[0]:

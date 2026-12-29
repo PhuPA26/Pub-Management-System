@@ -534,11 +534,10 @@ def _duoc_duyet_doi_ca(conn, ng: NguoiGoi, *nguoi_trong_phieu: int) -> bool:
 
 
 def phieu_doi_ca(conn, pid: int, ng: NguoiGoi | None = None) -> dict | None:
-    r = mot(conn, "SELECT p.*, a.ho_ten AS ten_nhan, b.ho_ten AS ten_duyet, x.ho_ten AS ten_xep FROM phieu_doi_ca p"
+    r = mot(conn, "SELECT p.*, a.ho_ten AS ten_nhan, b.ho_ten AS ten_duyet FROM phieu_doi_ca p"
                   " LEFT JOIN phan_ca pn ON pn.id = p.phan_ca_nhan_id"
                   " LEFT JOIN nhan_vien a ON a.id = coalesce(p.nguoi_nhan_id, pn.nhan_vien_id)"
-                  " LEFT JOIN nhan_vien b ON b.id = p.nguoi_duyet_id"
-                  " LEFT JOIN nhan_vien x ON x.id = p.quan_ly_xep_id WHERE p.id = ?", (pid,))
+                  " LEFT JOIN nhan_vien b ON b.id = p.nguoi_duyet_id WHERE p.id = ?", (pid,))
     if r is None:
         return None
     xin = _ca(conn, r["phan_ca_xin_id"])
@@ -566,7 +565,7 @@ def phieu_doi_ca(conn, pid: int, ng: NguoiGoi | None = None) -> dict | None:
             "thoiDiemLap": r["thoi_diem_lap"], "thoiDiemDongY": r["thoi_diem_dong_y"],
             "nguoiDuyet": nguoi(r["nguoi_duyet_id"], r["ten_duyet"]), "thoiDiemDuyet": r["thoi_diem_duyet"],
             "lyDoTuChoi": r["ly_do_tu_choi"], "thoiDiemRut": r["thoi_diem_rut"],
-            "quanLyXep": nguoi(r["quan_ly_xep_id"], r["ten_xep"]),      # có: báo nghỉ đột xuất, quản lý ca xếp người thay
+            "quanLyXep": nguoi(r["nguoi_duyet_id"], r["ten_duyet"]) if r["xep_thay"] else None,      # có: báo nghỉ đột xuất, quản lý ca xếp người thay
             "kiemTra": {"cungViTri": cung_vi_tri, "trungCa": trung}, "thaoTacDuocPhep": thao_tac}
 
 
@@ -683,7 +682,7 @@ def xep_nguoi_thay(conn, ng: NguoiGoi, d: dict) -> int:
         id_ = them(conn, "phieu_doi_ca", {
             "so_phieu": so_chung_tu.cap_so(conn, "DOICA", ca["ngay"], "phieu_doi_ca"), "phan_ca_xin_id": ca["id"],
             "nguoi_nhan_id": thay, "ly_do": d["ly_do"], "trang_thai": "Chờ người nhận", "thoi_diem_lap": bay_gio,
-            "quan_ly_xep_id": ng.nhan_vien_id})
+            "xep_thay": 1})
         # người thay đã nhận lời với quản lý ca qua điện thoại, nên phiếu đi thẳng hai bước còn lại
         conn.execute("UPDATE phieu_doi_ca SET trang_thai = 'Chờ duyệt', thoi_diem_dong_y = ? WHERE id = ?", (bay_gio, id_))
         _chuyen_ca(conn, [(ca, thay)])

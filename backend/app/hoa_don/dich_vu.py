@@ -376,9 +376,11 @@ def lap_hoan_tien(conn, ng: NguoiGoi, h_id: int, d: dict) -> int:
 
 
 def chi_tiet_hoan_tien(conn, id_: int) -> dict:
-    p = mot(conn, "SELECT p.*, h.so_hoa_don, t.ten AS ten_pt, t.bat_buoc_ma_gd, nv.ho_ten, c.ho_ten AS ten_chi FROM phieu_hoan_tien p"
+    p = mot(conn, "SELECT p.*, h.so_hoa_don, t.ten AS ten_pt, t.bat_buoc_ma_gd, nv.ho_ten, c.id AS nguoi_chi_id,"
+                  " c.ho_ten AS ten_chi FROM phieu_hoan_tien p"
                   " JOIN hoa_don h ON h.id = p.hoa_don_id JOIN phuong_thuc_tt t ON t.id = p.phuong_thuc_tt_id"
-                  " JOIN nhan_vien nv ON nv.id = p.nguoi_de_nghi_id LEFT JOIN nhan_vien c ON c.id = p.nguoi_chi_id"
+                  " JOIN nhan_vien nv ON nv.id = p.nguoi_de_nghi_id LEFT JOIN phan_ca pc ON pc.id = p.phan_ca_id"
+                  " LEFT JOIN nhan_vien c ON c.id = pc.nhan_vien_id"
                   " WHERE p.id = ?", (id_,))
     if p is None:
         raise khong_tim_thay("phiếu hoàn tiền")
@@ -387,8 +389,8 @@ def chi_tiet_hoan_tien(conn, id_: int) -> dict:
             "nguoiDeNghi": kieu_nguoi(p["nguoi_de_nghi_id"], p["ho_ten"]), "thoiDiemLap": p["thoi_diem_lap"],
             "capDuyet": p["cap_duyet"], "trangThai": p["trang_thai"], "diemTru": p["diem_tru"],
             "maGiaoDich": p["ma_giao_dich"], "canMaGiaoDich": bool(p["bat_buoc_ma_gd"]), "lyDoTuChoi": p["ly_do_tu_choi"],
-            "daChi": p["trang_thai"] == "Đã duyệt" and not p["cho_chi"], "thoiDiemChi": p["thoi_diem_chi"],
-            "nguoiChi": kieu_nguoi(p["nguoi_chi_id"], p["ten_chi"]) if p["nguoi_chi_id"] else None,
+            "daChi": p["thoi_diem_chi"] is not None, "thoiDiemChi": p["thoi_diem_chi"],
+            "nguoiChi": kieu_nguoi(p["nguoi_chi_id"], p["ten_chi"]) if p["thoi_diem_chi"] else None,      # chủ của ca chi tiền
             "dong": [{"dongHoaDonId": r["dong_hoa_don_id"], "mon": r["ten"], "soLuong": r["so_luong"], "soTien": r["so_tien"],
                       "daPhucVu": bool(r["da_phuc_vu"]), "hoanNhapKho": bool(r["hoan_nhap_kho"])} for r in nhieu(
                 conn, "SELECT x.*, m.ten FROM dong_hoan x JOIN dong_hoa_don dh ON dh.id = x.dong_hoa_don_id JOIN dong_order d"
@@ -421,13 +423,13 @@ def chi_hoan_tien(conn, ng: NguoiGoi, id_: int, ma_giao_dich: str | None = None)
         p = mot(conn, "SELECT * FROM phieu_hoan_tien WHERE id = ?", (id_,))
         if p["trang_thai"] != "Đã duyệt":
             raise xung_dot(f"Phiếu đang {p['trang_thai']}", "QT-HD-05")
-        if not p["cho_chi"]:
+        if p["thoi_diem_chi"]:
             raise xung_dot("Phiếu này đã chi tiền cho khách", "QT-HD-05")
         # hoàn qua chuyển khoản, thẻ phải đối chiếu được như lúc thu (QT-HD-04, 05)
         ma = _ma_giao_dich(mot(conn, "SELECT * FROM phuong_thuc_tt WHERE id = ?", (p["phuong_thuc_tt_id"],)),
                            ma_giao_dich or p["ma_giao_dich"])
-        conn.execute("UPDATE phieu_hoan_tien SET cho_chi = 0, nguoi_chi_id = ?, thoi_diem_chi = ?, phan_ca_id = ?, ma_giao_dich = ?"
-                     " WHERE id = ?", (ng.nhan_vien_id, dong_ho.bay_gio(conn), _ca_con_mo(conn, ng), ma, id_))
+        conn.execute("UPDATE phieu_hoan_tien SET thoi_diem_chi = ?, phan_ca_id = ?, ma_giao_dich = ?"
+                     " WHERE id = ?", (dong_ho.bay_gio(conn), _ca_con_mo(conn, ng), ma, id_))
         nhat_ky.ghi(conn, ng, "phieu_hoan_tien", id_, "Chi tiền", moi={"maGiaoDich": ma})
 
 
@@ -453,9 +455,9 @@ def duyet_hoan_tien(conn, ng: NguoiGoi, id_: int, duyet: bool, ly_do: str | None
             conn.execute("UPDATE dong_hoan SET da_phuc_vu = 1, hoan_nhap_kho = 0 WHERE phieu_hoan_tien_id = ? AND hoan_nhap_kho = 1"
                          " AND EXISTS (SELECT 1 FROM dong_hoa_don dh JOIN dong_order d ON d.id = dh.dong_order_id"
                          " WHERE dh.id = dong_hoan.dong_hoa_don_id AND (d.trang_thai = 'Đã phục vụ' OR d.thoi_diem_phuc_vu IS NOT NULL))", (id_,))
-        conn.execute("UPDATE phieu_hoan_tien SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ?, cho_chi = ?,"
+        conn.execute("UPDATE phieu_hoan_tien SET trang_thai = ?, nguoi_duyet_id = ?, thoi_diem_duyet = ?,"
                      " diem_tru = ?, ly_do_tu_choi = ? WHERE id = ?", ("Đã duyệt" if duyet else "Từ chối", ng.nhan_vien_id, bay_gio,
-                                                                       1 if duyet else None, diem_tru, None if duyet else ly_do, id_))
+                                                                       diem_tru, None if duyet else ly_do, id_))
         goc = mot(conn, "SELECT so_hoa_don, ngay_kd FROM hoa_don WHERE id = ?", (p["hoa_don_id"],))
         if duyet:
             nl = set()
@@ -651,7 +653,7 @@ def tong_hop_ca(conn, phan_ca_id: int, tien_dau_ca: int) -> list[dict]:
                             " WHERE h.phan_ca_id = ? AND h.trang_thai = 'Đã thanh toán' AND k.phuong_thuc_tt_id = ?",
                       (phan_ca_id, pt["id"]))
         hoan = gia_tri(conn, "SELECT coalesce(sum(so_tien_hoan), 0) FROM phieu_hoan_tien WHERE phan_ca_id = ?"
-                             " AND trang_thai = 'Đã duyệt' AND cho_chi IS NOT 1 AND phuong_thuc_tt_id = ?", (phan_ca_id, pt["id"]))
+                             " AND trang_thai = 'Đã duyệt' AND thoi_diem_chi IS NOT NULL AND phuong_thuc_tt_id = ?", (phan_ca_id, pt["id"]))
         coc = gia_tri(conn, "SELECT coalesce(sum(so_tien), 0) FROM phieu_thu_coc WHERE phan_ca_id = ? AND phuong_thuc_tt_id = ?",
                       (phan_ca_id, pt["id"]))
         hoan_coc = gia_tri(conn, "SELECT coalesce(sum(so_tien), 0) FROM phieu_hoan_coc WHERE phan_ca_id = ?"

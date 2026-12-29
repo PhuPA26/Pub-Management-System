@@ -270,6 +270,7 @@ def test_nang_cap_csdl_cu(tmp_path):
     xem = "SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name"
     gon = lambda k: [(t, " ".join(s.split())) for t, s in k.execute(xem)]
     assert gon(c) == gon(m)
+    assert c.execute("SELECT thoi_diem_chi FROM phieu_hoan_tien").fetchall() == [("2026-11-14 21:15:00",)]    # trước S10 duyệt là chi luôn
     assert [r[:len(truoc[0])] for r in c.execute("SELECT * FROM voucher").fetchall()] == truoc
     assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok" and not c.execute("PRAGMA foreign_key_check").fetchall()
     c.close(), m.close()
@@ -297,3 +298,40 @@ def test_nang_cap_trigger_han_su_dung_ban_truoc(tmp_path):
     c = sqlite3.connect(f)
     assert dn(c) == moi and not bo_sung_csdl.con_thieu(c)
     c.close()
+
+def test_nang_cap_bo_cot_vi_pham_bcnf(tmp_path):
+    """Thiết kế CSDL 12.2: CSDL đã lên bản S10 đầu tiên còn ba cột suy được từ cột khác. Nâng cấp lại thì bỏ cột mà không mất
+    dữ liệu, ra đúng định nghĩa của CSDL tạo mới; phiếu hoàn đã duyệt mà chưa chi vẫn là chưa chi."""
+    import sqlite3
+    from app.chung import bo_sung_csdl as bs
+    from tao_csdl import nang_cap, tao
+    f, moi = tao(tmp_path / "quan.db"), tao(tmp_path / "moi.db")
+    khoa = "trg_hoan_tien_khoa"
+    c = sqlite3.connect(f)
+    c.execute("ALTER TABLE phieu_hoan_tien ADD COLUMN cho_chi INTEGER CHECK (cho_chi IN (0, 1))")
+    c.execute("ALTER TABLE phieu_hoan_tien ADD COLUMN nguoi_chi_id INTEGER REFERENCES nhan_vien(id)")
+    c.execute("ALTER TABLE phieu_doi_ca ADD COLUMN quan_ly_xep_id INTEGER REFERENCES nhan_vien(id)")
+    sql = c.execute("SELECT sql FROM sqlite_master WHERE name = ?", (khoa,)).fetchone()[0]
+    for ten in (khoa, "trg_doi_ca_khoa"):
+        khoa_doi_ca = c.execute("SELECT sql FROM sqlite_master WHERE name = ?", (ten,)).fetchone()[0]
+        c.execute(f"DROP TRIGGER {ten}")
+    c.execute("UPDATE phieu_hoan_tien SET thoi_diem_chi = NULL")                               # phiếu 1 có từ trước S10: ba cột trống
+    c.execute("UPDATE phieu_doi_ca SET quan_ly_xep_id = nguoi_duyet_id, xep_thay = 0")
+    c.execute("INSERT INTO phieu_hoan_tien (id, so_phieu, hoa_don_id, ngay_kd, so_tien_hoan, phuong_thuc_tt_id, ly_do, nguoi_de_nghi_id,"
+              " thoi_diem_lap, cap_duyet) VALUES (2, 'HT-CHO', 1, '2026-11-14', 1000, 1, 'x', 6, '2026-11-14 21:20:00', 'Quản lý ca')")
+    c.execute("UPDATE phieu_hoan_tien SET trang_thai = 'Đã duyệt', nguoi_duyet_id = 2, thoi_diem_duyet = '2026-11-14 21:21:00',"
+              " phan_ca_id = 12, cho_chi = 1 WHERE id = 2")
+    dau = sql.index(bs._KHOA_HOAN)
+    c.execute(sql[:dau] + bs._KHOA_HOAN + bs._CHI_CU + sql[sql.index("BEGIN"):])
+    c.execute(khoa_doi_ca)
+    c.commit()
+    assert set(bs.con_thieu(c)) == {f"{b}.{x} (phải bỏ)" for b, x in bs.COT_BO} | {khoa}
+    c.close()
+    nang_cap(f)
+    c, m = sqlite3.connect(f), sqlite3.connect(moi)
+    gon = lambda k: [(t, " ".join(s.split())) for t, s in k.execute("SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name")]
+    assert gon(c) == gon(m) and not bs.con_thieu(c)
+    assert c.execute("SELECT id, thoi_diem_chi FROM phieu_hoan_tien ORDER BY id").fetchall() == [(1, "2026-11-14 21:15:00"), (2, None)]
+    assert c.execute("SELECT xep_thay, nguoi_duyet_id FROM phieu_doi_ca WHERE id = 1").fetchone() == (1, 2)
+    c.close(), m.close()
+    assert nang_cap(f) == ([], None)

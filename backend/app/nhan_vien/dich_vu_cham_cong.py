@@ -46,7 +46,7 @@ def tinh_cong(conn, phan_ca_id: int, so_phut_lam_them: int | None = None) -> Non
     if c["gio_vao"]:
         tre = dong_ho.so_phut(k["bat_dau"], c["gio_vao"])
         # được gọi vào thay sau khi ca đã bắt đầu thì không tính đi muộn (QT-NV-05)
-        goi_tre = gia_tri(conn, "SELECT 1 FROM phieu_doi_ca d JOIN phan_ca x ON x.id = d.phan_ca_xin_id WHERE d.quan_ly_xep_id IS NOT NULL"
+        goi_tre = gia_tri(conn, "SELECT 1 FROM phieu_doi_ca d JOIN phan_ca x ON x.id = d.phan_ca_xin_id WHERE d.xep_thay = 1"
                                 " AND d.trang_thai = 'Đã duyệt' AND d.nguoi_nhan_id = ? AND x.ngay = ? AND x.ca_lam_viec_id = ?"
                                 " AND d.thoi_diem_duyet > ?", (k["nhan_vien_id"], k["ngay"], k["ca_lam_viec_id"], k["bat_dau"]))
         di_muon = tre if tre > _phut_di_muon(conn) and not goi_tre else 0

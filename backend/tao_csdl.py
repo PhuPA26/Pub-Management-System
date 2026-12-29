@@ -49,6 +49,7 @@ def tao(duong_dan: Path, du_lieu_mau: bool = True) -> Path:
             conn.executescript((cau_hinh.THU_MUC_REPO / "db" / "seed.sql").read_text(encoding="utf-8"))
             dien_mo_ta_mon(conn)
             dat_mat_khau_mau(conn)
+            bo_sung_csdl.dien_gio_chi_cu(conn)
         conn.execute("PRAGMA journal_mode = WAL")
     finally:
         conn.close()

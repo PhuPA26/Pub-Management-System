@@ -485,7 +485,7 @@ def viec_con_mo(conn, ngay: str) -> list[dict]:
     kk = gia_tri(conn, "SELECT count(*) FROM dong_kiem_ke d JOIN bien_ban_kiem_ke b ON b.id = d.bien_ban_kiem_ke_id"
                        " WHERE b.ngay_kd = ? AND d.trang_thai IN ('Chờ duyệt', 'Đếm lại')", (ngay,))
     px = gia_tri(conn, "SELECT count(*) FROM phieu_xuat WHERE ngay_kd = ? AND trang_thai = 'Chờ xác nhận'", (ngay,))
-    cho_chi = gia_tri(conn, "SELECT count(*) FROM phieu_hoan_tien WHERE ngay_kd = ? AND cho_chi = 1", (ngay,))
+    cho_chi = gia_tri(conn, "SELECT count(*) FROM phieu_hoan_tien WHERE ngay_kd = ? AND trang_thai = 'Đã duyệt' AND thoi_diem_chi IS NULL", (ngay,))
     return [
         {"ma": "chot-ca", "moTa": "Các ca đã chốt tiền và được nhận bàn giao" if not chua_chot else
          "Chưa chốt ca hoặc chưa nhận bàn giao: " + ", ".join(f"{c['ho_ten']} ca {c['ca']}" for c in chua_chot),
