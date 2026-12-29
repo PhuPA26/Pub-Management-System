@@ -69,6 +69,12 @@ B18   ĐẠT  V16 phieu_thu_coc  kỳ vọng chặn → Chặn: Ghi hóa đơn c
       no such column: hoa_don_id
 B17   ĐẠT  V17 giu_ton        kỳ vọng chặn → Chặn: Hai nguyên liệu của một dòng order giữ ở hai giờ khác nhau
       no such column: thoi_diem_giu
+B19a  ĐẠT  V18 phieu_xuat     kỳ vọng chặn → Chặn: Phiếu trả ghi cả phiếu nhập gốc lẫn nhà cung cấp
+      CHECK constraint failed: (loai = 'Trả nhà cung cấp') = ((nha_cung_cap_id IS NULL) <> (phieu_nhap_id IS NULL))
+B19b  ĐẠT  V18 phieu_xuat     kỳ vọng chặn → Chặn: Phiếu trả không ghi phiếu nhập gốc, không ghi nhà cung cấp
+      CHECK constraint failed: (loai = 'Trả nhà cung cấp') = ((nha_cung_cap_id IS NULL) <> (phieu_nhap_id IS NULL))
+B19c  ĐẠT  V18 phieu_xuat     kỳ vọng nhận → Nhận: Phiếu trả chỉ ghi phiếu nhập gốc
+B19d  ĐẠT  V18 phieu_xuat     kỳ vọng nhận → Nhận: Phiếu trả chỉ ghi nhà cung cấp
 S1    ĐẠT  Không còn cột sinh (GENERATED) nào: 0
 S2    ĐẠT  Hóa đơn B05: tổng phải trả: 1018000
 S3    ĐẠT  Hóa đơn P02: tổng phải trả: 4927000
@@ -76,4 +82,4 @@ S4    ĐẠT  Loại ưu đãi hóa đơn B05: Chương trình
 S5    ĐẠT  Ca B: tiền mặt hệ thống | thực tế | chênh lệch: 19700000|19680000|-20000
 S6    ĐẠT  Loại bàn hiệu lực của 4 đặt bàn mẫu: VIP,Thường,VIP,VIP
 
-Đạt 43/43
+Đạt 47/47

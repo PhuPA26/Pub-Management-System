@@ -89,6 +89,9 @@ CHECK_NOI = [
     ("khoan_thanh_toan", _CK_GIO.format(cot="thoi_diem"), ""),               # bỏ kèm cột, xem COT_BO
     ("giu_ton", _CK_GIO.format(cot="thoi_diem_giu"), ""),
     ("phieu_thu_coc", "    CHECK ((trang_thai = 'Đã trừ vào hóa đơn') = (hoa_don_id IS NOT NULL)),\n", ""),
+    # phiếu trả ghi phiếu nhập gốc hoặc nhà cung cấp, không cả hai; dòng cũ do _bo_ncc_trung sửa trong cùng giao dịch
+    ("phieu_xuat", "CHECK ((loai = 'Trả nhà cung cấp') = (nha_cung_cap_id IS NOT NULL))",
+     "CHECK ((loai = 'Trả nhà cung cấp') = ((nha_cung_cap_id IS NULL) <> (phieu_nhap_id IS NULL)))"),
     ("dong_nhap", "CHECK (so_luong_tra_lai < so_luong_giao)", "CHECK (so_luong_tra_lai <= so_luong_giao)"),
     ("dong_xuat", "CHECK (so_luong > 0)", "CHECK (so_luong > 0 OR (so_luong = 0 AND nguon IS NOT NULL))"),
     ("phu_thu", "CHECK (gia_tri > 0)", "CHECK (gia_tri >= 0)"),
@@ -276,6 +279,22 @@ def _bo_cot_du(conn, moi_co_gio_chi: bool) -> list[str]:
     return da_doi
 
 
+def _bo_ncc_trung(conn) -> list[str]:
+    """Phiếu trả có phiếu nhập gốc thì để trống nhà cung cấp, đọc qua phiếu nhập (thiết kế CSDL mục 12.2)."""
+    lech, so = conn.execute("SELECT coalesce(sum(x.nha_cung_cap_id <> p.nha_cung_cap_id), 0), count(*) FROM phieu_xuat x"
+                            " JOIN phieu_nhap p ON p.id = x.phieu_nhap_id WHERE x.nha_cung_cap_id IS NOT NULL").fetchone()
+    if lech:
+        raise RuntimeError(f"Chưa bỏ được nhà cung cấp ghi lặp ở phieu_xuat: {lech} phiếu trả khác nhà cung cấp của phiếu nhập gốc,"
+                           " cần xem lại các phiếu này trước")
+    if not so:
+        return []
+    khoa = _dinh_nghia(conn, "trg_phieu_xuat_khoa")       # chặn sửa phiếu đã xác nhận, đã hủy
+    conn.execute("DROP TRIGGER trg_phieu_xuat_khoa")
+    conn.execute("UPDATE phieu_xuat SET nha_cung_cap_id = NULL WHERE phieu_nhap_id IS NOT NULL")
+    conn.execute(khoa)
+    return [f"để trống nhà cung cấp ở {so} phiếu trả đã có phiếu nhập gốc"]
+
+
 def con_thieu(conn) -> list[str]:
     """Các cột, ràng buộc, trigger S8, S9, S10 mà CSDL chưa có; rỗng là CSDL đã nâng cấp (nang_cap chạy trọn trong một giao dịch)."""
     cot = [f"{b}.{c}" for b, c, _ in COT_MOI if c not in _cot(conn, b)]
@@ -308,6 +327,7 @@ def nang_cap(conn) -> list[str]:
                 conn.execute(f"ALTER TABLE {bang} ADD COLUMN {cot} {kieu}")
                 da_doi.append(f"thêm cột {bang}.{cot}")
         da_doi += _bo_cot_du(conn, "thêm cột phieu_hoan_tien.thoi_diem_chi" in da_doi)
+        da_doi += _bo_ncc_trung(conn)
         for ma, gia_tri, mo_ta in THAM_SO_MOI:           # CSDL tạo mới: bảng còn trống, dữ liệu mẫu nạp sau
             if conn.execute("SELECT (SELECT count(*) FROM tham_so) > 0 AND NOT EXISTS (SELECT 1 FROM tham_so WHERE ma = ?)",
                             (ma,)).fetchone()[0]:

@@ -418,3 +418,37 @@ def test_nang_cap_dung_khi_cot_ghi_lap_lech_chung_tu_goc(tmp_path):
     c = sqlite3.connect(f)
     assert c.execute("SELECT thu_ngan_id FROM khoan_thanh_toan WHERE id = 1").fetchone() == (3,)
     c.close()
+
+
+@pytest.mark.parametrize("lech", [False, True])
+def test_nang_cap_bo_nha_cung_cap_ghi_lap(tmp_path, lech):
+    """Thiết kế CSDL 12.2: phiếu trả cũ ghi cả phiếu nhập gốc lẫn nhà cung cấp thì để trống nhà cung cấp; ghi lệch thì dừng."""
+    import sqlite3
+    from app.chung import bo_sung_csdl as bs
+    from tao_csdl import nang_cap, tao
+    f = tao(tmp_path / "quan.db")
+    c = sqlite3.connect(f, isolation_level=None)
+    gon = lambda: [(t, " ".join(s.split())) for t, s in c.execute("SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name")]
+    moi_tinh = gon()
+    cu, moi = next((a, b) for bang, a, b in bs.CHECK_NOI if bang == "phieu_xuat")
+    c.execute("PRAGMA writable_schema = ON")
+    c.execute("UPDATE sqlite_master SET sql = replace(sql, ?, ?) WHERE type = 'table' AND name = 'phieu_xuat'", (moi, cu))
+    c.execute(f"PRAGMA schema_version = {c.execute('PRAGMA schema_version').fetchone()[0] + 1}")
+    c.execute("PRAGMA writable_schema = RESET")
+    pn, ncc = c.execute("SELECT id, nha_cung_cap_id FROM phieu_nhap ORDER BY id LIMIT 1").fetchone()
+    sai = c.execute("SELECT id FROM nha_cung_cap WHERE id <> ?", (ncc,)).fetchone()[0]
+    for i, (n, p) in enumerate(((sai if lech else ncc, pn), (ncc, None))):
+        c.execute("INSERT INTO phieu_xuat (id, so_phieu, loai, ngay_kd, thoi_diem_lap, nguoi_lap_id, nha_cung_cap_id, phieu_nhap_id, trang_thai)"
+                  " VALUES (?, ?, 'Trả nhà cung cấp', '2026-11-16', '2026-11-16 10:00:00', 13, ?, ?, 'Nháp')", (900 + i, f"TR-CU-{i}", n, p))
+    c.execute("UPDATE phieu_xuat SET trang_thai = 'Đã hủy' WHERE id = 900")          # phiếu đã khóa vẫn phải sửa được lúc nâng cấp
+    luu = lambda: c.execute("SELECT nha_cung_cap_id, phieu_nhap_id FROM phieu_xuat WHERE id >= 900 ORDER BY id").fetchall()
+    assert bs.con_thieu(c) == ["phieu_xuat"]
+    if lech:
+        with pytest.raises(RuntimeError, match="1 phiếu trả khác nhà cung cấp"):
+            nang_cap(f)
+        assert luu() == [(sai, pn), (ncc, None)] and bs.con_thieu(c) == ["phieu_xuat"]
+    else:
+        nang_cap(f)
+        assert luu() == [(None, pn), (ncc, None)] and gon() == moi_tinh and not bs.con_thieu(c)
+        assert nang_cap(f) == ([], None)
+    c.close()

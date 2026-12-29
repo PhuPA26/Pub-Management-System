@@ -60,7 +60,7 @@ def nha_cung_cap(conn, ncc_id: int | None = None, dang_dung: bool | None = None,
                 conn, "SELECT id, so_phieu, thoi_diem AS ngay, 'Phiếu nhập' AS loai, tong_tien AS gia_tri FROM phieu_nhap"
                       " WHERE nha_cung_cap_id = ? AND trang_thai = 'Đã nhập kho'"
                       " UNION ALL SELECT id, so_phieu, thoi_diem_lap, 'Trả nhà cung cấp', tong_gia_tri FROM phieu_xuat"
-                      " WHERE nha_cung_cap_id = ? AND trang_thai = 'Đã xác nhận' ORDER BY ngay DESC LIMIT 10",
+                      " WHERE coalesce(nha_cung_cap_id, (SELECT n.nha_cung_cap_id FROM phieu_nhap n WHERE n.id = phieu_nhap_id)) = ? AND trang_thai = 'Đã xác nhận' ORDER BY ngay DESC LIMIT 10",
                 (r["id"], r["id"]))]
         kq.append(d)
     return kq
@@ -234,17 +234,18 @@ LOAI_SO_CAI = {"Trả nhà cung cấp": "Trả NCC", "Hủy hàng hỏng": "Xu�
 
 
 def phieu_xuat(conn, phieu_id: int, nguoi_goi: NguoiGoi | None = None, kem_dong: bool = True) -> dict | None:
-    r = mot(conn, "SELECT p.*, a.ho_ten AS ten_lap, b.ho_ten AS ten_xn, c.ho_ten AS ten_tra, n.ten AS ten_ncc,"
+    r = mot(conn, "SELECT p.*, a.ho_ten AS ten_lap, b.ho_ten AS ten_xn, c.ho_ten AS ten_tra, n.id AS ncc_id, n.ten AS ten_ncc,"
                   " pn.so_phieu AS so_pn FROM phieu_xuat p LEFT JOIN nhan_vien a ON a.id = p.nguoi_lap_id"
                   " LEFT JOIN nhan_vien b ON b.id = p.nguoi_xac_nhan_id LEFT JOIN nhan_vien c ON c.id = p.nguoi_tra_lai_id"
-                  " LEFT JOIN nha_cung_cap n ON n.id = p.nha_cung_cap_id LEFT JOIN phieu_nhap pn ON pn.id = p.phieu_nhap_id"
+                  " LEFT JOIN phieu_nhap pn ON pn.id = p.phieu_nhap_id"
+                  " LEFT JOIN nha_cung_cap n ON n.id = coalesce(p.nha_cung_cap_id, pn.nha_cung_cap_id)"
                   " WHERE p.id = ?", (phieu_id,))
     if r is None:
         return None
     kq = {"id": r["id"], "soPhieu": r["so_phieu"], "loai": r["loai"], "trangThai": r["trang_thai"], "ngayKd": r["ngay_kd"],
           "thoiDiemLap": r["thoi_diem_lap"], "nguoiLap": nguoi(r["nguoi_lap_id"], r["ten_lap"]),
           "lapBoiHeThong": r["nguoi_lap_id"] is None, "lyDo": r["ly_do"],
-          "nhaCungCap": {"id": r["nha_cung_cap_id"], "ten": r["ten_ncc"]} if r["nha_cung_cap_id"] else None,
+          "nhaCungCap": {"id": r["ncc_id"], "ten": r["ten_ncc"]} if r["ncc_id"] else None,
           "phieuNhap": {"id": r["phieu_nhap_id"], "soPhieu": r["so_pn"]} if r["phieu_nhap_id"] else None,
           "viecDecor": viec_decor(conn, r["viec_decor_id"]) if r["viec_decor_id"] else None,
           "nguoiXacNhan": nguoi(r["nguoi_xac_nhan_id"], r["ten_xn"]), "thoiDiemXacNhan": r["thoi_diem_xac_nhan"],

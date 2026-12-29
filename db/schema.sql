@@ -779,7 +779,8 @@ CREATE TABLE phieu_xuat (                                      -- F1.4.5..F1.4.9
     nguoi_lap_id        INTEGER REFERENCES nhan_vien(id),      -- NULL: hệ thống lập phiếu decor
     nha_cung_cap_id     INTEGER REFERENCES nha_cung_cap(id),
     viec_decor_id       INTEGER REFERENCES viec_decor(id),
-    phieu_nhap_id       INTEGER REFERENCES phieu_nhap(id),     -- phiếu nhập gốc của hàng trả NCC (KT-62)
+    -- Phiếu nhập gốc của hàng trả NCC (KT-62). Có thì nhà cung cấp lấy từ phiếu nhập, nha_cung_cap_id để trống
+    phieu_nhap_id       INTEGER REFERENCES phieu_nhap(id),
     ly_do               TEXT,
     -- Nháp → Chờ xác nhận → Đã xác nhận hoặc Đã hủy. Chờ xác nhận → Nháp khi người lập rút lại sửa,
     -- hoặc khi quản lý ca trả lại thủ kho sửa (ghi lý do, người, giờ trả lại) (F1.4.6, F1.4.7, KT-68, 69).
@@ -791,7 +792,7 @@ CREATE TABLE phieu_xuat (                                      -- F1.4.5..F1.4.9
     nguoi_tra_lai_id    INTEGER REFERENCES nhan_vien(id),
     thoi_diem_tra_lai   TEXT,
     tong_gia_tri        INTEGER NOT NULL DEFAULT 0 CHECK (tong_gia_tri >= 0),   -- cache
-    CHECK ((loai = 'Trả nhà cung cấp') = (nha_cung_cap_id IS NOT NULL)),
+    CHECK ((loai = 'Trả nhà cung cấp') = ((nha_cung_cap_id IS NULL) <> (phieu_nhap_id IS NULL))),
     CHECK ((loai = 'Xuất vật tư decor') = (viec_decor_id IS NOT NULL)),
     CHECK (loai = 'Trả nhà cung cấp' OR phieu_nhap_id IS NULL),
     CHECK (trang_thai <> 'Đã xác nhận' OR nguoi_xac_nhan_id IS NOT NULL),

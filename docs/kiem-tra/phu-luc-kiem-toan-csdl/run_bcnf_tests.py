@@ -41,6 +41,9 @@ HOAN_COC = ("INSERT INTO phieu_hoan_coc(so_phieu,phieu_thu_coc_id,thoi_diem_khac
             "VALUES('HCO-B15',970,'{huy}',450000,2,'2026-11-24',3)")
 
 # (mã, vi phạm, mô tả, kỳ vọng, câu lệnh)
+PHIEU_TRA = ("INSERT INTO phieu_xuat(so_phieu,loai,ngay_kd,thoi_diem_lap,nguoi_lap_id,nha_cung_cap_id,phieu_nhap_id,trang_thai) "
+             "VALUES('TR-B19','Trả nhà cung cấp','2026-11-16','2026-11-16 10:00:00',13,{ncc},{pn},'Nháp')")
+
 CASES = [
     ("B01a", "V1 gia_ban", "Dòng giá ghi giờ hiệu lực riêng (T02)", "chặn",
      ["INSERT INTO gia_ban(phieu_ban_hanh_gia_id,mon_id,gia,hieu_luc_tu) VALUES(1,1,40000,'2026-12-01 00:00:00')"]),
@@ -115,6 +118,10 @@ CASES = [
      ["UPDATE phieu_thu_coc SET hoa_don_id=1 WHERE id=1"]),
     ("B17", "V17 giu_ton", "Hai nguyên liệu của một dòng order giữ ở hai giờ khác nhau", "chặn",
      ["UPDATE giu_ton SET thoi_diem_giu='2026-11-14 10:00:00' WHERE rowid=1"]),
+    ("B19a", "V18 phieu_xuat", "Phiếu trả ghi cả phiếu nhập gốc lẫn nhà cung cấp", "chặn", [PHIEU_TRA.format(ncc=1, pn=1)]),
+    ("B19b", "V18 phieu_xuat", "Phiếu trả không ghi phiếu nhập gốc, không ghi nhà cung cấp", "chặn", [PHIEU_TRA.format(ncc="NULL", pn="NULL")]),
+    ("B19c", "V18 phieu_xuat", "Phiếu trả chỉ ghi phiếu nhập gốc", "nhận", [PHIEU_TRA.format(ncc="NULL", pn=1)]),
+    ("B19d", "V18 phieu_xuat", "Phiếu trả chỉ ghi nhà cung cấp", "nhận", [PHIEU_TRA.format(ncc=1, pn="NULL")]),
 ]
 
 CHECKS = [

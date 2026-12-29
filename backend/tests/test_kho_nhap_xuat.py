@@ -193,3 +193,29 @@ def test_ma_lo_chuan_hoa_va_trung(may):
     r = may.post(MAY_KHO, "/kho/phieu-nhap", {"nhaCungCapId": 2, "dong": [
         {"nguyenLieuId": 1, "dvtNhap": "két", "soLuongGiao": 1, "donGia": 300000, "maLo": "BHN-261114", "hanSuDung": "2027-11-01"}]})
     assert r.status_code == 409 and r.json()["quyTac"] == "QT-KH-07", r.text
+
+
+def test_tra_ncc_theo_phieu_nhap_goc(may):
+    """Thiết kế CSDL 12.2: có phiếu nhập gốc thì không ghi lặp nhà cung cấp; phiếu và lịch sử nhà cung cấp vẫn hiện đủ."""
+    goc = may.sql("SELECT p.id, p.nha_cung_cap_id AS ncc, d.nguyen_lieu_id AS nl, l.ma_lo FROM phieu_nhap p JOIN dong_nhap d ON d.phieu_nhap_id = p.id"
+                  " JOIN lo_hang l ON l.dong_nhap_id = d.id JOIN nguyen_lieu n ON n.id = d.nguyen_lieu_id"
+                  " WHERE p.trang_thai = 'Đã nhập kho' AND l.ton_lo >= 1 AND l.trang_thai <> 'Hết hạn'"
+                  " AND n.ton_so_sach - n.luong_dang_giu >= 1 LIMIT 1")[0]
+    dong = [{"nguyenLieuId": goc["nl"], "maLo": goc["ma_lo"], "soLuong": 1}]
+    than = {"loai": "Trả nhà cung cấp", "phieuNhapId": goc["id"], "lyDo": "Móp", "dong": dong}
+    khac = may.sql("SELECT id FROM nha_cung_cap WHERE id <> ? LIMIT 1", (goc["ncc"],))[0]["id"]
+    assert may.post(MAY_KHO, "/kho/phieu-xuat", {**than, "nhaCungCapId": khac}).status_code == 422
+    p = may.post(MAY_KHO, "/kho/phieu-xuat", {**than, "nhaCungCapId": goc["ncc"]}).json()
+    assert p["nhaCungCap"]["id"] == goc["ncc"] and p["phieuNhap"]["id"] == goc["id"]
+    luu = lambda: may.sql("SELECT nha_cung_cap_id, phieu_nhap_id FROM phieu_xuat WHERE id = ?", (p["id"],))[0]
+    assert luu() == {"nha_cung_cap_id": None, "phieu_nhap_id": goc["id"]}
+    r = may.put(MAY_KHO, f"/kho/phieu-xuat/{p['id']}", {"lyDo": "Móp vỏ", "dong": dong})       # không gửi lại nhà cung cấp
+    assert r.status_code == 200 and r.json()["nhaCungCap"]["id"] == goc["ncc"], r.text
+    r = may.put(MAY_KHO, f"/kho/phieu-xuat/{p['id']}", {"lyDo": "Móp vỏ", "nhaCungCapId": goc["ncc"], "dong": dong})   # bỏ phiếu gốc
+    assert r.status_code == 200 and luu() == {"nha_cung_cap_id": goc["ncc"], "phieu_nhap_id": None}, r.text
+    may.put(MAY_KHO, f"/kho/phieu-xuat/{p['id']}", {**than, "nhaCungCapId": goc["ncc"]})
+    for buoc in ("gui", "xac-nhan"):
+        r = may.post(MAY_KHO, f"/kho/phieu-xuat/{p['id']}/{buoc}")
+        assert r.status_code == 200, r.text
+    ncc = may.get(MAY_KHO, f"/kho/nha-cung-cap/{goc['ncc']}").json()
+    assert p["soPhieu"] in [x["soPhieu"] for x in ncc["phieuGanNhat"]]

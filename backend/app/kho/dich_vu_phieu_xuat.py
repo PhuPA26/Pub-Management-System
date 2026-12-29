@@ -162,6 +162,11 @@ def _kiem_tra_tra_ncc(conn, d: dict, dong: list[dict]) -> None:
         raise khong_hop_le("Phiếu trả không khớp nơi đã nhập hàng", loi)
 
 
+def _ncc_ghi(d: dict) -> int | None:
+    """Có phiếu nhập gốc thì nhà cung cấp đọc qua phiếu nhập, không ghi lại (thiết kế CSDL mục 12.2)."""
+    return None if d.get("phieu_nhap_id") else d.get("nha_cung_cap_id")
+
+
 # --------------------------------------------------------------------------- lập, sửa
 def lap(conn, nguoi: NguoiGoi, d: dict) -> int:
     loai = d["loai"]
@@ -181,7 +186,7 @@ def lap(conn, nguoi: NguoiGoi, d: dict) -> int:
             _kiem_tra_tra_ncc(conn, d, dong)
         id_ = them(conn, "phieu_xuat", {
             "so_phieu": so_chung_tu.cap_so(conn, TIEN_TO_XUAT[loai], ngay, "phieu_xuat"), "loai": loai, "ngay_kd": ngay,
-            "thoi_diem_lap": bay_gio, "nguoi_lap_id": nguoi.nhan_vien_id, "nha_cung_cap_id": d.get("nha_cung_cap_id"),
+            "thoi_diem_lap": bay_gio, "nguoi_lap_id": nguoi.nhan_vien_id, "nha_cung_cap_id": _ncc_ghi(d),
             "phieu_nhap_id": d.get("phieu_nhap_id"), "ly_do": d.get("ly_do"), "trang_thai": "Nháp"})
         _ghi_dong(conn, id_, dong)
         nhat_ky.ghi(conn, nguoi, "phieu_xuat", id_, "Thêm", moi={**d, "dong": dong})
@@ -194,7 +199,8 @@ def lap(conn, nguoi: NguoiGoi, d: dict) -> int:
 
 
 def _phieu(conn, phieu_id: int) -> dict:
-    r = mot(conn, "SELECT * FROM phieu_xuat WHERE id = ?", (phieu_id,))
+    r = mot(conn, "SELECT x.*, coalesce(x.nha_cung_cap_id, pn.nha_cung_cap_id) AS ncc_id FROM phieu_xuat x"
+                  " LEFT JOIN phieu_nhap pn ON pn.id = x.phieu_nhap_id WHERE x.id = ?", (phieu_id,))
     if r is None:
         raise khong_tim_thay("phiếu xuất")
     return r
@@ -210,13 +216,13 @@ def sua(conn, nguoi: NguoiGoi, phieu_id: int, d: dict) -> None:
         dong = _chuan_bi_dong(conn, p["loai"], d["dong"])
         if p["loai"] == "Trả nhà cung cấp":
             if not d.get("nha_cung_cap_id"):
-                d = {**d, "nha_cung_cap_id": p["nha_cung_cap_id"], "phieu_nhap_id": p["phieu_nhap_id"]}
+                d = {**d, "nha_cung_cap_id": p["ncc_id"], "phieu_nhap_id": p["phieu_nhap_id"]}
             _kiem_tra_tra_ncc(conn, d, dong)
         conn.execute("DELETE FROM dong_xuat WHERE phieu_xuat_id = ?", (phieu_id,))
         _ghi_dong(conn, phieu_id, dong)
         if p["loai"] == "Trả nhà cung cấp":
             conn.execute("UPDATE phieu_xuat SET nha_cung_cap_id = ?, phieu_nhap_id = ? WHERE id = ?",
-                         (d["nha_cung_cap_id"], d.get("phieu_nhap_id"), phieu_id))
+                         (_ncc_ghi(d), d.get("phieu_nhap_id"), phieu_id))
         conn.execute("UPDATE phieu_xuat SET ly_do = ? WHERE id = ?", (d.get("ly_do"), phieu_id))
         nhat_ky.ghi(conn, nguoi, "phieu_xuat", phieu_id, "Sửa", moi={**d, "dong": dong})
 
