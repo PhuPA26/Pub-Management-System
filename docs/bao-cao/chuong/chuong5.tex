@@ -249,7 +249,7 @@ Khách & Thành viên & Khách muốn tích điểm & F1.8.1--F1.8.3; đặt bà
 
 \subsection{Danh sách bảng}
 
-CSDL đang chạy gồm 107 bảng, 39 view, 348 trigger và 131 chỉ mục khai báo, tổng cộng 1.027 cột và 288 khóa ngoại. Trong đó 105 bảng nghiệp vụ chia thành chín nhóm, hai bảng còn lại phục vụ đồng hồ giả lập và việc tự động (Bảng~\ref{tab:nhom-bang}). Cột, kiểu và ràng buộc của các bảng chính ở Phụ lục~\ref{pl:tu-dien}; sơ đồ quan hệ ở mục~\ref{sec:erd}.
+CSDL đang chạy gồm 107 bảng, 39 view, 348 trigger và 131 chỉ mục khai báo, tổng cộng 1.026 cột và 286 khóa ngoại. Trong đó 105 bảng nghiệp vụ chia thành chín nhóm, hai bảng còn lại phục vụ đồng hồ giả lập và việc tự động (Bảng~\ref{tab:nhom-bang}). Cột, kiểu và ràng buộc của các bảng chính ở Phụ lục~\ref{pl:tu-dien}; sơ đồ quan hệ ở mục~\ref{sec:erd}.
 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.62\linewidth}|r|}
 \toprule
@@ -376,10 +376,10 @@ Một số lỗi tìm được khi kiểm thử không sửa được chỉ bằ
 \maurl{trg_yeu_cau_decor_da_huy} & Yêu cầu decor đã hủy không dùng lại & QT-BG-11\\\hline
 \maurl{phieu_khach_bo_ve}, \maurl{don_goi_mon} & Thêm bảng phiếu khách bỏ về và hai lý do đóng order không thu tiền & QT-HD-12\\\hline
 \maurl{tien_dau_ca} & Thêm bảng tiền đầu ca: quản lý ca giao, thu ngân xác nhận & QT-HD-07\\\hline
-\maurl{phieu_hoan_tien} & Thêm \maurl{cho_chi}, \maurl{nguoi_chi_id}, \maurl{thoi_diem_chi}: duyệt trước, chi tiền sau & QT-HD-05\\\hline
+\maurl{phieu_hoan_tien} & Thêm \maurl{thoi_diem_chi}: duyệt trước, chi tiền sau & QT-HD-05\\\hline
 \maurl{huy_mon} & Thêm \maurl{cach_xu_ly} cho khách trả món: làm lại hoặc bỏ khỏi hóa đơn & QT-BG-14\\\hline
 \maurl{dat_ban}, \maurl{hoa_don} & Thêm \maurl{qua_moc_hoan_coc} và \maurl{coc_du_tra_khach} & QT-BG-11, QT-HD-09\\\hline
-\maurl{phieu_doi_ca}, \maurl{dong_dong_quan} & Thêm \maurl{quan_ly_xep_id} khi quản lý ca xếp người thay; thêm việc Phục vụ bàn cuối & QT-NV-04, 05\\*
+\maurl{phieu_doi_ca}, \maurl{dong_dong_quan} & Thêm cờ \maurl{xep_thay} khi quản lý ca xếp người thay; thêm việc Phục vụ bàn cuối & QT-NV-04, 05\\*
 \bottomrule\nopagebreak
 \caption{Thay đổi cơ sở dữ liệu sau kiểm thử}\label{tab:csdl-sau-kt}
 \end{longtable}

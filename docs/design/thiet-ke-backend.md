@@ -761,11 +761,11 @@ Bảng và trigger mới nằm ở `backend/sql/s10.sql`; cột mới, `CHECK` n
 | `phieu_khach_bo_ve` *(mới)* | Phiếu báo khách bỏ về không trả tiền: `Chờ duyệt`, `Đã duyệt`, `Từ chối`, `Đã hủy`; người duyệt khác người báo; `so_tien` chụp lúc duyệt | QT-HD-12 |
 | `don_goi_mon.ly_do_dong` | Thêm `Khách đi, chưa gọi món`, `Khách bỏ về không trả tiền`; trigger đòi order không còn món phải tính tiền, bỏ về thì có phiếu đã duyệt | QT-HD-12 |
 | `tien_dau_ca` *(mới)* | Mỗi dòng lịch ca một dòng: số tiền, người giao, giờ giao, giờ xác nhận; đã xác nhận thì khóa | QT-HD-07 |
-| `phieu_hoan_tien` | Thêm `cho_chi`, `nguoi_chi_id`, `thoi_diem_chi`; kiểm ca đã chốt lúc chi thay vì lúc duyệt | QT-HD-05, 07 |
+| `phieu_hoan_tien` | Thêm `thoi_diem_chi` (trống: đã duyệt, chưa chi; người chi là chủ của `phan_ca_id`); kiểm ca đã chốt lúc chi thay vì lúc duyệt | QT-HD-05, 07 |
 | `huy_mon.cach_xu_ly` | `Làm lại`, `Bỏ khỏi hóa đơn`, `Khách bỏ về`; trống là đề nghị hủy thường | QT-BG-14, QT-HD-12 |
 | `dat_ban.qua_moc_hoan_coc` | 1 khi dời tiệc sau mốc 24 giờ của giờ hẹn cũ | QT-BG-11 |
 | `hoa_don.coc_du_tra_khach` | Phần cọc lớn hơn cả hóa đơn, trả lại khách bằng tiền mặt | QT-HD-09 |
-| `phieu_doi_ca.quan_ly_xep_id` | Có giá trị khi quản lý ca hoặc chủ quán xếp người thay | QT-NV-05 |
+| `phieu_doi_ca.xep_thay` | 1 khi quản lý ca hoặc chủ quán xếp người thay; người xếp là `nguoi_duyet_id` | QT-NV-05 |
 | `dong_dong_quan.viec_duoc_giao` | Thêm `Phục vụ bàn cuối` | QT-NV-04 |
 | `trg_hoan_coc_them`, `trg_hoan_coc_sua` | Bên hủy là `Nhân viên` (quán) thì không xét mốc 24 giờ | QT-BG-11 |
 | `tham_so` | Thêm `PHUT_CHOT_CA_SAU_GIO` = 30 | QT-HD-07 |
@@ -1742,7 +1742,7 @@ Ca thử bắt buộc: thêm ca B cho nhân viên đã có ca A cùng ngày ch�
 | `POST /nhan-vien/doi-ca/{id}/duyet` | `QUAN_LY_CA`, `CHU_QUAN` | `Chờ duyệt` → `Đã duyệt`, đổi lịch ca |
 | `POST /nhan-vien/doi-ca/{id}/tu-choi` | `QUAN_LY_CA`, `CHU_QUAN` | `Chờ duyệt` → `Từ chối`, bắt buộc `lyDo` |
 | `GET /nhan-vien/thay-ca?ngay=` | `QUAN_LY_CA`, `CHU_QUAN` | Các ca trong ngày còn xếp người thay được (chưa chấm công vào, chưa hết ca), kèm người cùng vị trí không trùng ca |
-| `POST /nhan-vien/thay-ca` | `QUAN_LY_CA`, `CHU_QUAN` | `{ phanCaId, nguoiThayId, lyDo }`. Người nghỉ báo qua điện thoại: lập phiếu `DOICA` ở thẳng `Đã duyệt` kèm `quan_ly_xep_id`, chuyển ca, vai, khu vực như khi duyệt; phiếu đổi ca đang mở của ca đó tự rút; báo cả hai người. Không xếp thay ca của chính mình. Người vào thay sau giờ bắt đầu ca không bị tính đi muộn |
+| `POST /nhan-vien/thay-ca` | `QUAN_LY_CA`, `CHU_QUAN` | `{ phanCaId, nguoiThayId, lyDo }`. Người nghỉ báo qua điện thoại: lập phiếu `DOICA` ở thẳng `Đã duyệt` kèm `xep_thay = 1`, chuyển ca, vai, khu vực như khi duyệt; phiếu đổi ca đang mở của ca đó tự rút; báo cả hai người. Không xếp thay ca của chính mình. Người vào thay sau giờ bắt đầu ca không bị tính đi muộn |
 
 **`POST /nhan-vien/doi-ca`** (QT-NV-05)
 
