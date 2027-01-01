@@ -55,11 +55,18 @@ export default function ScreenF1_5_1() {
   };
 
   const lam = async (fn, xong) => { const r = await chay(fn, xong); ds.reload(); hds.reload(); return r; };
-  const lap = (d, xong) => lam(() => hoaDonApi.lap(orderId, d), xong);
+  /* Lập lại là hủy hóa đơn tạm cũ: hiện ngay hóa đơn mới, không để màn giữ hóa đơn đã hủy trong lúc tải lại */
+  const lapVaHien = async (d) => {
+    const moi = await hoaDonApi.lap(orderId, d);
+    hds.dat(() => moi);
+    ds.dat((cu) => cu && cu.map((x) => (x.orderId === orderId ? { ...x, hoaDonTam: moi.map((m) => ({ id: m.id, soHoaDon: m.soHoaDon })) } : x)));
+    return moi;
+  };
+  const lap = (d, xong) => lam(() => lapVaHien(d), xong);
 
   const deNghi = b ? b.deNghiGiam : null;
   const choDuyet = !!deNghi && deNghi.trangThai === "Chờ duyệt";
-  const thanhToanDuoc = !!h && !choDuyet;
+  const thanhToanDuoc = !!h && !choDuyet && !busy;
   const daTach = hoaDon.length > 1;
   const qrCho = o ? o.dong.filter((d) => d.trangThai === "Chờ xác nhận").length : 0;
   const tienGiam = docSo(soTien);
@@ -75,7 +82,7 @@ export default function ScreenF1_5_1() {
   const taoNhanh = () => lam(async () => {
     const sdt = khach.trim();
     await hoaDonApi.taoKhachNhanh(sdt);
-    await (daTach ? hoaDonApi.ganKhach(orderId, h.id, { sdt }) : hoaDonApi.lap(orderId, { sdt }));
+    await (daTach ? hoaDonApi.ganKhach(orderId, h.id, { sdt }) : lapVaHien({ sdt }));
   }, "Đã tạo tài khoản và gắn vào hóa đơn.");
   const inTam = async () => { const r = await chay(() => hoaDonApi.in(h.id)); if (r) inHoaDon(r); };
 
@@ -304,7 +311,7 @@ export default function ScreenF1_5_1() {
                             <Icon name="split" />
                             Tách hóa đơn
                           </Link>
-                          <button className="btn btn-primary btn-block btn-lg" disabled={!thanhToanDuoc || busy} title={choDuyet ? "Đang chờ duyệt giảm giá" : undefined} onClick={moThanhToan}>
+                          <button className="btn btn-primary btn-block btn-lg" disabled={!thanhToanDuoc} title={choDuyet ? "Đang chờ duyệt giảm giá" : undefined} onClick={moThanhToan}>
                             <Icon name="wallet" />
                             Thanh toán {tien(h.tongPhaiTra)}
                           </button>

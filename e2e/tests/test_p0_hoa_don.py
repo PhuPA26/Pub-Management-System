@@ -170,6 +170,24 @@ def test_gan_khach_bang_sdt_tich_diem(tn, nv):
     assert nv.may.gt("SELECT diem_hien_co FROM tai_khoan_khach WHERE sdt = ?", (SDT_MAU,)) == truoc + 101
 
 
+def test_gan_khach_xong_khong_mo_thanh_toan_hoa_don_da_huy(tn, nv):
+    """Gắn khách là lập lại hóa đơn tạm. Mạng chậm, danh sách bàn chưa tải lại thì màn vẫn phải theo hóa đơn mới:
+    không quay về "chưa lập" (bấm lập lần nữa là mất khách), nút thanh toán không mở hóa đơn cũ đã hủy."""
+    o = _hd(nv, MON_B05)
+    m = HoaDonBan(tn).mo_order(o).lap()
+    tn.route("**/api/thu-ngan/ban-cho-thanh-toan", lambda r: None)           # giữ yêu cầu, không trả lời
+    m.gan(SDT_MAU)
+    m.bao("Đã gắn tài khoản khách.")
+    expect(tn.get_by_role("button", name="Bỏ gắn")).to_be_visible()
+    m.mong_tong(1_018_000)
+    m.nut_thanh_toan.click()
+    tt = ThanhToan(tn)
+    tt.tra()
+    tt.mong_da_tra("B05", 1_018_000)
+    expect(tt.da_tra).to_contain_text("Khách được cộng 101 điểm.")
+    assert nv.dem("hoa_don", "don_goi_mon_id = ? AND trang_thai = 'Đã thanh toán'", (o,)) == 1
+
+
 @pytest.mark.parametrize("sdt", ["0900 000 001", "+84900000001", "0900.000.001"])
 def test_gan_khach_khi_sdt_co_dau_cach_hoac_ma_nuoc(tn, nv, sdt):
     m = HoaDonBan(tn).mo_order(_hd(nv, {BIA: 2})).lap()
